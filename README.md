@@ -58,8 +58,8 @@ npm run dev
 - `/admin/catalog`: examinations, subjects, topics and subtopics. Changes made here are kept when the
   seed runs again. Uploaded images are stored in `backend/data/media/` (back it up with the CSV files).
 - `/admin/documents`: private library of previous-year papers, answer keys and notes (PDF or .docx, up to
-  50 MB), tagged by exam, year and paper. Files are stored in `backend/data/documents/` and only admins can
-  open them. **Never commit papers to this public repository** (`paper/` is git-ignored).
+  50 MB), tagged by exam, year and paper. Files are stored in `backend/data/documents/`, or in a Google
+  Drive folder (see docs/google-drive-storage.md), and only admins can open them. **Never commit papers to this public repository** (`paper/` is git-ignored).
   "Extract questions" reads a question-paper PDF, shows every question with its options, answer and
   warnings for review and editing, then creates drafts linked to the paper and page.
 - Questions get readable IDs such as `AG-SWCE-0001` (or your own in the `question_id` column), can be

@@ -35,7 +35,7 @@ the **Change log**.
 | 13 | Write the real question bank: subject experts to author or import questions per exam and topic (starter file has 18). Keep paid questions out of this public repository (import them from files kept elsewhere). | Content | Open |
 | 14 | Upgrade Next.js 15 → 16: `npm audit` reports a PostCSS advisory in the PostCSS copy bundled with Next 15 (build-time only, our own CSS). | Dev | Open |
 | 16 | Scanned (image-only) question papers: OCR is not set up, so "Extract questions" finds no text in them. Options: Tesseract (free, Hindi + English) or a paid OCR/AI service. Type or import those papers meanwhile. | Dev | Open |
-| 17 | At deployment (Week 8): move `backend/data/documents` to private cloud storage (Cloudflare R2 or S3) with short-lived signed links, and back it up. Only `app/storage.py` needs a new class. | Dev | Open |
+| 17 | At deployment (Week 8): move `backend/data/documents` to private cloud storage (Cloudflare R2 or S3) with short-lived signed links, and back it up. Only `app/storage.py` needs a new class. Google Drive is the interim cloud store (item 25). | Dev | Open |
 | 18 | Answer keys published separately (e.g. BPSC): match an uploaded answer key to the extracted questions automatically. Today the answers are ticked by hand on the review screen. | Dev | Open |
 | 19 | Copyright: previous-year papers are government/commission papers, but coaching-made copies (with their branding) and paid notes are not ours. Use only the questions, retype explanations in our own words, and keep the files private. | Business | Open |
 | 15 | Before Week 7: orders, entitlements and audit tables still point at the empty PostgreSQL `users` table; switch them to CSV user ids (done for questions, tests and attempts on 2026-12-15) or move users into PostgreSQL. | Dev | Open (attempts done) |
@@ -43,9 +43,27 @@ the **Change log**.
 | 21 | Until Week 7 every published test is open to every signed-in student; "Free" is only a label. Week 7 adds paid test series and access checks. | Dev | Open |
 | 22 | Starter questions: the correct answer is almost always option (A). Vary the answer positions when writing the real bank (or add option shuffling per student). | Content | Open |
 | 23 | Look over the exam screen and result charts in a browser on a phone and a laptop (checked by build, API tests and page loads only). | Dev | Open |
+| 25 | Connect Google Drive: make the folder **Restricted** (not "anyone with the link"), create the OAuth client, run `python -m app.gdrive_auth …`, then set `DOCUMENTS_STORAGE=gdrive` (docs/google-drive-storage.md). The folder id is already in `backend/.env`. | Owner | Open |
 | 24 | Only 18 published GATE AG questions exist, so a "full-length" test today has 18 questions and no General Aptitude section. Full papers need the real bank (item 13). | Content | Open |
 
 ## Change log
+
+### 2026-12-15 — Google Drive as document storage
+
+**Added**
+- Documents (papers, answer keys, notes) can be stored in a Google Drive folder: set
+  `DOCUMENTS_STORAGE=gdrive` and `GDRIVE_FOLDER_ID` in `backend/.env`. Upload, view, extract questions
+  and delete work the same; files are still served only to admins, through the app.
+- `python -m app.gdrive_auth <client_secret.json>`: one-time Google sign-in that saves the login to
+  `backend/data/gdrive_token.json` (owner-only file permissions), checks the folder can be written,
+  and warns if the folder is shared with anyone who has the link.
+- Files uploaded before switching stay readable (keys tell where each file is). Clear errors when the
+  Drive login expires; a failed upload saves nothing.
+- `docs/google-drive-storage.md` (setup), settings in `.env.example`, backend package `httpx`.
+- 4 new tests against a fake Drive API (141 in total).
+- The owner's folder id is kept in `backend/.env` only (git-ignored), not in this public repository.
+  Storage stays local until the Drive login is set up (open item 25).
+
 
 ### 2026-12-15 — Mock test engine and results (Weeks 4–6)
 

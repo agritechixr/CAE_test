@@ -26,7 +26,7 @@ from app.models import Document, Examination, Question, Subject
 from app.models.enums import DocumentKind
 from app.questions import extract as extractor
 from app.schemas.questions import Candidate, CandidateOption, DocumentOut, DocumentUpdateIn, ExtractionOut
-from app.storage import LocalStorage, StorageError
+from app.storage import DocumentStorage, StorageError, from_settings
 
 router = APIRouter(prefix="/admin/documents", tags=["admin: documents"])
 
@@ -35,8 +35,11 @@ PDF = "application/pdf"
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
 
-def get_storage(settings: Settings = Depends(get_settings)) -> LocalStorage:
-    return LocalStorage(settings.documents_dir)
+def get_storage(settings: Settings = Depends(get_settings)) -> DocumentStorage:
+    try:
+        return from_settings(settings)
+    except StorageError as exc:
+        raise HTTPException(503, detail=str(exc)) from exc
 
 
 def sniff(data: bytes) -> tuple[str, str]:
@@ -144,7 +147,7 @@ async def upload_document(
     notes: str = Form("", max_length=5000),
     admin: UserRecord = Depends(require_admin),
     db: Session = Depends(get_db),
-    storage: LocalStorage = Depends(get_storage),
+    storage: DocumentStorage = Depends(get_storage),
     audit: CsvAuditLog = Depends(get_audit_log),
 ):
     data = await file.read(MAX_DOCUMENT_BYTES + 1)
@@ -166,7 +169,10 @@ async def upload_document(
 
     key = "/".join([kind.value, _slug(exam.code if exam else None, "general"),
                     str(year) if year else "undated", f"{uuid.uuid4().hex}.{ext}"])
-    storage.put(key, data)
+    try:
+        key = storage.put(key, data, content_type)
+    except StorageError as exc:
+        raise HTTPException(502, detail=f"Could not store the file in {storage.name}: {exc}") from exc
     doc = Document(
         title=clean_title, kind=kind, examination_id=exam.id if exam else None,
         subject_id=subject.id if subject else None, year=year, paper=paper.strip() or None,
@@ -227,20 +233,24 @@ def download_document(
     download: bool = False,
     admin: UserRecord = Depends(require_admin),
     db: Session = Depends(get_db),
-    storage: LocalStorage = Depends(get_storage),
+    storage: DocumentStorage = Depends(get_storage),
 ):
     doc = _get(db, public_id)
-    path = storage.path(doc.storage_key)
-    if path is None:
-        raise HTTPException(404, detail="The file is missing from storage.")
     safe_name = re.sub(r'[^A-Za-z0-9._ -]', "_", doc.original_filename) or "document"
     disposition = "attachment" if download or doc.content_type != PDF else "inline"
-    return FileResponse(path, media_type=doc.content_type, headers={
+    headers = {
         "content-disposition": f'{disposition}; filename="{safe_name}"',
         "cache-control": "private, no-store",
         "x-content-type-options": "nosniff",
         "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:",
-    })
+    }
+    try:
+        path = storage.path(doc.storage_key)
+        if path is not None:
+            return FileResponse(path, media_type=doc.content_type, headers=headers)
+        return Response(storage.read(doc.storage_key), media_type=doc.content_type, headers=headers)
+    except StorageError as exc:
+        raise HTTPException(404, detail=str(exc)) from exc
 
 
 @router.delete("/{public_id}", status_code=204)
@@ -248,7 +258,7 @@ def delete_document(
     public_id: uuid.UUID,
     admin: UserRecord = Depends(require_admin),
     db: Session = Depends(get_db),
-    storage: LocalStorage = Depends(get_storage),
+    storage: DocumentStorage = Depends(get_storage),
     audit: CsvAuditLog = Depends(get_audit_log),
 ):
     doc = _get(db, public_id)
@@ -259,7 +269,10 @@ def delete_document(
     key, title = doc.storage_key, doc.title
     db.delete(doc)
     db.commit()
-    storage.delete(key)
+    try:
+        storage.delete(key)
+    except StorageError:
+        pass  # the record is gone; a file left behind in storage can be removed by hand
     audit.record(admin.id, "document.delete", str(public_id), {"title": title})
     return Response(status_code=204)
 
@@ -269,7 +282,7 @@ def extract_questions(
     public_id: uuid.UUID,
     admin: UserRecord = Depends(require_admin),
     db: Session = Depends(get_db),
-    storage: LocalStorage = Depends(get_storage),
+    storage: DocumentStorage = Depends(get_storage),
     audit: CsvAuditLog = Depends(get_audit_log),
 ):
     """Read the PDF and return candidate questions. Nothing is saved: the admin reviews them first."""

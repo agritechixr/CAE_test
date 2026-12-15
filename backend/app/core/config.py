@@ -23,6 +23,10 @@ class Settings(BaseSettings):
     media_dir: str = "data/media"  # uploaded question images
     # Private documents (previous-year papers, notes). Never inside the git repo's tracked files.
     documents_dir: str = "data/documents"
+    # Where NEW documents are stored: "local" (documents_dir) or "gdrive" (a Google Drive folder).
+    documents_storage: str = "local"
+    gdrive_folder_id: str = ""  # keep it in .env, not in the public repo
+    gdrive_token_file: str = "data/gdrive_token.json"  # written by `python -m app.gdrive_auth`
     session_days: int = 7
     otp_ttl_seconds: int = 300  # an OTP is valid for 5 minutes
     otp_resend_seconds: int = 60  # wait before another OTP can be requested
