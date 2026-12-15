@@ -5,7 +5,8 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.models.enums import Difficulty, QuestionSource, QuestionStatus, QuestionType
+from app.models.enums import Difficulty, DocumentKind, QuestionSource, QuestionStatus, QuestionType
+from app.questions.codes import CODE_PATTERN
 
 MAX_OPTIONS = 8
 
@@ -39,12 +40,21 @@ class QuestionIn(BaseModel):
     pyq_exam_code: str | None = None
     pyq_year: int | None = None
     pyq_reference: str | None = Field(default=None, max_length=200)
+    # Optional own ID (e.g. AG-SWC-0001); generated when missing. Fixed once the question exists.
+    code: str | None = Field(default=None, pattern=CODE_PATTERN)
+    source_document_id: uuid.UUID | None = None
+    source_page: int | None = Field(default=None, ge=1, le=5000)
     change_note: str | None = Field(default=None, max_length=500)
 
     @field_validator("exam_codes")
     @classmethod
     def _codes(cls, v: list[str]) -> list[str]:
         return list(dict.fromkeys(c.strip().upper() for c in v if c.strip()))
+
+    @field_validator("code", mode="before")
+    @classmethod
+    def _code(cls, v: str | None) -> str | None:
+        return v.strip().upper() or None if isinstance(v, str) else v
 
     @field_validator("pyq_exam_code")
     @classmethod
@@ -65,6 +75,7 @@ class OptionOut(BaseModel):
 
 class QuestionSummary(BaseModel):
     public_id: uuid.UUID
+    code: str
     type: QuestionType
     stem: str
     difficulty: Difficulty
@@ -89,6 +100,9 @@ class QuestionOut(QuestionSummary):
     pyq_exam_code: str | None
     pyq_year: int | None
     pyq_reference: str | None
+    source_document_id: uuid.UUID | None
+    source_document_title: str | None
+    source_page: int | None
     review_note: str | None
     created_by_id: uuid.UUID | None
     reviewed_by_id: uuid.UUID | None
@@ -138,3 +152,55 @@ class ImportResult(BaseModel):
     warnings: list[ImportRowError]
     created: int
     dry_run: bool
+
+
+# ---- documents ----
+
+class DocumentOut(BaseModel):
+    public_id: uuid.UUID
+    title: str
+    kind: DocumentKind
+    exam_code: str | None
+    subject_code: str | None
+    year: int | None
+    paper: str | None
+    notes: str | None
+    original_filename: str
+    content_type: str
+    size_bytes: int
+    page_count: int | None
+    question_count: int
+    created_at: datetime
+    last_extracted_at: datetime | None
+
+
+class DocumentUpdateIn(BaseModel):
+    title: str | None = Field(default=None, min_length=2, max_length=300)
+    kind: DocumentKind | None = None
+    exam_code: str | None = None
+    subject_code: str | None = None
+    year: int | None = Field(default=None, ge=1980, le=2100)
+    paper: str | None = Field(default=None, max_length=100)
+    notes: str | None = Field(default=None, max_length=5000)
+
+
+class CandidateOption(BaseModel):
+    key: str
+    text: str
+
+
+class Candidate(BaseModel):
+    number: int
+    page: int
+    question: str
+    options: list[CandidateOption]
+    correct_answer: list[str]
+    explanation: str
+    warnings: list[str]
+
+
+class ExtractionOut(BaseModel):
+    document: DocumentOut
+    pages: int
+    candidates: list[Candidate]
+    notes: list[str]

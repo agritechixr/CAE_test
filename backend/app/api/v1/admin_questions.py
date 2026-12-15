@@ -2,6 +2,7 @@
 import uuid
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile
+from pydantic import BaseModel, Field
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
@@ -60,6 +61,9 @@ def list_questions(
         exam_ids = select(Examination.id).where(Examination.code == exam.upper())
         linked = select(QuestionExamination.question_id).where(QuestionExamination.examination_id.in_(exam_ids))
         query = query.where(Question.id.in_(linked))
+    if q.strip().upper().startswith("AG-"):  # a question ID
+        query = query.where(Question.code.ilike(f"{q.strip()}%"))
+        q = ""
     for word in q.split():
         escaped = word.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         query = query.where(Question.stem.ilike(f"%{escaped}%", escape="\\"))
@@ -181,7 +185,32 @@ async def import_questions(
     except importer.ImportFileError as exc:
         raise HTTPException(422, detail=str(exc)) from exc
 
-    results, index = importer.check_file(db, rows)
+    is_json = name.lower().endswith(".json")
+    return _run_import(db, admin, audit, name, rows, dry_run=dry_run, is_json=is_json)
+
+
+class JsonImportIn(BaseModel):
+    file_name: str = Field(default="questions.json", max_length=300)
+    questions: list[dict] = Field(min_length=1, max_length=importer.MAX_ROWS)
+
+
+@router.post("/questions-import/json", response_model=ImportResult)
+def import_questions_json(
+    body: JsonImportIn,
+    dry_run: bool = Query(True, description="Only check; create nothing"),
+    admin: UserRecord = Depends(require_admin),
+    db: Session = Depends(get_db),
+    audit: CsvAuditLog = Depends(get_audit_log),
+):
+    """Questions in the JSON exchange format (used by the document extractor's review screen)."""
+    return _run_import(db, admin, audit, body.file_name, importer.json_to_rows(body.questions),
+                       dry_run=dry_run, is_json=True)
+
+
+def _run_import(db: Session, admin: UserRecord, audit: CsvAuditLog, name: str, rows: list[dict],
+                *, dry_run: bool, is_json: bool) -> ImportResult:
+    label = "question" if is_json else "row"
+    results, index = importer.check_file(db, rows, first=1 if is_json else 2, label=label)
     errors = [ImportRowError(row=r.row, messages=r.errors) for r in results if r.errors]
     warnings = [ImportRowError(row=r.row, messages=r.warnings) for r in results if r.warnings]
     result = ImportResult(file_name=name, rows=len(results), valid=len(results) - len(errors), errors=errors,
@@ -190,7 +219,7 @@ async def import_questions(
         return result
 
     for r in results:
-        service.create(db, r.question, admin.id, note=f"Imported from {name}, row {r.row}", index=index)
+        service.create(db, r.question, admin.id, note=f"Imported from {name}, {label} {r.row}", index=index)
     db.commit()
     audit.record(admin.id, "question.import", name, {"created": len(results)})
     result.created = len(results)

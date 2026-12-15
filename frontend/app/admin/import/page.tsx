@@ -17,8 +17,23 @@ const COLUMNS: [string, string][] = [
   ["marks", "Marks for the question (default 1)"],
   ["solution", "Worked solution"],
   ["exams", "Examination codes separated by ; (e.g. GATE_AG;ICAR_PG)"],
-  ["source, pyq_exam, pyq_year, pyq_reference", "For previous-year questions"],
+  ["source", "original, previous_year (or PYQ) or ai_generated (or AI)"],
+  ["pyq_exam, pyq_year, pyq_reference", "For previous-year questions"],
+  ["question_id", "Optional readable ID such as AG-SWCE-0001; left empty, the next free ID is given"],
 ];
+
+const JSON_EXAMPLE = `{"questions": [{
+  "question_id": "AG-SWCE-0001",
+  "exam": ["ICAR_PG", "GATE_AG"],
+  "subject": "SWCE", "topic": "Soil and Water Erosion",
+  "type": "MCQ", "difficulty": "Easy", "marks": 1,
+  "question": "Which erosion is caused by raindrop impact?",
+  "options": [{"key": "A", "text": "Rill"}, {"key": "B", "text": "Splash"},
+              {"key": "C", "text": "Gully"}, {"key": "D", "text": "Stream bank"}],
+  "correct_answer": ["B"],
+  "explanation": "Raindrop impact detaches soil particles.",
+  "source": {"type": "original"}
+}]}`;
 
 export default function ImportPage() {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -48,14 +63,14 @@ export default function ImportPage() {
     <>
       <h1>Import questions</h1>
       <p className="muted">
-        Upload a CSV (UTF-8) or Excel .xlsx file, one question per row. The file is checked first; questions are
+        Upload a CSV (UTF-8) or Excel .xlsx file (one question per row) or a JSON file. The file is checked first; questions are
         created only if every row is valid, and always as drafts for review.
       </p>
       <p><a className="button secondary" href="/api/v1/admin/questions-import/template.csv">Download the template (CSV)</a></p>
 
       <div className="card">
         <div className="actions">
-          <input ref={fileRef} type="file" accept=".csv,.xlsx" onChange={(e) => { setFile(e.target.files?.[0] ?? null); setResult(null); setError(null); }} />
+          <input ref={fileRef} type="file" accept=".csv,.xlsx,.json" onChange={(e) => { setFile(e.target.files?.[0] ?? null); setResult(null); setError(null); }} />
           <button className="button" disabled={!file || busy} onClick={() => run(true)}>{busy ? "Checking…" : "Check file"}</button>
         </div>
       </div>
@@ -110,6 +125,16 @@ export default function ImportPage() {
         </tbody>
       </table>
       <p className="hint">Subject and topic codes are on the <Link href="/admin/catalog">Catalogue</Link> page. Row numbers match your spreadsheet (the header is row 1).</p>
+
+      <h2>JSON format</h2>
+      <p className="muted">
+        A list of questions, or <code>{"{\"questions\": [...]}"}</code>. Errors are numbered by question (the first is 1).
+        <code> status</code> is ignored: imported questions are always drafts. For a previous-year question use
+        <code> {"\"source\": {\"type\": \"PYQ\", \"exam\": \"BPSC_AE\", \"year\": 2023, \"reference\": \"Q.12\"}"}</code>;
+        NAT answers as <code>{"\"numerical_answer\": {\"min\": 2.45, \"max\": 2.55, \"unit\": \"kW\"}"}</code>.
+      </p>
+      <pre className="code-block">{JSON_EXAMPLE}</pre>
+      <p className="hint">To turn a question paper PDF into questions, upload it under <Link href="/admin/documents">Documents</Link> and use “Extract questions”.</p>
     </>
   );
 }

@@ -12,6 +12,7 @@ PostgreSQL 16. Models live in `backend/app/models/`; the migration is in
 | Users (planned) | `users`, `auth_tokens`, `user_examinations` | Roles: `student`, `admin`. Tokens store only a hash. `user_examinations` drives the exam-selection dashboard. |
 | Catalogue | `exam_categories`, `examinations`, `exam_patterns`, `marking_schemes`, `subjects`, `examination_subjects`, `topics`, `syllabus_documents` | `exam_categories` groups exams (General, State AE). Subjects are shared between exams. `syllabus_documents` links each exam to its official syllabus PDFs (several allowed per year, unique by URL). `topics.parent_id` gives topic → subtopic. |
 | Question bank | `questions`, `question_options`, `question_examinations`, `question_media`, `question_revisions` | MCQ / MSQ / NAT. Markdown + LaTeX text. Each save writes a full snapshot to `question_revisions`. |
+| Documents | `documents` | Private source files (papers, answer keys, notes). The file is in storage; the row keeps its storage key, SHA-256 (each file stored once), exam, year, paper and kind. `questions.source_document_id` / `source_page` link a question to where it came from. |
 | Mock tests | `mock_tests`, `mock_test_sections`, `mock_test_questions` | Full-length, subject-wise, topic-wise or previous-year. Each section points at a marking scheme. |
 | Attempts | `attempts`, `attempt_responses` | Server-side timing. One response row per question, upserted by autosave. |
 | Commerce | `test_series`, `test_series_items`, `coupons`, `orders`, `payments`, `payment_webhook_events`, `entitlements` | Money in paise (integers). |
@@ -81,3 +82,17 @@ before that time.
 - `question_revisions.snapshot`: the full question (text, options, answer, links) at each version.
 - `examinations.admin_edited`, `subjects.admin_edited`, `topics.admin_edited`: changed in the admin
   catalogue, so the seed script leaves the row alone.
+
+## Documents and question IDs (migration 0008)
+
+- `documents`: one row per uploaded file. `storage_key` is a path made by the app
+  (`{kind}/{exam}/{year}/{random}.pdf`) in `DOCUMENTS_DIR` now, and the object key in cloud storage
+  (Cloudflare R2 / S3) after deployment; `sha256` is unique, so the same file cannot be uploaded twice.
+- `questions.code`: readable, unique question ID (`AG-` + subject code + 4-digit number, e.g.
+  `AG-SWCE-0001`, or one given in the import). Existing questions were numbered per subject in id order.
+  It does not change when the question is edited.
+- `questions.source_document_id` (SET NULL on delete; the app refuses to delete a document that questions
+  point to) and `questions.source_page`.
+- `questions.source` may now also be `ai_generated`.
+- Marks and negative marks stay in the exam's marking scheme (`marking_schemes`), not on each question:
+  the same question can be worth different marks in different exams.

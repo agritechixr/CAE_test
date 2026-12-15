@@ -33,6 +33,14 @@ class QuestionStatus(str, enum.Enum):
 class QuestionSource(str, enum.Enum):
     ORIGINAL = "original"
     PREVIOUS_YEAR = "previous_year"
+    AI_GENERATED = "ai_generated"  # practice question drafted by AI: always needs expert review
+
+
+class DocumentKind(str, enum.Enum):
+    PYQ_PAPER = "pyq_paper"  # previous-year question paper
+    ANSWER_KEY = "answer_key"
+    NOTES = "notes"  # study notes, textbooks, chapters
+    OTHER = "other"
 
 
 class MockTestKind(str, enum.Enum):

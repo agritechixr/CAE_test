@@ -6,8 +6,9 @@ from fastapi import HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.models import Examination, Question, QuestionExamination, QuestionOption, QuestionRevision, Subject, Topic
+from app.models import Document, Examination, Question, QuestionExamination, QuestionOption, QuestionRevision, Subject, Topic
 from app.models.enums import QuestionSource, QuestionStatus, QuestionType
+from app.questions.codes import next_code
 from app.questions.validation import Checked, StemIndex, check, publish_problems
 from app.schemas.questions import OptionOut, QuestionIn, QuestionOut, QuestionSummary
 
@@ -28,7 +29,7 @@ def _exam_codes(db: Session, question: Question) -> list[str]:
 def summary(db: Session, q: Question, names: dict | None = None) -> QuestionSummary:
     names = names or _names(db, [q])
     return QuestionSummary(
-        public_id=q.public_id, type=q.type, stem=q.stem, difficulty=q.difficulty, status=q.status,
+        public_id=q.public_id, code=q.code, type=q.type, stem=q.stem, difficulty=q.difficulty, status=q.status,
         source=q.source, subject_id=q.subject_id, subject_name=names["subjects"].get(q.subject_id, "?"),
         topic_id=q.topic_id, topic_name=names["topics"].get(q.topic_id), exam_codes=_exam_codes(db, q),
         version=q.version, updated_at=q.updated_at,
@@ -45,12 +46,15 @@ def _names(db: Session, questions: list[Question]) -> dict:
 
 def to_out(db: Session, q: Question, warnings: list[str] | None = None) -> QuestionOut:
     pyq_code = db.get(Examination, q.pyq_examination_id).code if q.pyq_examination_id else None
+    document = db.get(Document, q.source_document_id) if q.source_document_id else None
     return QuestionOut(
         **summary(db, q).model_dump(),
         options=[OptionOut(position=o.position, content=o.content, is_correct=o.is_correct) for o in q.options],
         nat_answer_min=q.nat_answer_min, nat_answer_max=q.nat_answer_max, nat_unit=q.nat_unit,
         solution=q.solution, default_marks=q.default_marks, pyq_exam_code=pyq_code, pyq_year=q.pyq_year,
-        pyq_reference=q.pyq_reference, review_note=q.review_note, created_by_id=q.created_by_id,
+        pyq_reference=q.pyq_reference, source_document_id=document.public_id if document else None,
+        source_document_title=document.title if document else None, source_page=q.source_page,
+        review_note=q.review_note, created_by_id=q.created_by_id,
         reviewed_by_id=q.reviewed_by_id, published_at=q.published_at, created_at=q.created_at,
         warnings=warnings or [],
     )
@@ -59,14 +63,14 @@ def to_out(db: Session, q: Question, warnings: list[str] | None = None) -> Quest
 def snapshot(db: Session, q: Question) -> dict:
     """Everything needed to see exactly what a version said."""
     return {
-        "type": q.type.value, "stem": q.stem, "solution": q.solution, "difficulty": q.difficulty.value,
+        "code": q.code, "type": q.type.value, "stem": q.stem, "solution": q.solution, "difficulty": q.difficulty.value,
         "status": q.status.value, "default_marks": str(q.default_marks),
         "options": [{"content": o.content, "is_correct": o.is_correct} for o in q.options],
         "nat_answer_min": None if q.nat_answer_min is None else str(q.nat_answer_min),
         "nat_answer_max": None if q.nat_answer_max is None else str(q.nat_answer_max),
         "nat_unit": q.nat_unit, "subject_id": q.subject_id, "topic_id": q.topic_id,
         "exam_codes": _exam_codes(db, q), "source": q.source.value, "pyq_year": q.pyq_year,
-        "pyq_reference": q.pyq_reference,
+        "pyq_reference": q.pyq_reference, "source_document_id": q.source_document_id, "source_page": q.source_page,
     }
 
 
@@ -94,6 +98,8 @@ def _apply(q: Question, data: QuestionIn, checked: Checked) -> None:
     q.pyq_examination_id = checked.pyq_exam.id if is_pyq and checked.pyq_exam else None
     q.pyq_year = data.pyq_year if is_pyq else None
     q.pyq_reference = data.pyq_reference if is_pyq else None
+    q.source_document_id = checked.document.id if checked.document else None
+    q.source_page = data.source_page if checked.document else None
 
     q.options.clear()
     q.exam_links.clear()
@@ -115,7 +121,8 @@ def create(db: Session, data: QuestionIn, user_id: str, *, note: str | None = No
     checked = check(db, data, index=index)
     if not checked.ok:
         raise validation_error(checked)
-    q = Question(status=QuestionStatus.DRAFT, created_by_id=uuid.UUID(user_id), version=1)
+    code = data.code or next_code(db, checked.subject.code)
+    q = Question(status=QuestionStatus.DRAFT, created_by_id=uuid.UUID(user_id), version=1, code=code)
     db.add(q)
     _apply(q, data, checked)
     _record_revision(db, q, user_id, note or data.change_note or "Created")

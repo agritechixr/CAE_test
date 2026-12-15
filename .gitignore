@@ -26,3 +26,9 @@ next-env.d.ts
 backend/data/
 users.csv
 *.lock
+
+# Private exam documents: previous-year papers, notes, answer keys.
+# Keep them in the app's document store (backend/data/documents) or cloud storage, never in this public repo.
+paper/
+private_documents/
+uploads/

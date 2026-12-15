@@ -2,6 +2,7 @@
 from app.models.attempts import Attempt, AttemptResponse
 from app.models.audit import AuditLog
 from app.models.base import Base
+from app.models.documents import Document
 from app.models.catalog import ExamCategory, Examination, ExaminationSubject, ExamPattern, MarkingScheme, Subject, SyllabusDocument, Topic
 from app.models.commerce import (
     Coupon,

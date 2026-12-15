@@ -104,8 +104,9 @@ function QuestionList() {
           <option value="easy">Easy</option><option value="moderate">Moderate</option><option value="difficult">Difficult</option>
         </select>
         <select value={filters.source} onChange={(e) => set("source", e.target.value)} aria-label="Source">
-          <option value="">Original and previous-year</option>
+          <option value="">Any source</option>
           <option value="original">Original</option><option value="previous_year">Previous-year</option>
+          <option value="ai_generated">AI-generated</option>
         </select>
         <button className="button small">Search</button>
       </form>
@@ -131,6 +132,8 @@ function QuestionList() {
                         {plain(q.stem).slice(0, 160)}{plain(q.stem).length > 160 && "…"}
                       </Link>
                       {q.source === "previous_year" && <span className="badge"> PYQ</span>}
+                      {q.source === "ai_generated" && <span className="badge"> AI</span>}
+                      <br /><code className="qcode">{q.code}</code>
                     </td>
                     <td>{q.type}</td>
                     <td>{q.subject_name}{q.topic_name && <><br /><span className="muted">{q.topic_name}</span></>}</td>

@@ -101,6 +101,15 @@ button.link:disabled { color: var(--muted); cursor: default; text-decoration: no
 .preview .label { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
 .question-image { max-width: 100%; height: auto; display: block; margin: 8px 0; }
 .math-text p { margin: 0.4em 0; }
+.math-text table { border-collapse: collapse; margin: 6px 0; }
+.math-text th, .math-text td { border: 1px solid var(--border); padding: 4px 10px; text-align: left; }
+.qcode { font-size: 0.78rem; color: var(--muted); background: #f1f3f5; padding: 1px 6px; border-radius: 4px; }
+.candidate { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; background: #fff; }
+.candidate.skipped { opacity: 0.55; }
+.candidate .head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.candidate textarea { min-height: 60px; }
+.candidate .opt { display: grid; grid-template-columns: auto auto 1fr; gap: 8px; align-items: start; margin-bottom: 6px; }
+.candidate .error-list { color: #a12a2a; margin: 6px 0 0; }
 .check-list { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .check-list label { flex-direction: row; align-items: center; gap: 6px; font-weight: 400; }
 .sticky-actions { position: sticky; bottom: 0; background: var(--bg, #f7f8fa); padding: 12px 0; border-top: 1px solid var(--border); display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
@@ -114,3 +123,10 @@ button.link:disabled { color: var(--muted); cursor: default; text-decoration: no
 .count { font-size: 0.8rem; color: var(--muted); }
 .import-results td { vertical-align: top; }
 .search-input { font: inherit; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; }
+
+.code-block { background: #f1f3f5; border-radius: 8px; padding: 10px 14px; overflow-x: auto; font-size: 0.82rem; }
+.candidate label:not(.check) { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 0.9rem; margin: 8px 0; }
+.candidate textarea, .candidate input:not([type]), .candidate select { font: inherit; font-weight: 400; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; }
+.candidate textarea { width: 100%; box-sizing: border-box; }
+.form .grid-3 { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.form select { font: inherit; font-weight: 400; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; }

@@ -6,7 +6,7 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Examination, Question, Subject, Topic
+from app.models import Document, Examination, Question, Subject, Topic
 from app.models.enums import QuestionSource, QuestionStatus, QuestionType
 from app.schemas.questions import QuestionIn
 
@@ -24,6 +24,7 @@ class Checked:
     topic: Topic | None = None
     exams: list[Examination] = field(default_factory=list)
     pyq_exam: Examination | None = None
+    document: Document | None = None
 
     @property
     def ok(self) -> bool:
@@ -92,7 +93,14 @@ def check(db: Session, q: QuestionIn, *, exclude_id: int | None = None, index: S
         if missing:
             result.errors.append(f"Unknown examination: {', '.join(missing)}.")
         result.exams = [found[c] for c in q.exam_codes if c in found]
-    if q.pyq_exam_code:
+    if q.code and exclude_id is None:
+        if db.scalars(select(Question.id).where(Question.code == q.code)).first() is not None:
+            result.errors.append(f"Question ID {q.code} is already used.")
+    if q.source_document_id is not None:
+        result.document = db.scalars(select(Document).where(Document.public_id == q.source_document_id)).one_or_none()
+        if result.document is None:
+            result.errors.append("The source document no longer exists.")
+    if q.pyq_exam_code and q.source == QuestionSource.PREVIOUS_YEAR:
         result.pyq_exam = db.scalars(select(Examination).where(Examination.code == q.pyq_exam_code)).one_or_none()
         if result.pyq_exam is None:
             result.errors.append(f"Unknown examination: {q.pyq_exam_code}.")
@@ -115,6 +123,8 @@ def publish_problems(question: Question) -> list[str]:
         problems.append("Choose a topic before publishing (topic-wise tests need it).")
     if not question.exam_links:
         problems.append("Link at least one examination before publishing.")
+    if question.source == QuestionSource.AI_GENERATED and not (question.solution or "").strip():
+        problems.append("AI-generated questions need a checked solution before publishing.")
     if question.status != QuestionStatus.IN_REVIEW:
         problems.append("Only questions in review can be published.")
     return problems

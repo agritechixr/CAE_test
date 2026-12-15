@@ -65,7 +65,8 @@ def env(tmp_path, db):
     clock = FakeClock()
     otp = OtpService(SECRET, ttl_seconds=300, resend_seconds=60, max_attempts=3, max_sends_per_window=5, clock=clock)
     sender = RecordingSender()
-    settings = Settings(secret_key=SECRET, environment="development", media_dir=str(tmp_path / "media"))
+    settings = Settings(secret_key=SECRET, environment="development", media_dir=str(tmp_path / "media"),
+                        documents_dir=str(tmp_path / "documents"))
     audit = CsvAuditLog(tmp_path / "audit_log.csv")
     app.dependency_overrides.update({
         get_db: lambda: db,

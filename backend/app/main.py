@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.api.v1 import admin, admin_catalog, admin_questions, auth, catalog, me, media
+from app.api.v1 import admin, admin_catalog, admin_documents, admin_questions, auth, catalog, me, media
 from app.core.config import get_settings
 from app.core.db import get_db
 
@@ -25,6 +25,7 @@ app.include_router(me.router, prefix="/api/v1")
 app.include_router(admin.router, prefix="/api/v1")
 app.include_router(admin_questions.router, prefix="/api/v1")
 app.include_router(admin_catalog.router, prefix="/api/v1")
+app.include_router(admin_documents.router, prefix="/api/v1")
 app.include_router(media.router, prefix="/api/v1")
 
 

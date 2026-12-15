@@ -34,9 +34,72 @@ the **Change log**.
 | 12 | RPSC Assistant Agriculture Engineer: General Hindi and General Studies are not in RPSC's official syllabus for this post (Agriculture Engineering only); they follow the UPPSC syllabus. Replace them if RPSC publishes its own, and decide whether mock tests should include them. | Content | Open |
 | 13 | Write the real question bank: subject experts to author or import questions per exam and topic (starter file has 18). Keep paid questions out of this public repository (import them from files kept elsewhere). | Content | Open |
 | 14 | Upgrade Next.js 15 → 16: `npm audit` reports a PostCSS advisory in the PostCSS copy bundled with Next 15 (build-time only, our own CSS). | Dev | Open |
+| 16 | Scanned (image-only) question papers: OCR is not set up, so "Extract questions" finds no text in them. Options: Tesseract (free, Hindi + English) or a paid OCR/AI service. Type or import those papers meanwhile. | Dev | Open |
+| 17 | At deployment (Week 8): move `backend/data/documents` to private cloud storage (Cloudflare R2 or S3) with short-lived signed links, and back it up. Only `app/storage.py` needs a new class. | Dev | Open |
+| 18 | Answer keys published separately (e.g. BPSC): match an uploaded answer key to the extracted questions automatically. Today the answers are ticked by hand on the review screen. | Dev | Open |
+| 19 | Copyright: previous-year papers are government/commission papers, but coaching-made copies (with their branding) and paid notes are not ours. Use only the questions, retype explanations in our own words, and keep the files private. | Business | Open |
 | 15 | Before Week 4/7: attempts, orders and audit tables still point at the empty PostgreSQL `users` table; switch them to CSV user ids (as done for questions) or move users into PostgreSQL. | Dev | Open |
 
 ## Change log
+
+### 2026-12-15 — Document library, PDF to questions, JSON import and question IDs
+
+Follows the review of the "question data organisation" and "document storage" proposals: the parts we
+agreed on.
+
+**Added**
+- **Private document library** (`/admin/documents`, new "Documents" tab): upload previous-year papers,
+  answer keys and notes (PDF or Word .docx, up to 50 MB, recognised by file content), tagged by kind,
+  examination, year, paper/set and notes. Search and filter by kind, exam and year; question count per
+  document. Files are stored in `backend/data/documents/` under random names (never in the public repo
+  or the public image folder), served to admins only with `private, no-store` and `nosniff`. The same
+  file cannot be uploaded twice (SHA-256). A document that questions were made from cannot be deleted.
+  Storage sits behind `app/storage.py`, so cloud storage (R2/S3) can replace the local folder later.
+- **Extract questions from a PDF** (document page → "Extract questions"), using PyMuPDF:
+  - finds numbered questions, options (a)/(A)/a./A., answer lines ("Answer: c", "Ans. (B)") and
+    explanations; skips the cover page's numbered instructions, repeated headers/footers, page numbers
+    and watermarks;
+  - bilingual papers: keeps the readable English copy of each question (Hindi in legacy fonts extracts
+    as unreadable text) and notes how many copies were skipped;
+  - match-the-list questions keep their List-I / List-II rows in the question;
+  - drops RPSC's "Question not attempted" option;
+  - every question gets warnings to check: no or few options, no answer, equations or fractions that
+    did not extract well, a figure on the page, garbled text, match tables; plus notes for missing
+    question numbers and scanned PDFs.
+  - **Review screen**: select / skip each question, edit the text, options, correct answer (MCQ, MSQ or
+    NAT) and explanation, preview with equations, open the PDF at that page; choose the subject, topic,
+    difficulty and exams for the batch; "Check", then "Create drafts". Questions from a question paper
+    with an exam and year become previous-year questions with reference `Q.n` (and the paper/set), linked
+    to the document and page. Nothing is saved until "Create drafts", and drafts still need review.
+  - Tried on the three local papers: RPSC AEn 2026 (150 questions, 149 answers), BPSC 2023 Paper 1 and
+    Paper 2 (100 questions each; no answers in the booklet). These papers stay out of git.
+- **JSON import**: `.json` files on the Import page (a list, or `{"questions": [...]}`) in the agreed
+  format (`exam`, `subject`, `topic`, `subtopic`, `type`, `question`, `options` [{key, text}],
+  `correct_answer`, `numerical_answer` {min, max, unit}, `explanation`, `difficulty`, `marks`,
+  `question_id`, `source` {type PYQ/original/AI, exam, year, reference}); `status` is ignored (always
+  drafts). API: `POST /api/v1/admin/questions-import/json`.
+- **Readable question IDs** such as `AG-SWCE-0001`: given automatically per subject, or set in the
+  editor, the `question_id` column or JSON. Unique; repeated IDs in a file are errors. Shown in the list
+  and editor; searching `AG-...` finds a question by ID.
+- **"AI-generated" source**: option in the editor, list filter and badge, import word `AI`. An
+  AI-generated question cannot be published without a worked solution.
+- **Tables in questions**: Markdown tables (`| List-I | List-II |`) render in questions, options and
+  solutions (remark-gfm).
+- The question editor shows the source document and page, with a link to open the PDF there.
+- Migration `0008`: `documents` table; `questions.code` (existing questions numbered per subject),
+  `questions.source_document_id`, `questions.source_page`; `ai_generated` source. Tested on PostgreSQL
+  (upgrade, downgrade, upgrade, `alembic check` clean).
+- `.gitignore`: `paper/`, `private_documents/`, `uploads/` so exam papers are never pushed to the
+  public repository. Setting `DOCUMENTS_DIR` (default `data/documents`, inside the backed-up data folder).
+- Backend package `pymupdf`; website package `remark-gfm`.
+- 16 new tests (121 in total): extraction on generated PDFs, document upload/permissions/duplicates/
+  download headers/delete protection, extract → drafts linked to the document, JSON import, question IDs,
+  AI-generated rule. End-to-end through the website with the RPSC paper; test data removed afterwards.
+
+**Decided (not changed)**
+- Marks and negative marks stay in each exam's marking scheme, not on each question.
+- Local private storage now; Cloudflare R2/S3 at deployment (open item 17).
+
 
 ### 2026-12-15 — Question management (Week 3)
 

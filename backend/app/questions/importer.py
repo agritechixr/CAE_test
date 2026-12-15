@@ -1,10 +1,11 @@
-"""Import questions from a CSV or Excel (.xlsx) file.
+"""Import questions from a CSV, Excel (.xlsx) or JSON file.
 
 One question per row. The whole file is checked first; questions are created
 only if every row is valid (all or nothing), always as drafts.
 """
 import csv
 import io
+import json
 import re
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
@@ -26,8 +27,10 @@ OPTION_COLUMNS = [f"option_{c.lower()}" for c in LETTERS]
 COLUMNS = [
     "type", "subject", "topic", "subtopic", "difficulty", "stem",
     *OPTION_COLUMNS[:6], "correct", "nat_min", "nat_max", "nat_unit", "marks", "solution",
-    "exams", "source", "pyq_exam", "pyq_year", "pyq_reference",
+    "exams", "source", "pyq_exam", "pyq_year", "pyq_reference", "question_id",
 ]
+# Extra fields only the JSON format and the document extractor use.
+INTERNAL_COLUMNS = ["source_document_id", "source_page"]
 REQUIRED_COLUMNS = {"type", "subject", "stem"}
 
 DIFFICULTY_WORDS = {
@@ -80,8 +83,10 @@ def read_rows(file_name: str, data: bytes) -> list[dict[str, str]]:
         rows = _read_xlsx(data)
     elif name.endswith(".csv"):
         rows = _read_csv(data)
+    elif name.endswith(".json"):
+        rows = json_to_rows(_read_json(data))
     else:
-        raise ImportFileError("Upload a .csv or .xlsx file.")
+        raise ImportFileError("Upload a .csv, .xlsx or .json file.")
     if len(rows) > MAX_ROWS:
         raise ImportFileError(f"At most {MAX_ROWS} questions per file; split it into smaller files.")
     return rows
@@ -106,6 +111,74 @@ def _read_csv(data: bytes) -> list[dict[str, str]]:
     except StopIteration as exc:
         raise ImportFileError("The file is empty.") from exc
     return [dict(zip(header, row, strict=False)) for row in reader]
+
+
+def _read_json(data: bytes) -> list[dict]:
+    try:
+        parsed = json.loads(data.decode("utf-8-sig"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ImportFileError(f"Not valid JSON: {exc}.") from exc
+    items = parsed.get("questions") if isinstance(parsed, dict) else parsed
+    if not isinstance(items, list) or not all(isinstance(i, dict) for i in items):
+        raise ImportFileError('JSON must be a list of questions, or {"questions": [...]}.')
+    return items
+
+
+SOURCE_WORDS = {
+    "pyq": "previous_year", "previous_year": "previous_year", "previous year": "previous_year",
+    "original": "original", "own": "original", "notes": "original",
+    "ai": "ai_generated", "ai_generated": "ai_generated", "ai-generated": "ai_generated", "generated": "ai_generated",
+}
+
+
+def json_to_rows(items: list[dict]) -> list[dict[str, str]]:
+    """Questions in the JSON exchange format -> the same rows a spreadsheet gives.
+
+    {"exam": "ICAR_PG" or ["ICAR_PG", ...], "subject": "...", "topic": "...", "subtopic": "...",
+     "type": "MCQ", "question": "...", "options": [{"key": "A", "text": "..."}, ...],
+     "correct_answer": ["B"], "numerical_answer": {"min": 2.45, "max": 2.55, "unit": "kW"},
+     "explanation": "...", "difficulty": "Easy", "marks": 1, "question_id": "AG-SWC-0001",
+     "source": {"type": "PYQ" | "original" | "AI", "exam": "ICAR_PG", "year": 2024, "reference": "Q.12",
+                "document_id": "<uuid>", "page": 3}}
+    "status" is ignored: imported questions always start as drafts.
+    """
+    def text(value) -> str:
+        return "" if value is None else str(value)
+
+    rows = []
+    for item in items:
+        exams = item.get("exams", item.get("exam", []))
+        exams = [exams] if isinstance(exams, str) else list(exams or [])
+        source = item.get("source") or {}
+        if isinstance(source, str):
+            source = {"type": source}
+        correct = item.get("correct_answer", [])
+        correct = [correct] if isinstance(correct, str) else list(correct or [])
+        nat = item.get("numerical_answer") or {}
+        if not isinstance(nat, dict):
+            nat = {"min": nat, "max": nat}
+        row = {
+            "type": text(item.get("type")), "subject": text(item.get("subject")), "topic": text(item.get("topic")),
+            "subtopic": text(item.get("subtopic")), "difficulty": text(item.get("difficulty")),
+            "stem": text(item.get("question", item.get("stem"))), "correct": ",".join(map(str, correct)),
+            "nat_min": text(nat.get("min")), "nat_max": text(nat.get("max")), "nat_unit": text(nat.get("unit")),
+            "marks": text(item.get("marks")), "solution": text(item.get("explanation", item.get("solution"))),
+            "exams": ";".join(exams), "question_id": text(item.get("question_id")),
+            "source": SOURCE_WORDS.get(text(source.get("type")).strip().lower(), text(source.get("type"))),
+            "pyq_exam": text(source.get("exam") or (exams[0] if source.get("year") and exams else "")),
+            "pyq_year": text(source.get("year")), "pyq_reference": text(source.get("reference")),
+            "source_document_id": text(source.get("document_id")), "source_page": text(source.get("page")),
+        }
+        options = item.get("options") or []
+        keyed = {text(o.get("key")).strip().upper(): text(o.get("text")) for o in options if isinstance(o, dict)}
+        if keyed and all(k in LETTERS for k in keyed):
+            for k, v in keyed.items():
+                row[f"option_{k.lower()}"] = v
+        else:  # plain list of option texts
+            for i, o in enumerate(options[:MAX_OPTIONS]):
+                row[OPTION_COLUMNS[i]] = text(o.get("text") if isinstance(o, dict) else o)
+        rows.append(row)
+    return rows
 
 
 def _cell(value) -> str:
@@ -213,10 +286,11 @@ def parse_row(row: dict[str, str], cat: Catalogue) -> tuple[QuestionIn | None, l
 
     source = QuestionSource.ORIGINAL
     if get("source"):
+        word = SOURCE_WORDS.get(get("source").lower(), get("source").lower().replace(" ", "_").replace("-", "_"))
         try:
-            source = QuestionSource(get("source").lower().replace(" ", "_").replace("-", "_"))
+            source = QuestionSource(word)
         except ValueError:
-            errors.append("source must be original or previous_year.")
+            errors.append("source must be original, previous_year (PYQ) or ai_generated (AI).")
     elif get("pyq_exam") or get("pyq_year"):
         source = QuestionSource.PREVIOUS_YEAR
     pyq_year = None
@@ -239,6 +313,9 @@ def parse_row(row: dict[str, str], cat: Catalogue) -> tuple[QuestionIn | None, l
             exam_codes=[c for c in re.split(r"[;,]", get("exams")) if c.strip()],
             source=source, pyq_exam_code=get("pyq_exam") or None, pyq_year=pyq_year,
             pyq_reference=get("pyq_reference") or None,
+            code=get("question_id") or None,
+            source_document_id=get("source_document_id") or None,
+            source_page=int(get("source_page")) if get("source_page").isdigit() else None,
         )
     except ValidationError as exc:
         return None, [f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in exc.errors()]
@@ -253,20 +330,26 @@ class RowResult:
     warnings: list[str]
 
 
-def check_file(db: Session, rows: list[dict[str, str]]) -> tuple[list[RowResult], StemIndex]:
-    """Validate every row. Row numbers in messages match the spreadsheet (header is row 1)."""
+def check_file(db: Session, rows: list[dict[str, str]], *, first: int = 2,
+               label: str = "row") -> tuple[list[RowResult], StemIndex]:
+    """Validate every row. Spreadsheet row numbers start at 2 (the header is row 1); JSON items at 1."""
     cat = Catalogue.load(db)
     index = StemIndex(db)
+    codes_seen: dict[str, int] = {}
     results = []
-    for number, row in enumerate(rows, start=2):
+    for number, row in enumerate(rows, start=first):
         if not any((v or "").strip() for v in row.values()):
             continue  # blank line
         question, errors = parse_row(row, cat)
         warnings: list[str] = []
         if question is not None:
             checked = check(db, question, index=index)
-            errors, warnings = checked.errors, checked.warnings
-            if checked.ok:
-                index.add(question.subject_id, question.stem, f"row {number} of this file")
+            errors, warnings = list(checked.errors), checked.warnings
+            if question.code:
+                if question.code in codes_seen:
+                    errors.append(f"Question ID {question.code} is also used in {label} {codes_seen[question.code]}.")
+                codes_seen.setdefault(question.code, number)
+            if not errors:
+                index.add(question.subject_id, question.stem, f"{label} {number} of this file")
         results.append(RowResult(number, question, errors, warnings))
     return results, index

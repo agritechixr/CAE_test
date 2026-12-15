@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     users_csv_path: str = "data/users.csv"
     audit_csv_path: str = "data/audit_log.csv"
     media_dir: str = "data/media"  # uploaded question images
+    # Private documents (previous-year papers, notes). Never inside the git repo's tracked files.
+    documents_dir: str = "data/documents"
     session_days: int = 7
     otp_ttl_seconds: int = 300  # an OTP is valid for 5 minutes
     otp_resend_seconds: int = 60  # wait before another OTP can be requested

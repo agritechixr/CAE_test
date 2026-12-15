@@ -34,6 +34,8 @@ class Question(TimestampMixin, Base):
 
     id: Mapped[int_pk]
     public_id: Mapped[uuid.UUID] = mapped_column(unique=True, default=uuid.uuid4)
+    # Readable ID, e.g. AG-SWCE-0001. Given once and never changed.
+    code: Mapped[str] = mapped_column(String(40), unique=True)
     type: Mapped[QuestionType] = mapped_column(str_enum(QuestionType, "question_type"))
     stem: Mapped[str] = mapped_column(Text)
     solution: Mapped[str | None] = mapped_column(Text)
@@ -55,6 +57,10 @@ class Question(TimestampMixin, Base):
     pyq_examination_id: Mapped[int | None] = mapped_column(ForeignKey("examinations.id"))
     pyq_year: Mapped[int | None]
     pyq_reference: Mapped[str | None] = mapped_column(String(200))  # e.g. "GATE AG 2023, Q.34"
+    # The paper or notes this question came from, and the page (for checking against the original).
+    source_document_id: Mapped[int | None] = mapped_column(
+        ForeignKey("documents.id", ondelete="SET NULL"), index=True)
+    source_page: Mapped[int | None]
 
     version: Mapped[int] = mapped_column(default=1)
     created_by_id: Mapped[uuid.UUID | None]

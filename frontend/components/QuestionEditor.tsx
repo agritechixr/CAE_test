@@ -31,6 +31,9 @@ const EMPTY: QuestionInput = {
   pyq_exam_code: null,
   pyq_year: null,
   pyq_reference: null,
+  code: null,
+  source_document_id: null,
+  source_page: null,
 };
 
 function fromQuestion(q: Question): QuestionInput {
@@ -40,6 +43,7 @@ function fromQuestion(q: Question): QuestionInput {
     solution: q.solution, difficulty: q.difficulty, default_marks: String(Number(q.default_marks)),
     subject_id: q.subject_id, topic_id: q.topic_id, exam_codes: q.exam_codes, source: q.source,
     pyq_exam_code: q.pyq_exam_code, pyq_year: q.pyq_year, pyq_reference: q.pyq_reference,
+    source_document_id: q.source_document_id, source_page: q.source_page,
   };
 }
 
@@ -220,6 +224,7 @@ export default function QuestionEditor({ id }: { id?: string }) {
         <h1>{question ? "Edit question" : "New question"}</h1>
         {question && (
           <div className="actions">
+            <code className="qcode">{question.code}</code>
             <span className={`badge ${question.status}`}>{STATUS_LABEL[question.status]}</span>
             <span className="muted">Version {question.version}</span>
           </div>
@@ -341,7 +346,25 @@ export default function QuestionEditor({ id }: { id?: string }) {
           <div className="check-list">
             <label><input type="radio" checked={form.source === "original"} onChange={() => update({ source: "original" })} /> Original question</label>
             <label><input type="radio" checked={form.source === "previous_year"} onChange={() => update({ source: "previous_year" })} /> Previous-year question</label>
+            <label><input type="radio" checked={form.source === "ai_generated"} onChange={() => update({ source: "ai_generated" })} /> AI-generated</label>
           </div>
+          {form.source === "ai_generated" && (
+            <p className="hint">AI-generated questions need a worked solution, and a subject expert should check the answer before publishing.</p>
+          )}
+          {!question && (
+            <label>
+              Question ID (optional)
+              <input maxLength={40} placeholder="Left empty: the next free ID, e.g. AG-SWCE-0001" value={form.code ?? ""}
+                onChange={(e) => update({ code: e.target.value.toUpperCase() || null })} />
+            </label>
+          )}
+          {question?.source_document_id && (
+            <p className="hint">
+              Taken from{" "}
+              <Link href={`/admin/documents/${question.source_document_id}`}>{question.source_document_title}</Link>
+              {question.source_page && <>, page {question.source_page} (<a href={`/api/v1/admin/documents/${question.source_document_id}/file#page=${question.source_page}`} target="_blank" rel="noopener noreferrer">open the PDF</a>)</>}.
+            </p>
+          )}
           {form.source === "previous_year" && (
             <div className="grid-3">
               <label>

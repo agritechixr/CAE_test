@@ -66,7 +66,7 @@ def test_seed_removes_outdated_topics_but_keeps_used_ones(db):
     used = Topic(subject_id=subj.id, code="OLD_USED", name="Old used topic")
     db.add_all([unused, used])
     db.flush()
-    db.add(Question(type=QuestionType.NAT, stem="x", nat_answer_min=1, nat_answer_max=1,
+    db.add(Question(code="AG-TEST-0001", type=QuestionType.NAT, stem="x", nat_answer_min=1, nat_answer_max=1,
                     subject_id=subj.id, topic_id=used.id))
     db.commit()
 

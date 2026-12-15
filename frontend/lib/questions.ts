@@ -4,7 +4,13 @@ import { ApiError, call, errorMessage } from "@/lib/auth";
 export type QuestionType = "MCQ" | "MSQ" | "NAT";
 export type Difficulty = "easy" | "moderate" | "difficult";
 export type QuestionStatus = "draft" | "in_review" | "published" | "archived";
-export type Source = "original" | "previous_year";
+export type Source = "original" | "previous_year" | "ai_generated";
+
+export const SOURCE_LABEL: Record<Source, string> = {
+  original: "Original",
+  previous_year: "Previous-year",
+  ai_generated: "AI-generated",
+};
 
 export type Option = { content: string; is_correct: boolean };
 
@@ -25,11 +31,16 @@ export type QuestionInput = {
   pyq_exam_code: string | null;
   pyq_year: number | null;
   pyq_reference: string | null;
+  /** Readable question ID such as AG-SWCE-0001; left empty, the next free one is given. Fixed once created. */
+  code?: string | null;
+  source_document_id: string | null;
+  source_page: number | null;
   change_note?: string | null;
 };
 
 export type QuestionSummary = {
   public_id: string;
+  code: string;
   type: QuestionType;
   stem: string;
   difficulty: Difficulty;
@@ -55,6 +66,9 @@ export type Question = QuestionSummary & {
   pyq_year: number | null;
   pyq_reference: string | null;
   review_note: string | null;
+  source_document_id: string | null;
+  source_document_title: string | null;
+  source_page: number | null;
   published_at: string | null;
   created_at: string;
   warnings: string[];
@@ -107,7 +121,7 @@ export type StatusAction = "submit" | "publish" | "reject" | "archive" | "restor
 const json = (method: string, body: unknown): RequestInit => ({ method, body: JSON.stringify(body) });
 
 /** multipart upload: the browser sets the content-type with its boundary. */
-async function upload<T>(path: string, file: File): Promise<T> {
+export async function upload<T>(path: string, file: File): Promise<T> {
   const form = new FormData();
   form.append("file", file);
   const res = await fetch(`/api/v1${path}`, { method: "POST", body: form, credentials: "same-origin" });
@@ -132,6 +146,10 @@ export const questions = {
     upload<{ url: string; markdown: string }>(`/admin/media?alt=${encodeURIComponent(alt)}`, file),
   importFile: (file: File, dryRun: boolean) =>
     upload<ImportResult>(`/admin/questions-import?dry_run=${dryRun}`, file),
+  /** Questions in the JSON exchange format (the document review screen sends these). */
+  importJson: (fileName: string, items: Record<string, unknown>[], dryRun: boolean) =>
+    call<ImportResult>(`/admin/questions-import/json?dry_run=${dryRun}`,
+      json("POST", { file_name: fileName, questions: items })),
 };
 
 export const catalog = {
