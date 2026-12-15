@@ -1,0 +1,115 @@
+"""Question bank.
+
+Stems, options and solutions are Markdown with LaTeX ($...$ / $$...$$) and may
+reference images from question_media by URL.
+"""
+import uuid
+from datetime import datetime
+from decimal import Decimal
+from typing import Any
+
+from sqlalchemy import Boolean, CheckConstraint, ForeignKey, Numeric, String, Text, UniqueConstraint, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.models.base import Base, TimestampMixin, int_pk, str_enum
+from app.models.enums import Difficulty, QuestionSource, QuestionStatus, QuestionType
+
+
+class Question(TimestampMixin, Base):
+    __tablename__ = "questions"
+    __table_args__ = (
+        CheckConstraint(
+            "type != 'NAT' OR (nat_answer_min IS NOT NULL AND nat_answer_max IS NOT NULL "
+            "AND nat_answer_min <= nat_answer_max)",
+            name="nat_answer_range",
+        ),
+        CheckConstraint(
+            "source != 'previous_year' OR (pyq_examination_id IS NOT NULL AND pyq_year IS NOT NULL)",
+            name="pyq_details",
+        ),
+    )
+
+    id: Mapped[int_pk]
+    public_id: Mapped[uuid.UUID] = mapped_column(unique=True, default=uuid.uuid4)
+    type: Mapped[QuestionType] = mapped_column(str_enum(QuestionType, "question_type"))
+    stem: Mapped[str] = mapped_column(Text)
+    solution: Mapped[str | None] = mapped_column(Text)
+    nat_answer_min: Mapped[Decimal | None] = mapped_column(Numeric(18, 6))
+    nat_answer_max: Mapped[Decimal | None] = mapped_column(Numeric(18, 6))
+    nat_unit: Mapped[str | None] = mapped_column(String(40))
+    difficulty: Mapped[Difficulty] = mapped_column(str_enum(Difficulty, "difficulty"), default=Difficulty.MODERATE)
+    default_marks: Mapped[Decimal] = mapped_column(default=Decimal("1"))
+
+    subject_id: Mapped[int] = mapped_column(ForeignKey("subjects.id"), index=True)
+    topic_id: Mapped[int | None] = mapped_column(ForeignKey("topics.id"), index=True)
+
+    status: Mapped[QuestionStatus] = mapped_column(
+        str_enum(QuestionStatus, "question_status"), default=QuestionStatus.DRAFT, index=True
+    )
+    source: Mapped[QuestionSource] = mapped_column(
+        str_enum(QuestionSource, "question_source"), default=QuestionSource.ORIGINAL
+    )
+    pyq_examination_id: Mapped[int | None] = mapped_column(ForeignKey("examinations.id"))
+    pyq_year: Mapped[int | None]
+    pyq_reference: Mapped[str | None] = mapped_column(String(200))  # e.g. "GATE AG 2023, Q.34"
+
+    version: Mapped[int] = mapped_column(default=1)
+    created_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    reviewed_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    published_at: Mapped[datetime | None]
+
+    options: Mapped[list["QuestionOption"]] = relationship(
+        back_populates="question", cascade="all, delete-orphan", order_by="QuestionOption.position"
+    )
+
+
+class QuestionOption(Base):
+    __tablename__ = "question_options"
+    __table_args__ = (UniqueConstraint("question_id", "position"),)
+
+    id: Mapped[int_pk]
+    question_id: Mapped[int] = mapped_column(ForeignKey("questions.id", ondelete="CASCADE"), index=True)
+    position: Mapped[int]  # 0 -> (A), 1 -> (B) ...
+    content: Mapped[str] = mapped_column(Text)
+    is_correct: Mapped[bool] = mapped_column(Boolean, default=False)
+
+    question: Mapped[Question] = relationship(back_populates="options")
+
+
+class QuestionExamination(Base):
+    """Which examinations a question is relevant to."""
+
+    __tablename__ = "question_examinations"
+    __table_args__ = (UniqueConstraint("question_id", "examination_id"),)
+
+    id: Mapped[int_pk]
+    question_id: Mapped[int] = mapped_column(ForeignKey("questions.id", ondelete="CASCADE"))
+    examination_id: Mapped[int] = mapped_column(ForeignKey("examinations.id", ondelete="CASCADE"), index=True)
+
+
+class QuestionMedia(Base):
+    __tablename__ = "question_media"
+
+    id: Mapped[int_pk]
+    question_id: Mapped[int | None] = mapped_column(ForeignKey("questions.id", ondelete="SET NULL"), index=True)
+    storage_key: Mapped[str] = mapped_column(String(500), unique=True)
+    content_type: Mapped[str] = mapped_column(String(100))
+    size_bytes: Mapped[int]
+    alt_text: Mapped[str | None] = mapped_column(String(500))
+    uploaded_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class QuestionRevision(Base):
+    """Full snapshot of a question each time it is saved (audit of edits)."""
+
+    __tablename__ = "question_revisions"
+    __table_args__ = (UniqueConstraint("question_id", "version"),)
+
+    id: Mapped[int_pk]
+    question_id: Mapped[int] = mapped_column(ForeignKey("questions.id", ondelete="CASCADE"))
+    version: Mapped[int]
+    snapshot: Mapped[dict[str, Any]]
+    change_note: Mapped[str | None] = mapped_column(String(500))
+    changed_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())

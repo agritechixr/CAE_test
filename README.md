@@ -1,0 +1,76 @@
+# Agricultural Engineering Mock Test Platform
+
+Mock tests for Agricultural Engineering competitive examinations in India:
+GATE AG, ICAR PG, BPSC, state Agricultural Engineering exams (and UPSC once
+the target exam is confirmed). One configurable platform: exam patterns,
+marking schemes and syllabus are data, not code.
+
+**Stack:** Next.js 15 (TypeScript) · FastAPI · SQLAlchemy 2 · Alembic · PostgreSQL 16 · Docker
+
+## Quick start (Docker)
+
+```bash
+docker compose up --build
+docker compose exec backend python -m app.seed.run   # load exams, marking schemes, syllabus
+```
+
+- Web: http://localhost:3000/exams
+- API docs: http://localhost:8000/docs
+
+## Local development without Docker
+
+```bash
+# backend (needs a PostgreSQL database; see backend/.env.example)
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+cp .env.example .env
+alembic upgrade head
+python -m app.seed.run
+uvicorn app.main:app --reload
+pytest
+
+# frontend
+cd frontend
+npm install
+npm run dev
+```
+
+## Layout
+
+```
+backend/
+  app/
+    api/v1/        HTTP routes (catalogue so far)
+    core/          settings, database session
+    models/        SQLAlchemy models — the schema (see docs/database.md)
+    schemas/       Pydantic request/response models
+    evaluation/    scoring engine for MCQ / MSQ / NAT, driven by marking-scheme rules
+    seed/          examinations, patterns, marking schemes, syllabus (idempotent)
+  migrations/      Alembic migrations
+  tests/
+frontend/
+  app/             Next.js App Router pages
+  lib/api.ts       typed API client
+question_bank/     source question files per exam (for importers, Week 3)
+docs/              database design, wireframes
+```
+
+## Roadmap status
+
+- [x] **Week 1 – Foundation:** schema for all modules, FastAPI + Next.js,
+  PostgreSQL + Docker, seeded exams/subjects/topics, scoring engine, wireframes
+- [ ] Week 2 – Authentication and student portal
+- [ ] Week 3 – Question management
+- [ ] Weeks 4–5 – Mock test engine
+- [ ] Week 6 – Results and analytics
+- [ ] Week 7 – Payments (Razorpay) and test series
+- [ ] Week 8 – Deployment and testing
+
+## Before selling tests
+
+The seeded exam patterns are marked **unverified**. Check each one against the
+latest official notification, correct it and set `is_verified`.
+Patterns for BPSC and state exams still need to be added. The UPSC entry is
+inactive because UPSC Engineering Services has no Agricultural Engineering
+stream; decide which UPSC exam (if any) to target.

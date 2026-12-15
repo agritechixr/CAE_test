@@ -1,0 +1,19 @@
+"""Import every model so Base.metadata is complete (Alembic relies on this)."""
+from app.models.attempts import Attempt, AttemptResponse
+from app.models.audit import AuditLog
+from app.models.base import Base
+from app.models.catalog import Examination, ExaminationSubject, ExamPattern, MarkingScheme, Subject, Topic
+from app.models.commerce import (
+    Coupon,
+    Entitlement,
+    Order,
+    Payment,
+    PaymentWebhookEvent,
+    TestSeries,
+    TestSeriesItem,
+)
+from app.models.mock_tests import MockTest, MockTestQuestion, MockTestSection
+from app.models.questions import Question, QuestionExamination, QuestionMedia, QuestionOption, QuestionRevision
+from app.models.users import AuthToken, User, UserExamination
+
+__all__ = [n for n in dir() if not n.startswith("_")]

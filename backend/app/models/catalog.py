@@ -1,0 +1,131 @@
+"""Examinations, patterns, marking schemes and the syllabus tree.
+
+Everything that differs between GATE AG, ICAR, BPSC, state exams etc. lives in
+data here (patterns, marking rules, subject weightage) rather than in code.
+"""
+from decimal import Decimal
+from typing import Any
+
+from sqlalchemy import Boolean, ForeignKey, Numeric, String, Text, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.models.base import Base, TimestampMixin, int_pk
+
+
+class Examination(TimestampMixin, Base):
+    __tablename__ = "examinations"
+
+    id: Mapped[int_pk]
+    code: Mapped[str] = mapped_column(String(40), unique=True)  # e.g. GATE_AG
+    name: Mapped[str] = mapped_column(String(200))
+    short_name: Mapped[str] = mapped_column(String(60))
+    conducting_body: Mapped[str | None] = mapped_column(String(200))
+    description: Mapped[str | None] = mapped_column(Text)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    display_order: Mapped[int] = mapped_column(default=0)
+
+    patterns: Mapped[list["ExamPattern"]] = relationship(
+        back_populates="examination", cascade="all, delete-orphan", order_by="ExamPattern.effective_from_year"
+    )
+    subject_links: Mapped[list["ExaminationSubject"]] = relationship(
+        back_populates="examination", cascade="all, delete-orphan", order_by="ExaminationSubject.display_order"
+    )
+
+
+class MarkingScheme(TimestampMixin, Base):
+    """Reusable marking rules, keyed by question type.
+
+    rules example (GATE):
+        {"MCQ": {"negative_fraction": "0.3333"},
+         "MSQ": {"negative_fraction": "0", "partial": "none"},
+         "NAT": {"negative_fraction": "0"}}
+    A rule may instead give an absolute "negative_marks". MSQ "partial" may be
+    "none" or "proportional". See app/evaluation/scoring.py.
+    """
+
+    __tablename__ = "marking_schemes"
+
+    id: Mapped[int_pk]
+    code: Mapped[str] = mapped_column(String(60), unique=True)
+    name: Mapped[str] = mapped_column(String(200))
+    description: Mapped[str | None] = mapped_column(Text)
+    rules: Mapped[dict[str, Any]]
+
+
+class ExamPattern(TimestampMixin, Base):
+    """Blueprint of an examination as notified in a given year.
+
+    blueprint example:
+        {"sections": [{"name": "General Aptitude", "questions": 10, "marks": 15,
+                       "subject_codes": ["GA"]}, ...]}
+    """
+
+    __tablename__ = "exam_patterns"
+    __table_args__ = (UniqueConstraint("examination_id", "effective_from_year"),)
+
+    id: Mapped[int_pk]
+    examination_id: Mapped[int] = mapped_column(ForeignKey("examinations.id", ondelete="CASCADE"))
+    name: Mapped[str] = mapped_column(String(200))
+    effective_from_year: Mapped[int]
+    duration_minutes: Mapped[int]
+    total_questions: Mapped[int | None]
+    total_marks: Mapped[Decimal | None]
+    marking_scheme_id: Mapped[int] = mapped_column(ForeignKey("marking_schemes.id"))
+    blueprint: Mapped[dict[str, Any]]
+    instructions: Mapped[str | None] = mapped_column(Text)
+    # Set only after the pattern is checked against the official notification.
+    is_verified: Mapped[bool] = mapped_column(Boolean, default=False)
+    source_note: Mapped[str | None] = mapped_column(Text)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+
+    examination: Mapped[Examination] = relationship(back_populates="patterns")
+    marking_scheme: Mapped[MarkingScheme] = relationship()
+
+
+class Subject(TimestampMixin, Base):
+    """Subjects are shared across examinations (e.g. Farm Machinery appears in all)."""
+
+    __tablename__ = "subjects"
+
+    id: Mapped[int_pk]
+    code: Mapped[str] = mapped_column(String(40), unique=True)
+    name: Mapped[str] = mapped_column(String(200))
+    description: Mapped[str | None] = mapped_column(Text)
+    display_order: Mapped[int] = mapped_column(default=0)
+
+    topics: Mapped[list["Topic"]] = relationship(
+        primaryjoin="and_(Subject.id == Topic.subject_id, Topic.parent_id == None)",
+        order_by="Topic.display_order",
+        viewonly=True,
+    )
+
+
+class ExaminationSubject(Base):
+    __tablename__ = "examination_subjects"
+    __table_args__ = (UniqueConstraint("examination_id", "subject_id"),)
+
+    id: Mapped[int_pk]
+    examination_id: Mapped[int] = mapped_column(ForeignKey("examinations.id", ondelete="CASCADE"))
+    subject_id: Mapped[int] = mapped_column(ForeignKey("subjects.id", ondelete="CASCADE"))
+    weightage_percent: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
+    display_order: Mapped[int] = mapped_column(default=0)
+
+    examination: Mapped[Examination] = relationship(back_populates="subject_links")
+    subject: Mapped[Subject] = relationship()
+
+
+class Topic(TimestampMixin, Base):
+    """Topic (parent_id NULL) or subtopic (parent_id set)."""
+
+    __tablename__ = "topics"
+    __table_args__ = (UniqueConstraint("subject_id", "code"),)
+
+    id: Mapped[int_pk]
+    subject_id: Mapped[int] = mapped_column(ForeignKey("subjects.id", ondelete="CASCADE"), index=True)
+    parent_id: Mapped[int | None] = mapped_column(ForeignKey("topics.id", ondelete="CASCADE"), index=True)
+    code: Mapped[str] = mapped_column(String(60))
+    name: Mapped[str] = mapped_column(String(300))
+    display_order: Mapped[int] = mapped_column(default=0)
+
+    subject: Mapped[Subject] = relationship()
+    subtopics: Mapped[list["Topic"]] = relationship(order_by="Topic.display_order")
