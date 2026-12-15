@@ -43,7 +43,7 @@ the **Change log**.
 | 21 | Until Week 7 every published test is open to every signed-in student; "Free" is only a label. Week 7 adds paid test series and access checks. | Dev | Open |
 | 22 | Starter questions: the correct answer is almost always option (A). Vary the answer positions when writing the real bank (or add option shuffling per student). | Content | Open |
 | 23 | Look over the exam screen and result charts in a browser on a phone and a laptop (checked by build, API tests and page loads only). | Dev | Open |
-| 25 | Connect Google Drive: make the folder **Restricted** (not "anyone with the link"), create the OAuth client, run `python -m app.gdrive_auth …`, then set `DOCUMENTS_STORAGE=gdrive` (docs/google-drive-storage.md). The folder id is already in `backend/.env`. | Owner | Open |
+| 25 | Google Drive connected 2026-12-15 (folder "exam_storage"; `DOCUMENTS_STORAGE=gdrive` in `backend/.env`; upload/download/delete checked). Still to do: click **Publish app** in Google Auth Platform → Audience, otherwise Google ends the login after 7 days (then run `python -m app.gdrive_auth backend/data/google_client_secret.json` again). | Owner | Open (publish app) |
 | 24 | Only 18 published GATE AG questions exist, so a "full-length" test today has 18 questions and no General Aptitude section. Full papers need the real bank (item 13). | Content | Open |
 
 ## Change log
@@ -62,7 +62,7 @@ the **Change log**.
 - `docs/google-drive-storage.md` (setup), settings in `.env.example`, backend package `httpx`.
 - 4 new tests against a fake Drive API (141 in total).
 - The owner's folder id is kept in `backend/.env` only (git-ignored), not in this public repository.
-  Storage stays local until the Drive login is set up (open item 25).
+  Connected the same day: new documents now go to the owner's Drive folder (open item 25).
 
 
 ### 2026-12-15 — Mock test engine and results (Weeks 4–6)
