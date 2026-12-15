@@ -1,0 +1,329 @@
+// Mock tests: admin building, student taking, results and performance.
+import { call } from "@/lib/auth";
+import type { QuestionType } from "@/lib/questions";
+
+export type TestKind = "full_length" | "subject_wise" | "topic_wise" | "previous_year";
+export type TestStatus = "draft" | "published" | "archived";
+export type AttemptStatus = "in_progress" | "submitted" | "auto_submitted";
+
+export const KIND_LABEL: Record<TestKind, string> = {
+  full_length: "Full-length",
+  subject_wise: "Subject test",
+  topic_wise: "Topic test",
+  previous_year: "Previous-year paper",
+};
+
+// ---------------- admin ----------------
+
+export type TestDetails = {
+  title: string;
+  exam_code: string;
+  kind: TestKind;
+  pattern_id: number | null;
+  subject_code: string | null;
+  topic_id: number | null;
+  pyq_year: number | null;
+  duration_minutes: number;
+  instructions: string | null;
+  is_free: boolean;
+  release_at: string | null;
+  answer_key_release_at: string | null;
+};
+
+export type AdminTestSummary = {
+  id: number;
+  slug: string;
+  title: string;
+  exam_code: string;
+  exam_name: string;
+  kind: TestKind;
+  status: TestStatus;
+  is_free: boolean;
+  duration_minutes: number;
+  question_count: number;
+  total_marks: string;
+  attempt_count: number;
+  release_at: string | null;
+  answer_key_release_at: string | null;
+  updated_at: string;
+};
+
+export type AdminTestQuestion = {
+  question_id: string;
+  code: string;
+  type: QuestionType;
+  stem: string;
+  subject_name: string;
+  topic_name: string | null;
+  question_status: string;
+  marks: string;
+  negative_marks_override: string | null;
+};
+
+export type AdminSection = {
+  name: string;
+  marking_scheme_code: string;
+  marking_scheme_name: string;
+  questions: AdminTestQuestion[];
+  total_marks: string;
+};
+
+export type AdminTest = AdminTestSummary & {
+  pattern_id: number | null;
+  subject_code: string | null;
+  topic_id: number | null;
+  pyq_year: number | null;
+  instructions: string | null;
+  published_at: string | null;
+  sections: AdminSection[];
+  warnings: string[];
+};
+
+export type GenerateRequest = {
+  exam_code: string;
+  kind: TestKind;
+  pattern_id?: number | null;
+  subject_code?: string | null;
+  topic_id?: number | null;
+  pyq_year?: number | null;
+  question_count?: number | null;
+  duration_minutes?: number | null;
+  title?: string | null;
+};
+
+export type SectionsRequest = {
+  sections: {
+    name: string;
+    marking_scheme_code: string;
+    questions: { question_id: string; marks: string; negative_marks_override: string | null }[];
+  }[];
+};
+
+export type MarkingScheme = { code: string; name: string; rules: Record<string, unknown> };
+export type Pattern = {
+  id: number;
+  exam_code: string;
+  name: string;
+  effective_from_year: number;
+  duration_minutes: number;
+  total_questions: number | null;
+  total_marks: string | null;
+  marking_scheme_code: string;
+  is_verified: boolean;
+};
+
+const json = (method: string, body: unknown): RequestInit => ({ method, body: JSON.stringify(body) });
+
+export const adminTests = {
+  list: (params: Record<string, string>) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v));
+    return call<AdminTestSummary[]>(`/admin/tests?${qs}`);
+  },
+  get: (id: number | string) => call<AdminTest>(`/admin/tests/${id}`),
+  create: (body: TestDetails) => call<AdminTest>("/admin/tests", json("POST", body)),
+  generate: (body: GenerateRequest) => call<AdminTest>("/admin/tests/generate", json("POST", body)),
+  update: (id: number, body: TestDetails) => call<AdminTest>(`/admin/tests/${id}`, json("PUT", body)),
+  setSections: (id: number, body: SectionsRequest) => call<AdminTest>(`/admin/tests/${id}/sections`, json("PUT", body)),
+  action: (id: number, action: "publish" | "unpublish" | "archive") =>
+    call<AdminTest>(`/admin/tests/${id}/status`, json("POST", { action })),
+  remove: (id: number) => call<void>(`/admin/tests/${id}`, { method: "DELETE" }),
+  schemes: () => call<MarkingScheme[]>("/admin/marking-schemes"),
+  patterns: (exam?: string) => call<Pattern[]>(`/admin/patterns${exam ? `?exam=${exam}` : ""}`),
+};
+
+// ---------------- student ----------------
+
+export type TestCard = {
+  slug: string;
+  title: string;
+  exam_code: string;
+  exam_name: string;
+  kind: TestKind;
+  is_free: boolean;
+  duration_minutes: number;
+  question_count: number;
+  total_marks: string;
+  sections: string[];
+  pyq_year: number | null;
+  in_progress_attempt: string | null;
+  attempts: number;
+  best_score: string | null;
+  last_attempt: string | null;
+};
+
+export type TestInfo = TestCard & {
+  instructions: string | null;
+  marking: { section: string; text: string }[];
+  answer_key_release_at: string | null;
+};
+
+export type PaperQuestion = {
+  id: number;
+  number: number;
+  section_index: number;
+  type: QuestionType;
+  stem: string;
+  options: { position: number; content: string }[];
+  nat_unit: string | null;
+  marks: string;
+  negative_marks: string;
+};
+
+export type SavedResponse = {
+  question_id: number;
+  selected: number[];
+  nat_value: string | null;
+  marked_for_review: boolean;
+  visited: boolean;
+  time_spent_seconds: number;
+  seq: number;
+};
+
+export type Paper = {
+  attempt_id: string;
+  test_slug: string;
+  test_title: string;
+  exam_name: string;
+  status: AttemptStatus;
+  server_time: string;
+  started_at: string;
+  deadline_at: string;
+  sections: string[];
+  questions: PaperQuestion[];
+  responses: SavedResponse[];
+};
+
+export type AnswerPayload = Omit<SavedResponse, "question_id"> & { question_id: number };
+
+export type SaveResult = { saved: number; ignored: number; status: AttemptStatus; server_time: string; deadline_at: string };
+
+export type Breakdown = {
+  name: string;
+  questions: number;
+  correct: number;
+  incorrect: number;
+  partial: number;
+  unanswered: number;
+  score: string;
+  max_score: string;
+  accuracy: number | null;
+  time_seconds: number;
+  level: "strong" | "average" | "weak" | "too_few" | null;
+};
+
+export type QuestionReview = {
+  number: number;
+  section: string;
+  subject: string;
+  topic: string | null;
+  type: QuestionType;
+  stem: string;
+  options: { position: number; content: string }[];
+  correct_positions: number[];
+  nat_answer_min: string | null;
+  nat_answer_max: string | null;
+  nat_unit: string | null;
+  selected: number[];
+  nat_value: string | null;
+  outcome: "correct" | "incorrect" | "partial" | "unanswered";
+  marks: string;
+  marks_awarded: string;
+  time_spent_seconds: number;
+  marked_for_review: boolean;
+  solution: string | null;
+  average_time_seconds: number | null;
+  correct_rate: number | null;
+};
+
+export type Comparison = {
+  candidates: number;
+  rank: number | null;
+  percentile: number | null;
+  counted_in_ranking: boolean;
+  topper_score: string | null;
+  average_score: string | null;
+  average_time_seconds: number | null;
+  score_distribution: { from: number; to: number; count: number; mine: boolean }[];
+};
+
+export type HistoryPoint = { attempt_id: string; submitted_at: string | null; score: string; max_score: string; percentage: number };
+
+export type Result = {
+  attempt_id: string;
+  test_slug: string;
+  test_title: string;
+  exam_name: string;
+  status: AttemptStatus;
+  attempt_number: number;
+  started_at: string;
+  submitted_at: string | null;
+  released: boolean;
+  answer_key_release_at: string | null;
+  score: string | null;
+  max_score: string | null;
+  percentage: number | null;
+  correct: number | null;
+  incorrect: number | null;
+  partial: number | null;
+  unanswered: number | null;
+  accuracy: number | null;
+  time_taken_seconds: number | null;
+  sections: Breakdown[];
+  subjects: Breakdown[];
+  topics: Breakdown[];
+  strong_subjects: string[];
+  weak_subjects: string[];
+  comparison: Comparison | null;
+  previous_attempts: HistoryPoint[];
+  questions: QuestionReview[];
+};
+
+export type HistoryItem = {
+  attempt_id: string;
+  test_slug: string;
+  test_title: string;
+  exam_code: string;
+  kind: TestKind;
+  status: AttemptStatus;
+  attempt_number: number;
+  started_at: string;
+  submitted_at: string | null;
+  released: boolean;
+  score: string | null;
+  max_score: string | null;
+  percentage: number | null;
+  rank: number | null;
+  candidates: number | null;
+  percentile: number | null;
+};
+
+export type Performance = {
+  attempts: HistoryItem[];
+  subjects: { name: string; questions: number; attempted: number; correct: number; accuracy: number | null; level: string }[];
+  tests_taken: number;
+  average_percentage: number | null;
+  best_percentage: number | null;
+};
+
+export const tests = {
+  list: (exam?: string) => call<TestCard[]>(`/tests${exam ? `?exam=${exam}` : ""}`),
+  info: (slug: string) => call<TestInfo>(`/tests/${slug}`),
+  start: (slug: string) => call<Paper>(`/tests/${slug}/start`, { method: "POST" }),
+  paper: (attemptId: string) => call<Paper>(`/attempts/${attemptId}`),
+  save: (attemptId: string, answers: AnswerPayload[]) =>
+    call<SaveResult>(`/attempts/${attemptId}/answers`, json("PUT", { answers })),
+  submit: (attemptId: string, answers: AnswerPayload[]) =>
+    call<Result>(`/attempts/${attemptId}/submit`, json("POST", { answers })),
+  result: (attemptId: string) => call<Result>(`/attempts/${attemptId}/result`),
+  performance: () => call<Performance>("/me/performance"),
+};
+
+export function duration(seconds: number | null | undefined): string {
+  if (seconds == null) return "—";
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  return h ? `${h} h ${m} min` : m ? `${m} min ${s ? `${s} s` : ""}`.trim() : `${s} s`;
+}
+
+export const num = (v: string | number | null | undefined) => (v == null ? "—" : String(Number(v)));

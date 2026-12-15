@@ -1,0 +1,84 @@
+"use client";
+
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import MathText from "@/components/MathText";
+import { ApiError } from "@/lib/auth";
+import { KIND_LABEL, num, tests, type TestInfo } from "@/lib/tests";
+
+const GENERAL = [
+  "The timer is kept by the server: it keeps running if you close the page, and the test is submitted automatically when time is up.",
+  "Answers are saved automatically every few seconds. If your internet drops, keep going: answers are kept on this device and sent when you are back online.",
+  "Use the question palette to move between questions. Grey: not visited · Red: not answered · Green: answered · Purple: marked for review.",
+  "A question that is answered and marked for review is evaluated. A question only marked for review, without an answer, is not.",
+  "Numerical answer questions have no options: type the number (no negative marking unless stated).",
+];
+
+export default function TestInstructions() {
+  const { slug } = useParams<{ slug: string }>();
+  const router = useRouter();
+  const [info, setInfo] = useState<TestInfo | null>(null);
+  const [agreed, setAgreed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    tests.info(slug).then(setInfo).catch((err) => setError(err instanceof ApiError ? err.message : "Could not load the test."));
+  }, [slug]);
+
+  async function start() {
+    setBusy(true);
+    setError(null);
+    try {
+      const paper = await tests.start(slug);
+      router.push(`/student/test/${paper.attempt_id}`);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not start the test.");
+      setBusy(false);
+    }
+  }
+
+  if (!info) return error ? <p className="error">{error}</p> : <p className="muted">Loading…</p>;
+
+  return (
+    <>
+      <p className="muted breadcrumb"><Link href="/student/tests">Mock tests</Link> › {info.title}</p>
+      <h1>{info.title}</h1>
+      <p className="muted">
+        {KIND_LABEL[info.kind]} · {info.exam_name} · {info.question_count} questions · {num(info.total_marks)} marks ·{" "}
+        <b>{info.duration_minutes} minutes</b>
+      </p>
+
+      <h2>Marking</h2>
+      <ul>{info.marking.map((m) => <li key={m.section}><b>{m.section}:</b> {m.text}</li>)}</ul>
+      {info.answer_key_release_at && new Date(info.answer_key_release_at) > new Date() && (
+        <div className="notice">Scores, answers and solutions will be shown from {new Date(info.answer_key_release_at).toLocaleString("en-IN")}.</div>
+      )}
+
+      {info.instructions && (
+        <>
+          <h2>Instructions for this paper</h2>
+          <div className="card"><MathText text={info.instructions} /></div>
+        </>
+      )}
+      <h2>How the test works</h2>
+      <ol>{GENERAL.map((g) => <li key={g}>{g}</li>)}</ol>
+
+      <div className="card">
+        {info.in_progress_attempt ? (
+          <Link className="button" href={`/student/test/${info.in_progress_attempt}`}>Resume the test</Link>
+        ) : (
+          <>
+            <label className="check">
+              <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+              I have read the instructions. The timer starts when I click Start.
+            </label>
+            <p><button className="button" disabled={!agreed || busy} onClick={start}>{busy ? "Starting…" : "Start the test"}</button></p>
+          </>
+        )}
+        {error && <p className="error" role="alert">{error}</p>}
+      </div>
+    </>
+  );
+}

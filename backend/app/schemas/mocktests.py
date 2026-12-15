@@ -1,0 +1,356 @@
+"""Mock tests (admin), attempts (student) and results."""
+import uuid
+from datetime import datetime
+from decimal import Decimal
+from typing import Literal
+
+from pydantic import BaseModel, Field, field_validator
+
+from app.models.enums import AttemptStatus, MockTestKind, PublishStatus, QuestionType
+
+
+# ---------------- admin ----------------
+
+class TestDetailsIn(BaseModel):
+    title: str = Field(min_length=3, max_length=300)
+    exam_code: str = Field(max_length=40)
+    kind: MockTestKind = MockTestKind.FULL_LENGTH
+    pattern_id: int | None = None
+    subject_code: str | None = Field(default=None, max_length=40)
+    topic_id: int | None = None
+    pyq_year: int | None = Field(default=None, ge=1980, le=2100)
+    duration_minutes: int = Field(ge=1, le=600)
+    instructions: str | None = Field(default=None, max_length=20000)
+    is_free: bool = False
+    release_at: datetime | None = None
+    answer_key_release_at: datetime | None = None
+
+    @field_validator("exam_code", "subject_code")
+    @classmethod
+    def _upper(cls, v: str | None) -> str | None:
+        return v.strip().upper() if v else v
+
+
+class GenerateIn(BaseModel):
+    """Build a draft test from the published question bank."""
+    exam_code: str = Field(max_length=40)
+    kind: MockTestKind = MockTestKind.FULL_LENGTH
+    pattern_id: int | None = None
+    subject_code: str | None = Field(default=None, max_length=40)
+    topic_id: int | None = None
+    pyq_year: int | None = Field(default=None, ge=1980, le=2100)
+    question_count: int | None = Field(default=None, ge=1, le=500, description="For subject/topic-wise tests")
+    duration_minutes: int | None = Field(default=None, ge=1, le=600)
+    title: str | None = Field(default=None, max_length=300)
+    seed: int | None = Field(default=None, description="Same seed, same questions (for repeatable tests)")
+
+    @field_validator("exam_code", "subject_code")
+    @classmethod
+    def _upper(cls, v: str | None) -> str | None:
+        return v.strip().upper() if v else v
+
+
+class SectionQuestionIn(BaseModel):
+    question_id: uuid.UUID
+    marks: Decimal = Field(gt=0, le=100)
+    negative_marks_override: Decimal | None = Field(default=None, ge=0, le=100)
+
+
+class SectionIn(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    marking_scheme_code: str = Field(max_length=60)
+    questions: list[SectionQuestionIn] = Field(default_factory=list, max_length=500)
+
+
+class SectionsIn(BaseModel):
+    sections: list[SectionIn] = Field(min_length=1, max_length=20)
+
+
+class TestActionIn(BaseModel):
+    action: Literal["publish", "unpublish", "archive"]
+
+
+class AdminTestQuestion(BaseModel):
+    question_id: uuid.UUID
+    code: str
+    type: QuestionType
+    stem: str
+    subject_name: str
+    topic_name: str | None
+    question_status: str
+    marks: Decimal
+    negative_marks_override: Decimal | None
+
+
+class AdminSection(BaseModel):
+    name: str
+    marking_scheme_code: str
+    marking_scheme_name: str
+    questions: list[AdminTestQuestion]
+    total_marks: Decimal
+
+
+class AdminTestSummary(BaseModel):
+    id: int
+    slug: str
+    title: str
+    exam_code: str
+    exam_name: str
+    kind: MockTestKind
+    status: PublishStatus
+    is_free: bool
+    duration_minutes: int
+    question_count: int
+    total_marks: Decimal
+    attempt_count: int
+    release_at: datetime | None
+    answer_key_release_at: datetime | None
+    updated_at: datetime
+
+
+class AdminTest(AdminTestSummary):
+    pattern_id: int | None
+    subject_code: str | None
+    topic_id: int | None
+    pyq_year: int | None
+    instructions: str | None
+    published_at: datetime | None
+    sections: list[AdminSection]
+    warnings: list[str] = []
+
+
+class MarkingSchemeOut(BaseModel):
+    code: str
+    name: str
+    rules: dict
+
+
+class PatternOut(BaseModel):
+    id: int
+    exam_code: str
+    name: str
+    effective_from_year: int
+    duration_minutes: int
+    total_questions: int | None
+    total_marks: Decimal | None
+    marking_scheme_code: str
+    is_verified: bool
+
+
+# ---------------- student ----------------
+
+class TestCard(BaseModel):
+    slug: str
+    title: str
+    exam_code: str
+    exam_name: str
+    kind: MockTestKind
+    is_free: bool
+    duration_minutes: int
+    question_count: int
+    total_marks: Decimal
+    sections: list[str]
+    pyq_year: int | None
+    in_progress_attempt: uuid.UUID | None
+    attempts: int
+    best_score: Decimal | None
+    last_attempt: uuid.UUID | None
+
+
+class MarkingNote(BaseModel):
+    section: str
+    text: str
+
+
+class TestInfo(TestCard):
+    instructions: str | None
+    marking: list[MarkingNote]
+    answer_key_release_at: datetime | None
+
+
+class PaperOption(BaseModel):
+    position: int
+    content: str
+
+
+class PaperQuestion(BaseModel):
+    id: int  # mock_test_question id
+    number: int
+    section_index: int
+    type: QuestionType
+    stem: str
+    options: list[PaperOption]
+    nat_unit: str | None
+    marks: Decimal
+    negative_marks: Decimal
+
+
+class SavedResponse(BaseModel):
+    question_id: int
+    selected: list[int]
+    nat_value: str | None
+    marked_for_review: bool
+    visited: bool
+    time_spent_seconds: int
+    seq: int
+
+
+class Paper(BaseModel):
+    attempt_id: uuid.UUID
+    test_slug: str
+    test_title: str
+    exam_name: str
+    status: AttemptStatus
+    server_time: datetime
+    started_at: datetime
+    deadline_at: datetime
+    sections: list[str]
+    questions: list[PaperQuestion]
+    responses: list[SavedResponse]
+
+
+class AnswerIn(BaseModel):
+    question_id: int
+    selected: list[int] = Field(default_factory=list, max_length=8)
+    nat_value: str | None = Field(default=None, max_length=40)
+    marked_for_review: bool = False
+    visited: bool = True
+    time_spent_seconds: int = Field(default=0, ge=0, le=36000)
+    seq: int = Field(ge=0)
+
+
+class AnswersIn(BaseModel):
+    answers: list[AnswerIn] = Field(default_factory=list, max_length=500)
+
+
+class SaveOut(BaseModel):
+    saved: int
+    ignored: int
+    status: AttemptStatus
+    server_time: datetime
+    deadline_at: datetime
+
+
+# ---------------- results ----------------
+
+class Breakdown(BaseModel):
+    name: str
+    questions: int
+    correct: int
+    incorrect: int
+    partial: int
+    unanswered: int
+    score: Decimal
+    max_score: Decimal
+    accuracy: float | None  # correct / attempted, %
+    time_seconds: int
+    level: str | None = None  # strong | average | weak | too_few
+
+
+class QuestionReview(BaseModel):
+    number: int
+    section: str
+    subject: str
+    topic: str | None
+    type: QuestionType
+    stem: str
+    options: list[PaperOption]
+    correct_positions: list[int]
+    nat_answer_min: str | None
+    nat_answer_max: str | None
+    nat_unit: str | None
+    selected: list[int]
+    nat_value: str | None
+    outcome: str  # correct | incorrect | partial | unanswered
+    marks: Decimal
+    marks_awarded: Decimal
+    time_spent_seconds: int
+    marked_for_review: bool
+    solution: str | None
+    average_time_seconds: int | None
+    correct_rate: float | None  # % of ranked students who got it right
+
+
+class Comparison(BaseModel):
+    candidates: int
+    rank: int | None
+    percentile: float | None
+    counted_in_ranking: bool
+    topper_score: Decimal | None
+    average_score: Decimal | None
+    average_time_seconds: int | None
+    score_distribution: list[dict]
+
+
+class HistoryPoint(BaseModel):
+    attempt_id: uuid.UUID
+    submitted_at: datetime | None
+    score: Decimal
+    max_score: Decimal
+    percentage: float
+
+
+class Result(BaseModel):
+    attempt_id: uuid.UUID
+    test_slug: str
+    test_title: str
+    exam_name: str
+    status: AttemptStatus
+    attempt_number: int
+    started_at: datetime
+    submitted_at: datetime | None
+    released: bool
+    answer_key_release_at: datetime | None
+    score: Decimal | None = None
+    max_score: Decimal | None = None
+    percentage: float | None = None
+    correct: int | None = None
+    incorrect: int | None = None
+    partial: int | None = None
+    unanswered: int | None = None
+    accuracy: float | None = None
+    time_taken_seconds: int | None = None
+    sections: list[Breakdown] = []
+    subjects: list[Breakdown] = []
+    topics: list[Breakdown] = []
+    strong_subjects: list[str] = []
+    weak_subjects: list[str] = []
+    comparison: Comparison | None = None
+    previous_attempts: list[HistoryPoint] = []
+    questions: list[QuestionReview] = []
+
+
+class AttemptHistoryItem(BaseModel):
+    attempt_id: uuid.UUID
+    test_slug: str
+    test_title: str
+    exam_code: str
+    kind: MockTestKind
+    status: AttemptStatus
+    attempt_number: int
+    started_at: datetime
+    submitted_at: datetime | None
+    released: bool
+    score: Decimal | None
+    max_score: Decimal | None
+    percentage: float | None
+    rank: int | None
+    candidates: int | None
+    percentile: float | None
+
+
+class SubjectTrend(BaseModel):
+    name: str
+    questions: int
+    attempted: int
+    correct: int
+    accuracy: float | None
+    level: str
+
+
+class Performance(BaseModel):
+    attempts: list[AttemptHistoryItem]
+    subjects: list[SubjectTrend]
+    tests_taken: int
+    average_percentage: float | None
+    best_percentage: float | None

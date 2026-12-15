@@ -1,0 +1,272 @@
+"""Results and performance analytics.
+
+Ranking: each student's FIRST finished attempt at a test is ranked; later attempts are
+practice and are shown "as if" ranked, but never change other students' ranks.
+Percentile = share of the other ranked students scoring lower (ties count half).
+Nothing that reveals answers is returned before the test's answer_key_release_at.
+"""
+import uuid
+from collections import defaultdict
+from dataclasses import dataclass
+from decimal import Decimal
+
+from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core import clock
+from app.models import Attempt, AttemptResponse, Examination, MockTest
+from app.models.enums import AttemptStatus, QuestionType
+from app.mocktests import engine
+from app.schemas.mocktests import (
+    AttemptHistoryItem, Breakdown, Comparison, HistoryPoint, PaperOption, Performance, QuestionReview, Result,
+    SubjectTrend,
+)
+
+STRONG_AT = 70.0  # % of the marks in a subject
+WEAK_BELOW = 40.0
+MIN_QUESTIONS_FOR_LEVEL = 2
+
+
+@dataclass
+class Row:
+    number: int
+    section: str
+    subject: str
+    topic: str | None
+    snap: dict
+    marks: Decimal
+    response: AttemptResponse | None
+    outcome: str
+    awarded: Decimal
+    time: int
+
+
+def _pct(part, whole) -> float | None:
+    return round(float(part) * 100 / float(whole), 1) if whole else None
+
+
+def _outcome(r: AttemptResponse | None) -> str:
+    if r is None or (not r.selected_positions and r.nat_value is None):
+        return "unanswered"
+    if r.is_correct:
+        return "correct"
+    return "partial" if (r.marks_awarded or 0) > 0 else "incorrect"
+
+
+def rows(db: Session, attempt: Attempt, test: MockTest) -> list[Row]:
+    saved = {r.mock_test_question_id: r for r in
+             db.scalars(select(AttemptResponse).where(AttemptResponse.attempt_id == attempt.id))}
+    out = []
+    for number, (_, section, mq) in enumerate(engine.items(test), start=1):
+        r = saved.get(mq.id)
+        out.append(Row(number=number, section=section.name, subject=mq.snapshot.get("subject_name") or "—",
+                       topic=mq.snapshot.get("topic_name"), snap=mq.snapshot, marks=mq.marks, response=r,
+                       outcome=_outcome(r), awarded=(r.marks_awarded if r and r.marks_awarded is not None else Decimal(0)),
+                       time=r.time_spent_seconds if r else 0))
+    return out
+
+
+def _level(score: Decimal, maximum: Decimal, questions: int) -> str:
+    if questions < MIN_QUESTIONS_FOR_LEVEL or not maximum:
+        return "too_few"
+    pct = float(score) * 100 / float(maximum)
+    return "strong" if pct >= STRONG_AT else "weak" if pct < WEAK_BELOW else "average"
+
+
+def breakdown(items: list[Row], key, *, with_level: bool = False) -> list[Breakdown]:
+    groups: dict[str, list[Row]] = defaultdict(list)
+    order: list[str] = []
+    for row in items:
+        name = key(row)
+        if name is None:
+            continue
+        if name not in groups:
+            order.append(name)
+        groups[name].append(row)
+    result = []
+    for name in order:
+        g = groups[name]
+        counts = {k: sum(1 for r in g if r.outcome == k) for k in ("correct", "incorrect", "partial", "unanswered")}
+        attempted = len(g) - counts["unanswered"]
+        score = sum((r.awarded for r in g), Decimal(0))
+        maximum = sum((r.marks for r in g), Decimal(0))
+        result.append(Breakdown(
+            name=name, questions=len(g), **counts, score=score.normalize() if score else Decimal(0),
+            max_score=maximum, accuracy=_pct(counts["correct"], attempted), time_seconds=sum(r.time for r in g),
+            level=_level(score, maximum, len(g)) if with_level else None))
+    return result
+
+
+def ranked_attempts(db: Session, test_id: int) -> list[Attempt]:
+    return list(db.scalars(select(Attempt).where(
+        Attempt.mock_test_id == test_id, Attempt.attempt_number == 1, Attempt.status.in_(engine.FINISHED))))
+
+
+def _duration(a: Attempt) -> int | None:
+    if a.submitted_at is None:
+        return None
+    return max(0, int((clock.aware(a.submitted_at) - clock.aware(a.started_at)).total_seconds()))
+
+
+def rank_of(attempt: Attempt, ranked: list[Attempt]) -> tuple[int | None, float | None, int, bool]:
+    """(rank, percentile, candidates, counted in ranking)."""
+    counted = any(a.id == attempt.id for a in ranked)
+    others = [a.score for a in ranked if a.id != attempt.id and a.score is not None]
+    mine = attempt.score
+    if mine is None:
+        return None, None, len(ranked), counted
+    rank = 1 + sum(1 for s in others if s > mine)
+    percentile = None
+    if others:
+        below = sum(1 for s in others if s < mine) + 0.5 * sum(1 for s in others if s == mine)
+        percentile = round(100 * below / len(others), 1)
+    return rank, percentile, len(ranked), counted
+
+
+def comparison(db: Session, attempt: Attempt, test: MockTest) -> Comparison:
+    ranked = ranked_attempts(db, test.id)
+    rank, percentile, candidates, counted = rank_of(attempt, ranked)
+    scores = [a.score for a in ranked if a.score is not None]
+    times = [d for d in (_duration(a) for a in ranked) if d is not None]
+    maximum = attempt.max_score or Decimal(0)
+    buckets = [{"from": i * 10, "to": (i + 1) * 10, "count": 0, "mine": False} for i in range(10)]
+
+    def bucket(score: Decimal) -> int:
+        pct = float(score) * 100 / float(maximum) if maximum else 0
+        return min(9, max(0, int(pct // 10)))
+
+    for s in scores:
+        buckets[bucket(s)]["count"] += 1
+    if attempt.score is not None:
+        buckets[bucket(attempt.score)]["mine"] = True
+    return Comparison(
+        candidates=candidates, rank=rank, percentile=percentile, counted_in_ranking=counted,
+        topper_score=max(scores) if scores else None,
+        average_score=(sum(scores, Decimal(0)) / len(scores)).quantize(Decimal("0.01")) if scores else None,
+        average_time_seconds=round(sum(times) / len(times)) if times else None, score_distribution=buckets)
+
+
+def _question_stats(db: Session, ranked: list[Attempt]) -> dict[int, tuple[int, float]]:
+    """Per question: (average seconds spent, % of ranked students correct)."""
+    if not ranked:
+        return {}
+    rows_ = db.scalars(select(AttemptResponse).where(AttemptResponse.attempt_id.in_([a.id for a in ranked])))
+    times: dict[int, list[int]] = defaultdict(list)
+    right: dict[int, int] = defaultdict(int)
+    for r in rows_:
+        times[r.mock_test_question_id].append(r.time_spent_seconds)
+        if r.is_correct:
+            right[r.mock_test_question_id] += 1
+    n = len(ranked)
+    return {k: (round(sum(v) / n), round(right[k] * 100 / n, 1)) for k, v in times.items()}
+
+
+def _fmt(value: Decimal | None) -> str | None:
+    return format(value.normalize(), "f") if value is not None else None
+
+
+def result(db: Session, attempt: Attempt) -> Result:
+    if engine.finish_if_expired(db, attempt):
+        db.commit()
+    if attempt.status == AttemptStatus.IN_PROGRESS:
+        raise HTTPException(409, detail="This test is still running. Submit it to see the result.")
+    test = engine.load_test(db, attempt.mock_test_id)
+    exam = db.get(Examination, test.examination_id)
+    released = engine.answers_released(test)
+    base = Result(
+        attempt_id=attempt.id, test_slug=test.slug, test_title=test.title, exam_name=exam.short_name,
+        status=attempt.status, attempt_number=attempt.attempt_number, started_at=clock.aware(attempt.started_at),
+        submitted_at=clock.aware(attempt.submitted_at), released=released,
+        answer_key_release_at=clock.aware(test.answer_key_release_at))
+    if not released:
+        return base  # scores reveal answers: wait for the release time
+
+    engine.finalize_expired(db, mock_test_id=test.id)
+    items = rows(db, attempt, test)
+    subjects = breakdown(items, lambda r: r.subject, with_level=True)
+    attempted = sum(1 for r in items if r.outcome != "unanswered")
+    correct = sum(1 for r in items if r.outcome == "correct")
+    ranked = ranked_attempts(db, test.id)
+    stats = _question_stats(db, ranked)
+    mq_ids = [mq.id for _, _, mq in engine.items(test)]
+    mine = list(db.scalars(select(Attempt).where(
+        Attempt.user_id == attempt.user_id, Attempt.mock_test_id == test.id, Attempt.status.in_(engine.FINISHED))
+        .order_by(Attempt.started_at)))
+
+    base.score, base.max_score = attempt.score, attempt.max_score
+    base.percentage = _pct(attempt.score, attempt.max_score)
+    base.correct = correct
+    base.incorrect = sum(1 for r in items if r.outcome == "incorrect")
+    base.partial = sum(1 for r in items if r.outcome == "partial")
+    base.unanswered = len(items) - attempted
+    base.accuracy = _pct(correct, attempted)
+    base.time_taken_seconds = _duration(attempt)
+    base.sections = breakdown(items, lambda r: r.section)
+    base.subjects = subjects
+    base.topics = breakdown(items, lambda r: r.topic)
+    base.strong_subjects = [s.name for s in subjects if s.level == "strong"]
+    base.weak_subjects = [s.name for s in subjects if s.level == "weak"]
+    base.comparison = comparison(db, attempt, test)
+    base.previous_attempts = [HistoryPoint(attempt_id=a.id, submitted_at=clock.aware(a.submitted_at),
+                                           score=a.score or 0, max_score=a.max_score or 0,
+                                           percentage=_pct(a.score or 0, a.max_score) or 0.0) for a in mine]
+    reviews = []
+    for row, mq_id in zip(items, mq_ids):
+        snap, r = row.snap, row.response
+        avg_time, rate = stats.get(mq_id, (None, None)) if ranked else (None, None)
+        reviews.append(QuestionReview(
+            number=row.number, section=row.section, subject=row.subject, topic=row.topic,
+            type=QuestionType(snap["type"]), stem=snap["stem"],
+            options=[PaperOption(position=i, content=o["content"]) for i, o in enumerate(snap["options"])],
+            correct_positions=[i for i, o in enumerate(snap["options"]) if o["is_correct"]],
+            nat_answer_min=snap.get("nat_min"), nat_answer_max=snap.get("nat_max"), nat_unit=snap.get("nat_unit"),
+            selected=list(r.selected_positions or []) if r else [], nat_value=_fmt(r.nat_value) if r else None,
+            outcome=row.outcome, marks=row.marks, marks_awarded=row.awarded, time_spent_seconds=row.time,
+            marked_for_review=bool(r and r.marked_for_review), solution=snap.get("solution"),
+            average_time_seconds=avg_time if avg_time is not None else (0 if ranked else None),
+            correct_rate=rate if rate is not None else (0.0 if ranked else None)))
+    base.questions = reviews
+    return base
+
+
+def performance(db: Session, user_id: str) -> Performance:
+    engine.finalize_expired(db, user_id=user_id)
+    attempts = list(db.scalars(select(Attempt).where(Attempt.user_id == uuid.UUID(user_id))
+                               .order_by(Attempt.started_at.desc())))
+    tests: dict[int, MockTest] = {}
+    exams: dict[int, Examination] = {}
+    ranked_cache: dict[int, list[Attempt]] = {}
+    history: list[AttemptHistoryItem] = []
+    subject_rows: list[Row] = []
+    for a in attempts:
+        test = tests.get(a.mock_test_id) or engine.load_test(db, a.mock_test_id)
+        tests[test.id] = test
+        exam = exams.get(test.examination_id) or db.get(Examination, test.examination_id)
+        exams[exam.id] = exam
+        finished = a.status in engine.FINISHED
+        released = finished and engine.answers_released(test)
+        rank = percentile = candidates = None
+        if released:
+            ranked = ranked_cache.setdefault(test.id, ranked_attempts(db, test.id))
+            rank, percentile, candidates, _ = rank_of(a, ranked)
+            subject_rows.extend(rows(db, a, test))
+        history.append(AttemptHistoryItem(
+            attempt_id=a.id, test_slug=test.slug, test_title=test.title, exam_code=exam.code, kind=test.kind,
+            status=a.status, attempt_number=a.attempt_number, started_at=clock.aware(a.started_at),
+            submitted_at=clock.aware(a.submitted_at), released=released,
+            score=a.score if released else None, max_score=a.max_score if released else None,
+            percentage=_pct(a.score, a.max_score) if released else None,
+            rank=rank, candidates=candidates, percentile=percentile))
+
+    trends = []
+    for b in breakdown(subject_rows, lambda r: r.subject, with_level=True):
+        attempted = b.questions - b.unanswered
+        trends.append(SubjectTrend(name=b.name, questions=b.questions, attempted=attempted, correct=b.correct,
+                                   accuracy=b.accuracy, level=b.level or "too_few"))
+    trends.sort(key=lambda t: (t.accuracy is None, -(t.accuracy or 0)))
+    percentages = [h.percentage for h in history if h.percentage is not None]
+    return Performance(
+        attempts=history, subjects=trends, tests_taken=sum(1 for h in history if h.status in engine.FINISHED),
+        average_percentage=round(sum(percentages) / len(percentages), 1) if percentages else None,
+        best_percentage=max(percentages) if percentages else None)

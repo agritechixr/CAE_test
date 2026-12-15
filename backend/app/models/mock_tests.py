@@ -2,6 +2,7 @@
 import uuid
 from datetime import datetime
 from decimal import Decimal
+from typing import Any
 
 from sqlalchemy import Boolean, ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -36,7 +37,8 @@ class MockTest(TimestampMixin, Base):
     # are never sent to clients before answer_key_release_at.
     release_at: Mapped[datetime | None]
     answer_key_release_at: Mapped[datetime | None]
-    created_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    published_at: Mapped[datetime | None]
+    created_by_id: Mapped[uuid.UUID | None]  # CSV user id
 
     sections: Mapped[list["MockTestSection"]] = relationship(
         back_populates="mock_test", cascade="all, delete-orphan", order_by="MockTestSection.position"
@@ -77,6 +79,10 @@ class MockTestQuestion(Base):
     marks: Mapped[Decimal]
     # Overrides the section marking scheme for this one question when set.
     negative_marks_override: Mapped[Decimal | None]
+    # Frozen copy of the question (text, options, answer, solution, subject, topic) taken when the
+    # test is published. Students are served it and it is marked against it, so later edits to the
+    # question bank never change a test that students have taken.
+    snapshot: Mapped[dict[str, Any] | None]
 
     section: Mapped[MockTestSection] = relationship(back_populates="questions")
     question: Mapped[Question] = relationship()

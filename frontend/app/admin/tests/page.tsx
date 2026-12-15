@@ -1,0 +1,192 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { ApiError } from "@/lib/auth";
+import { catalog, type ExamAdmin, type SubjectAdmin } from "@/lib/questions";
+import { adminTests, KIND_LABEL, num, type AdminTestSummary, type Pattern, type TestKind } from "@/lib/tests";
+
+const STATUS: Record<string, string> = { draft: "Draft", published: "Published", archived: "Archived" };
+
+export default function AdminTestsPage() {
+  const router = useRouter();
+  const [items, setItems] = useState<AdminTestSummary[] | null>(null);
+  const [exams, setExams] = useState<ExamAdmin[]>([]);
+  const [subjects, setSubjects] = useState<SubjectAdmin[]>([]);
+  const [patterns, setPatterns] = useState<Pattern[]>([]);
+  const [filter, setFilter] = useState({ exam: "", status: "" });
+  const [form, setForm] = useState({ exam_code: "", kind: "full_length" as TestKind, pattern_id: "", subject_code: "",
+                                     topic_id: "", pyq_year: "", question_count: "20", duration_minutes: "", title: "" });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    adminTests.list(filter).then(setItems).catch((err) => setError(err instanceof ApiError ? err.message : "Could not load."));
+  }, [filter]);
+  useEffect(() => {
+    catalog.exams().then((e) => { setExams(e); setForm((f) => ({ ...f, exam_code: f.exam_code || e[0]?.code || "" })); }).catch(() => {});
+    catalog.subjects().then(setSubjects).catch(() => {});
+  }, []);
+  useEffect(() => {
+    if (form.exam_code) adminTests.patterns(form.exam_code).then(setPatterns).catch(() => setPatterns([]));
+  }, [form.exam_code]);
+
+  const exam = exams.find((e) => e.code === form.exam_code);
+  const examSubjects = useMemo(() => subjects.filter((s) => exam?.subjects.some((l) => l.subject_code === s.code)), [subjects, exam]);
+  const topics = subjects.find((s) => s.code === form.subject_code)?.topics ?? [];
+
+  async function generate(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    const n = (v: string) => (v ? Number(v) : null);
+    try {
+      const t = await adminTests.generate({
+        exam_code: form.exam_code, kind: form.kind, pattern_id: n(form.pattern_id),
+        subject_code: form.kind === "subject_wise" || form.kind === "topic_wise" ? form.subject_code || null : null,
+        topic_id: form.kind === "topic_wise" ? n(form.topic_id) : null,
+        pyq_year: form.kind === "previous_year" ? n(form.pyq_year) : null,
+        question_count: form.kind === "subject_wise" || form.kind === "topic_wise" ? n(form.question_count) : null,
+        duration_minutes: n(form.duration_minutes), title: form.title || null,
+      });
+      sessionStorage.setItem(`test-warnings:${t.id}`, JSON.stringify(t.warnings));
+      router.push(`/admin/tests/${t.id}`);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not build the test.");
+      setBusy(false);
+    }
+  }
+
+  async function empty() {
+    setBusy(true);
+    setError(null);
+    try {
+      const t = await adminTests.create({
+        title: form.title || `${exam?.short_name ?? form.exam_code} test`, exam_code: form.exam_code, kind: "full_length",
+        pattern_id: form.pattern_id ? Number(form.pattern_id) : null, subject_code: null, topic_id: null, pyq_year: null,
+        duration_minutes: Number(form.duration_minutes) || patterns[0]?.duration_minutes || 60, instructions: null,
+        is_free: false, release_at: null, answer_key_release_at: null,
+      });
+      router.push(`/admin/tests/${t.id}`);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not create the test.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <h1>Mock tests</h1>
+      <p className="muted">
+        Build a test from published questions (by the exam pattern, a subject, a topic or a previous-year paper), check it,
+        then publish. Publishing freezes the questions: later edits in the question bank do not change it.
+      </p>
+
+      <form className="card form" onSubmit={generate}>
+        <h2>Build a test</h2>
+        <div className="grid-3">
+          <label>
+            Examination
+            <select required value={form.exam_code} onChange={(e) => setForm({ ...form, exam_code: e.target.value, pattern_id: "", subject_code: "", topic_id: "" })}>
+              {exams.map((x) => <option key={x.code} value={x.code}>{x.short_name}</option>)}
+            </select>
+          </label>
+          <label>
+            Type
+            <select value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value as TestKind })}>
+              {Object.entries(KIND_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select>
+          </label>
+          <label>
+            Paper pattern
+            <select value={form.pattern_id} onChange={(e) => setForm({ ...form, pattern_id: e.target.value })}>
+              <option value="">Latest</option>
+              {patterns.map((p) => (
+                <option key={p.id} value={p.id}>{p.name} ({p.effective_from_year}){p.is_verified ? "" : " – unverified"}</option>
+              ))}
+            </select>
+          </label>
+          {(form.kind === "subject_wise" || form.kind === "topic_wise") && (
+            <>
+              <label>
+                Subject
+                <select required value={form.subject_code} onChange={(e) => setForm({ ...form, subject_code: e.target.value, topic_id: "" })}>
+                  <option value="">Choose…</option>
+                  {examSubjects.map((s) => <option key={s.code} value={s.code}>{s.name}</option>)}
+                </select>
+              </label>
+              {form.kind === "topic_wise" && (
+                <label>
+                  Topic
+                  <select required value={form.topic_id} onChange={(e) => setForm({ ...form, topic_id: e.target.value })}>
+                    <option value="">Choose…</option>
+                    {topics.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                  </select>
+                </label>
+              )}
+              <label>
+                Questions
+                <input type="number" min="1" max="500" value={form.question_count} onChange={(e) => setForm({ ...form, question_count: e.target.value })} />
+              </label>
+            </>
+          )}
+          {form.kind === "previous_year" && (
+            <label>
+              Year of the paper
+              <input type="number" required min="1980" max="2100" value={form.pyq_year} onChange={(e) => setForm({ ...form, pyq_year: e.target.value })} />
+            </label>
+          )}
+          <label>
+            Duration (minutes)
+            <input type="number" min="1" max="600" placeholder="From the pattern" value={form.duration_minutes}
+              onChange={(e) => setForm({ ...form, duration_minutes: e.target.value })} />
+          </label>
+          <label>
+            Title (optional)
+            <input maxLength={300} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+          </label>
+        </div>
+        <div className="actions">
+          <button className="button" disabled={busy || !form.exam_code}>{busy ? "Building…" : "Build from the question bank"}</button>
+          <button type="button" className="button secondary" disabled={busy || !form.exam_code} onClick={empty}>Empty test (add questions by hand)</button>
+        </div>
+        <p className="hint">Only published questions tagged for the chosen exam are used. Full-length tests follow the pattern's sections and spread questions across subjects.</p>
+      </form>
+
+      {error && <p className="error" role="alert">{error}</p>}
+
+      <div className="filters">
+        <select aria-label="Examination" value={filter.exam} onChange={(e) => setFilter({ ...filter, exam: e.target.value })}>
+          <option value="">All exams</option>
+          {exams.map((x) => <option key={x.code} value={x.code}>{x.short_name}</option>)}
+        </select>
+        <select aria-label="Status" value={filter.status} onChange={(e) => setFilter({ ...filter, status: e.target.value })}>
+          <option value="">Any status</option>
+          {Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select>
+      </div>
+
+      {!items ? <p className="muted">Loading…</p> : items.length === 0 ? <div className="card"><p>No tests yet.</p></div> : (
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Test</th><th>Exam</th><th>Type</th><th>Questions</th><th>Time</th><th>Status</th><th>Attempts</th></tr></thead>
+            <tbody>
+              {items.map((t) => (
+                <tr key={t.id}>
+                  <td><Link href={`/admin/tests/${t.id}`}>{t.title}</Link>{t.is_free && <span className="badge"> Free</span>}</td>
+                  <td>{t.exam_name}</td>
+                  <td>{KIND_LABEL[t.kind]}</td>
+                  <td>{t.question_count} · {num(t.total_marks)} marks</td>
+                  <td>{t.duration_minutes} min</td>
+                  <td><span className={`badge ${t.status}`}>{STATUS[t.status]}</span></td>
+                  <td>{t.attempt_count}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+}

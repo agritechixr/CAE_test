@@ -1,0 +1,319 @@
+"""Student attempts: start, autosave, submit, automatic submission and marking.
+
+Rules:
+  * All timing is server-side. deadline_at = started_at + the test's duration.
+  * Answers saved up to GRACE_SECONDS after the deadline are accepted (network delay);
+    after that the attempt is submitted automatically with what was saved.
+  * Each saved answer carries a counter (seq) from the browser; an older save never
+    overwrites a newer one, so retries after a lost connection are safe.
+  * Submitting twice is harmless: the second call returns the same submitted attempt.
+  * Questions are served and marked from the snapshot frozen when the test was published.
+"""
+import uuid
+from datetime import timedelta
+from decimal import Decimal, InvalidOperation
+from fractions import Fraction
+
+from fastapi import HTTPException
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session, selectinload
+
+from app.core import clock
+from app.evaluation import scoring
+from app.models import Attempt, AttemptResponse, Examination, MarkingScheme, MockTest, MockTestQuestion, MockTestSection
+from app.models.enums import AttemptStatus, PublishStatus, QuestionType
+from app.schemas.mocktests import AnswerIn, Paper, PaperOption, PaperQuestion, SavedResponse, SaveOut
+
+GRACE_SECONDS = 60
+FINISHED = (AttemptStatus.SUBMITTED, AttemptStatus.AUTO_SUBMITTED)
+
+
+# ---------------- loading ----------------
+
+def load_test(db: Session, test_id: int) -> MockTest:
+    return db.scalar(select(MockTest).where(MockTest.id == test_id).options(
+        selectinload(MockTest.sections).selectinload(MockTestSection.questions)))
+
+
+def items(test: MockTest) -> list[tuple[int, MockTestSection, MockTestQuestion]]:
+    """(section index, section, question) in paper order."""
+    return [(i, s, mq) for i, s in enumerate(test.sections) for mq in s.questions]
+
+
+def is_open(test: MockTest) -> bool:
+    return test.status == PublishStatus.PUBLISHED and (
+        test.release_at is None or clock.aware(test.release_at) <= clock.now())
+
+
+def answers_released(test: MockTest) -> bool:
+    return test.answer_key_release_at is None or clock.aware(test.answer_key_release_at) <= clock.now()
+
+
+def get_attempt(db: Session, attempt_id: uuid.UUID, user_id: str, *, lock: bool = False) -> Attempt:
+    query = select(Attempt).where(Attempt.id == attempt_id)
+    if lock:
+        query = query.with_for_update()
+    attempt = db.scalar(query)
+    if attempt is None or str(attempt.user_id) != user_id:
+        raise HTTPException(404, detail="Attempt not found.")
+    return attempt
+
+
+def _responses(db: Session, attempt: Attempt) -> dict[int, AttemptResponse]:
+    rows = db.scalars(select(AttemptResponse).where(AttemptResponse.attempt_id == attempt.id))
+    return {r.mock_test_question_id: r for r in rows}
+
+
+# ---------------- starting ----------------
+
+def start(db: Session, test: MockTest, user_id: str) -> Attempt:
+    """Resume the student's running attempt, or start a new one."""
+    if not is_open(test):
+        raise HTTPException(409, detail="This test is not open.")
+    uid = uuid.UUID(user_id)
+    running = db.scalar(select(Attempt).where(Attempt.user_id == uid, Attempt.mock_test_id == test.id,
+                                              Attempt.status == AttemptStatus.IN_PROGRESS))
+    if running is not None:
+        if finish_if_expired(db, running):
+            db.commit()
+        else:
+            return running
+    previous = db.scalar(select(func.count()).select_from(Attempt)
+                         .where(Attempt.user_id == uid, Attempt.mock_test_id == test.id)) or 0
+    started = clock.now()
+    attempt = Attempt(user_id=uid, mock_test_id=test.id, status=AttemptStatus.IN_PROGRESS, started_at=started,
+                      deadline_at=started + timedelta(minutes=test.duration_minutes), last_activity_at=started,
+                      attempt_number=previous + 1)
+    db.add(attempt)
+    try:
+        db.commit()
+    except IntegrityError:  # two "Start" clicks at once: the database allows one running attempt
+        db.rollback()
+        attempt = db.scalar(select(Attempt).where(Attempt.user_id == uid, Attempt.mock_test_id == test.id,
+                                                  Attempt.status == AttemptStatus.IN_PROGRESS))
+        if attempt is None:
+            raise
+    return attempt
+
+
+# ---------------- the paper ----------------
+
+def _key(mq: MockTestQuestion) -> scoring.AnswerKey:
+    snap = mq.snapshot
+    return scoring.AnswerKey(
+        type=QuestionType(snap["type"]), marks=mq.marks,
+        correct_option_ids=frozenset(i for i, o in enumerate(snap["options"]) if o["is_correct"]),
+        nat_min=Decimal(snap["nat_min"]) if snap.get("nat_min") is not None else None,
+        nat_max=Decimal(snap["nat_max"]) if snap.get("nat_max") is not None else None,
+        negative_override=mq.negative_marks_override,
+    )
+
+
+def schemes(db: Session, test: MockTest) -> dict[int, MarkingScheme]:
+    ids = {s.marking_scheme_id for s in test.sections}
+    return {m.id: m for m in db.scalars(select(MarkingScheme).where(MarkingScheme.id.in_(ids)))}
+
+
+def penalty(mq: MockTestQuestion, scheme: MarkingScheme) -> Decimal:
+    key = _key(mq)
+    return scoring.to_decimal(scoring.negative_marks(key, scheme.rules.get(key.type.value, {})), 2)
+
+
+def _saved(mq_id: int, r: AttemptResponse) -> SavedResponse:
+    return SavedResponse(
+        question_id=mq_id, selected=list(r.selected_positions or []),
+        nat_value=format(r.nat_value.normalize(), "f") if r.nat_value is not None else None,
+        marked_for_review=r.marked_for_review, visited=r.visited, time_spent_seconds=r.time_spent_seconds,
+        seq=r.client_seq)
+
+
+def paper(db: Session, attempt: Attempt) -> Paper:
+    test = load_test(db, attempt.mock_test_id)
+    exam = db.get(Examination, test.examination_id)
+    running = attempt.status == AttemptStatus.IN_PROGRESS
+    questions: list[PaperQuestion] = []
+    responses: list[SavedResponse] = []
+    if running:
+        by_scheme = schemes(db, test)
+        saved = _responses(db, attempt)
+        for number, (si, section, mq) in enumerate(items(test), start=1):
+            snap = mq.snapshot
+            # Never send is_correct, the NAT answer or the solution while the test is running.
+            questions.append(PaperQuestion(
+                id=mq.id, number=number, section_index=si, type=QuestionType(snap["type"]), stem=snap["stem"],
+                options=[PaperOption(position=i, content=o["content"]) for i, o in enumerate(snap["options"])],
+                nat_unit=snap.get("nat_unit"), marks=mq.marks,
+                negative_marks=penalty(mq, by_scheme[section.marking_scheme_id])))
+            if mq.id in saved:
+                responses.append(_saved(mq.id, saved[mq.id]))
+    return Paper(
+        attempt_id=attempt.id, test_slug=test.slug, test_title=test.title, exam_name=exam.short_name,
+        status=attempt.status, server_time=clock.now(), started_at=clock.aware(attempt.started_at),
+        deadline_at=clock.aware(attempt.deadline_at), sections=[s.name for s in test.sections],
+        questions=questions, responses=responses)
+
+
+# ---------------- saving ----------------
+
+def _parse_nat(value: str | None) -> Decimal | None:
+    if value is None or not value.strip():
+        return None
+    try:
+        number = Decimal(value.strip())
+    except InvalidOperation as exc:
+        raise HTTPException(422, detail=f"{value!r} is not a number.") from exc
+    if not number.is_finite() or abs(number) >= Decimal("1e12"):
+        raise HTTPException(422, detail=f"{value!r} is not a usable number.")
+    return number.quantize(Decimal("0.000001"))
+
+
+def _apply_answers(db: Session, attempt: Attempt, test: MockTest, answers: list[AnswerIn]) -> tuple[int, int]:
+    by_id = {mq.id: mq for _, _, mq in items(test)}
+    saved = _responses(db, attempt)
+    elapsed = int((clock.now() - clock.aware(attempt.started_at)).total_seconds()) + GRACE_SECONDS
+    stored = ignored = 0
+    for a in answers:
+        mq = by_id.get(a.question_id)
+        if mq is None:
+            raise HTTPException(422, detail="That question is not in this test.")
+        snap = mq.snapshot
+        qtype = QuestionType(snap["type"])
+        selected = sorted(set(a.selected))
+        if any(p < 0 or p >= len(snap["options"]) for p in selected):
+            raise HTTPException(422, detail="Unknown option.")
+        if qtype == QuestionType.MCQ and len(selected) > 1:
+            raise HTTPException(422, detail="Choose only one option.")
+        if qtype == QuestionType.NAT and selected:
+            raise HTTPException(422, detail="Type the answer for a numerical question.")
+        nat = _parse_nat(a.nat_value) if qtype == QuestionType.NAT else None
+
+        row = saved.get(mq.id)
+        if row is not None and a.seq <= row.client_seq:
+            ignored += 1  # an older save arriving late
+            continue
+        if row is None:
+            row = AttemptResponse(attempt_id=attempt.id, mock_test_question_id=mq.id, client_seq=0)
+            db.add(row)
+            saved[mq.id] = row
+        row.selected_positions = selected
+        row.nat_value = nat
+        row.marked_for_review = a.marked_for_review
+        row.visited = a.visited or bool(selected) or nat is not None
+        row.time_spent_seconds = min(a.time_spent_seconds, elapsed)  # cannot exceed the time since starting
+        row.client_seq = a.seq
+        stored += 1
+    return stored, ignored
+
+
+def expired(attempt: Attempt) -> bool:
+    return clock.now() > clock.aware(attempt.deadline_at) + timedelta(seconds=GRACE_SECONDS)
+
+
+def save(db: Session, attempt: Attempt, answers: list[AnswerIn]) -> SaveOut:
+    if attempt.status != AttemptStatus.IN_PROGRESS:
+        raise HTTPException(409, detail="This test has already been submitted.")
+    if expired(attempt):
+        finish(db, attempt, auto=True)
+        db.commit()
+        raise HTTPException(409, detail="Time is up: your test was submitted with the answers saved so far.")
+    test = load_test(db, attempt.mock_test_id)
+    stored, ignored = _apply_answers(db, attempt, test, answers)
+    attempt.last_activity_at = clock.now()
+    db.commit()
+    return SaveOut(saved=stored, ignored=ignored, status=attempt.status, server_time=clock.now(),
+                   deadline_at=clock.aware(attempt.deadline_at))
+
+
+def submit(db: Session, attempt: Attempt, answers: list[AnswerIn]) -> Attempt:
+    if attempt.status in FINISHED:
+        return attempt  # already submitted (double click, retry after a lost response)
+    test = load_test(db, attempt.mock_test_id)
+    late = expired(attempt)
+    if answers and not late:
+        _apply_answers(db, attempt, test, answers)
+    finish(db, attempt, auto=late)
+    db.commit()
+    return attempt
+
+
+# ---------------- marking ----------------
+
+def finish(db: Session, attempt: Attempt, *, auto: bool) -> None:
+    """Close the attempt and mark it."""
+    db.flush()
+    attempt.status = AttemptStatus.AUTO_SUBMITTED if auto else AttemptStatus.SUBMITTED
+    now = clock.now()
+    deadline = clock.aware(attempt.deadline_at)
+    attempt.submitted_at = min(now, deadline) if auto else now
+    evaluate(db, attempt)
+
+
+def evaluate(db: Session, attempt: Attempt) -> None:
+    test = load_test(db, attempt.mock_test_id)
+    by_scheme = schemes(db, test)
+    saved = _responses(db, attempt)
+    total = maximum = Fraction(0)
+    correct = incorrect = unanswered = 0
+    sections = []
+    for section in test.sections:
+        rules = by_scheme[section.marking_scheme_id].rules
+        s_score = s_max = Fraction(0)
+        s_counts = {"correct": 0, "incorrect": 0, "partial": 0, "unanswered": 0}
+        for mq in section.questions:
+            key = _key(mq)
+            r = saved.get(mq.id)
+            answer = scoring.StudentAnswer(selected_option_ids=frozenset(r.selected_positions or []),
+                                           nat_value=r.nat_value) if r else None
+            outcome = scoring.score_question(key, answer, rules)
+            if r is not None:
+                r.is_correct = outcome.is_correct
+                r.marks_awarded = scoring.to_decimal(outcome.marks)
+            s_score += outcome.marks
+            s_max += Fraction(str(mq.marks))
+            if not outcome.attempted:
+                s_counts["unanswered"] += 1
+            elif outcome.is_correct:
+                s_counts["correct"] += 1
+            elif outcome.marks > 0:
+                s_counts["partial"] += 1
+            else:
+                s_counts["incorrect"] += 1
+        sections.append({"name": section.name, "score": str(scoring.to_decimal(s_score)),
+                         "max_score": str(scoring.to_decimal(s_max)), **s_counts})
+        total += s_score
+        maximum += s_max
+        correct += s_counts["correct"]
+        incorrect += s_counts["incorrect"] + s_counts["partial"]
+        unanswered += s_counts["unanswered"]
+    attempt.score = scoring.to_decimal(total)
+    attempt.max_score = scoring.to_decimal(maximum)
+    attempt.correct_count = correct
+    attempt.incorrect_count = incorrect
+    attempt.unanswered_count = unanswered
+    attempt.section_scores = {"sections": sections}
+    attempt.evaluated_at = clock.now()
+
+
+def finish_if_expired(db: Session, attempt: Attempt) -> bool:
+    if attempt.status == AttemptStatus.IN_PROGRESS and expired(attempt):
+        finish(db, attempt, auto=True)
+        return True
+    return False
+
+
+def finalize_expired(db: Session, *, mock_test_id: int | None = None, user_id: str | None = None) -> int:
+    """Submit every running attempt whose time ran out (the student closed the browser, lost power...)."""
+    cutoff = clock.now() - timedelta(seconds=GRACE_SECONDS)
+    query = select(Attempt).where(Attempt.status == AttemptStatus.IN_PROGRESS, Attempt.deadline_at < cutoff)
+    if mock_test_id is not None:
+        query = query.where(Attempt.mock_test_id == mock_test_id)
+    if user_id is not None:
+        query = query.where(Attempt.user_id == uuid.UUID(user_id))
+    count = 0
+    for attempt in db.scalars(query.with_for_update(skip_locked=True)).all():
+        finish(db, attempt, auto=True)
+        count += 1
+    if count:
+        db.commit()
+    return count

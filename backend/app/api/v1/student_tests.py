@@ -1,0 +1,137 @@
+"""Students: list tests, take them, see results and their performance over time.
+
+Paid access (test series) arrives in Week 7: until then every published test is open
+to signed-in students, and `is_free` is only shown as a label.
+"""
+import uuid
+from collections import defaultdict
+from decimal import Decimal
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import select
+from sqlalchemy.orm import Session, selectinload
+
+from app.auth.audit import CsvAuditLog
+from app.auth.csv_store import UserRecord
+from app.auth.deps import get_audit_log, get_current_user
+from app.core.db import get_db
+from app.models import Attempt, Examination, MarkingScheme, MockTest, MockTestSection
+from app.models.enums import AttemptStatus, PublishStatus
+from app.mocktests import analytics, engine
+from app.schemas.mocktests import (
+    AnswersIn, MarkingNote, Paper, Performance, Result, SaveOut, TestCard, TestInfo,
+)
+
+router = APIRouter(tags=["student: mock tests"])
+
+
+def _card(test: MockTest, exam: Examination, mine: list[Attempt], cls=TestCard, **extra):
+    items = engine.items(test)
+    running = next((a for a in mine if a.status == AttemptStatus.IN_PROGRESS), None)
+    finished = [a for a in mine if a.status in engine.FINISHED]
+    released = engine.answers_released(test)
+    best = max((a.score for a in finished if a.score is not None), default=None) if released else None
+    last = max(finished, key=lambda a: a.started_at).id if finished else None
+    return cls(
+        slug=test.slug, title=test.title, exam_code=exam.code, exam_name=exam.short_name, kind=test.kind,
+        is_free=test.is_free, duration_minutes=test.duration_minutes, question_count=len(items),
+        total_marks=sum((mq.marks for _, _, mq in items), Decimal(0)), sections=[s.name for s in test.sections],
+        pyq_year=test.pyq_year, in_progress_attempt=running.id if running else None, attempts=len(finished),
+        best_score=best, last_attempt=last, **extra)
+
+
+def _open_test(db: Session, slug: str) -> MockTest:
+    test = db.scalar(select(MockTest).where(MockTest.slug == slug).options(
+        selectinload(MockTest.sections).selectinload(MockTestSection.questions)))
+    if test is None or not engine.is_open(test):
+        raise HTTPException(404, detail="Test not found.")
+    return test
+
+
+def _my_attempts(db: Session, user: UserRecord, test_ids: list[int]) -> dict[int, list[Attempt]]:
+    by_test: dict[int, list[Attempt]] = defaultdict(list)
+    if test_ids:
+        for a in db.scalars(select(Attempt).where(Attempt.user_id == uuid.UUID(user.id),
+                                                  Attempt.mock_test_id.in_(test_ids))):
+            by_test[a.mock_test_id].append(a)
+    return by_test
+
+
+@router.get("/tests", response_model=list[TestCard])
+def list_tests(
+    exam: str | None = Query(None, max_length=40, description="Exam code; default: the student's exams"),
+    user: UserRecord = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    engine.finalize_expired(db, user_id=user.id)
+    codes = [exam.upper()] if exam else user.exam_code_list
+    query = select(MockTest).where(MockTest.status == PublishStatus.PUBLISHED).options(
+        selectinload(MockTest.sections).selectinload(MockTestSection.questions))
+    if codes:
+        query = query.where(MockTest.examination_id.in_(select(Examination.id).where(Examination.code.in_(codes))))
+    tests = [t for t in db.scalars(query.order_by(MockTest.published_at.desc(), MockTest.id.desc())) if engine.is_open(t)]
+    exams = {e.id: e for e in db.scalars(select(Examination))}
+    mine = _my_attempts(db, user, [t.id for t in tests])
+    return [_card(t, exams[t.examination_id], mine[t.id]) for t in tests]
+
+
+@router.get("/tests/{slug}", response_model=TestInfo)
+def test_info(slug: str, user: UserRecord = Depends(get_current_user), db: Session = Depends(get_db)):
+    test = _open_test(db, slug)
+    exam = db.get(Examination, test.examination_id)
+    schemes = {m.id: m for m in db.scalars(select(MarkingScheme))}
+    marking = []
+    for s in test.sections:
+        penalties = sorted({engine.penalty(mq, schemes[s.marking_scheme_id]) for mq in s.questions})
+        marks = sorted({mq.marks for mq in s.questions})
+        neg = ("no negative marking" if penalties == [0] else
+               "wrong answers cost " + " / ".join(format(p.normalize(), "f") for p in penalties if p) + " marks")
+        marking.append(MarkingNote(section=s.name, text=f"{len(s.questions)} questions of "
+                                   f"{' / '.join(format(m.normalize(), 'f') for m in marks)} marks; {neg}."))
+    mine = _my_attempts(db, user, [test.id])[test.id]
+    return _card(test, exam, mine, TestInfo, instructions=test.instructions, marking=marking,
+                 answer_key_release_at=test.answer_key_release_at)
+
+
+@router.post("/tests/{slug}/start", response_model=Paper)
+def start_test(slug: str, user: UserRecord = Depends(get_current_user), db: Session = Depends(get_db)):
+    test = _open_test(db, slug)
+    attempt = engine.start(db, test, user.id)
+    return engine.paper(db, attempt)
+
+
+@router.get("/attempts/{attempt_id}", response_model=Paper)
+def get_paper(attempt_id: uuid.UUID, user: UserRecord = Depends(get_current_user), db: Session = Depends(get_db)):
+    attempt = engine.get_attempt(db, attempt_id, user.id)
+    if engine.finish_if_expired(db, attempt):
+        db.commit()
+    return engine.paper(db, attempt)
+
+
+@router.put("/attempts/{attempt_id}/answers", response_model=SaveOut)
+def save_answers(attempt_id: uuid.UUID, body: AnswersIn, user: UserRecord = Depends(get_current_user),
+                 db: Session = Depends(get_db)):
+    attempt = engine.get_attempt(db, attempt_id, user.id, lock=True)
+    return engine.save(db, attempt, body.answers)
+
+
+@router.post("/attempts/{attempt_id}/submit", response_model=Result)
+def submit(attempt_id: uuid.UUID, body: AnswersIn, user: UserRecord = Depends(get_current_user),
+           db: Session = Depends(get_db), audit: CsvAuditLog = Depends(get_audit_log)):
+    attempt = engine.get_attempt(db, attempt_id, user.id, lock=True)
+    was_running = attempt.status == AttemptStatus.IN_PROGRESS
+    engine.submit(db, attempt, body.answers)
+    if was_running:
+        audit.record(user.id, f"test.{attempt.status.value}", str(attempt.id),
+                     {"test": attempt.mock_test_id, "score": str(attempt.score)})
+    return analytics.result(db, attempt)
+
+
+@router.get("/attempts/{attempt_id}/result", response_model=Result)
+def get_result(attempt_id: uuid.UUID, user: UserRecord = Depends(get_current_user), db: Session = Depends(get_db)):
+    return analytics.result(db, engine.get_attempt(db, attempt_id, user.id))
+
+
+@router.get("/me/performance", response_model=Performance)
+def my_performance(user: UserRecord = Depends(get_current_user), db: Session = Depends(get_db)):
+    return analytics.performance(db, user.id)

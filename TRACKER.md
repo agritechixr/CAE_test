@@ -11,8 +11,8 @@ the **Change log**.
 | 1 | Project foundation | ✅ Done | 2026-12-15 |
 | 2 | Authentication and student portal | ✅ Done | 2026-12-15 |
 | 3 | Question management | ✅ Done (tools + 18 starter questions; bank content still to be written) | 2026-12-15 |
-| 4–5 | Mock test engine | ⬜ Not started | |
-| 6 | Results and analytics | ⬜ Not started | |
+| 4–5 | Mock test engine | ✅ Done | 2026-12-15 |
+| 6 | Results and analytics | ✅ Done | 2026-12-15 |
 | 7 | Payments and test series | ⬜ Not started | |
 | 8 | Deployment and testing | ⬜ Not started | |
 
@@ -38,9 +38,69 @@ the **Change log**.
 | 17 | At deployment (Week 8): move `backend/data/documents` to private cloud storage (Cloudflare R2 or S3) with short-lived signed links, and back it up. Only `app/storage.py` needs a new class. | Dev | Open |
 | 18 | Answer keys published separately (e.g. BPSC): match an uploaded answer key to the extracted questions automatically. Today the answers are ticked by hand on the review screen. | Dev | Open |
 | 19 | Copyright: previous-year papers are government/commission papers, but coaching-made copies (with their branding) and paid notes are not ours. Use only the questions, retype explanations in our own words, and keep the files private. | Business | Open |
-| 15 | Before Week 4/7: attempts, orders and audit tables still point at the empty PostgreSQL `users` table; switch them to CSV user ids (as done for questions) or move users into PostgreSQL. | Dev | Open |
+| 15 | Before Week 7: orders, entitlements and audit tables still point at the empty PostgreSQL `users` table; switch them to CSV user ids (done for questions, tests and attempts on 2026-12-15) or move users into PostgreSQL. | Dev | Open (attempts done) |
+| 20 | Section-wise timers (e.g. CWC MT has a time limit per section): the pattern records them, but the engine uses one timer for the whole test. | Dev | Open |
+| 21 | Until Week 7 every published test is open to every signed-in student; "Free" is only a label. Week 7 adds paid test series and access checks. | Dev | Open |
+| 22 | Starter questions: the correct answer is almost always option (A). Vary the answer positions when writing the real bank (or add option shuffling per student). | Content | Open |
+| 23 | Look over the exam screen and result charts in a browser on a phone and a laptop (checked by build, API tests and page loads only). | Dev | Open |
+| 24 | Only 18 published GATE AG questions exist, so a "full-length" test today has 18 questions and no General Aptitude section. Full papers need the real bank (item 13). | Content | Open |
 
 ## Change log
+
+### 2026-12-15 — Mock test engine and results (Weeks 4–6)
+
+**Added — building tests (admin, `/admin/tests`, new "Tests" tab)**
+- "Build from the question bank" for an exam: **full-length** (follows the pattern's sections and
+  spreads questions across subjects), **subject test**, **topic test** (includes subtopics) or
+  **previous-year paper** (that exam and year, in question-number order). Uses published questions
+  tagged for the exam; warns when there are too few, when total marks differ from the pattern, and when
+  the pattern is unverified; empty sections are left out. Or start an empty test.
+- Test editor: title, duration, opening time, when answers/scores are shown, free-demo label,
+  instructions; sections with a marking scheme each; add published questions with a search, set marks
+  and an optional negative-mark override, reorder or remove.
+- Publish checks every question is published and freezes a snapshot of each one. Unpublish only before
+  anyone has taken it; archive hides it from students but keeps results; delete only unused drafts.
+
+**Added — taking a test (students)**
+- `/student/tests` (by the student's chosen exams) and the dashboard show open tests with attempts,
+  best score, last result and Resume.
+- Instructions page with the marking for each section, then the **exam screen**:
+  - server-side timer (keeps running if the page is closed), red in the last 5 minutes, automatic
+    submission at zero;
+  - section tabs, question palette with the usual colours (not visited, not answered, answered, marked
+    for review, answered and marked), Save & next, Mark for review & next, Clear response, Previous;
+  - MCQ, MSQ and NAT (number input with unit); equations and images;
+  - **autosave** every 5 seconds and on every move; if the internet drops, answers are kept in the
+    browser and sent when it is back; reloading or reopening resumes where the student left off;
+  - submit with a summary (answered, marked, not answered, time left).
+- Server rules: one running attempt per test; out-of-order saves are ignored; saves accepted until
+  60 s after the deadline, then the attempt is submitted automatically (also when the student never
+  returns); double submission is harmless; time per question cannot exceed the time since starting;
+  nothing that reveals answers is sent while the test runs; tests appear only from their opening time.
+- Marking from the frozen snapshot with the section's marking scheme: negative marks (fraction or
+  fixed, or the per-question override) and MSQ partial marks where the scheme allows them.
+
+**Added — results and analytics (Week 6)**
+- Result page: score and percentage, rank and estimated percentile, accuracy, correct / wrong / partly
+  correct / not answered, time taken; strong subjects (≥ 70% of the marks) and subjects to work on
+  (< 40%); breakdown by section, subject (with accuracy bars) and topic, with time spent; comparison
+  with other students (highest, average, average time, score distribution chart); every question with
+  your answer, the correct answer, marks, your time vs the average, % of students who got it right and
+  the worked solution (with equations); filters (wrong, not answered, marked...).
+- Only each student's first attempt is ranked; repeat attempts show where they would place.
+- Results wait for the test's answer-release time when one is set.
+- `/student/performance`: tests taken, average and best score, progress chart, subject accuracy across
+  all tests, every attempt with score, rank and percentile.
+- Audit log records each submission.
+- Migration `0009` (see docs/database.md). Tested on PostgreSQL (upgrade, downgrade, upgrade,
+  `alembic check` clean).
+- 16 new tests (137 in total): building, publishing and freezing, generation, paper without answers,
+  marking with negative/partial marks, autosave ordering and validation, server time and automatic
+  submission, abandoned attempts, double submit, opening time, answer release, rank/percentile/
+  comparison, repeat attempts, performance history. End-to-end through the website: starter bank
+  imported and published, GATE AG test built and published, taken by a student, result and history
+  checked, all new pages load; test data removed afterwards.
+
 
 ### 2026-12-15 — Document library, PDF to questions, JSON import and question IDs
 

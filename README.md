@@ -99,10 +99,25 @@ docs/              database design, wireframes
   email/mobile verification, profile, dashboard, exam selection, student/admin roles
 - [x] **Week 3 – Question management:** question editor (MCQ/MSQ/NAT, equations, images),
   review and publishing, CSV/Excel import, catalogue management, starter question bank
-- [ ] Weeks 4–5 – Mock test engine
-- [ ] Week 6 – Results and analytics
+- [x] **Weeks 4–5 – Mock test engine:** tests built from the exam pattern, a subject, a topic or a
+  previous-year paper; sections and marking schemes; server timer; palette, mark for review, autosave
+  with offline backup; MCQ/MSQ/NAT marking with negative and partial marks; automatic submission
+- [x] **Week 6 – Results and analytics:** score, sections, subjects, topics, strong/weak subjects,
+  time per question, rank and estimated percentile, comparison with other students, solutions,
+  progress over time
 - [ ] Week 7 – Payments (Razorpay) and test series
 - [ ] Week 8 – Deployment and testing
+
+## Mock tests
+
+- Admin, `/admin/tests`: "Build from the question bank" picks published questions tagged for the exam
+  (full-length by the pattern's sections, or subject, topic, previous-year paper), or start an empty
+  test and add questions by hand. Set the opening time and when answers/scores are shown, then Publish.
+  Publishing freezes a copy of every question: later edits in the bank do not change the test.
+- Students, `/student/tests`: instructions → Start → the exam screen (server timer, question palette,
+  mark for review, autosave every 5 s, answers kept in the browser if the internet drops, automatic
+  submission at zero) → result with analysis and solutions; `/student/performance` for progress.
+- Only each student's first attempt at a test is ranked; later attempts are practice.
 
 ## Before selling tests
 

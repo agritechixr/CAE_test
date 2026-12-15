@@ -1,0 +1,448 @@
+"""Admin side of mock tests: build (by hand or from the question bank), check and publish.
+
+Publishing freezes a snapshot of every question in the test, so the paper and its
+answer key cannot change after students have taken it.
+"""
+import random
+import re
+import uuid
+from collections import defaultdict
+from decimal import Decimal
+
+from fastapi import HTTPException
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, selectinload
+
+from app.core import clock
+from app.models import (
+    Attempt, Examination, ExamPattern, MarkingScheme, MockTest, MockTestQuestion, MockTestSection, Question,
+    QuestionExamination, Subject, Topic,
+)
+from app.models.enums import MockTestKind, PublishStatus, QuestionSource, QuestionStatus
+from app.schemas.mocktests import (
+    AdminSection, AdminTest, AdminTestQuestion, AdminTestSummary, GenerateIn, SectionsIn, TestDetailsIn,
+)
+
+KIND_LABEL = {
+    MockTestKind.FULL_LENGTH: "Full-length mock test",
+    MockTestKind.SUBJECT_WISE: "Subject test",
+    MockTestKind.TOPIC_WISE: "Topic test",
+    MockTestKind.PREVIOUS_YEAR: "Previous-year paper",
+}
+
+
+def bad(message: str, status: int = 422) -> HTTPException:
+    return HTTPException(status, detail=message)
+
+
+# ---------------- lookups ----------------
+
+def exam_by_code(db: Session, code: str) -> Examination:
+    exam = db.scalar(select(Examination).where(Examination.code == code))
+    if exam is None:
+        raise bad(f"Unknown exam code {code!r}.")
+    return exam
+
+
+def pattern_for(db: Session, exam: Examination, pattern_id: int | None) -> ExamPattern | None:
+    if pattern_id is not None:
+        pattern = db.get(ExamPattern, pattern_id)
+        if pattern is None or pattern.examination_id != exam.id:
+            raise bad("That paper pattern does not belong to this exam.")
+        return pattern
+    return db.scalar(select(ExamPattern).where(ExamPattern.examination_id == exam.id, ExamPattern.is_active)
+                     .order_by(ExamPattern.effective_from_year.desc(), ExamPattern.display_order))
+
+
+def scheme_by_code(db: Session, code: str) -> MarkingScheme:
+    scheme = db.scalar(select(MarkingScheme).where(MarkingScheme.code == code))
+    if scheme is None:
+        raise bad(f"Unknown marking scheme {code!r}.")
+    return scheme
+
+
+def default_scheme(db: Session, pattern: ExamPattern | None) -> MarkingScheme:
+    if pattern is not None:
+        return db.get(MarkingScheme, pattern.marking_scheme_id)
+    return scheme_by_code(db, "NO_NEGATIVE")
+
+
+def get_test(db: Session, test_id: int) -> MockTest:
+    test = db.scalar(select(MockTest).where(MockTest.id == test_id).options(
+        selectinload(MockTest.sections).selectinload(MockTestSection.questions)))
+    if test is None:
+        raise bad("Test not found.", 404)
+    return test
+
+
+def attempt_count(db: Session, test: MockTest) -> int:
+    return db.scalar(select(func.count()).select_from(Attempt).where(Attempt.mock_test_id == test.id)) or 0
+
+
+def _slug(title: str) -> str:
+    base = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:120] or "test"
+    return f"{base}-{uuid.uuid4().hex[:6]}"
+
+
+def _topic_ids(db: Session, topic_id: int) -> list[int]:
+    return [topic_id, *db.scalars(select(Topic.id).where(Topic.parent_id == topic_id))]
+
+
+# ---------------- details ----------------
+
+def _apply_details(db: Session, test: MockTest, data: TestDetailsIn, exam: Examination) -> None:
+    pattern = pattern_for(db, exam, data.pattern_id) if data.pattern_id else None
+    subject = None
+    if data.subject_code:
+        subject = db.scalar(select(Subject).where(Subject.code == data.subject_code))
+        if subject is None:
+            raise bad(f"Unknown subject code {data.subject_code!r}.")
+    topic = db.get(Topic, data.topic_id) if data.topic_id else None
+    if data.topic_id and topic is None:
+        raise bad("Unknown topic.")
+    if topic is not None:
+        if subject is None:
+            subject = db.get(Subject, topic.subject_id)
+        elif topic.subject_id != subject.id:
+            raise bad("The topic is not in that subject.")
+    if data.kind == MockTestKind.SUBJECT_WISE and subject is None:
+        raise bad("A subject test needs a subject.")
+    if data.kind == MockTestKind.TOPIC_WISE and topic is None:
+        raise bad("A topic test needs a topic.")
+    if data.kind == MockTestKind.PREVIOUS_YEAR and not data.pyq_year:
+        raise bad("A previous-year paper needs the year.")
+    _check_release(data.release_at, data.answer_key_release_at)
+
+    test.title = data.title.strip()
+    test.examination_id = exam.id
+    test.kind = data.kind
+    test.exam_pattern_id = pattern.id if pattern else None
+    test.subject_id = subject.id if subject else None
+    test.topic_id = topic.id if topic else None
+    test.pyq_year = data.pyq_year
+    test.duration_minutes = data.duration_minutes
+    test.instructions = (data.instructions or "").strip() or None
+    test.is_free = data.is_free
+    test.release_at = data.release_at
+    test.answer_key_release_at = data.answer_key_release_at
+
+
+def _check_release(release_at, key_at) -> None:
+    if release_at and key_at and clock.aware(key_at) < clock.aware(release_at):
+        raise bad("Answers cannot be released before the test opens.")
+
+
+def create(db: Session, data: TestDetailsIn, user_id: str) -> MockTest:
+    exam = exam_by_code(db, data.exam_code)
+    test = MockTest(slug=_slug(data.title), created_by_id=uuid.UUID(user_id), status=PublishStatus.DRAFT)
+    _apply_details(db, test, data, exam)
+    pattern = pattern_for(db, exam, data.pattern_id)
+    test.sections.append(MockTestSection(position=0, name=exam.short_name,
+                                         marking_scheme_id=default_scheme(db, pattern).id))
+    db.add(test)
+    db.flush()
+    return test
+
+
+def update_details(db: Session, test: MockTest, data: TestDetailsIn) -> None:
+    if test.status == PublishStatus.DRAFT:
+        _apply_details(db, test, data, exam_by_code(db, data.exam_code))
+        return
+    # Published or archived: the paper is fixed; only what students see around it can change.
+    exam = db.get(Examination, test.examination_id)
+    if data.exam_code != exam.code or data.duration_minutes != test.duration_minutes or data.kind != test.kind:
+        raise bad("This test is published: its exam, type and duration are fixed. Unpublish it first "
+                  "(possible only before anyone has taken it).", 409)
+    _check_release(data.release_at, data.answer_key_release_at)
+    test.title = data.title.strip()
+    test.instructions = (data.instructions or "").strip() or None
+    test.is_free = data.is_free
+    test.release_at = data.release_at
+    test.answer_key_release_at = data.answer_key_release_at
+
+
+# ---------------- sections and questions ----------------
+
+def set_sections(db: Session, test: MockTest, data: SectionsIn) -> list[str]:
+    if test.status != PublishStatus.DRAFT:
+        raise bad("Only draft tests can be changed. Unpublish it first.", 409)
+    ids = [q.question_id for s in data.sections for q in s.questions]
+    if len(ids) != len(set(ids)):
+        raise bad("A question appears twice in this test.")
+    found = {q.public_id: q for q in db.scalars(select(Question).where(Question.public_id.in_(ids)))} if ids else {}
+    missing = [str(i) for i in ids if i not in found]
+    if missing:
+        raise bad(f"Unknown question(s): {', '.join(missing[:5])}.")
+    schemes = {s.marking_scheme_code: scheme_by_code(db, s.marking_scheme_code) for s in data.sections}
+
+    test.sections.clear()
+    db.flush()
+    for pos, s in enumerate(data.sections):
+        section = MockTestSection(position=pos, name=s.name.strip(), marking_scheme_id=schemes[s.marking_scheme_code].id)
+        test.sections.append(section)
+        for qpos, item in enumerate(s.questions):
+            section.questions.append(MockTestQuestion(
+                mock_test_id=test.id, question_id=found[item.question_id].id, position=qpos,
+                marks=item.marks, negative_marks_override=item.negative_marks_override))
+    db.flush()
+    return [f"{found[i].code} is not published yet: publish it before publishing the test."
+            for i in ids if found[i].status != QuestionStatus.PUBLISHED]
+
+
+def _published_pool(db: Session, exam: Examination, *, subject_ids: list[int] | None = None,
+                    topic_ids: list[int] | None = None) -> list[Question]:
+    query = (select(Question).where(Question.status == QuestionStatus.PUBLISHED)
+             .where(Question.id.in_(select(QuestionExamination.question_id)
+                                    .where(QuestionExamination.examination_id == exam.id))))
+    if subject_ids is not None:
+        query = query.where(Question.subject_id.in_(subject_ids))
+    if topic_ids is not None:
+        query = query.where(Question.topic_id.in_(topic_ids))
+    return list(db.scalars(query.order_by(Question.id)))
+
+
+def _spread(pool: list[Question], count: int, rng: random.Random) -> list[Question]:
+    """Pick `count` questions, taking subjects in turn so every subject is covered."""
+    groups: dict[int, list[Question]] = defaultdict(list)
+    for q in pool:
+        groups[q.subject_id].append(q)
+    for g in groups.values():
+        rng.shuffle(g)
+    order = list(groups)
+    rng.shuffle(order)
+    picked: list[Question] = []
+    while len(picked) < count and any(groups.values()):
+        for sid in order:
+            if groups[sid] and len(picked) < count:
+                picked.append(groups[sid].pop())
+    return picked
+
+
+def _marks(q: Question, pattern: ExamPattern | None) -> Decimal:
+    values = (pattern.blueprint or {}).get("mark_values") if pattern else None
+    if values and len(values) == 1:
+        return Decimal(str(values[0]))
+    return q.default_marks
+
+
+def _n(value: Decimal) -> str:
+    return format(value.normalize(), "f")
+
+
+def _reference_number(q: Question) -> tuple[int, str]:
+    numbers = re.findall(r"\d+", q.pyq_reference or "")
+    return (int(numbers[-1]) if numbers else 10**6, q.code)
+
+
+def generate(db: Session, data: GenerateIn, user_id: str) -> tuple[MockTest, list[str]]:
+    exam = exam_by_code(db, data.exam_code)
+    pattern = pattern_for(db, exam, data.pattern_id)
+    scheme = default_scheme(db, pattern)
+    rng = random.Random(data.seed)
+    warnings: list[str] = []
+    sections: list[tuple[str, list[Question]]] = []
+    subject = topic = None
+
+    if data.kind == MockTestKind.FULL_LENGTH:
+        if pattern is None:
+            raise bad("This exam has no paper pattern yet: add one, or build the test by hand.")
+        blueprint = pattern.blueprint or {}
+        plan = blueprint.get("sections") or [{
+            "name": exam.short_name, "questions": pattern.total_questions or 0,
+            "subject_codes": blueprint.get("subject_codes") or [],
+        }]
+        used: set[int] = set()
+        for part in plan:
+            codes = part.get("subject_codes") or []
+            subject_ids = list(db.scalars(select(Subject.id).where(Subject.code.in_(codes)))) if codes else None
+            pool = [q for q in _published_pool(db, exam, subject_ids=subject_ids) if q.id not in used]
+            want = int(part.get("questions") or 0)
+            chosen = _spread(pool, want, rng)
+            used.update(q.id for q in chosen)
+            if len(chosen) < want:
+                warnings.append(f"{part['name']}: only {len(chosen)} of {want} questions are available "
+                                "(published and tagged for this exam).")
+            sections.append((part["name"], chosen))
+        duration = data.duration_minutes or pattern.duration_minutes
+        default_title = f"{exam.short_name} full-length mock test"
+    elif data.kind in (MockTestKind.SUBJECT_WISE, MockTestKind.TOPIC_WISE):
+        if data.kind == MockTestKind.TOPIC_WISE:
+            topic = db.get(Topic, data.topic_id) if data.topic_id else None
+            if topic is None:
+                raise bad("Choose the topic.")
+            subject = db.get(Subject, topic.subject_id)
+            pool = _published_pool(db, exam, topic_ids=_topic_ids(db, topic.id))
+            name = topic.name
+        else:
+            subject = db.scalar(select(Subject).where(Subject.code == (data.subject_code or "")))
+            if subject is None:
+                raise bad("Choose the subject.")
+            pool = _published_pool(db, exam, subject_ids=[subject.id])
+            name = subject.name
+        want = data.question_count or 20
+        chosen = rng.sample(pool, min(want, len(pool)))
+        if len(chosen) < want:
+            warnings.append(f"Only {len(chosen)} of {want} questions are available for {name}.")
+        sections.append((name, chosen))
+        per_question = (pattern.duration_minutes / pattern.total_questions) if pattern and pattern.total_questions else 2
+        duration = data.duration_minutes or max(5, round(per_question * max(len(chosen), 1)))
+        default_title = f"{exam.short_name}: {name}"
+    else:  # previous year
+        if not data.pyq_year:
+            raise bad("Choose the year of the paper.")
+        pool = list(db.scalars(select(Question).where(
+            Question.status == QuestionStatus.PUBLISHED, Question.source == QuestionSource.PREVIOUS_YEAR,
+            Question.pyq_examination_id == exam.id, Question.pyq_year == data.pyq_year)))
+        chosen = sorted(pool, key=_reference_number)
+        if pattern and pattern.total_questions and len(chosen) < pattern.total_questions:
+            warnings.append(f"{len(chosen)} published questions from {exam.short_name} {data.pyq_year}; "
+                            f"the paper has {pattern.total_questions}.")
+        sections.append((f"{exam.short_name} {data.pyq_year}", chosen))
+        duration = data.duration_minutes or (pattern.duration_minutes if pattern else 60)
+        default_title = f"{exam.short_name} {data.pyq_year} previous-year paper"
+
+    if not any(qs for _, qs in sections):
+        raise bad("No published questions match. Publish questions tagged for this exam first.")
+    skipped = [name for name, qs in sections if not qs]
+    if skipped:
+        warnings.append(f"Left out empty section(s): {', '.join(skipped)}.")
+    sections = [(name, qs) for name, qs in sections if qs]
+
+    test = MockTest(
+        slug=_slug(data.title or default_title), title=(data.title or default_title).strip(),
+        examination_id=exam.id, exam_pattern_id=pattern.id if pattern else None, kind=data.kind,
+        subject_id=subject.id if subject else None, topic_id=topic.id if topic else None, pyq_year=data.pyq_year,
+        duration_minutes=duration, instructions=pattern.instructions if pattern else None,
+        status=PublishStatus.DRAFT, created_by_id=uuid.UUID(user_id),
+    )
+    db.add(test)
+    db.flush()
+    for pos, (name, chosen) in enumerate(sections):
+        section = MockTestSection(position=pos, name=name, marking_scheme_id=scheme.id)
+        test.sections.append(section)
+        for qpos, q in enumerate(chosen):
+            section.questions.append(MockTestQuestion(mock_test_id=test.id, question_id=q.id, position=qpos,
+                                                      marks=_marks(q, pattern)))
+    db.flush()
+    if pattern and pattern.total_marks and data.kind == MockTestKind.FULL_LENGTH:
+        total = sum((mq.marks for s in test.sections for mq in s.questions), Decimal(0))
+        if total != pattern.total_marks:
+            warnings.append(f"Total marks are {_n(total)}; the pattern says {_n(pattern.total_marks)}.")
+    if pattern and not pattern.is_verified:
+        warnings.append("The exam pattern is not yet verified against the official notification.")
+    return test, warnings
+
+
+# ---------------- publish ----------------
+
+def _snapshot(q: Question, names: dict) -> dict:
+    return {
+        "question_id": str(q.public_id), "code": q.code, "version": q.version, "type": q.type.value,
+        "stem": q.stem, "solution": q.solution,
+        "options": [{"content": o.content, "is_correct": o.is_correct} for o in sorted(q.options, key=lambda o: o.position)],
+        "nat_min": str(q.nat_answer_min) if q.nat_answer_min is not None else None,
+        "nat_max": str(q.nat_answer_max) if q.nat_answer_max is not None else None,
+        "nat_unit": q.nat_unit, "subject_id": q.subject_id, "subject_name": names["subjects"].get(q.subject_id, ""),
+        "topic_id": q.topic_id, "topic_name": names["topics"].get(q.topic_id),
+    }
+
+
+def change_status(db: Session, test: MockTest, action: str) -> None:
+    if action == "publish":
+        if test.status != PublishStatus.DRAFT:
+            raise bad("Only draft tests can be published.", 409)
+        items = [mq for s in test.sections for mq in s.questions]
+        if not items:
+            raise bad("Add questions before publishing.")
+        empty = [s.name for s in test.sections if not s.questions]
+        if empty:
+            raise bad(f"Remove the empty section(s): {', '.join(empty)}.")
+        questions = {q.id: q for q in db.scalars(select(Question).options(selectinload(Question.options))
+                                                 .where(Question.id.in_([mq.question_id for mq in items])))}
+        unpublished = [questions[mq.question_id].code for mq in items
+                       if questions[mq.question_id].status != QuestionStatus.PUBLISHED]
+        if unpublished:
+            raise bad(f"These questions are not published: {', '.join(unpublished[:10])}.")
+        subject_ids = {q.subject_id for q in questions.values()}
+        topic_ids = {q.topic_id for q in questions.values() if q.topic_id}
+        names = {
+            "subjects": dict(db.execute(select(Subject.id, Subject.name).where(Subject.id.in_(subject_ids))).all()),
+            "topics": dict(db.execute(select(Topic.id, Topic.name).where(Topic.id.in_(topic_ids))).all())
+            if topic_ids else {},
+        }
+        for mq in items:
+            mq.snapshot = _snapshot(questions[mq.question_id], names)
+        test.status = PublishStatus.PUBLISHED
+        test.published_at = clock.now()
+    elif action == "unpublish":
+        if test.status != PublishStatus.PUBLISHED:
+            raise bad("This test is not published.", 409)
+        if attempt_count(db, test):
+            raise bad("Students have taken this test, so it cannot go back to draft. Archive it instead.", 409)
+        for s in test.sections:
+            for mq in s.questions:
+                mq.snapshot = None
+        test.status = PublishStatus.DRAFT
+        test.published_at = None
+    elif action == "archive":
+        if test.status == PublishStatus.ARCHIVED:
+            raise bad("Already archived.", 409)
+        if test.status == PublishStatus.DRAFT:
+            raise bad("Delete a draft test instead of archiving it.", 409)
+        test.status = PublishStatus.ARCHIVED
+
+
+def delete(db: Session, test: MockTest) -> None:
+    if test.status != PublishStatus.DRAFT or attempt_count(db, test):
+        raise bad("Only draft tests that nobody has taken can be deleted.", 409)
+    db.delete(test)
+
+
+# ---------------- output ----------------
+
+def summary(db: Session, test: MockTest, exam: Examination | None = None) -> AdminTestSummary:
+    exam = exam or db.get(Examination, test.examination_id)
+    items = [mq for s in test.sections for mq in s.questions]
+    return AdminTestSummary(
+        id=test.id, slug=test.slug, title=test.title, exam_code=exam.code, exam_name=exam.short_name,
+        kind=test.kind, status=test.status, is_free=test.is_free, duration_minutes=test.duration_minutes,
+        question_count=len(items), total_marks=sum((mq.marks for mq in items), Decimal(0)),
+        attempt_count=attempt_count(db, test), release_at=test.release_at,
+        answer_key_release_at=test.answer_key_release_at, updated_at=test.updated_at or test.created_at,
+    )
+
+
+def to_admin(db: Session, test: MockTest, warnings: list[str] | None = None) -> AdminTest:
+    db.refresh(test)
+    test = get_test(db, test.id)
+    base = summary(db, test)
+    ids = [mq.question_id for s in test.sections for mq in s.questions]
+    questions = {q.id: q for q in db.scalars(select(Question).where(Question.id.in_(ids)))} if ids else {}
+    subject_names = dict(db.execute(select(Subject.id, Subject.name)).all())
+    topic_ids = {q.topic_id for q in questions.values() if q.topic_id}
+    topic_names = dict(db.execute(select(Topic.id, Topic.name).where(Topic.id.in_(topic_ids))).all()) if topic_ids else {}
+    schemes = {s.id: s for s in db.scalars(select(MarkingScheme))}
+    sections = []
+    for s in test.sections:
+        rows = []
+        for mq in s.questions:
+            q = questions[mq.question_id]
+            snap = mq.snapshot or {}
+            rows.append(AdminTestQuestion(
+                question_id=q.public_id, code=q.code, type=snap.get("type", q.type.value),
+                stem=snap.get("stem", q.stem), subject_name=subject_names.get(q.subject_id, ""),
+                topic_name=topic_names.get(q.topic_id), question_status=q.status.value, marks=mq.marks,
+                negative_marks_override=mq.negative_marks_override))
+        scheme = schemes[s.marking_scheme_id]
+        sections.append(AdminSection(name=s.name, marking_scheme_code=scheme.code, marking_scheme_name=scheme.name,
+                                     questions=rows, total_marks=sum((r.marks for r in rows), Decimal(0))))
+    subject_code = db.scalar(select(Subject.code).where(Subject.id == test.subject_id)) if test.subject_id else None
+    return AdminTest(
+        **base.model_dump(), pattern_id=test.exam_pattern_id, subject_code=subject_code, topic_id=test.topic_id,
+        pyq_year=test.pyq_year, instructions=test.instructions, published_at=test.published_at,
+        sections=sections, warnings=warnings or [],
+    )
+
+
+__all__ = ["KIND_LABEL", "create", "generate", "set_sections", "change_status", "delete", "summary", "to_admin",
+           "get_test", "update_details", "pattern_for", "exam_by_code"]

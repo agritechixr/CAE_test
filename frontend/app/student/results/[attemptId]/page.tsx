@@ -1,0 +1,199 @@
+"use client";
+
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { DistributionChart, PercentBars, TrendChart } from "@/components/Charts";
+import MathText from "@/components/MathText";
+import { ApiError } from "@/lib/auth";
+import { duration, num, tests, type Breakdown, type QuestionReview, type Result } from "@/lib/tests";
+
+const LETTERS = "ABCDEFGH";
+const LEVEL: Record<string, string> = { strong: "▲ Strong", average: "● Average", weak: "▼ Needs work", too_few: "Too few questions" };
+const OUTCOME: Record<QuestionReview["outcome"], string> = {
+  correct: "✓ Correct", incorrect: "✗ Wrong", partial: "◐ Partly correct", unanswered: "– Not answered",
+};
+
+function BreakdownTable({ rows, levels }: { rows: Breakdown[]; levels?: boolean }) {
+  return (
+    <div className="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Questions</th><th>Correct</th><th>Wrong</th><th>Not answered</th><th>Marks</th><th>Accuracy</th><th>Time</th>{levels && <th>Level</th>}</tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.name}>
+              <td>{r.name}</td><td>{r.questions}</td><td>{r.correct}{r.partial ? ` (+${r.partial} partly)` : ""}</td>
+              <td>{r.incorrect}</td><td>{r.unanswered}</td><td>{num(r.score)} / {num(r.max_score)}</td>
+              <td>{r.accuracy == null ? "—" : `${r.accuracy}%`}</td><td>{duration(r.time_seconds)}</td>
+              {levels && <td className={`level ${r.level}`}>{LEVEL[r.level ?? "too_few"]}</td>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Review({ q }: { q: QuestionReview }) {
+  return (
+    <div className={`card review ${q.outcome}`} id={`q${q.number}`}>
+      <div className="row-between">
+        <b>Question {q.number}</b>
+        <span className="small">
+          <span className={`outcome ${q.outcome}`}>{OUTCOME[q.outcome]}</span> · {Number(q.marks_awarded) > 0 ? "+" : ""}{num(q.marks_awarded)} / {num(q.marks)}
+          {q.marked_for_review && " · marked for review"}
+        </span>
+      </div>
+      <div className="muted small">{q.subject}{q.topic ? ` › ${q.topic}` : ""} · {q.section}</div>
+      <MathText text={q.stem} />
+      {q.type === "NAT" ? (
+        <p>
+          Your answer: <b>{q.nat_value ?? "not answered"}</b>{q.nat_unit ? ` ${q.nat_unit}` : ""} · Correct:{" "}
+          <b>{q.nat_answer_min === q.nat_answer_max ? num(q.nat_answer_min) : `${num(q.nat_answer_min)} to ${num(q.nat_answer_max)}`}</b>
+          {q.nat_unit ? ` ${q.nat_unit}` : ""}
+        </p>
+      ) : (
+        <ul className="review-options">
+          {q.options.map((o) => {
+            const right = q.correct_positions.includes(o.position);
+            const mine = q.selected.includes(o.position);
+            return (
+              <li key={o.position} className={`${right ? "right" : ""} ${mine && !right ? "wrong" : ""}`}>
+                <span className="option-letter">({LETTERS[o.position]})</span>
+                <MathText text={o.content} />
+                <span className="small tag">{right && "Correct answer"}{right && mine && " · "}{mine && "Your answer"}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <p className="muted small">
+        Your time {duration(q.time_spent_seconds)}
+        {q.average_time_seconds != null && <> · average {duration(q.average_time_seconds)}</>}
+        {q.correct_rate != null && <> · {q.correct_rate}% of students got it right</>}
+      </p>
+      {q.solution ? (
+        <details>
+          <summary>Solution</summary>
+          <MathText text={q.solution} />
+        </details>
+      ) : <p className="muted small">No worked solution for this question yet.</p>}
+    </div>
+  );
+}
+
+export default function ResultPage() {
+  const { attemptId } = useParams<{ attemptId: string }>();
+  const [r, setR] = useState<Result | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<"all" | QuestionReview["outcome"] | "marked">("all");
+
+  useEffect(() => {
+    tests.result(attemptId).then(setR).catch((err) => setError(err instanceof ApiError ? err.message : "Could not load the result."));
+  }, [attemptId]);
+
+  if (!r) return error ? <p className="error">{error}</p> : <p className="muted">Loading…</p>;
+
+  const head = (
+    <>
+      <p className="muted breadcrumb"><Link href="/student/performance">My results</Link> › {r.test_title}</p>
+      <h1>{r.test_title}</h1>
+      <p className="muted">
+        {r.exam_name} · attempt {r.attempt_number} ·{" "}
+        {r.status === "auto_submitted" ? "submitted automatically when time ran out" : "submitted"}{" "}
+        {r.submitted_at && new Date(r.submitted_at).toLocaleString("en-IN")}
+      </p>
+    </>
+  );
+  if (!r.released) {
+    return (
+      <>
+        {head}
+        <div className="notice">
+          Your answers are submitted and saved. Scores, the answer key and solutions will be published on{" "}
+          <b>{r.answer_key_release_at ? new Date(r.answer_key_release_at).toLocaleString("en-IN") : "the release date"}</b>.
+        </div>
+        <p><Link href="/student/tests">Back to mock tests</Link></p>
+      </>
+    );
+  }
+
+  const c = r.comparison!;
+  const shown = r.questions.filter((q) => filter === "all" || (filter === "marked" ? q.marked_for_review : q.outcome === filter));
+
+  return (
+    <>
+      {head}
+      <div className="stats">
+        <div className="stat"><span>Score</span><b>{num(r.score)} <small>/ {num(r.max_score)}</small></b><span>{r.percentage}%</span></div>
+        <div className="stat"><span>Rank{c.counted_in_ranking ? "" : " (if ranked)"}</span><b>{c.rank ?? "—"} <small>/ {c.candidates}</small></b><span>{c.percentile == null ? "first to take it" : `${c.percentile} percentile (estimated)`}</span></div>
+        <div className="stat"><span>Accuracy</span><b>{r.accuracy == null ? "—" : `${r.accuracy}%`}</b><span>{r.correct} right · {r.incorrect} wrong{r.partial ? ` · ${r.partial} partly` : ""} · {r.unanswered} skipped</span></div>
+        <div className="stat"><span>Time taken</span><b>{duration(r.time_taken_seconds)}</b><span>average {duration(c.average_time_seconds)}</span></div>
+      </div>
+      {!c.counted_in_ranking && <p className="hint">This is a repeat attempt: only each student's first attempt is ranked. The rank shows where this score would place.</p>}
+
+      {(r.strong_subjects.length > 0 || r.weak_subjects.length > 0) && (
+        <div className="grid two">
+          <div className="card"><h3>▲ Strong subjects</h3><p>{r.strong_subjects.join(", ") || "None yet: 70% of a subject's marks makes it strong."}</p></div>
+          <div className="card"><h3>▼ Subjects to work on</h3><p>{r.weak_subjects.join(", ") || "None below 40% of the marks. Well done."}</p></div>
+        </div>
+      )}
+
+      <h2>Compared with other students</h2>
+      <div className="grid two">
+        <div className="card">
+          <table>
+            <tbody>
+              <tr><th>Your score</th><td>{num(r.score)}</td></tr>
+              <tr><th>Highest score</th><td>{num(c.topper_score)}</td></tr>
+              <tr><th>Average score</th><td>{num(c.average_score)}</td></tr>
+              <tr><th>Students ranked</th><td>{c.candidates}</td></tr>
+            </tbody>
+          </table>
+          <p className="hint">Percentile and rank are estimates from the students who have taken this test on this site.</p>
+        </div>
+        <div className="card">
+          <h3 className="small">Students by score (% of maximum marks)</h3>
+          <DistributionChart buckets={c.score_distribution} />
+        </div>
+      </div>
+
+      {r.sections.length > 1 && (<><h2>Sections</h2><BreakdownTable rows={r.sections} /></>)}
+
+      <h2>Subjects</h2>
+      <div className="card">
+        <PercentBars label="Accuracy by subject" rows={r.subjects.map((s) => ({ name: s.name, value: s.accuracy, note: s.level && s.level !== "too_few" ? LEVEL[s.level] : undefined }))} />
+      </div>
+      <BreakdownTable rows={r.subjects} levels />
+
+      {r.topics.length > 0 && (<><h2>Topics</h2><BreakdownTable rows={r.topics} /></>)}
+
+      {r.previous_attempts.length > 1 && (
+        <>
+          <h2>Your attempts at this test</h2>
+          <div className="card">
+            <TrendChart label="Score percentage in each attempt" points={r.previous_attempts.map((p, i) => ({ label: `Attempt ${i + 1}`, value: p.percentage }))} />
+          </div>
+        </>
+      )}
+
+      <h2>Questions and solutions</h2>
+      <div className="filters">
+        {(["all", "correct", "incorrect", "partial", "unanswered", "marked"] as const).map((f) => {
+          const n = f === "all" ? r.questions.length : f === "marked" ? r.questions.filter((q) => q.marked_for_review).length : r.questions.filter((q) => q.outcome === f).length;
+          if (f === "partial" && n === 0) return null;
+          return (
+            <button key={f} type="button" className={`chip${filter === f ? " active" : ""}`} onClick={() => setFilter(f)}>
+              {f === "all" ? "All" : f === "marked" ? "Marked for review" : OUTCOME[f].slice(2)} ({n})
+            </button>
+          );
+        })}
+      </div>
+      {shown.map((q) => <Review key={q.number} q={q} />)}
+
+      <p><Link className="button secondary" href={`/student/tests/${r.test_slug}`}>Take this test again</Link></p>
+    </>
+  );
+}

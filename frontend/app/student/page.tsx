@@ -3,14 +3,18 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { auth, type MyExams } from "@/lib/auth";
+import TestCardView from "@/components/TestCard";
+import { tests as testApi, type TestCard } from "@/lib/tests";
 import { useRequireUser } from "@/lib/useUser";
 
 export default function StudentDashboard() {
   const { user } = useRequireUser();
   const [exams, setExams] = useState<MyExams | null>(null);
+  const [tests, setTests] = useState<TestCard[] | null>(null);
 
   useEffect(() => {
     if (user) auth.myExams().then(setExams).catch(() => setExams({ primary_exam: null, examinations: [] }));
+    if (user) testApi.list().then(setTests).catch(() => setTests([]));
   }, [user]);
 
   if (!user || !exams) return <p className="muted">Loading…</p>;
@@ -58,11 +62,12 @@ export default function StudentDashboard() {
       )}
 
       <h2>Mock tests</h2>
-      <div className="card">
-        <p className="muted">
-          Mock tests and results for your examinations will appear here once the test engine is ready.
-        </p>
-      </div>
+      {tests === null ? <p className="muted">Loading tests…</p> : tests.length === 0 ? (
+        <div className="card"><p className="muted">No tests are open for your examinations yet.</p></div>
+      ) : (
+        <div className="grid">{tests.slice(0, 3).map((t) => <TestCardView key={t.slug} t={t} />)}</div>
+      )}
+      <p><Link href="/student/tests">All mock tests</Link> · <Link href="/student/performance">My results and progress</Link></p>
 
       <h2>Account</h2>
       <div className="card">

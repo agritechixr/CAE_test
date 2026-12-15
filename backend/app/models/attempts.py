@@ -30,7 +30,9 @@ class Attempt(Base):
     )
 
     id: Mapped[uuid_pk]
-    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(index=True)  # CSV user id
+    # 1 for the student's first attempt at this test: only first attempts are ranked.
+    attempt_number: Mapped[int] = mapped_column(default=1)
     mock_test_id: Mapped[int] = mapped_column(ForeignKey("mock_tests.id"), index=True)
     status: Mapped[AttemptStatus] = mapped_column(
         str_enum(AttemptStatus, "attempt_status"), default=AttemptStatus.IN_PROGRESS
@@ -62,7 +64,8 @@ class AttemptResponse(Base):
     id: Mapped[int_pk]
     attempt_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("attempts.id", ondelete="CASCADE"))
     mock_test_question_id: Mapped[int] = mapped_column(ForeignKey("mock_test_questions.id"))
-    selected_option_ids: Mapped[list[Any] | None]
+    # Chosen options by position in the test's question snapshot (0 = A, 1 = B, ...).
+    selected_positions: Mapped[list[Any] | None]
     nat_value: Mapped[Decimal | None] = mapped_column(Numeric(18, 6))
     marked_for_review: Mapped[bool] = mapped_column(Boolean, default=False)
     visited: Mapped[bool] = mapped_column(Boolean, default=False)

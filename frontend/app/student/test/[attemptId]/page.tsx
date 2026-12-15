@@ -1,0 +1,375 @@
+"use client";
+
+import { useParams, useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import MathText from "@/components/MathText";
+import { ApiError } from "@/lib/auth";
+import { tests, type AnswerPayload, type Paper, type PaperQuestion } from "@/lib/tests";
+
+const LETTERS = "ABCDEFGH";
+const SAVE_EVERY_MS = 5000;
+
+type Answer = {
+  selected: number[];
+  nat_value: string | null;
+  marked_for_review: boolean;
+  visited: boolean;
+  time_spent_seconds: number;
+  seq: number;
+};
+
+type Stored = { answers: Record<number, Answer>; dirty: number[]; seq: number };
+
+const blank = (): Answer => ({ selected: [], nat_value: null, marked_for_review: false, visited: false, time_spent_seconds: 0, seq: 0 });
+const answered = (a?: Answer) => !!a && (a.selected.length > 0 || (a.nat_value ?? "").trim() !== "");
+
+type PaletteState = "not_visited" | "not_answered" | "answered" | "marked" | "answered_marked";
+function stateOf(a?: Answer): PaletteState {
+  if (!a || !a.visited) return answered(a) ? (a!.marked_for_review ? "answered_marked" : "answered") : "not_visited";
+  if (a.marked_for_review) return answered(a) ? "answered_marked" : "marked";
+  return answered(a) ? "answered" : "not_answered";
+}
+const STATE_LABEL: Record<PaletteState, string> = {
+  answered: "Answered",
+  not_answered: "Not answered",
+  not_visited: "Not visited",
+  marked: "Marked for review",
+  answered_marked: "Answered and marked (will be evaluated)",
+};
+
+function clockText(ms: number) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
+}
+
+export default function ExamScreen() {
+  const { attemptId } = useParams<{ attemptId: string }>();
+  const router = useRouter();
+  const storageKey = `attempt:${attemptId}`;
+
+  const [paper, setPaper] = useState<Paper | null>(null);
+  const [answers, setAnswers] = useState<Record<number, Answer>>({});
+  const [current, setCurrent] = useState(0);
+  const [remaining, setRemaining] = useState<number | null>(null);
+  const [saveState, setSaveState] = useState<"saved" | "saving" | "offline">("saved");
+  const [error, setError] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  // Refs hold the latest values for timers and the save loop.
+  const answersRef = useRef(answers);
+  const dirty = useRef<Set<number>>(new Set());
+  const versions = useRef<Map<number, number>>(new Map()); // bumped on every change to a question
+  const seq = useRef(0);
+  const offset = useRef(0); // server clock - browser clock
+  const deadline = useRef(0);
+  const currentId = useRef<number | null>(null);
+  const saving = useRef(false);
+  const finished = useRef(false);
+
+  const persist = useCallback(() => {
+    const data: Stored = { answers: answersRef.current, dirty: [...dirty.current], seq: seq.current };
+    try { localStorage.setItem(storageKey, JSON.stringify(data)); } catch { /* storage full or blocked */ }
+  }, [storageKey]);
+
+  const update = useCallback((qid: number, changes: Partial<Answer>, markDirty = true) => {
+    const next = { ...answersRef.current, [qid]: { ...(answersRef.current[qid] ?? blank()), ...changes } };
+    answersRef.current = next;
+    setAnswers(next);
+    if (markDirty) {
+      dirty.current.add(qid);
+      versions.current.set(qid, (versions.current.get(qid) ?? 0) + 1);
+    }
+    persist();
+  }, [persist]);
+
+  const goToResult = useCallback(() => {
+    finished.current = true;
+    try { localStorage.removeItem(storageKey); } catch { /* ignore */ }
+    router.replace(`/student/results/${attemptId}`);
+  }, [attemptId, router, storageKey]);
+
+  /** Everything that changed since the last save, plus the current question's time. */
+  const outgoing = useCallback((): AnswerPayload[] => {
+    const ids = new Set(dirty.current);
+    if (currentId.current != null) ids.add(currentId.current);
+    return [...ids].map((qid) => {
+      const a = answersRef.current[qid] ?? blank();
+      seq.current += 1;
+      a.seq = seq.current;
+      return { question_id: qid, selected: a.selected, nat_value: a.nat_value, marked_for_review: a.marked_for_review,
+               visited: a.visited, time_spent_seconds: a.time_spent_seconds, seq: a.seq };
+    });
+  }, []);
+
+  const flush = useCallback(async () => {
+    if (saving.current || finished.current || !paper) return;
+    const batch = outgoing();
+    if (batch.length === 0) return;
+    saving.current = true;
+    setSaveState("saving");
+    const sentVersion = new Map(batch.map((b) => [b.question_id, versions.current.get(b.question_id) ?? 0]));
+    try {
+      const res = await tests.save(attemptId, batch);
+      offset.current = new Date(res.server_time).getTime() - Date.now();
+      deadline.current = new Date(res.deadline_at).getTime();
+      // Keep questions changed while this save was in flight.
+      for (const [qid, version] of sentVersion) {
+        if ((versions.current.get(qid) ?? 0) === version) dirty.current.delete(qid);
+      }
+      persist();
+      setSaveState("saved");
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        goToResult(); // time is up or already submitted
+        return;
+      }
+      setSaveState("offline"); // answers stay on this device and are sent on the next try
+    } finally {
+      saving.current = false;
+    }
+  }, [attemptId, goToResult, outgoing, paper, persist]);
+
+  const submit = useCallback(async (auto: boolean) => {
+    if (finished.current) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      await tests.submit(attemptId, outgoing());
+      goToResult();
+    } catch (err) {
+      if (err instanceof ApiError && (err.status === 409 || err.status === 404)) {
+        goToResult();
+        return;
+      }
+      setSubmitting(false);
+      setError(auto
+        ? "Time is up, but the connection failed. Your saved answers will be submitted automatically; reconnect and reload."
+        : "Could not submit. Check your connection and try again: your answers are kept on this device.");
+    }
+  }, [attemptId, goToResult, outgoing]);
+
+  // Load the paper, then restore anything this browser saved but the server has not received.
+  useEffect(() => {
+    tests.paper(attemptId).then((p) => {
+      if (p.status !== "in_progress") {
+        goToResult();
+        return;
+      }
+      offset.current = new Date(p.server_time).getTime() - Date.now();
+      deadline.current = new Date(p.deadline_at).getTime();
+      const merged: Record<number, Answer> = {};
+      let maxSeq = 0;
+      for (const r of p.responses) {
+        merged[r.question_id] = { selected: r.selected, nat_value: r.nat_value, marked_for_review: r.marked_for_review,
+                                  visited: r.visited, time_spent_seconds: r.time_spent_seconds, seq: r.seq };
+        maxSeq = Math.max(maxSeq, r.seq);
+      }
+      try {
+        const stored = JSON.parse(localStorage.getItem(storageKey) ?? "null") as Stored | null;
+        if (stored) {
+          for (const qid of stored.dirty) {
+            if (stored.answers[qid] && p.questions.some((q) => q.id === Number(qid))) {
+              merged[qid] = stored.answers[qid];
+              dirty.current.add(Number(qid));
+            }
+          }
+          maxSeq = Math.max(maxSeq, stored.seq);
+        }
+      } catch { /* ignore a damaged backup */ }
+      seq.current = maxSeq;
+      answersRef.current = merged;
+      setAnswers(merged);
+      const firstUnvisited = p.questions.findIndex((q) => !merged[q.id]?.visited);
+      setCurrent(firstUnvisited > 0 ? firstUnvisited : 0);
+      setPaper(p);
+    }).catch((err) => setError(err instanceof ApiError ? err.message : "Could not load the test."));
+  }, [attemptId, goToResult, storageKey]);
+
+  const question: PaperQuestion | undefined = paper?.questions[current];
+
+  // Mark the shown question as visited.
+  useEffect(() => {
+    if (!question) return;
+    currentId.current = question.id;
+    if (!answersRef.current[question.id]?.visited) update(question.id, { visited: true });
+  }, [question, update]);
+
+  // One-second tick: timer, time on the current question, automatic submission.
+  useEffect(() => {
+    if (!paper) return;
+    const timer = setInterval(() => {
+      const left = deadline.current - (Date.now() + offset.current);
+      setRemaining(left);
+      const qid = currentId.current;
+      if (qid != null && document.visibilityState === "visible") {
+        const a = answersRef.current[qid] ?? blank();
+        answersRef.current = { ...answersRef.current, [qid]: { ...a, time_spent_seconds: a.time_spent_seconds + 1 } };
+      }
+      if (left <= 0 && !finished.current) submit(true);
+    }, 1000);
+    const saver = setInterval(() => { flush(); }, SAVE_EVERY_MS);
+    const online = () => flush();
+    const leave = (e: BeforeUnloadEvent) => {
+      persist();
+      if (dirty.current.size && !finished.current) e.preventDefault();
+    };
+    window.addEventListener("online", online);
+    window.addEventListener("beforeunload", leave);
+    return () => {
+      clearInterval(timer);
+      clearInterval(saver);
+      window.removeEventListener("online", online);
+      window.removeEventListener("beforeunload", leave);
+    };
+  }, [paper, flush, submit, persist]);
+
+  const counts = useMemo(() => {
+    const c: Record<PaletteState, number> = { answered: 0, not_answered: 0, not_visited: 0, marked: 0, answered_marked: 0 };
+    for (const q of paper?.questions ?? []) c[stateOf(answers[q.id])] += 1;
+    return c;
+  }, [answers, paper]);
+
+  if (error && !paper) return <p className="error">{error}</p>;
+  if (!paper || !question) return <p className="muted">Loading the test…</p>;
+
+  const a = answers[question.id] ?? blank();
+  const go = (index: number) => {
+    setCurrent(Math.max(0, Math.min(paper.questions.length - 1, index)));
+    setPaletteOpen(false);
+    flush();
+  };
+  const choose = (pos: number) => {
+    if (question.type === "MCQ") update(question.id, { selected: a.selected[0] === pos ? [] : [pos] });
+    else update(question.id, { selected: a.selected.includes(pos) ? a.selected.filter((p) => p !== pos) : [...a.selected, pos].sort() });
+  };
+  const sectionStart = (si: number) => paper.questions.findIndex((q) => q.section_index === si);
+  const low = remaining != null && remaining < 5 * 60 * 1000;
+
+  return (
+    <div className="exam-screen">
+      <header className="exam-top">
+        <div>
+          <b>{paper.test_title}</b>
+          <div className="muted small">{paper.exam_name}</div>
+        </div>
+        <div className={`exam-timer${low ? " low" : ""}`} role="timer" aria-live={low ? "polite" : "off"}>
+          <span className="muted small">Time left</span> {remaining == null ? "--:--:--" : clockText(remaining)}
+        </div>
+        <span className={`save-state ${saveState}`} role="status">
+          {saveState === "saved" ? "All answers saved" : saveState === "saving" ? "Saving…" : "Offline: answers kept on this device"}
+        </span>
+      </header>
+
+      {paper.sections.length > 1 && (
+        <nav className="exam-sections" aria-label="Sections">
+          {paper.sections.map((name, si) => (
+            <button key={name} type="button" className={question.section_index === si ? "active" : undefined}
+              onClick={() => go(sectionStart(si))}>{name}</button>
+          ))}
+        </nav>
+      )}
+
+      <div className="exam-body">
+        <section className="exam-question" aria-labelledby="qhead">
+          <div className="exam-qhead" id="qhead">
+            <b>Question {question.number}</b>
+            <span className="muted small">
+              {question.type === "MCQ" ? "Single correct" : question.type === "MSQ" ? "One or more correct" : "Numerical answer"}
+              {" · "}+{Number(question.marks)}{Number(question.negative_marks) > 0 && <>, −{Number(question.negative_marks)}</>}
+            </span>
+          </div>
+          <MathText text={question.stem} className="exam-stem" />
+
+          {question.type === "NAT" ? (
+            <label className="nat-input">
+              Your answer{question.nat_unit ? ` (${question.nat_unit})` : ""}
+              <input inputMode="decimal" autoComplete="off" value={a.nat_value ?? ""} maxLength={20}
+                onChange={(e) => {
+                  const v = e.target.value.replace(/[^0-9.\-]/g, "");
+                  if (/^-?\d*\.?\d*$/.test(v)) update(question.id, { nat_value: v || null });
+                }} />
+            </label>
+          ) : (
+            <div className="exam-options" role={question.type === "MCQ" ? "radiogroup" : "group"}>
+              {question.options.map((o) => {
+                const on = a.selected.includes(o.position);
+                return (
+                  <label key={o.position} className={`exam-option${on ? " chosen" : ""}`}>
+                    <input type={question.type === "MCQ" ? "radio" : "checkbox"} name={`q${question.id}`} checked={on}
+                      onChange={() => choose(o.position)} onClick={() => { if (question.type === "MCQ" && on) choose(o.position); }} />
+                    <span className="option-letter">({LETTERS[o.position]})</span>
+                    <MathText text={o.content} />
+                  </label>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="exam-actions">
+            <button type="button" className="button secondary" onClick={() => { update(question.id, { marked_for_review: !a.marked_for_review }); go(current + 1); }}>
+              {a.marked_for_review ? "Unmark" : "Mark for review"} & next
+            </button>
+            <button type="button" className="button secondary" onClick={() => update(question.id, { selected: [], nat_value: null })}
+              disabled={!answered(a)}>Clear response</button>
+            <span className="spacer" />
+            <button type="button" className="button secondary" onClick={() => go(current - 1)} disabled={current === 0}>Previous</button>
+            <button type="button" className="button" onClick={() => go(current + 1)} disabled={current === paper.questions.length - 1}>Save & next</button>
+          </div>
+          {error && <p className="error" role="alert">{error}</p>}
+        </section>
+
+        <aside className={`exam-palette${paletteOpen ? " open" : ""}`} aria-label="Question palette">
+          <ul className="palette-legend">
+            {(Object.keys(STATE_LABEL) as PaletteState[]).map((s) => (
+              <li key={s}><span className={`pq ${s}`} aria-hidden="true">{counts[s]}</span> {STATE_LABEL[s]}</li>
+            ))}
+          </ul>
+          {paper.sections.map((name, si) => (
+            <div key={name}>
+              {paper.sections.length > 1 && <h3 className="small">{name}</h3>}
+              <div className="palette-grid">
+                {paper.questions.filter((q) => q.section_index === si).map((q) => {
+                  const s = stateOf(answers[q.id]);
+                  const index = paper.questions.indexOf(q);
+                  return (
+                    <button key={q.id} type="button" className={`pq ${s}${index === current ? " current" : ""}`}
+                      aria-label={`Question ${q.number}: ${STATE_LABEL[s]}`} aria-current={index === current}
+                      onClick={() => go(index)}>{q.number}</button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+          <button type="button" className="button submit-button" onClick={() => { flush(); setConfirming(true); }}>Submit test</button>
+        </aside>
+      </div>
+      <button type="button" className="button secondary palette-toggle" onClick={() => setPaletteOpen(!paletteOpen)}>
+        {paletteOpen ? "Close palette" : "Question palette"}
+      </button>
+
+      {confirming && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+          <div className="modal">
+            <h2 id="confirm-title">Submit the test?</h2>
+            <table>
+              <tbody>
+                <tr><th>Answered</th><td>{counts.answered + counts.answered_marked}</td></tr>
+                <tr><th>Marked for review (not answered)</th><td>{counts.marked}</td></tr>
+                <tr><th>Not answered</th><td>{counts.not_answered + counts.not_visited}</td></tr>
+                <tr><th>Time left</th><td>{remaining == null ? "—" : clockText(remaining)}</td></tr>
+              </tbody>
+            </table>
+            <p className="muted">You cannot change your answers after submitting.</p>
+            <div className="actions">
+              <button className="button" disabled={submitting} onClick={() => submit(false)}>{submitting ? "Submitting…" : "Yes, submit"}</button>
+              <button className="button secondary" disabled={submitting} onClick={() => setConfirming(false)}>Back to the test</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

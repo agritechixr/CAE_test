@@ -8,6 +8,7 @@ import { useRequireUser } from "@/lib/useUser";
 const TABS = [
   { href: "/admin", label: "Users" },
   { href: "/admin/questions", label: "Questions" },
+  { href: "/admin/tests", label: "Tests" },
   { href: "/admin/import", label: "Import" },
   { href: "/admin/documents", label: "Documents" },
   { href: "/admin/catalog", label: "Catalogue" },

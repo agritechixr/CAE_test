@@ -70,9 +70,9 @@ Nothing about a particular exam is hard-coded:
 ## Answer-key secrecy
 
 `mock_tests.answer_key_release_at` controls when correct options, NAT ranges and
-solutions may be sent to students. The test-taking APIs (Weeks 4–5) must never
-serialise `question_options.is_correct`, `nat_answer_*` or `solution`
-before that time.
+solutions may be sent to students. The test-taking API (`/api/v1/attempts/...`) never
+sends `is_correct`, the NAT range or the solution while a test is running, and results
+(score, answers, solutions) are only returned after that time (immediately when it is empty).
 
 ## Question bank notes (Week 3)
 
@@ -96,3 +96,22 @@ before that time.
 - `questions.source` may now also be `ai_generated`.
 - Marks and negative marks stay in the exam's marking scheme (`marking_schemes`), not on each question:
   the same question can be worth different marks in different exams.
+
+## Mock test engine (migration 0009)
+
+- `mock_test_questions.snapshot`: frozen copy of the question (text, options with `is_correct`, NAT
+  range, solution, subject and topic names) taken when the test is published. Students are served it
+  and it is marked against it, so edits in the question bank never change a test already taken.
+  Unpublishing (allowed only before anyone has taken the test) clears it.
+- `attempt_responses.selected_positions` (renamed from `selected_option_ids`): chosen options by
+  position in the snapshot (0 = A). Option rows are recreated when a question is edited, so ids would
+  not be stable.
+- `attempts.attempt_number`: 1 for a student's first attempt at a test; only those are ranked.
+- `attempts.user_id` and `mock_tests.created_by_id` are CSV user ids (foreign keys to `users` removed).
+- `mock_tests.published_at`.
+- Timing: `started_at` and `deadline_at` come from the server clock (`app/core/clock.py`). Saves are
+  accepted until 60 s after the deadline (network delay); after that the attempt is submitted
+  automatically, also when the student never comes back (checked whenever tests, results or rankings
+  are read). `attempt_responses.client_seq` drops saves that arrive out of order.
+- `attempts.section_scores` holds per-section totals; per-question `is_correct` and `marks_awarded`
+  are stored on `attempt_responses`.
