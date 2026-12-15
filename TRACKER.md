@@ -23,13 +23,21 @@ the **Change log**.
 | 1 | Decide which UPSC exam to target (ESE has no Agricultural Engineering stream). `UPSC_IES` is seeded but inactive. | Product | Open |
 | 2 | Verify GATE AG and ICAR PG patterns against the latest official notifications, then set `is_verified`. | Content | Open |
 | 3 | Add exam patterns for BPSC, RPSC and UPPSC from current advertisements; decide which other states to add. | Content | Open |
-| 4 | Create a GitHub repository and push. | Dev | Open |
+| 4 | Create a GitHub repository and push: https://github.com/agritechixr/CAE_test (public). | Dev | Done 2026-12-15 |
 | 5 | Run `docker compose up --build` on a machine with Docker (not yet tested). | Dev | Open |
 | 6 | Terms of service, privacy, refund policy, GST/business registration before launch. | Business | Open |
 | 7 | Add official syllabus PDFs for ICAR PG, BPSC, RPSC and UPPSC. | Content | Open |
 | 8 | Confirm Agricultural Engineering eligibility for CWC Management Trainee (Technical) in the next CWC advertisement. | Content | Open |
 
 ## Change log
+
+### 2026-12-15 — GitHub repository
+
+**Added**
+- Remote `origin` = https://github.com/agritechixr/CAE_test.git (public); `main` pushed and tracking `origin/main`.
+
+**Decisions**
+- The repository is public: keep paid question-bank content (`question_bank/`, imports) out of it, or make the repository private before adding questions.
 
 ### 2026-12-15 — CWC Management Trainee (Technical)
 
