@@ -33,6 +33,15 @@ class UserRecord:
     phone_verified_at: str = ""
     created_at: str = ""
     last_login_at: str = ""
+    # Examinations the student prepares for, e.g. "GATE_AG;CWC_MT_TECH", and the main one.
+    exam_codes: str = ""
+    primary_exam: str = ""
+    # Bumped on password change/reset or deactivation: older login cookies stop working.
+    session_version: int = 0
+
+    @property
+    def exam_code_list(self) -> list[str]:
+        return [c for c in self.exam_codes.split(";") if c]
 
 
 FIELDNAMES = [f.name for f in fields(UserRecord)]
@@ -51,6 +60,7 @@ def now_iso() -> str:
 def _from_row(row: dict[str, str]) -> UserRecord:
     data = {name: row.get(name, "") or "" for name in FIELDNAMES}
     data["is_active"] = data["is_active"].lower() != "false"
+    data["session_version"] = int(data["session_version"] or 0)
     return UserRecord(**data)
 
 
@@ -119,6 +129,19 @@ class CsvUserStore:
             )
             self._write([*users, user])
             return user
+
+    def change_contact(self, user_id: str, kind: str, value: str, verified_at: str) -> UserRecord:
+        """Set a new email or phone (already verified by OTP), keeping it unique."""
+        with self._write_lock():
+            users = self._read()
+            if any(getattr(u, kind) == value and u.id != user_id for u in users):
+                raise DuplicateUserError(kind)
+            for i, u in enumerate(users):
+                if u.id == user_id:
+                    users[i] = replace(u, **{kind: value, f"{kind}_verified_at": verified_at})
+                    self._write(users)
+                    return users[i]
+        raise KeyError(user_id)
 
     def update(self, user_id: str, **changes: object) -> UserRecord:
         with self._write_lock():

@@ -39,7 +39,13 @@ npm run dev
 ## Accounts and login
 
 - Sign up at `/signup` (name, email, mobile, password); log in at `/login` with email or mobile and an OTP.
-- Accounts are stored in `backend/data/users.csv` (password hashes only). The file is git-ignored: back it up separately.
+- Forgot password at `/forgot-password` (OTP to the registered email or mobile).
+- Student portal: `/student` (dashboard), `/student/exams` (choose examinations), `/student/profile`
+  (name, verify/change email and mobile, change password).
+- Admin: `/admin` (search users, disable/enable, change role). Make the first admin from `backend/`:
+  `python -m app.auth.manage make-admin you@example.com` (also `make-student`, `list`).
+- Accounts are stored in `backend/data/users.csv` (password hashes only); admin and security actions go to
+  `backend/data/audit_log.csv`. Both files are git-ignored: back them up separately.
 - In development the OTP is printed in the backend log and shown on the login page. Production needs
   `ENVIRONMENT=production`, a random `SECRET_KEY` and a real SMS/email OTP sender.
 
@@ -48,7 +54,7 @@ npm run dev
 ```
 backend/
   app/
-    api/v1/        HTTP routes: catalogue, auth
+    api/v1/        HTTP routes: catalogue, auth, me (profile), admin
     auth/          CSV user store, OTP service, password hashing, sessions
     core/          settings, database session
     models/        SQLAlchemy models — the schema (see docs/database.md)
@@ -61,6 +67,7 @@ frontend/
   app/             Next.js App Router pages
   lib/api.ts       typed API client (server side)
   lib/auth.ts      auth calls from the browser
+  middleware.ts    sends logged-out visitors from /student and /admin to /login
   app/api/         proxy from the website to the API
 question_bank/     source question files per exam (for importers, Week 3)
 docs/              database design, wireframes
@@ -70,7 +77,8 @@ docs/              database design, wireframes
 
 - [x] **Week 1 – Foundation:** schema for all modules, FastAPI + Next.js,
   PostgreSQL + Docker, seeded exams/subjects/topics, scoring engine, wireframes
-- [ ] Week 2 – Authentication and student portal
+- [x] **Week 2 – Authentication and student portal:** signup, OTP login, forgot password,
+  email/mobile verification, profile, dashboard, exam selection, student/admin roles
 - [ ] Week 3 – Question management
 - [ ] Weeks 4–5 – Mock test engine
 - [ ] Week 6 – Results and analytics

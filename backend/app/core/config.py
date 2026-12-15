@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     # Signs login cookies and OTP hashes. MUST be set to a long random value in production.
     secret_key: str = DEV_SECRET_KEY
     users_csv_path: str = "data/users.csv"
+    audit_csv_path: str = "data/audit_log.csv"
     session_days: int = 7
     otp_ttl_seconds: int = 300  # an OTP is valid for 5 minutes
     otp_resend_seconds: int = 60  # wait before another OTP can be requested

@@ -3,6 +3,7 @@ from functools import lru_cache
 
 from fastapi import Cookie, Depends, HTTPException, status
 
+from app.auth.audit import CsvAuditLog
 from app.auth.csv_store import CsvUserStore, UserRecord
 from app.auth.delivery import OtpSender, build_sender
 from app.auth.otp import OtpService
@@ -13,6 +14,11 @@ from app.core.config import Settings, get_settings
 @lru_cache
 def get_user_store() -> CsvUserStore:
     return CsvUserStore(get_settings().users_csv_path)
+
+
+@lru_cache
+def get_audit_log() -> CsvAuditLog:
+    return CsvAuditLog(get_settings().audit_csv_path)
 
 
 @lru_cache
@@ -39,8 +45,15 @@ def get_current_user(
     signer: SessionSigner = Depends(get_session_signer),
     store: CsvUserStore = Depends(get_user_store),
 ) -> UserRecord:
-    user_id = signer.loads(session, settings.session_days * 86400) if session else None
-    user = store.get(user_id) if user_id else None
-    if user is None or not user.is_active:
+    claims = signer.loads(session, settings.session_days * 86400) if session else None
+    user = store.get(claims[0]) if claims else None
+    # A changed session_version (password change, deactivation) invalidates older cookies.
+    if user is None or not user.is_active or claims[1] != user.session_version:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Please log in.")
+    return user
+
+
+def require_admin(user: UserRecord = Depends(get_current_user)) -> UserRecord:
+    if user.role != "admin":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Admins only.")
     return user

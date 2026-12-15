@@ -8,7 +8,7 @@ PostgreSQL 16. Models live in `backend/app/models/`; the migration is in
 
 | Area | Tables | Notes |
 |---|---|---|
-| Users | `users`, `auth_tokens`, `user_examinations` | **Not used yet:** accounts currently live in `backend/data/users.csv` (see TRACKER.md). |
+| Users | `users`, `auth_tokens`, `user_examinations` | **Not used yet:** accounts, roles and chosen examinations currently live in `backend/data/users.csv`, admin/security actions in `backend/data/audit_log.csv` (see TRACKER.md). |
 | Users (planned) | `users`, `auth_tokens`, `user_examinations` | Roles: `student`, `admin`. Tokens store only a hash. `user_examinations` drives the exam-selection dashboard. |
 | Catalogue | `exam_categories`, `examinations`, `exam_patterns`, `marking_schemes`, `subjects`, `examination_subjects`, `topics`, `syllabus_documents` | `exam_categories` groups exams (General, State AE). Subjects are shared between exams. `syllabus_documents` links each exam to its official syllabus PDF by year. `topics.parent_id` gives topic → subtopic. |
 | Question bank | `questions`, `question_options`, `question_examinations`, `question_media`, `question_revisions` | MCQ / MSQ / NAT. Markdown + LaTeX text. Each save writes a full snapshot to `question_revisions`. |

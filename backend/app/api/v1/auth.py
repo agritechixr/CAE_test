@@ -1,30 +1,33 @@
-"""Signup with name/email/phone/password; login with email or phone + OTP."""
+"""Signup, OTP login, forgot/reset password and logout."""
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 
+from app.auth.audit import CsvAuditLog
 from app.auth.csv_store import CsvUserStore, DuplicateUserError, UserRecord, now_iso
 from app.auth.delivery import OtpSender
-from app.auth.deps import get_current_user, get_otp_sender, get_otp_service, get_session_signer, get_user_store
-from app.auth.otp import OtpCooldownError, OtpError, OtpService
+from app.auth.deps import get_audit_log, get_otp_sender, get_otp_service, get_session_signer, get_user_store
+from app.auth.otp import OtpService
 from app.auth.security import SESSION_COOKIE, SessionSigner, hash_password
-from app.auth.validation import mask_destination, parse_identifier
+from app.auth.service import check_otp, send_otp, set_session_cookie, to_out
+from app.auth.validation import parse_identifier
 from app.core.config import Settings, get_settings
-from app.schemas.auth import OtpRequestIn, OtpRequestOut, OtpVerifyIn, SignupIn, SignupOut, UserOut
+from app.schemas.auth import (
+    OtpRequestIn,
+    OtpRequestOut,
+    OtpVerifyIn,
+    PasswordResetIn,
+    SignupIn,
+    SignupOut,
+    UserOut,
+)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
-def to_out(user: UserRecord) -> UserOut:
-    return UserOut(
-        id=user.id, name=user.name, email=user.email, phone=user.phone, role=user.role,
-        email_verified=bool(user.email_verified_at), phone_verified=bool(user.phone_verified_at),
-    )
-
-
-def _find_by_identifier(identifier: str, store: CsvUserStore) -> tuple[str, UserRecord]:
+def find_by_identifier(identifier: str, store: CsvUserStore) -> tuple[str, UserRecord]:
     try:
         kind, value = parse_identifier(identifier)
     except ValueError as e:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(e)) from None
+        raise HTTPException(422, str(e)) from None
     user = store.find(email=value) if kind == "email" else store.find(phone=value)
     if user is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No account found. Please sign up first.")
@@ -46,34 +49,20 @@ def signup(body: SignupIn, store: CsvUserStore = Depends(get_user_store)):
 
 
 @router.post("/otp/request", response_model=OtpRequestOut)
-def request_otp(
+def request_login_otp(
     body: OtpRequestIn,
     store: CsvUserStore = Depends(get_user_store),
     otp: OtpService = Depends(get_otp_service),
     sender: OtpSender = Depends(get_otp_sender),
     settings: Settings = Depends(get_settings),
 ):
-    kind, user = _find_by_identifier(body.identifier, store)
-    try:
-        code = otp.issue(user.id, kind)
-    except OtpCooldownError as e:
-        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, e.message,
-                            headers={"Retry-After": str(e.retry_after)}) from None
-    destination = user.email if kind == "email" else user.phone
-    sender.send(kind, destination, code)
-    masked = mask_destination(kind, destination)
-    return OtpRequestOut(
-        message=f"OTP sent to {masked}.",
-        channel=kind,
-        destination=masked,
-        expires_in_seconds=otp.ttl,
-        resend_after_seconds=otp.resend,
-        dev_otp=code if settings.is_development and settings.otp_delivery == "console" else None,
-    )
+    kind, user = find_by_identifier(body.identifier, store)
+    return send_otp(purpose="login", user=user, channel=kind, destination=getattr(user, kind),
+                    otp=otp, sender=sender, settings=settings)
 
 
 @router.post("/otp/verify", response_model=UserOut)
-def verify_otp(
+def verify_login_otp(
     body: OtpVerifyIn,
     response: Response,
     store: CsvUserStore = Depends(get_user_store),
@@ -81,32 +70,49 @@ def verify_otp(
     signer: SessionSigner = Depends(get_session_signer),
     settings: Settings = Depends(get_settings),
 ):
-    _, user = _find_by_identifier(body.identifier, store)
-    try:
-        channel = otp.verify(user.id, body.otp)
-    except OtpError as e:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, e.message) from None
-
+    _, user = find_by_identifier(body.identifier, store)
+    result = check_otp(purpose="login", user=user, code=body.otp, otp=otp)
     now = now_iso()
     changes: dict[str, str] = {"last_login_at": now}
     # Receiving the OTP proves the user controls that email or phone.
-    if channel == "email" and not user.email_verified_at:
-        changes["email_verified_at"] = now
-    if channel == "phone" and not user.phone_verified_at:
-        changes["phone_verified_at"] = now
+    if not getattr(user, f"{result.channel}_verified_at"):
+        changes[f"{result.channel}_verified_at"] = now
     user = store.update(user.id, **changes)
-
-    response.set_cookie(
-        SESSION_COOKIE, signer.dumps(user.id),
-        max_age=settings.session_days * 86400, httponly=True, secure=settings.cookie_secure,
-        samesite="lax", path="/",
-    )
+    set_session_cookie(response, user, settings, signer)
     return to_out(user)
 
 
-@router.get("/me", response_model=UserOut)
-def me(user: UserRecord = Depends(get_current_user)):
-    return to_out(user)
+@router.post("/password/forgot", response_model=OtpRequestOut)
+def forgot_password(
+    body: OtpRequestIn,
+    store: CsvUserStore = Depends(get_user_store),
+    otp: OtpService = Depends(get_otp_service),
+    sender: OtpSender = Depends(get_otp_sender),
+    settings: Settings = Depends(get_settings),
+):
+    kind, user = find_by_identifier(body.identifier, store)
+    return send_otp(purpose="reset", user=user, channel=kind, destination=getattr(user, kind),
+                    otp=otp, sender=sender, settings=settings)
+
+
+@router.post("/password/reset")
+def reset_password(
+    body: PasswordResetIn,
+    store: CsvUserStore = Depends(get_user_store),
+    otp: OtpService = Depends(get_otp_service),
+    audit: CsvAuditLog = Depends(get_audit_log),
+):
+    kind, user = find_by_identifier(body.identifier, store)
+    result = check_otp(purpose="reset", user=user, code=body.otp, otp=otp)
+    changes: dict[str, object] = {
+        "password_hash": hash_password(body.new_password),
+        "session_version": user.session_version + 1,  # log out everywhere
+    }
+    if not getattr(user, f"{result.channel}_verified_at"):
+        changes[f"{result.channel}_verified_at"] = now_iso()
+    store.update(user.id, **changes)
+    audit.record(user.id, "password.reset", user.id, {"via": kind})
+    return {"message": "Password updated. Please log in again."}
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)

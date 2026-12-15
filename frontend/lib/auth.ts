@@ -8,6 +8,18 @@ export type User = {
   role: string;
   email_verified: boolean;
   phone_verified: boolean;
+  exam_codes: string[];
+  primary_exam: string | null;
+  created_at: string;
+};
+
+export type AdminUser = User & { is_active: boolean; last_login_at: string };
+
+export type Contact = "email" | "phone";
+
+export type MyExams = {
+  primary_exam: string | null;
+  examinations: { code: string; name: string; short_name: string; category: string | null }[];
 };
 
 export type OtpSent = {
@@ -35,7 +47,7 @@ function errorMessage(detail: unknown): string {
 }
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`/api/v1/auth${path}`, {
+  const res = await fetch(`/api/v1${path}`, {
     ...init,
     headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
     credentials: "same-origin",
@@ -50,16 +62,40 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 
+const post = (body: unknown): RequestInit => ({ method: "POST", body: JSON.stringify(body) });
+
 export const auth = {
   signup: (body: { name: string; email: string; phone: string; password: string }) =>
-    call<{ user: User; message: string }>("/signup", { method: "POST", body: JSON.stringify(body) }),
-  requestOtp: (identifier: string) =>
-    call<OtpSent>("/otp/request", { method: "POST", body: JSON.stringify({ identifier }) }),
-  verifyOtp: (identifier: string, otp: string) =>
-    call<User>("/otp/verify", { method: "POST", body: JSON.stringify({ identifier, otp }) }),
+    call<{ user: User; message: string }>("/auth/signup", post(body)),
+  requestOtp: (identifier: string) => call<OtpSent>("/auth/otp/request", post({ identifier })),
+  verifyOtp: (identifier: string, otp: string) => call<User>("/auth/otp/verify", post({ identifier, otp })),
+  forgotPassword: (identifier: string) => call<OtpSent>("/auth/password/forgot", post({ identifier })),
+  resetPassword: (identifier: string, otp: string, new_password: string) =>
+    call<{ message: string }>("/auth/password/reset", post({ identifier, otp, new_password })),
+  logout: () => call<void>("/auth/logout", { method: "POST" }),
+
   me: () => call<User>("/me"),
-  logout: () => call<void>("/logout", { method: "POST" }),
+  updateProfile: (name: string) => call<User>("/me", { method: "PATCH", body: JSON.stringify({ name }) }),
+  changePassword: (current_password: string, new_password: string) =>
+    call<User>("/me/password", post({ current_password, new_password })),
+  requestVerification: (kind: Contact) => call<OtpSent>("/me/verify/request", post({ kind })),
+  confirmVerification: (kind: Contact, otp: string) => call<User>("/me/verify/confirm", post({ kind, otp })),
+  requestContactChange: (kind: Contact, value: string, current_password: string) =>
+    call<OtpSent>("/me/contact/request", post({ kind, value, current_password })),
+  confirmContactChange: (kind: Contact, otp: string) => call<User>("/me/contact/confirm", post({ kind, otp })),
+  myExams: () => call<MyExams>("/me/exams"),
+  selectExams: (exam_codes: string[], primary_exam: string | null) =>
+    call<MyExams>("/me/exams", { method: "PUT", body: JSON.stringify({ exam_codes, primary_exam }) }),
+
+  adminUsers: (q = "") => call<AdminUser[]>(`/admin/users?q=${encodeURIComponent(q)}`),
+  adminUpdateUser: (id: string, changes: { is_active?: boolean; role?: "student" | "admin" }) =>
+    call<AdminUser>(`/admin/users/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(changes) }),
 };
+
+/** Only same-site relative paths, so ?next= cannot send people to another website. */
+export function safeNext(next: string | null, fallback = "/student"): string {
+  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : fallback;
+}
 
 export const AUTH_CHANGED = "auth-changed";
 export const announceAuthChange = () => window.dispatchEvent(new Event(AUTH_CHANGED));

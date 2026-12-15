@@ -23,12 +23,14 @@ class SessionSigner:
     def __init__(self, secret: str):
         self._serializer = URLSafeTimedSerializer(secret, salt="session")
 
-    def dumps(self, user_id: str) -> str:
-        return self._serializer.dumps({"uid": user_id})
+    def dumps(self, user_id: str, session_version: int = 0) -> str:
+        return self._serializer.dumps({"uid": user_id, "sv": session_version})
 
-    def loads(self, token: str, max_age_seconds: int) -> str | None:
+    def loads(self, token: str, max_age_seconds: int) -> tuple[str, int] | None:
         try:
             data = self._serializer.loads(token, max_age=max_age_seconds)
         except BadSignature:
             return None
-        return data.get("uid") if isinstance(data, dict) else None
+        if not isinstance(data, dict) or not isinstance(data.get("uid"), str):
+            return None
+        return data["uid"], int(data.get("sv", 0))

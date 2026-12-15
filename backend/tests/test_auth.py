@@ -2,53 +2,13 @@ import csv
 import threading
 
 import pytest
-from fastapi.testclient import TestClient
 
 from app.auth.csv_store import CsvUserStore, DuplicateUserError
-from app.auth.deps import get_otp_sender, get_otp_service, get_session_signer, get_user_store
 from app.auth.otp import OtpExpiredError, OtpLockedError, OtpService
-from app.auth.security import SessionSigner, verify_password
+from app.auth.security import verify_password
 from app.auth.validation import normalize_name, normalize_phone
-from app.core.config import Settings, get_settings
-from app.main import app
-
-SECRET = "test-secret-key-that-is-long-enough-1234"
-ALICE = {"name": "Asha Kumari", "email": "Asha@Example.com", "phone": "+91 98765 43210", "password": "secret123"}
-
-
-class FakeClock:
-    def __init__(self):
-        self.now = 1000.0
-
-    def __call__(self):
-        return self.now
-
-
-class RecordingSender:
-    def __init__(self):
-        self.sent: list[tuple[str, str, str]] = []
-
-    def send(self, channel, destination, code):
-        self.sent.append((channel, destination, code))
-
-
-@pytest.fixture()
-def env(tmp_path):
-    store = CsvUserStore(tmp_path / "users.csv")
-    clock = FakeClock()
-    otp = OtpService(SECRET, ttl_seconds=300, resend_seconds=60, max_attempts=3, max_sends_per_window=5, clock=clock)
-    sender = RecordingSender()
-    settings = Settings(secret_key=SECRET, environment="development")
-    app.dependency_overrides.update({
-        get_user_store: lambda: store,
-        get_otp_service: lambda: otp,
-        get_otp_sender: lambda: sender,
-        get_session_signer: lambda: SessionSigner(SECRET),
-        get_settings: lambda: settings,
-    })
-    yield {"client": TestClient(app), "store": store, "clock": clock, "sender": sender, "settings": settings}
-    app.dependency_overrides.clear()
-
+from app.core.config import Settings
+from tests.conftest import ALICE, SECRET, FakeClock
 
 def signup(client, **overrides):
     return client.post("/api/v1/auth/signup", json={**ALICE, **overrides})
@@ -116,12 +76,12 @@ def test_login_with_email_or_phone_and_otp(env, identifier, channel):
     assert r.json()[f"{channel}_verified"] is True
     assert env["sender"].sent[-1][0] == channel
 
-    me = env["client"].get("/api/v1/auth/me")
+    me = env["client"].get("/api/v1/me")
     assert me.status_code == 200 and me.json()["name"] == "Asha Kumari"
     assert env["store"].find(email="asha@example.com").last_login_at
 
     assert env["client"].post("/api/v1/auth/logout").status_code == 204
-    assert env["client"].get("/api/v1/auth/me").status_code == 401
+    assert env["client"].get("/api/v1/me").status_code == 401
 
 
 def test_otp_request_masks_destination(env):
@@ -149,7 +109,7 @@ def test_wrong_otp_counts_down_then_locks(env):
     # Even the right code no longer works.
     r4 = c.post("/api/v1/auth/otp/verify", json={"identifier": "asha@example.com", "otp": code})
     assert r4.status_code == 401
-    assert c.get("/api/v1/auth/me").status_code == 401
+    assert c.get("/api/v1/me").status_code == 401
 
 
 def test_otp_expires_and_is_single_use(env):
@@ -214,7 +174,7 @@ def test_tampered_session_cookie_rejected(env):
     signup(env["client"])
     login(env["client"], "asha@example.com")
     env["client"].cookies.set("session", env["client"].cookies.get("session") + "x")
-    assert env["client"].get("/api/v1/auth/me").status_code == 401
+    assert env["client"].get("/api/v1/me").status_code == 401
 
 
 def test_production_requires_real_secret_and_otp_provider():

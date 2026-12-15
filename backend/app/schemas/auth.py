@@ -1,4 +1,6 @@
-from pydantic import BaseModel, Field, field_validator
+from typing import Literal
+
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.auth.validation import normalize_email, normalize_name, normalize_phone, validate_password
 
@@ -46,6 +48,9 @@ class UserOut(BaseModel):
     role: str
     email_verified: bool
     phone_verified: bool
+    exam_codes: list[str] = []
+    primary_exam: str | None = None
+    created_at: str = ""
 
 
 class SignupOut(BaseModel):
@@ -61,3 +66,92 @@ class OtpRequestOut(BaseModel):
     resend_after_seconds: int
     # Present only in development with console delivery, so the flow can be tested without SMS/email.
     dev_otp: str | None = None
+
+
+Contact = Literal["email", "phone"]
+
+
+class PasswordResetIn(OtpVerifyIn):
+    new_password: str = Field(max_length=128)
+
+    @field_validator("new_password")
+    @classmethod
+    def _new_password(cls, v: str) -> str:
+        return validate_password(v)
+
+
+class ProfileUpdateIn(BaseModel):
+    name: str = Field(max_length=200)
+
+    @field_validator("name")
+    @classmethod
+    def _name(cls, v: str) -> str:
+        return normalize_name(v)
+
+
+class PasswordChangeIn(BaseModel):
+    current_password: str = Field(max_length=128)
+    new_password: str = Field(max_length=128)
+
+    @field_validator("new_password")
+    @classmethod
+    def _new_password(cls, v: str) -> str:
+        return validate_password(v)
+
+
+class ContactChangeRequestIn(BaseModel):
+    kind: Contact
+    value: str = Field(max_length=320)
+    current_password: str = Field(max_length=128)
+
+    @model_validator(mode="after")
+    def _normalise(self) -> "ContactChangeRequestIn":
+        self.value = normalize_email(self.value) if self.kind == "email" else normalize_phone(self.value)
+        return self
+
+
+class ContactOtpIn(BaseModel):
+    kind: Contact
+    otp: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
+
+
+class VerifyRequestIn(BaseModel):
+    kind: Contact
+
+
+class ExamSelectionIn(BaseModel):
+    exam_codes: list[str] = Field(max_length=10)
+    primary_exam: str | None = None
+
+    @model_validator(mode="after")
+    def _check(self) -> "ExamSelectionIn":
+        self.exam_codes = list(dict.fromkeys(c.strip().upper() for c in self.exam_codes if c.strip()))
+        if self.primary_exam:
+            self.primary_exam = self.primary_exam.strip().upper()
+            if self.primary_exam not in self.exam_codes:
+                raise ValueError("The main examination must be one of the selected examinations.")
+        elif self.exam_codes:
+            self.primary_exam = self.exam_codes[0]
+        return self
+
+
+class SelectedExamOut(BaseModel):
+    code: str
+    name: str
+    short_name: str
+    category: str | None
+
+
+class MyExamsOut(BaseModel):
+    primary_exam: str | None
+    examinations: list[SelectedExamOut]
+
+
+class AdminUserOut(UserOut):
+    is_active: bool
+    last_login_at: str
+
+
+class AdminUserUpdateIn(BaseModel):
+    is_active: bool | None = None
+    role: Literal["student", "admin"] | None = None

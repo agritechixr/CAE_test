@@ -1,13 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import OtpForm from "@/components/OtpForm";
-import { ApiError, announceAuthChange, auth, type OtpSent } from "@/lib/auth";
+import { ApiError, announceAuthChange, auth, safeNext, type OtpSent } from "@/lib/auth";
 
 export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginPageInner />
+    </Suspense>
+  );
+}
+
+function LoginPageInner() {
   const router = useRouter();
+  const next = safeNext(useSearchParams().get("next"));
   const [identifier, setIdentifier] = useState("");
   const [sent, setSent] = useState<OtpSent | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -56,12 +65,14 @@ export default function LoginPage() {
           onResent={setSent}
           onVerified={() => {
             announceAuthChange();
-            router.push("/exams");
+            router.push(next);
           }}
           onChangeIdentifier={() => setSent(null)}
         />
       )}
-      <p className="muted">New here? <Link href="/signup">Create an account</Link></p>
+      <p className="muted">
+        New here? <Link href="/signup">Create an account</Link> · <Link href="/forgot-password">Forgot password?</Link>
+      </p>
     </div>
   );
 }

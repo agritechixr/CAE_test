@@ -1,13 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import OtpForm from "@/components/OtpForm";
-import { ApiError, announceAuthChange, auth, type OtpSent } from "@/lib/auth";
+import { ApiError, announceAuthChange, auth, safeNext, type OtpSent } from "@/lib/auth";
 
 export default function SignupPage() {
+  return (
+    <Suspense>
+      <SignupPageInner />
+    </Suspense>
+  );
+}
+
+function SignupPageInner() {
   const router = useRouter();
+  const next = safeNext(useSearchParams().get("next"));
   const [form, setForm] = useState({ name: "", email: "", phone: "", password: "" });
   const [sent, setSent] = useState<OtpSent | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -83,7 +92,7 @@ export default function SignupPage() {
           onResent={setSent}
           onVerified={() => {
             announceAuthChange();
-            router.push("/exams");
+            router.push(next);
           }}
         />
       )}

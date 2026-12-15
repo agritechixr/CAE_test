@@ -57,6 +57,13 @@ class _Pending:
     channel: str  # "email" or "phone"
     expires_at: float
     attempts_left: int
+    payload: str = ""
+
+
+@dataclass(frozen=True)
+class OtpResult:
+    channel: str
+    payload: str  # e.g. the new email address for an email change
 
 
 class OtpService:
@@ -77,27 +84,36 @@ class OtpService:
         self._clock = clock
         self._pending: dict[str, _Pending] = {}
         self._sends: dict[str, list[float]] = {}
+        self._last_sent: dict[str, float] = {}
         self._lock = threading.Lock()
 
     def _hash(self, key: str, code: str) -> str:
         return hmac.new(self._secret, f"{key}:{code}".encode(), hashlib.sha256).hexdigest()
 
-    def issue(self, key: str, channel: str) -> str:
-        """Create a new code for `key` (the user id), replacing any pending one."""
+    def issue(self, key: str, channel: str, *, rate_key: str | None = None, payload: str = "") -> str:
+        """Create a new code for `key` (purpose:user), replacing any pending one.
+
+        The resend cooldown is per `key`, so a login OTP does not block an email
+        verification OTP a moment later. The send limit per window is counted per
+        `rate_key` (the user), across all purposes.
+        """
         now = self._clock()
+        rate_key = rate_key or key
         with self._lock:
-            sends = [t for t in self._sends.get(key, []) if now - t < WINDOW_SECONDS]
-            if sends and now - sends[-1] < self.resend:
-                raise OtpCooldownError(int(self.resend - (now - sends[-1])) + 1)
+            sends = [t for t in self._sends.get(rate_key, []) if now - t < WINDOW_SECONDS]
+            last = self._last_sent.get(key)
+            if last is not None and now - last < self.resend:
+                raise OtpCooldownError(int(self.resend - (now - last)) + 1)
             if len(sends) >= self.max_sends:
                 raise OtpRateLimitError(int(WINDOW_SECONDS - (now - sends[0])) + 1)
             code = f"{secrets.randbelow(10**6):06d}"
-            self._pending[key] = _Pending(self._hash(key, code), channel, now + self.ttl, self.max_attempts)
-            self._sends[key] = [*sends, now]
+            self._pending[key] = _Pending(self._hash(key, code), channel, now + self.ttl, self.max_attempts, payload)
+            self._sends[rate_key] = [*sends, now]
+            self._last_sent[key] = now
             return code
 
-    def verify(self, key: str, code: str) -> str:
-        """Check the code; returns the channel it was sent to. Each code works once."""
+    def verify(self, key: str, code: str) -> OtpResult:
+        """Check the code. Each code works once."""
         now = self._clock()
         with self._lock:
             pending = self._pending.get(key)
@@ -111,4 +127,4 @@ class OtpService:
                     raise OtpLockedError()
                 raise OtpInvalidError(pending.attempts_left)
             del self._pending[key]
-            return pending.channel
+            return OtpResult(pending.channel, pending.payload)

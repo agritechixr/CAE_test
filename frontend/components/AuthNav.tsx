@@ -28,7 +28,9 @@ export default function AuthNav() {
   }
   return (
     <>
-      <span className="muted">Hi, {user.name.split(" ")[0]}</span>
+      {user.role === "admin" && <Link href="/admin">Admin</Link>}
+      <Link href="/student">My dashboard</Link>
+      <Link href="/student/profile" className="muted">Hi, {user.name.split(" ")[0]}</Link>
       <button
         className="link"
         onClick={async () => {

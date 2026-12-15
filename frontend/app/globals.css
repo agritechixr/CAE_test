@@ -49,3 +49,21 @@ button.link:disabled { color: var(--muted); cursor: default; text-decoration: no
 .hint { font-weight: 400; color: var(--muted); font-size: 0.85rem; }
 .error { color: #a12a2a; margin: 0; }
 .row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+/* Student portal and admin */
+.narrow { max-width: 640px; }
+.narrow .card { margin-bottom: 12px; }
+.actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.badge { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--border); }
+.badge.ok { background: #dcf3e3; color: #1f6b3a; }
+.badge.warn { background: var(--warn-bg); color: var(--warn-text); }
+.card.primary { border-color: var(--accent); border-width: 2px; }
+.card.choice { cursor: default; }
+.card.choice.selected { border-color: var(--accent); }
+.check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.check.small { margin-top: 10px; font-size: 0.9rem; }
+.check input { margin-top: 4px; }
+.search { justify-content: flex-start; margin: 12px 0 18px; }
+.search input { font: inherit; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; min-width: 280px; }
+.table-wrap { overflow-x: auto; }
+.table-wrap td, .table-wrap th { font-size: 0.9rem; vertical-align: top; }

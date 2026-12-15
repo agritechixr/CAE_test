@@ -8,6 +8,12 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.auth.audit import CsvAuditLog
+from app.auth.csv_store import CsvUserStore
+from app.auth.deps import get_audit_log, get_otp_sender, get_otp_service, get_session_signer, get_user_store
+from app.auth.otp import OtpService
+from app.auth.security import SessionSigner
+from app.core.config import Settings, get_settings
 from app.core.db import get_db
 from app.main import app
 from app.models import Base
@@ -30,4 +36,46 @@ def db():
 def client(db):
     app.dependency_overrides[get_db] = lambda: db
     yield TestClient(app)
+    app.dependency_overrides.clear()
+
+
+SECRET = "test-secret-key-that-is-long-enough-1234"
+ALICE = {"name": "Asha Kumari", "email": "Asha@Example.com", "phone": "+91 98765 43210", "password": "secret123"}
+
+
+class FakeClock:
+    def __init__(self):
+        self.now = 1000.0
+
+    def __call__(self):
+        return self.now
+
+
+class RecordingSender:
+    def __init__(self):
+        self.sent: list[tuple[str, str, str]] = []
+
+    def send(self, channel, destination, code):
+        self.sent.append((channel, destination, code))
+
+
+@pytest.fixture()
+def env(tmp_path, db):
+    store = CsvUserStore(tmp_path / "users.csv")
+    clock = FakeClock()
+    otp = OtpService(SECRET, ttl_seconds=300, resend_seconds=60, max_attempts=3, max_sends_per_window=5, clock=clock)
+    sender = RecordingSender()
+    settings = Settings(secret_key=SECRET, environment="development")
+    audit = CsvAuditLog(tmp_path / "audit_log.csv")
+    app.dependency_overrides.update({
+        get_db: lambda: db,
+        get_audit_log: lambda: audit,
+        get_user_store: lambda: store,
+        get_otp_service: lambda: otp,
+        get_otp_sender: lambda: sender,
+        get_session_signer: lambda: SessionSigner(SECRET),
+        get_settings: lambda: settings,
+    })
+    yield {"client": TestClient(app), "store": store, "clock": clock, "sender": sender, "settings": settings,
+           "audit": audit}
     app.dependency_overrides.clear()

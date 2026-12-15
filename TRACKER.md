@@ -9,7 +9,7 @@ the **Change log**.
 | Week | Milestone | Status | Completed |
 |---|---|---|---|
 | 1 | Project foundation | ✅ Done | 2026-12-15 |
-| 2 | Authentication and student portal | 🔄 In progress (signup + OTP login done) | |
+| 2 | Authentication and student portal | ✅ Done | 2026-12-15 |
 | 3 | Question management | ⬜ Not started | |
 | 4–5 | Mock test engine | ⬜ Not started | |
 | 6 | Results and analytics | ⬜ Not started | |
@@ -27,10 +27,32 @@ the **Change log**.
 | 5 | Run `docker compose up --build` on a machine with Docker (not yet tested). | Dev | Open |
 | 6 | Terms of service, privacy, refund policy, GST/business registration before launch. | Business | Open |
 | 7 | Add official syllabus PDFs for ICAR PG, BPSC, RPSC and UPPSC. | Content | Open |
-| 9 | Choose SMS and email providers for OTPs (e.g. MSG91/Twilio for SMS, SMTP/SES for email; SMS in India needs DLT registration) and add senders in `backend/app/auth/delivery.py`. | Business/Dev | Open |
 | 8 | Confirm Agricultural Engineering eligibility for CWC Management Trainee (Technical) in the next CWC advertisement. | Content | Open |
+| 9 | Choose SMS and email providers for OTPs (e.g. MSG91/Twilio for SMS, SMTP/SES for email; SMS in India needs DLT registration) and add senders in `backend/app/auth/delivery.py`. | Business/Dev | Open |
 
 ## Change log
+
+### 2026-12-15 — Student portal, password reset and admin (Week 2 complete)
+
+**Added**
+- **Forgot password:** `/forgot-password` page and `POST /auth/password/forgot` + `/password/reset`. OTP to the registered email or mobile; a reset logs the account out on every device. A login OTP cannot be used to reset a password (each OTP is tied to its purpose).
+- **Email and mobile verification:** verify buttons on the profile page (`/me/verify/request`, `/me/verify/confirm`); the dashboard shows a reminder until both are verified.
+- **Student profile** (`/student/profile`): change name; change email or mobile (needs the current password, then an OTP sent to the *new* address/number); change password (needs the current password, logs out other devices).
+- **Student dashboard** (`/student`): welcome, verification reminder, chosen examinations with the main one highlighted and links to pattern/syllabus, a placeholder for mock tests, account summary.
+- **Exam selection** (`/student/exams`): pick any active examinations grouped by General / State AE and mark the main one (`GET`/`PUT /me/exams`, max 10, checked against the database).
+- **Roles (student, admin):** `/admin` page lists users with search, verification status, chosen exams, joined and last-login times; admins can disable/enable users and make them admin/student (not themselves). Disabling logs the user out immediately. Non-admins get 403 from the API and are sent back to `/student`.
+- Admin CLI: `python -m app.auth.manage make-admin <email|phone>`, `make-student`, `list` (run in `backend/`).
+- **Audit log** `backend/data/audit_log.csv` (git-ignored): password changes/resets, contact changes, admin actions.
+- New CSV columns: `exam_codes`, `primary_exam`, `session_version` (raised on password change/reset or deactivation to revoke existing sessions). Older files load with defaults.
+- Website: `/student` and `/admin` are protected by middleware (redirect to `/login?next=…`); after login students land on `/student` or the page they asked for (same-site paths only). Header shows My dashboard, Admin (admins only), the user's name and Log out.
+- 18 new tests (62 in total). End-to-end check through the website: signup, OTP login, email verification, name/exam/password changes, forgot password, old session revoked, admin promotion via CLI, admin search and deactivation.
+
+**Changed**
+- OTP resend cooldown (60 s) now applies per purpose instead of per account: previously, verifying an email right after logging in with an OTP failed with "wait 60 seconds". The limit of 5 OTPs per account per 15 minutes still covers all purposes.
+
+**Decisions**
+- The first admin is created from the command line, never from the website.
+- Admin access is checked by the API on every request; the website only hides links.
 
 ### 2026-12-15 — Signup and OTP login (Week 2, part 1)
 
