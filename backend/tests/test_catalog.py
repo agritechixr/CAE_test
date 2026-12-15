@@ -126,7 +126,7 @@ def test_uppsc_ae_prelims_and_mains(client):
         assert paper["marking_scheme"]["rules"]["MCQ"]["negative_fraction"] == "1/3"
     assert all(p["is_verified"] is False for p in papers)
     subjects = {link["subject"]["code"]: link["subject"] for link in body["subject_links"]}
-    assert list(subjects) == ["UP_GK", "GEN_HINDI", "ENGG_APTITUDE", "UP_GS"]
+    assert list(subjects) == ["ENGG_APTITUDE", "GEN_HINDI", "UP_GK", "UP_GS"]
     assert "समास" in [t["name"] for t in subjects["GEN_HINDI"]["topics"]]
     assert len(subjects["ENGG_APTITUDE"]["topics"]) == 22
 
@@ -186,7 +186,12 @@ def test_rpsc_assistant_agriculture_engineer(client):
     assert (paper["duration_minutes"], paper["total_questions"], float(paper["total_marks"])) == (150, 150, 150)
     assert paper["is_verified"] is False
     subjects = [link["subject"]["code"] for link in body["subject_links"]]
-    assert subjects == ["RJ_SURVEY", "RJ_SWC", "RJ_IDE", "RJ_FPM", "RJ_PROC", "RJ_ELEC_HOUSING", "RJ_RE"]
+    assert subjects == ["RJ_SURVEY", "RJ_SWC", "RJ_IDE", "RJ_FPM", "RJ_PROC", "RJ_ELEC_HOUSING", "RJ_RE",
+                        "GEN_HINDI", "RJ_GS"]
+    rj_gs = body["subject_links"][-1]["subject"]
+    topic_names = [t["name"] for t in rj_gs["topics"]]
+    assert "History, Culture and Geography of Rajasthan" in topic_names
+    assert "Culture and Traditions of Uttar Pradesh" not in topic_names
     assert body["syllabus_documents"][0]["url"].endswith("RPSC_Assistant_Agriculture_Engineer_Syllabus.pdf")
 
 
@@ -199,3 +204,14 @@ def test_every_syllabus_pdf_exists():
     for exam in EXAMINATIONS:
         for doc in exam.get("syllabus_documents", []):
             assert (public / doc["url"].lstrip("/")).is_file(), doc["url"]
+
+
+def test_state_exams_list_hindi_and_gs_last(client):
+    """Every state exam shows General Hindi / General Studies after its technical syllabus."""
+    expected = {"BPSC_AE": {"BR_HINDI", "BR_GK"}, "RPSC_AE": {"GEN_HINDI", "RJ_GS"},
+                "UPPSC_AE": {"GEN_HINDI", "UP_GK", "UP_GS"}}
+    for code, general in expected.items():
+        links = client.get(f"/api/v1/examinations/{code}").json()["subject_links"]
+        flags = [link["is_general"] for link in links]
+        assert flags == sorted(flags), code  # technical (False) first, general (True) last
+        assert {link["subject"]["code"] for link in links if link["is_general"]} == general

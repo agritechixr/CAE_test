@@ -37,6 +37,47 @@ MARKING_SCHEMES = [
     },
 ]
 
+
+def general_studies(state_topic: tuple[str, list[str]]) -> list[tuple[str, list[str]]]:
+    """General Studies topics shared by state exams (from the UPPSC AE Mains syllabus), with one
+    topic on the state itself."""
+    return [
+        ("Indian Polity, Economy & Culture", [
+            "Constitution, Fundamental Rights and Duties, DPSPs, Union and State Governments, Judiciary",
+            "Economic reforms, Five-Year Plans, Budget, Indian banking system",
+            "Indian culture: art, literature, heritage, cultural institutions and festivals"]),
+        ("Current National and International Important Events", [
+            "Recent national and international events",
+            "Political, economic, environmental and technological developments in India and the world"]),
+        ("Indian Agriculture, Commerce & Trade", [
+            "Agricultural policies, trends, challenges and reforms in India",
+            "Indian commerce, industries and trade relations, export-import policies, GST and their impacts"]),
+        ("Population, Ecology & Urbanization", [
+            "Population growth, policies and control",
+            "Ecological issues, environmental degradation, sustainable development, urbanization"]),
+        ("General Science", [
+            "Developments in science and technology in India and the world",
+            "Basic concepts of physics, chemistry, biology and environmental science"]),
+        state_topic,
+        ("Elementary Mathematics (Arithmetic, Algebra and Geometry)", [
+            "Arithmetic: percentages, profit and loss, simple and compound interest, ratio and proportion",
+            "Algebra: basic concepts and equations",
+            "Geometry: area, perimeter and properties of shapes"]),
+        ("History of India", [
+            "Ancient, medieval and modern Indian history",
+            "Freedom struggle, social reform movements and important historical events"]),
+        ("World Geography & Indian Geography", [
+            "Physical features of the world and India, climate, vegetation and natural resources",
+            "Indian geography: states, capitals, rivers, mountains and natural resources"]),
+        ("Indian National Movement", [
+            "Key events and leaders of the Indian freedom struggle",
+            "Movements, independence and their impact on modern India"]),
+        ("Logical Reasoning", [
+            "Logical reasoning, analytical ability and problem solving",
+            "Pattern recognition, decision making and syllogisms"]),
+    ]
+
+
 # Subjects are shared across examinations. Each entry is (code, name, topics) or
 # (code, name, topics, description); each topic is (name, [subtopics]).
 SUBJECTS = [
@@ -262,43 +303,10 @@ SUBJECTS = [
             "Role of Science & Technology in Daily Life",
         ]
     ]),
-    ("UP_GS", "General Studies (UPPSC Mains)", [
-        ("Indian Polity, Economy & Culture", [
-            "Constitution, Fundamental Rights and Duties, DPSPs, Union and State Governments, Judiciary",
-            "Economic reforms, Five-Year Plans, Budget, Indian banking system",
-            "Indian culture: art, literature, heritage, cultural institutions and festivals"]),
-        ("Current National and International Important Events", [
-            "Recent national and international events",
-            "Political, economic, environmental and technological developments in India and the world"]),
-        ("Indian Agriculture, Commerce & Trade", [
-            "Agricultural policies, trends, challenges and reforms in India",
-            "Indian commerce, industries and trade relations, export-import policies, GST and their impacts"]),
-        ("Population, Ecology & Urbanization", [
-            "Population growth, policies and control",
-            "Ecological issues, environmental degradation, sustainable development, urbanization"]),
-        ("General Science", [
-            "Developments in science and technology in India and the world",
-            "Basic concepts of physics, chemistry, biology and environmental science"]),
+    ("UP_GS", "General Studies (UPPSC Mains)", general_studies(
         ("Culture and Traditions of Uttar Pradesh", [
             "Cultural history, traditions and festivals of Uttar Pradesh",
-            "Historical monuments, sites and cultural heritage of the state"]),
-        ("Elementary Mathematics (Arithmetic, Algebra and Geometry)", [
-            "Arithmetic: percentages, profit and loss, simple and compound interest, ratio and proportion",
-            "Algebra: basic concepts and equations",
-            "Geometry: area, perimeter and properties of shapes"]),
-        ("History of India", [
-            "Ancient, medieval and modern Indian history",
-            "Freedom struggle, social reform movements and important historical events"]),
-        ("World Geography & Indian Geography", [
-            "Physical features of the world and India, climate, vegetation and natural resources",
-            "Indian geography: states, capitals, rivers, mountains and natural resources"]),
-        ("Indian National Movement", [
-            "Key events and leaders of the Indian freedom struggle",
-            "Movements, independence and their impact on modern India"]),
-        ("Logical Reasoning", [
-            "Logical reasoning, analytical ability and problem solving",
-            "Pattern recognition, decision making and syllogisms"]),
-    ]),
+            "Historical monuments, sites and cultural heritage of the state"]))),
     # ---- BPSC: Bihar Agriculture Service Category-2 (Agri. Engg.), official syllabus 2024 ----
     ("BR_AE_P1", "Agricultural Engineering Paper 1 (BPSC)", [
         ("Fluid Mechanics", [
@@ -525,6 +533,10 @@ SUBJECTS = [
             "Basics of wind energy conversion", "Types of windmills",
             "Windmills for water pumping and electricity generation"]),
     ]),
+    ("RJ_GS", "General Studies (Rajasthan)", general_studies(
+        ("History, Culture and Geography of Rajasthan", [
+            "History, art, culture, traditions and heritage of Rajasthan",
+            "Geography, natural resources and economy of Rajasthan"]))),
 ]
 
 GATE_CORE = ["GA", "ENGG_MATH", "FARM_MACHINERY", "FARM_POWER", "SWCE", "IDE", "APE", "DFE"]
@@ -666,7 +678,8 @@ EXAMINATIONS = [
         "description": "Bihar Agriculture Service Category-2 (Agri. Engg.): two Agricultural Engineering papers, "
                        "plus General Hindi and General Knowledge. The paper pattern (questions, marks, time) will "
                        "be added from the advertisement.",
-        "subjects": ["BR_AE_P1", "BR_AE_P2", "BR_HINDI", "BR_GK"],
+        "subjects": ["BR_AE_P1", "BR_AE_P2"],
+        "general_subjects": ["BR_HINDI", "BR_GK"],
         "weightage": {},
         "patterns": [],
         "syllabus_documents": [
@@ -691,8 +704,11 @@ EXAMINATIONS = [
         "short_name": "RPSC AAE",
         "conducting_body": "Rajasthan Public Service Commission, Ajmer",
         "description": "Competitive examination for the post of Assistant Agriculture Engineer, Agriculture "
-                       "Department, Rajasthan. One objective paper in English.",
+                       "Department, Rajasthan. One objective paper in English. The official syllabus covers "
+                       "Agriculture Engineering only: General Hindi and General Studies are included for general "
+                       "preparation, based on the UPPSC syllabus, as RPSC has published none for this post.",
         "subjects": ["RJ_SURVEY", "RJ_SWC", "RJ_IDE", "RJ_FPM", "RJ_PROC", "RJ_ELEC_HOUSING", "RJ_RE"],
+        "general_subjects": ["GEN_HINDI", "RJ_GS"],
         "weightage": {},
         "patterns": [{
             "name": "Assistant Agriculture Engineer competitive examination",
@@ -730,7 +746,8 @@ EXAMINATIONS = [
                        "Prelims is qualifying only and shortlists candidates for Mains; final selection is on "
                        "Mains. The Agricultural Engineering syllabus for Mains Papers I and II will be added "
                        "from the official notification.",
-        "subjects": ["UP_GK", "GEN_HINDI", "ENGG_APTITUDE", "UP_GS"],
+        "subjects": ["ENGG_APTITUDE"],
+        "general_subjects": ["GEN_HINDI", "UP_GK", "UP_GS"],
         "weightage": {},
         "patterns": [
             {

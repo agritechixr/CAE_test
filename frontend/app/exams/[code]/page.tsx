@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { api, type Topic } from "@/lib/api";
+import { api, type ExaminationDetail, type Topic } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +15,27 @@ function TopicList({ topics }: { topics: Topic[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+function SubjectList({ links }: { links: ExaminationDetail["subject_links"] }) {
+  return (
+    <>
+      {links.map(({ subject, weightage_percent }) => (
+        <details key={subject.id}>
+          <summary>
+            {subject.name}
+            {weightage_percent && <span className="muted"> · ~{Number(weightage_percent)}% weightage</span>}
+          </summary>
+          {subject.description && <p className="subject-note">{subject.description}</p>}
+          {subject.topics.length > 0 ? (
+            <TopicList topics={subject.topics} />
+          ) : (
+            <p className="muted">No topic list in the official syllabus.</p>
+          )}
+        </details>
+      ))}
+    </>
   );
 }
 
@@ -70,20 +91,14 @@ export default async function ExamPage({ params }: { params: Promise<{ code: str
       ))}
 
       <h2>Syllabus</h2>
-      {exam.subject_links.map(({ subject, weightage_percent }) => (
-        <details key={subject.id}>
-          <summary>
-            {subject.name}
-            {weightage_percent && <span className="muted"> · ~{Number(weightage_percent)}% weightage</span>}
-          </summary>
-          {subject.description && <p className="subject-note">{subject.description}</p>}
-          {subject.topics.length > 0 ? (
-            <TopicList topics={subject.topics} />
-          ) : (
-            <p className="muted">No topic list in the official syllabus.</p>
-          )}
-        </details>
-      ))}
+      <SubjectList links={exam.subject_links.filter((l) => !l.is_general)} />
+
+      {exam.subject_links.some((l) => l.is_general) && (
+        <>
+          <h2>General Hindi and General Studies</h2>
+          <SubjectList links={exam.subject_links.filter((l) => l.is_general)} />
+        </>
+      )}
 
       {exam.syllabus_documents.length > 0 && (
         <section className="documents">

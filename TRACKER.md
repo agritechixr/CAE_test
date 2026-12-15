@@ -31,8 +31,24 @@ the **Change log**.
 | 9 | Choose SMS and email providers for OTPs (e.g. MSG91/Twilio for SMS, SMTP/SES for email; SMS in India needs DLT registration) and add senders in `backend/app/auth/delivery.py`. | Business/Dev | Open |
 | 10 | UPPSC AE: send the official Agricultural Engineering syllabus for Mains Papers I and II, the question split inside each Mains paper, and the official notification PDF; then verify the three papers. | Content | Open |
 | 11 | RPSC Assistant Agriculture Engineer: confirm the negative marking (the syllabus says only "There will be Negative Marking"; 1/3 assumed) and the year from the advertisement, then verify the pattern. | Content | Open |
+| 12 | RPSC Assistant Agriculture Engineer: General Hindi and General Studies are not in RPSC's official syllabus for this post (Agriculture Engineering only); they follow the UPPSC syllabus. Replace them if RPSC publishes its own, and decide whether mock tests should include them. | Content | Open |
 
 ## Change log
+
+### 2026-12-15 — General Hindi and General Studies for every state exam
+
+**Added**
+- Every State AE exam page now ends with a **General Hindi and General Studies** section, after the technical syllabus and before the official PDF links:
+  - BPSC: its own official General Hindi and General Knowledge syllabus (PDF linked).
+  - RPSC: RPSC publishes no Hindi/GS syllabus for this post, so General Hindi uses the UPPSC topic list and **General Studies (Rajasthan)** uses the UPPSC General Studies topics with "History, Culture and Geography of Rajasthan" in place of the Uttar Pradesh topic. The exam description says so.
+  - UPPSC: General Hindi, General Knowledge and General Studies moved to this section; Engineering Aptitude stays in the main syllabus.
+- General Studies topics are defined once (`general_studies()` in the seed data) and shared by states, each adding one topic about the state.
+- Migration `0006`: `examination_subjects.is_general`; tested on PostgreSQL (upgrade, downgrade, upgrade, `alembic check` clean, seed twice). Seed key `general_subjects` per exam.
+- 1 new test (70 in total).
+
+**Decisions**
+- A state's own official Hindi/GS syllabus is used when it exists (BPSC); otherwise the UPPSC syllabus is the default (owner's request).
+- The RPSC pattern is unchanged (150 Agriculture Engineering questions): Hindi/GS are listed for preparation only.
 
 ### 2026-12-15 — BPSC and RPSC official syllabi
 

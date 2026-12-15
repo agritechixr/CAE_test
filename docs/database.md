@@ -46,6 +46,8 @@ Nothing about a particular exam is hard-coded:
   papers in one year (e.g. UPPSC AE Prelims, Mains Paper 1, Mains Paper 2):
   each paper is one row, unique by (examination, year, name) and ordered by
   `display_order`. Blueprint flags: `qualifying`, `separately_timed`, `contents`.
+- **`examination_subjects.is_general`** marks General Hindi / General Studies
+  subjects; the exam page lists them in their own section after the technical syllabus.
 - **Subjects** may carry a `description` for syllabi written as a paragraph
   rather than a topic list (e.g. BPSC General Hindi).
 - A single question can override its negative marks

@@ -133,6 +133,8 @@ class ExaminationSubject(Base):
     examination_id: Mapped[int] = mapped_column(ForeignKey("examinations.id", ondelete="CASCADE"))
     subject_id: Mapped[int] = mapped_column(ForeignKey("subjects.id", ondelete="CASCADE"))
     weightage_percent: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
+    # General Hindi / General Studies papers: listed after the technical subjects.
+    is_general: Mapped[bool] = mapped_column(Boolean, default=False)
     display_order: Mapped[int] = mapped_column(default=0)
 
     examination: Mapped[Examination] = relationship(back_populates="subject_links")

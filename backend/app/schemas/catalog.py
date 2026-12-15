@@ -25,6 +25,7 @@ class SubjectOut(ORM):
 
 class ExamSubjectOut(ORM):
     weightage_percent: Decimal | None
+    is_general: bool = False
     subject: SubjectOut
 
 

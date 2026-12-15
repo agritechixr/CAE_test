@@ -114,11 +114,13 @@ def seed(db: Session) -> None:
             "name": ex["name"], "short_name": ex["short_name"], "conducting_body": ex["conducting_body"],
             "description": ex["description"], "is_active": ex.get("is_active", True), "display_order": order,
         })
-        for s_order, s_code in enumerate(ex["subjects"]):
+        # Technical subjects first, then General Hindi / General Studies at the bottom.
+        all_subjects = [(c, False) for c in ex["subjects"]] + [(c, True) for c in ex.get("general_subjects", [])]
+        for s_order, (s_code, general) in enumerate(all_subjects):
             _upsert(db, ExaminationSubject, {"examination_id": exam.id, "subject_id": subjects[s_code].id}, {
-                "display_order": s_order, "weightage_percent": ex["weightage"].get(s_code),
+                "display_order": s_order, "weightage_percent": ex["weightage"].get(s_code), "is_general": general,
             })
-        listed = [subjects[c].id for c in ex["subjects"]]
+        listed = [subjects[c].id for c, _ in all_subjects]
         for link in db.scalars(select(ExaminationSubject).where(
                 ExaminationSubject.examination_id == exam.id, ExaminationSubject.subject_id.not_in(listed))):
             db.delete(link)

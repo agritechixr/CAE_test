@@ -43,7 +43,7 @@ export type SyllabusDocument = { year: number; title: string; url: string };
 export type ExaminationDetail = ExaminationSummary & {
   category: { code: string; name: string } | null;
   patterns: ExamPattern[];
-  subject_links: { weightage_percent: string | null; subject: Subject }[];
+  subject_links: { weightage_percent: string | null; is_general: boolean; subject: Subject }[];
   syllabus_documents: SyllabusDocument[];
 };
 
