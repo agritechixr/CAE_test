@@ -73,8 +73,10 @@ def seed(db: Session) -> None:
     }
 
     subjects: dict[str, Subject] = {}
-    for order, (code, name, topics) in enumerate(SUBJECTS):
-        subj = _upsert(db, Subject, {"code": code}, {"name": name, "display_order": order})
+    for order, (code, name, topics, *rest) in enumerate(SUBJECTS):
+        subj = _upsert(db, Subject, {"code": code}, {
+            "name": name, "display_order": order, "description": rest[0] if rest else None,
+        })
         subjects[code] = subj
         keep: set[int] = set()
         for t_order, (t_name, subtopics) in enumerate(topics):
@@ -121,8 +123,8 @@ def seed(db: Session) -> None:
                 ExaminationSubject.examination_id == exam.id, ExaminationSubject.subject_id.not_in(listed))):
             db.delete(link)
         for doc in ex.get("syllabus_documents", []):
-            _upsert(db, SyllabusDocument, {"examination_id": exam.id, "year": doc["year"]}, {
-                "title": doc["title"], "url": doc["url"], "source_note": doc.get("source_note"),
+            _upsert(db, SyllabusDocument, {"examination_id": exam.id, "url": doc["url"]}, {
+                "title": doc["title"], "year": doc["year"], "source_note": doc.get("source_note"),
             })
         for p_order, p in enumerate(ex["patterns"]):
             key = {"examination_id": exam.id, "effective_from_year": p["effective_from_year"], "name": p["name"]}

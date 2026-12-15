@@ -160,7 +160,7 @@ class SyllabusDocument(TimestampMixin, Base):
     """Official syllabus file for an examination and year (e.g. the GATE AG PDF)."""
 
     __tablename__ = "syllabus_documents"
-    __table_args__ = (UniqueConstraint("examination_id", "year"),)
+    __table_args__ = (UniqueConstraint("examination_id", "url"),)
 
     id: Mapped[int_pk]
     examination_id: Mapped[int] = mapped_column(ForeignKey("examinations.id", ondelete="CASCADE"))

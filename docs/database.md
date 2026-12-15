@@ -10,7 +10,7 @@ PostgreSQL 16. Models live in `backend/app/models/`; the migration is in
 |---|---|---|
 | Users | `users`, `auth_tokens`, `user_examinations` | **Not used yet:** accounts, roles and chosen examinations currently live in `backend/data/users.csv`, admin/security actions in `backend/data/audit_log.csv` (see TRACKER.md). |
 | Users (planned) | `users`, `auth_tokens`, `user_examinations` | Roles: `student`, `admin`. Tokens store only a hash. `user_examinations` drives the exam-selection dashboard. |
-| Catalogue | `exam_categories`, `examinations`, `exam_patterns`, `marking_schemes`, `subjects`, `examination_subjects`, `topics`, `syllabus_documents` | `exam_categories` groups exams (General, State AE). Subjects are shared between exams. `syllabus_documents` links each exam to its official syllabus PDF by year. `topics.parent_id` gives topic → subtopic. |
+| Catalogue | `exam_categories`, `examinations`, `exam_patterns`, `marking_schemes`, `subjects`, `examination_subjects`, `topics`, `syllabus_documents` | `exam_categories` groups exams (General, State AE). Subjects are shared between exams. `syllabus_documents` links each exam to its official syllabus PDFs (several allowed per year, unique by URL). `topics.parent_id` gives topic → subtopic. |
 | Question bank | `questions`, `question_options`, `question_examinations`, `question_media`, `question_revisions` | MCQ / MSQ / NAT. Markdown + LaTeX text. Each save writes a full snapshot to `question_revisions`. |
 | Mock tests | `mock_tests`, `mock_test_sections`, `mock_test_questions` | Full-length, subject-wise, topic-wise or previous-year. Each section points at a marking scheme. |
 | Attempts | `attempts`, `attempt_responses` | Server-side timing. One response row per question, upserted by autosave. |
@@ -46,6 +46,8 @@ Nothing about a particular exam is hard-coded:
   papers in one year (e.g. UPPSC AE Prelims, Mains Paper 1, Mains Paper 2):
   each paper is one row, unique by (examination, year, name) and ordered by
   `display_order`. Blueprint flags: `qualifying`, `separately_timed`, `contents`.
+- **Subjects** may carry a `description` for syllabi written as a paragraph
+  rather than a topic list (e.g. BPSC General Hindi).
 - A single question can override its negative marks
   (`mock_test_questions.negative_marks_override`).
 

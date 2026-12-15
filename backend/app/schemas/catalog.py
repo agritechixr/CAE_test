@@ -19,6 +19,7 @@ class SubjectOut(ORM):
     id: int
     code: str
     name: str
+    description: str | None = None
     topics: list[TopicOut] = []
 
 

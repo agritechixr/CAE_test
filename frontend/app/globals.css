@@ -67,3 +67,4 @@ button.link:disabled { color: var(--muted); cursor: default; text-decoration: no
 .search input { font: inherit; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; min-width: 280px; }
 .table-wrap { overflow-x: auto; }
 .table-wrap td, .table-wrap th { font-size: 0.9rem; vertical-align: top; }
+.subject-note { margin: 8px 0 0; font-size: 0.92rem; }

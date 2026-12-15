@@ -4,7 +4,7 @@ const API_URL =
   process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export type Topic = { id: number; code: string; name: string; subtopics: Topic[] };
-export type Subject = { id: number; code: string; name: string; topics: Topic[] };
+export type Subject = { id: number; code: string; name: string; description: string | null; topics: Topic[] };
 
 export type ExaminationSummary = {
   code: string;

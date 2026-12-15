@@ -54,7 +54,7 @@ def test_seed_is_idempotent_and_keeps_verified_patterns(db):
 
 
 def test_topic_codes_unique_and_fit_column():
-    for _, _, topics in SUBJECTS:
+    for _, _, topics, *_ in SUBJECTS:
         codes = [topic_code(t) for t, _ in topics] + [topic_code(t, st) for t, subs in topics for st in subs]
         assert len(codes) == len(set(codes))
         assert all(len(c) <= 60 for c in codes)
@@ -166,3 +166,36 @@ def test_paper_renamed_in_seed_is_hidden(db, client):
     names = [p["name"] for p in client.get("/api/v1/examinations/UPPSC_AE").json()["patterns"]]
     assert "Old paper" not in names
     assert db.scalars(select(ExamPattern).where(ExamPattern.name == "Old paper")).one().is_active is False
+
+
+def test_bpsc_two_papers_and_two_official_pdfs(client):
+    body = client.get("/api/v1/examinations/BPSC_AE").json()
+    subjects = {link["subject"]["code"]: link["subject"] for link in body["subject_links"]}
+    assert list(subjects) == ["BR_AE_P1", "BR_AE_P2", "BR_HINDI", "BR_GK"]
+    assert "Parshall" in str(subjects["BR_AE_P1"]["topics"])
+    assert "Bond's" in str(subjects["BR_AE_P2"]["topics"])
+    assert "दसवीं" in subjects["BR_HINDI"]["description"]
+    assert body["patterns"] == []  # not published in the syllabus PDFs
+    urls = [d["url"] for d in body["syllabus_documents"]]
+    assert urls == ["/syllabus/BPSC_Agri_Engg_Syllabus_2024.pdf", "/syllabus/BPSC_General_Hindi_GK_Syllabus_2024.pdf"]
+
+
+def test_rpsc_assistant_agriculture_engineer(client):
+    body = client.get("/api/v1/examinations/RPSC_AE").json()
+    (paper,) = body["patterns"]
+    assert (paper["duration_minutes"], paper["total_questions"], float(paper["total_marks"])) == (150, 150, 150)
+    assert paper["is_verified"] is False
+    subjects = [link["subject"]["code"] for link in body["subject_links"]]
+    assert subjects == ["RJ_SURVEY", "RJ_SWC", "RJ_IDE", "RJ_FPM", "RJ_PROC", "RJ_ELEC_HOUSING", "RJ_RE"]
+    assert body["syllabus_documents"][0]["url"].endswith("RPSC_Assistant_Agriculture_Engineer_Syllabus.pdf")
+
+
+def test_every_syllabus_pdf_exists():
+    from pathlib import Path
+
+    from app.seed.data import EXAMINATIONS
+
+    public = Path(__file__).resolve().parents[2] / "frontend" / "public"
+    for exam in EXAMINATIONS:
+        for doc in exam.get("syllabus_documents", []):
+            assert (public / doc["url"].lstrip("/")).is_file(), doc["url"]

@@ -22,16 +22,39 @@ the **Change log**.
 |---|---|---|---|
 | 1 | Decide which UPSC exam to target (ESE has no Agricultural Engineering stream). `UPSC_IES` is seeded but inactive. | Product | Open |
 | 2 | Verify GATE AG and ICAR PG patterns against the latest official notifications, then set `is_verified`. | Content | Open |
-| 3 | Add exam patterns for BPSC and RPSC from current advertisements; decide which other states to add. (UPPSC added 2026-12-15, see item 10.) | Content | Open |
+| 3 | Add the BPSC Agricultural Engineering paper pattern (questions, marks, time, negative marking) from the advertisement: the syllabus PDFs do not give it. Decide which other states to add. (UPPSC: item 10; RPSC: item 11.) | Content | Open |
 | 4 | Create a GitHub repository and push: https://github.com/agritechixr/CAE_test (public). | Dev | Done 2026-12-15 |
 | 5 | Run `docker compose up --build` on a machine with Docker (not yet tested). | Dev | Open |
 | 6 | Terms of service, privacy, refund policy, GST/business registration before launch. | Business | Open |
-| 7 | Add official syllabus PDFs for ICAR PG, BPSC, RPSC and UPPSC. | Content | Open |
+| 7 | Add official syllabus PDFs for ICAR PG and UPPSC (BPSC and RPSC added 2026-12-15). | Content | Open |
 | 8 | Confirm Agricultural Engineering eligibility for CWC Management Trainee (Technical) in the next CWC advertisement. | Content | Open |
 | 9 | Choose SMS and email providers for OTPs (e.g. MSG91/Twilio for SMS, SMTP/SES for email; SMS in India needs DLT registration) and add senders in `backend/app/auth/delivery.py`. | Business/Dev | Open |
 | 10 | UPPSC AE: send the official Agricultural Engineering syllabus for Mains Papers I and II, the question split inside each Mains paper, and the official notification PDF; then verify the three papers. | Content | Open |
+| 11 | RPSC Assistant Agriculture Engineer: confirm the negative marking (the syllabus says only "There will be Negative Marking"; 1/3 assumed) and the year from the advertisement, then verify the pattern. | Content | Open |
 
 ## Change log
+
+### 2026-12-15 — BPSC and RPSC official syllabi
+
+**Added**
+- **BPSC AE** = Bihar Agriculture Service Category-2 (Agri. Engg.), from the official syllabus PDFs (2024):
+  - Agricultural Engineering Paper 1: 11 topics (fluid mechanics, soil mechanics, irrigation, drainage, groundwater and wells, land development, surveying, strength of materials, hydrology, dryland farming, soil and water conservation).
+  - Agricultural Engineering Paper 2: 10 topics (engineering mechanics and thermodynamics, farm power and renewable energy, workshop, farm machinery, factory management, food processing, grain drying and storage, heat transfer, dairy and food engineering, machine design and farm structures).
+  - General Hindi (standard of Bihar Board Class 10, original Hindi text kept) and General Knowledge.
+  - No paper pattern yet: the PDFs do not give questions, marks or time.
+- **RPSC AE** renamed to Rajasthan PSC Assistant Agriculture Engineer (Agriculture Department), from the official RPSC syllabus:
+  - 7 units: Surveying, Levelling and Land Development; Soil and Water Conservation; Irrigation and Drainage; Farm Power and Machinery; Agricultural Processing; Farm Electrification and Rural Housing; Renewable Energy (including Rajasthan programmes: IWDP, DDP, RAJAD, CAD, SMAM, CHC).
+  - Pattern (provisional): one objective paper, 150 questions, 150 marks, 2 h 30 min, English medium, negative marking (1/3 assumed).
+- PDFs served at `/syllabus/BPSC_Agri_Engg_Syllabus_2024.pdf`, `/syllabus/BPSC_General_Hindi_GK_Syllabus_2024.pdf`, `/syllabus/RPSC_Assistant_Agriculture_Engineer_Syllabus.pdf` and linked at the bottom of each exam page. Originals committed in `syllabus/`.
+- Subjects can have a description (shown above their topics). Migration `0005`: several syllabus PDFs per exam and year (unique by URL); tested on PostgreSQL (upgrade, downgrade, upgrade, `alembic check` clean, seed twice).
+- 3 new tests, including one that every linked syllabus PDF exists (69 in total).
+
+**Changed**
+- BPSC and RPSC no longer use the generic placeholder subject list; each has its own official syllabus subjects. Obvious scan errors in the BPSC PDF were corrected (e.g. "movement of Inertia" → moment of inertia, "Boud's" → Bond's, "outlast" → outlets, "PEA" → PFA).
+
+**Decisions**
+- State syllabi are kept as separate subjects (suffix BPSC/RPSC) rather than mapped onto the GATE subjects, so each exam page matches its official syllabus word for word.
+- The RPSC PDF is undated: its pattern and document use 2026 (the year added) until the advertisement is checked.
 
 ### 2026-12-15 — UPPSC AE syllabus and pattern
 

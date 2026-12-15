@@ -37,7 +37,8 @@ MARKING_SCHEMES = [
     },
 ]
 
-# Subjects are shared across examinations. Each topic is (name, [subtopics]).
+# Subjects are shared across examinations. Each entry is (code, name, topics) or
+# (code, name, topics, description); each topic is (name, [subtopics]).
 SUBJECTS = [
     ("GA", "General Aptitude", [
         ("Verbal Aptitude", []),
@@ -298,12 +299,237 @@ SUBJECTS = [
             "Logical reasoning, analytical ability and problem solving",
             "Pattern recognition, decision making and syllogisms"]),
     ]),
+    # ---- BPSC: Bihar Agriculture Service Category-2 (Agri. Engg.), official syllabus 2024 ----
+    ("BR_AE_P1", "Agricultural Engineering Paper 1 (BPSC)", [
+        ("Fluid Mechanics", [
+            "Velocity distribution in fluid flow", "Friction factor", "Reynolds number relationship",
+            "Bernoulli's equation", "Fluid flow measurement"]),
+        ("Hydraulic Machines and Soil Mechanics", [
+            "Hydraulic machines", "Engineering properties of soil", "Soil hydraulics", "Stress distribution",
+            "Compressibility", "Active and passive earth pressure", "Stability of slope",
+            "Bearing capacity of soils", "Foundation"]),
+        ("Irrigation", [
+            "Impact of irrigation on human environment",
+            "Measurement of irrigation water - weirs, notches, flumes and orifices",
+            "Design of irrigation field channels and lining", "Water requirement of crops",
+            "Soil-water movement and constants", "Depth, frequency and efficiencies of irrigation",
+            "Surface irrigation methods - their merits and demerits"]),
+        ("Drainage", [
+            "Objectives of drainage", "Drainage problems of the state",
+            "Pump characteristics and selection of pumps", "Drainage coefficient", "Hydraulic conductivity",
+            "Surface and subsurface drainage systems", "Mole drains, interceptor drains and outlets",
+            "Economic aspects of drainage"]),
+        ("Groundwater and Wells", [
+            "Occurrence of groundwater", "Surface and subsurface flow of water", "Groundwater movement",
+            "Recharge wells", "Well drilling and construction methods",
+            "Selection and installation of well screen, gravel pack",
+            "Development and completion of water wells", "Tube well testing procedure"]),
+        ("Land Development and Water Resources Planning", [
+            "Land capability classification", "Land evaluation", "Land use planning",
+            "Cost estimation of earth moving machinery",
+            "Reclamation of problem areas - saline, alkali, sodic and waterlogged soils",
+            "Planning and design of irrigation and drainage systems",
+            "Conjunctive use of surface and subsurface water resources"]),
+        ("Surveying", [
+            "Chain surveying", "Plane table surveying", "Levels and levelling", "Theodolite traversing",
+            "Contour and contouring", "Measurement of area and volumes"]),
+        ("Strength of Materials and Engineering Materials", [
+            "Types of loads and stresses", "Shear distribution", "Analysis of forces and design of trusses and beams",
+            "Common engineering materials and their physical and engineering properties"]),
+        ("Hydrology", [
+            "Hydrologic cycle", "Rainfall and its measurement", "Estimation of infiltration",
+            "Evaporation and evapotranspiration", "Factors affecting runoff and its measurement",
+            "Rating curve", "Cook's method", "SCS method", "Curve number", "Hydrograph",
+            "Base flow separation", "Flood routing", "Introduction to watershed management and planning"]),
+        ("Dryland Farming", [
+            "Analysis of rainfall data for dryland farming", "Rainfall probability", "Soil moisture stress",
+            "Climate-yield relationship", "Methods of reducing moisture loss from soil"]),
+        ("Soil and Water Conservation", [
+            "Principles and mechanics of erosion", "Measurement and estimation of soil loss",
+            "Agronomical and mechanical/engineering measures to control erosion", "Diversion ditches",
+            "Vegetative waterways", "Outlets and their designs", "Terraces",
+            "Gully control structures - drop, drop inlet and chute spillways", "Grassed waterways",
+            "Introduction to water harvesting techniques", "Hydraulic jump and its application",
+            "H-flume, weirs and Parshall flume", "Functional requirement of erosion control structures, models",
+            "Planning, design and layout of soil and water conservation structures"]),
+    ]),
+    ("BR_AE_P2", "Agricultural Engineering Paper 2 (BPSC)", [
+        ("Engineering Mechanics and Thermodynamics", [
+            "Force systems", "Moment of inertia", "Free body diagram and equilibrium of forces",
+            "Thermodynamic properties, systems, gas laws, thermodynamic laws, cycles"]),
+        ("Farm Power and Renewable Energy", [
+            "Sources of farm power", "Conventional and non-conventional energy sources",
+            "Renewable energy sources - solar and wind energy and their application",
+            "Baling of biomass and briquetting methods", "Renewable energy devices - gasifiers and biogas plant",
+            "Classification of tractors and IC engines", "Engine systems, construction, components and IC engine fuels",
+            "Tractor systems and controls - transmission, hydraulic and steering systems, tractor power outlets",
+            "Tractor chassis mechanics and design", "Repair and maintenance of engine and tractor"]),
+        ("Workshop Technology", [
+            "Types of welding", "Shaping and milling techniques and equipment"]),
+        ("Farm Machinery", [
+            "Objectives of farm mechanization", "Classification, principles and selection of farm machines",
+            "Primary and secondary tillage equipment", "Forces acting on tillage tools and draft measurement",
+            "Sowing, planting and transplanting equipment - calibration and adjustments",
+            "Crop harvesting machinery", "Weed control and plant protection equipment - sprayers and dusters",
+            "Threshing machines and types of threshers",
+            "Selection and management of farm machines for optimum performance",
+            "Principles of fruit harvesting tools and machines", "Testing of farm machines",
+            "Farm machinery management"]),
+        ("Factory Management", [
+            "Factory acts", "Factory location and layout", "Production procedure",
+            "Quality control and standardisation"]),
+        ("Food Processing Engineering", [
+            "Importance of food processing and methods",
+            "Physical, rheological and thermal properties of foods and their importance in designing processing machines",
+            "Post-harvest processing of cereals, pulses and oilseeds",
+            "Size reduction - power requirement (Rittinger's, Kick's and Bond's equations), methods and machines",
+            "Theory of separation and types of separators", "Mixing and material handling devices",
+            "Design considerations, capacity and power requirements"]),
+        ("Grain Drying and Storage", [
+            "Grain moisture and its measurement", "Grain drying theory and methods",
+            "Grain dryers - drum, freeze and tray dryers; performance", "Types of spoilage and their causes",
+            "Storage losses", "Moisture and temperature changes in stored grain", "Cooling",
+            "Refrigeration load calculations", "Functional requirements of grain storage structures",
+            "Grain pressure theories", "Traditional storage structures", "Bag and bulk storage systems",
+            "Design of silos", "Controlled and modified atmosphere storage of fruits and vegetables"]),
+        ("Heat Transfer", [
+            "Steady state heat transfer by conduction, convection and radiation",
+            "Estimation of heat transfer coefficients for flow on simple surfaces",
+            "Design of double pipe, tubular and plate heat exchangers", "Effectiveness of heat exchangers"]),
+        ("Dairy and Food Engineering", [
+            "Equipment for pasteurization, homogenization, sterilization, filling and packing of milk",
+            "Design of double pipe and plate heat exchangers", "Methods of food preservation",
+            "Proximate analysis of food products", "Food dehydration and freezing",
+            "Food quality concept and control", "Food laws and regulations",
+            "Food standards - BIS, AGMARK, PFA, FPO, CAC, GMP, HACCP and ISO series"]),
+        ("Machine Design and Farm Structures", [
+            "Meaning and phases of machine design, design considerations", "Farmstead planning",
+            "Farm roads, fences and gates", "BIS standards for dairy, poultry and other farm structures",
+            "Design, construction and cost estimation of farm structures"]),
+    ]),
+    ("BR_HINDI", "General Hindi (BPSC)", [
+        ("सरल हिन्दी में अपने भावों को स्पष्टतः और शुद्ध-शुद्ध व्यक्त करने की सामान्य क्षमता", []),
+        ("परिचित विषयों पर सीधी-सादी हिन्दी की सहज बोध शक्ति", []),
+    ], "इस पत्र का स्तर वही होगा, जो बिहार विद्यालय परीक्षा समिति की दसवीं (माध्यमिक) की परीक्षा में चौथे वर्ग से "
+       "लगातार हिन्दी का अध्ययन करने वाले परीक्षार्थियों के लिये अभिप्रेत हिन्दी का है। (Class 10 standard of the "
+       "Bihar School Examination Board.)"),
+    ("BR_GK", "General Knowledge (BPSC)", [
+        ("Current events (सामयिक घटनाएँ)", []),
+        ("Indian history and culture", []),
+        ("Geography", []),
+    ], "General knowledge including current events, with questions on Indian history, culture and geography that "
+       "a candidate can answer without special study."),
+    # ---- RPSC: Assistant Agriculture Engineer (Agriculture Department), official syllabus ----
+    ("RJ_SURVEY", "Surveying, Levelling and Land Development (RPSC)", [
+        ("Surveying", ["Linear measurements", "Surveying devices and methods", "Total Station survey"]),
+        ("Land Development", ["Land grading and levelling", "Contouring and terracing", "Earth work estimation"]),
+    ]),
+    ("RJ_SWC", "Soil and Water Conservation (RPSC)", [
+        ("Hydrology", ["Precipitation", "Hydrologic cycle", "Point rainfall analysis", "Frequency analysis"]),
+        ("Watershed", [
+            "Definition and concept", "Agricultural watersheds", "Prediction of peak runoff",
+            "Factors affecting runoff", "Hydrograph", "Unit and instantaneous unit hydrographs"]),
+        ("Erosion", [
+            "Types of erosion and factors associated with erosion",
+            "Assessment of actual annual soil loss and its impact on agricultural production and productivity",
+            "Mechanics of wind and water erosion"]),
+        ("Erosion Control", [
+            "Erosion control on various classes of land - contour cultivation, strip cropping, terracing, "
+            "afforestation, pastures",
+            "Role of vegetation in soil and water conservation", "Grassed waterway and its design",
+            "Gully control including permanent structures - chute, drop and drop inlet spillways",
+            "Retards and stream bank erosion", "Wind erosion control"]),
+        ("Water Harvesting", ["Khadin, Tanka, Nadi and Anicut"]),
+        ("Programmes and Institutes in Rajasthan", [
+            "Integrated Watershed Development Program (IWDP)", "Desert Development Program (DDP)",
+            "Indian Institute of Soil and Water Conservation Research and Training",
+            "Central Arid Zone Research Institute (CAZRI)", "Regional Remote Sensing Center"]),
+    ]),
+    ("RJ_IDE", "Irrigation and Drainage (RPSC)", [
+        ("Irrigation", [
+            "Soil-water-plant relationship", "Water requirements of crops and irrigation scheduling",
+            "Direct and indirect methods of soil moisture measurement", "Measurement of irrigation water",
+            "Water conveyance and control, design of field channels", "Design of irrigation methods",
+            "Irrigation efficiencies"]),
+        ("Drainage", [
+            "Benefits of drainage", "Surface drainage", "Drainage of flat and sloping lands",
+            "Design and layout of surface and subsurface drains", "Depth and spacing of drains, drainage outlets",
+            "Installation of drains and drainage wells", "Rajasthan Agricultural Drainage Program (RAJAD)",
+            "Vertical drainage and bio-drainage"]),
+        ("Pumps", [
+            "Construction and performance characteristics", "Selection, installation, working principle and maintenance",
+            "Centrifugal, turbine, submersible, propeller, jet and air-lift pumps"]),
+        ("Water Resources Development and Management", [
+            "Water resources of Rajasthan", "Surface water and groundwater", "Canal irrigation",
+            "Command Area Development (CAD)", "On Farm Development (OFD) works", "Aquifer parameters",
+            "Hydraulics of wells - steady and unsteady flow", "Well log, construction of wells, well development"]),
+    ]),
+    ("RJ_FPM", "Farm Power and Machinery (RPSC)", [
+        ("IC Engines", [
+            "Classification of IC engines, engine terminology", "Otto, diesel and dual cycles", "Engine components",
+            "Fuel properties and fuel supply system", "Lubricants and lubrication system", "Cooling system",
+            "Governing system"]),
+        ("Tractors", [
+            "Types of tractors", "Clutch and brakes", "Power transmission system", "Hydraulic system",
+            "Steering system and three-point linkage", "Traction theory", "Mechanics of tractor chassis",
+            "C.G. determination", "Tyres", "Selection of tractors"]),
+        ("Farm Machinery", [
+            "Scope of farm mechanization",
+            "Sub Mission on Agricultural Mechanization (SMAM), Custom Hiring Centers (CHC) in Rajasthan",
+            "Tillage and its objectives, primary and secondary tillage equipment, rotary tillers, ploughing methods",
+            "Sowing and planting methods and equipment, calibration", "Interculture operations and weeders",
+            "Plant protection methods, nozzles and spray pattern, selection and calibration of sprayers and dusters",
+            "Forage, grain and root crop harvesting machinery", "Threshing methods, threshers and their performance"]),
+        ("Farm Machinery Management", [
+            "Types of farm implements", "Measurement of draft", "Field capacity and field efficiency",
+            "Power requirement", "Cost analysis of farm power and equipment",
+            "Simple numerical problems on engines, tractors and farm machinery"]),
+    ]),
+    ("RJ_PROC", "Agricultural Processing (RPSC)", [
+        ("Food Processing in Rajasthan", [
+            "Importance and development of food processing in Rajasthan", "Food Processing Policy of Rajasthan",
+            "Processing of millets and seed spice crops grown in Rajasthan"]),
+        ("Unit Operations", [
+            "Material handling equipment", "Separation based on size, shape and surface characteristics",
+            "Size reduction machinery and theories",
+            "Milling of rice, maize, wheat, oilseeds and pulses", "Parboiling of wheat and paddy"]),
+        ("Heat Transfer, Drying and Evaporation", [
+            "Heating and cooling of food products", "Modes of heat transfer and types of heat exchangers",
+            "Psychrometric chart and its application in drying", "EMC and its determination",
+            "Principles of drying, drying equipment, water activity", "Types of evaporators, steam economy",
+            "Refrigeration and cooling load calculation"]),
+        ("Storage and Preservation", [
+            "Grain storage structures, theory and design requirements",
+            "Principles of food preservation and thermal processing"]),
+    ]),
+    ("RJ_ELEC_HOUSING", "Farm Electrification and Rural Housing (RPSC)", [
+        ("Farm Electrification", [
+            "Selection, installation and care of electric motors and starters on farms",
+            "Types of wiring, selection of wire sizes based on BIS", "Rural electrification program in Rajasthan"]),
+        ("Rural Housing", [
+            "Building materials and their properties", "Design of beams, slabs, columns and foundations",
+            "Planning and design of rural houses", "Dairy barn and poultry layout", "Village roads",
+            "Drainage system, waste disposal, sanitary structures", "Materials and cost estimation in construction"]),
+    ]),
+    ("RJ_RE", "Renewable Energy (RPSC)", [
+        ("Solar Energy", [
+            "Importance and development of renewable energy sources in Rajasthan",
+            "Solar radiation and its measurement", "Solar energy conversion processes",
+            "Solar cooker, water heater, dryer, refrigeration and air conditioner",
+            "Solar cells and photovoltaic (PV) systems"]),
+        ("Bio-energy", [
+            "Bio-energy production, conversion and utilization", "Biogas technology and mechanism",
+            "Types and design of biogas plants, slurry utilization",
+            "Biomass conversion to solid, liquid and gaseous fuels - gasifiers, briquettes, ethanol, biodiesel, cook stoves"]),
+        ("Wind Energy", [
+            "Basics of wind energy conversion", "Types of windmills",
+            "Windmills for water pumping and electricity generation"]),
+    ]),
 ]
 
 GATE_CORE = ["GA", "ENGG_MATH", "FARM_MACHINERY", "FARM_POWER", "SWCE", "IDE", "APE", "DFE"]
 TECHNICAL = ["ENGG_MATH", "FARM_MACHINERY", "FARM_POWER", "SWCE", "IDE", "APE", "DFE", "RE", "SOM"]
 
-STATE_SUBJECTS = TECHNICAL + ["GS"]
 
 # Groups shown on the examinations page, in this order.
 EXAM_CATEGORIES = [
@@ -434,26 +660,65 @@ EXAMINATIONS = [
     {
         "code": "BPSC_AE",
         "category": "STATE_AE",
-        "name": "Bihar PSC (BPSC) - Agricultural Engineering",
+        "name": "Bihar PSC (BPSC) - Bihar Agriculture Service, Category 2 (Agricultural Engineering)",
         "short_name": "BPSC AE",
         "conducting_body": "Bihar Public Service Commission",
-        "description": "Agricultural Engineering posts recruited by BPSC. "
-                       "Add the pattern from the current advertisement.",
-        "subjects": STATE_SUBJECTS,
+        "description": "Bihar Agriculture Service Category-2 (Agri. Engg.): two Agricultural Engineering papers, "
+                       "plus General Hindi and General Knowledge. The paper pattern (questions, marks, time) will "
+                       "be added from the advertisement.",
+        "subjects": ["BR_AE_P1", "BR_AE_P2", "BR_HINDI", "BR_GK"],
         "weightage": {},
         "patterns": [],
+        "syllabus_documents": [
+            {
+                "year": 2024,
+                "title": "BPSC Bihar Agriculture Service Category-2 (Agri. Engg.) syllabus, Papers 1 and 2",
+                "url": "/syllabus/BPSC_Agri_Engg_Syllabus_2024.pdf",
+                "source_note": "Official syllabus (scanned, signed 2024).",
+            },
+            {
+                "year": 2024,
+                "title": "BPSC General Hindi and General Knowledge syllabus (in Hindi)",
+                "url": "/syllabus/BPSC_General_Hindi_GK_Syllabus_2024.pdf",
+                "source_note": "Official syllabus (2024).",
+            },
+        ],
     },
     {
         "code": "RPSC_AE",
         "category": "STATE_AE",
-        "name": "Rajasthan PSC (RPSC) - Agricultural Engineering",
-        "short_name": "RPSC AE",
-        "conducting_body": "Rajasthan Public Service Commission",
-        "description": "Agricultural Engineering posts recruited by RPSC. "
-                       "Add the pattern from the current advertisement.",
-        "subjects": STATE_SUBJECTS,
+        "name": "Rajasthan PSC (RPSC) - Assistant Agriculture Engineer",
+        "short_name": "RPSC AAE",
+        "conducting_body": "Rajasthan Public Service Commission, Ajmer",
+        "description": "Competitive examination for the post of Assistant Agriculture Engineer, Agriculture "
+                       "Department, Rajasthan. One objective paper in English.",
+        "subjects": ["RJ_SURVEY", "RJ_SWC", "RJ_IDE", "RJ_FPM", "RJ_PROC", "RJ_ELEC_HOUSING", "RJ_RE"],
         "weightage": {},
-        "patterns": [],
+        "patterns": [{
+            "name": "Assistant Agriculture Engineer competitive examination",
+            "effective_from_year": 2026,
+            "duration_minutes": 150,
+            "total_questions": 150,
+            "total_marks": 150,
+            "marking_scheme": "THIRD_NEGATIVE",
+            "blueprint": {
+                "contents": ["Agriculture Engineering (7 units)"],
+                "subject_codes": ["RJ_SURVEY", "RJ_SWC", "RJ_IDE", "RJ_FPM", "RJ_PROC", "RJ_ELEC_HOUSING", "RJ_RE"],
+                "question_types": ["MCQ"],
+                "mark_values": [1],
+                "medium": "English",
+            },
+            "is_verified": False,
+            "source_note": "Questions, marks, time and medium from the official RPSC syllabus PDF, which says only "
+                           "'There will be Negative Marking': 1/3 is assumed (RPSC's usual rule) until checked "
+                           "against the advertisement. The PDF is undated; 2026 is the year it was added.",
+        }],
+        "syllabus_documents": [{
+            "year": 2026,
+            "title": "RPSC Assistant Agriculture Engineer syllabus and pattern",
+            "url": "/syllabus/RPSC_Assistant_Agriculture_Engineer_Syllabus.pdf",
+            "source_note": "Official syllabus, Rajasthan Public Service Commission, Ajmer (undated).",
+        }],
     },
     {
         "code": "UPPSC_AE",

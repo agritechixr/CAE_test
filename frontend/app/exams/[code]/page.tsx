@@ -76,6 +76,7 @@ export default async function ExamPage({ params }: { params: Promise<{ code: str
             {subject.name}
             {weightage_percent && <span className="muted"> · ~{Number(weightage_percent)}% weightage</span>}
           </summary>
+          {subject.description && <p className="subject-note">{subject.description}</p>}
           {subject.topics.length > 0 ? (
             <TopicList topics={subject.topics} />
           ) : (
@@ -89,7 +90,7 @@ export default async function ExamPage({ params }: { params: Promise<{ code: str
           <h2>Official syllabus</h2>
           <ul>
             {exam.syllabus_documents.map((d) => (
-              <li key={d.year}>
+              <li key={d.url}>
                 <a href={d.url} target="_blank" rel="noopener noreferrer">{d.title} (PDF)</a>
               </li>
             ))}
