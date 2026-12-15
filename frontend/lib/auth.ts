@@ -37,7 +37,7 @@ export class ApiError extends Error {
   }
 }
 
-function errorMessage(detail: unknown): string {
+export function errorMessage(detail: unknown): string {
   if (typeof detail === "string") return detail;
   // FastAPI validation errors: [{ loc, msg }]
   if (Array.isArray(detail) && detail.length > 0) {
@@ -46,7 +46,7 @@ function errorMessage(detail: unknown): string {
   return "Something went wrong. Please try again.";
 }
 
-async function call<T>(path: string, init?: RequestInit): Promise<T> {
+export async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api/v1${path}`, {
     ...init,
     headers: { "content-type": "application/json", ...(init?.headers ?? {}) },

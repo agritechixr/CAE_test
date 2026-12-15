@@ -10,7 +10,7 @@ the **Change log**.
 |---|---|---|---|
 | 1 | Project foundation | ✅ Done | 2026-12-15 |
 | 2 | Authentication and student portal | ✅ Done | 2026-12-15 |
-| 3 | Question management | ⬜ Not started | |
+| 3 | Question management | ✅ Done (tools + 18 starter questions; bank content still to be written) | 2026-12-15 |
 | 4–5 | Mock test engine | ⬜ Not started | |
 | 6 | Results and analytics | ⬜ Not started | |
 | 7 | Payments and test series | ⬜ Not started | |
@@ -32,8 +32,38 @@ the **Change log**.
 | 10 | UPPSC AE: send the official Agricultural Engineering syllabus for Mains Papers I and II, the question split inside each Mains paper, and the official notification PDF; then verify the three papers. | Content | Open |
 | 11 | RPSC Assistant Agriculture Engineer: confirm the negative marking (the syllabus says only "There will be Negative Marking"; 1/3 assumed) and the year from the advertisement, then verify the pattern. | Content | Open |
 | 12 | RPSC Assistant Agriculture Engineer: General Hindi and General Studies are not in RPSC's official syllabus for this post (Agriculture Engineering only); they follow the UPPSC syllabus. Replace them if RPSC publishes its own, and decide whether mock tests should include them. | Content | Open |
+| 13 | Write the real question bank: subject experts to author or import questions per exam and topic (starter file has 18). Keep paid questions out of this public repository (import them from files kept elsewhere). | Content | Open |
+| 14 | Upgrade Next.js 15 → 16: `npm audit` reports a PostCSS advisory in the PostCSS copy bundled with Next 15 (build-time only, our own CSS). | Dev | Open |
+| 15 | Before Week 4/7: attempts, orders and audit tables still point at the empty PostgreSQL `users` table; switch them to CSV user ids (as done for questions) or move users into PostgreSQL. | Dev | Open |
 
 ## Change log
+
+### 2026-12-15 — Question management (Week 3)
+
+**Added**
+- **Question bank admin** (`/admin/questions`): list with status tabs and counts, search, filters (subject, topic incl. subtopics, examination, type, difficulty, original/previous-year), pagination.
+- **Question editor** (`/admin/questions/new`, `/admin/questions/{id}`):
+  - MCQ (exactly one correct), MSQ (one or more correct), NAT (accepted range, optional unit); 2–8 options.
+  - Markdown with LaTeX equations (`$...$`, `$$...$$`) rendered with KaTeX, live preview for question, options and solution.
+  - "Insert image": PNG/JPEG/GIF/WebP up to 2 MB, recognised by file content (SVG refused), stored in `backend/data/media/`, served at `/api/v1/media/{key}` with nosniff and a locked-down CSP. Only images from this site are displayed.
+  - Difficulty (easy / moderate / difficult), marks, subject, topic/subtopic, linked examinations, previous-year details (exam, year, reference), worked solution.
+  - Validation shared with the importer: empty text, too few options, duplicate options, wrong number of correct answers, NAT range, topic belonging to the subject, unknown exams, previous-year details. Possible duplicates (same wording in the subject) and missing solutions are warnings.
+- **Review and publishing**: Draft → Submit → In review → Publish, or Send back to draft with a required note shown to the author; Archive and Restore. Publishing needs a topic and at least one examination. Editing a published question sends it back to review. Every save keeps a full revision snapshot (history on the edit page); every status change is in the audit log.
+- **CSV/Excel import** (`/admin/import`): template download, "Check file" (dry run) with errors and warnings by spreadsheet row, then import. All or nothing; imported questions are drafts. Subjects and topics by code or name; correct answers as letters (`A`, `A,C`); up to 2000 rows / 5 MB; UTF-8 CSV or .xlsx.
+- **Catalogue management** (`/admin/catalog`): examinations (add, edit, hide/show, choose subjects and mark Hindi/GS as general), subjects (add, rename), topics and subtopics (add, rename, delete when unused) with question counts.
+- **Starter question bank**: `question_bank/gate_ag/starter_questions.csv`, 18 original questions (MCQ, MSQ, NAT) across Engineering Mathematics and all seven GATE AG technical sections, tagged GATE AG and ICAR PG, each with a worked solution. A test checks it always imports cleanly.
+- Admin tabs: Users, Questions, Import, Catalogue.
+- Migration `0007`: question author/reviewer/uploader ids are CSV user ids (foreign keys to the unused `users` table removed); `questions.review_note`; `admin_edited` on examinations, subjects and topics. Tested on PostgreSQL (upgrade, downgrade, upgrade, `alembic check` clean).
+- Backend packages `python-multipart`, `openpyxl`; website packages `react-markdown`, `remark-math`, `rehype-katex`, `katex` (pinned to 0.19.1, which fixes a KaTeX advisory).
+- 35 new tests (105 in total). End-to-end through the website: admin login, check and import the starter file, submit and publish, image upload and display headers, template download, all admin pages, logged-out redirect. Test data removed afterwards.
+
+**Changed**
+- The seed script no longer overwrites or deletes anything changed in the admin catalogue (`admin_edited`), and never retires admin-created examinations.
+
+**Decisions**
+- Questions are edited by admins only; review is a separate step but the same admin may publish (one-person team for now).
+- A published question that is edited goes back to review, so students never see an unchecked change.
+- Deleting a seeded topic is temporary: the next seed run adds it back (rename it instead, or remove it from the seed data).
 
 ### 2026-12-15 — General Hindi and General Studies for every state exam
 

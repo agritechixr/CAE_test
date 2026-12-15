@@ -72,3 +72,12 @@ Nothing about a particular exam is hard-coded:
 solutions may be sent to students. The test-taking APIs (Weeks 4–5) must never
 serialise `question_options.is_correct`, `nat_answer_*` or `solution`
 before that time.
+
+## Question bank notes (Week 3)
+
+- `questions.created_by_id`, `reviewed_by_id`, `question_media.uploaded_by_id` and
+  `question_revisions.changed_by_id` hold user ids from the CSV user store, with no foreign key.
+- `questions.review_note`: why a reviewer sent the question back to draft.
+- `question_revisions.snapshot`: the full question (text, options, answer, links) at each version.
+- `examinations.admin_edited`, `subjects.admin_edited`, `topics.admin_edited`: changed in the admin
+  catalogue, so the seed script leaves the row alone.

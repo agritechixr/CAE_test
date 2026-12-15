@@ -40,10 +40,14 @@ def topic_code(topic: str, subtopic: str | None = None) -> str:
 
 
 def _remove_stale_topics(db: Session, subject: Subject, keep_ids: set[int]) -> None:
-    """Delete topics no longer in the seed data, unless a question or mock test uses them."""
+    """Delete seeded topics no longer in the seed data, unless a question or mock test uses them.
+
+    Topics added or edited in the admin catalogue are never removed here.
+    """
     used = set(db.scalars(select(Question.topic_id).where(Question.topic_id.is_not(None))))
     used |= set(db.scalars(select(MockTest.topic_id).where(MockTest.topic_id.is_not(None))))
-    stale = db.scalars(select(Topic).where(Topic.subject_id == subject.id, Topic.id.not_in(keep_ids))).all()
+    stale = db.scalars(select(Topic).where(Topic.subject_id == subject.id, Topic.id.not_in(keep_ids),
+                                          Topic.admin_edited.is_(False))).all()
     # Subtopics first, so their parents can then be removed.
     for t in sorted(stale, key=lambda t: t.parent_id is None):
         has_children = db.scalar(select(func.count()).select_from(Topic).where(Topic.parent_id == t.id))
@@ -59,11 +63,26 @@ def _upsert(db: Session, model, where: dict, values: dict):
     if obj is None:
         obj = model(**where, **values)
         db.add(obj)
+    elif getattr(obj, "admin_edited", False):
+        return obj  # changed in the admin catalogue: keep the admin's version
     else:
         for k, v in values.items():
             setattr(obj, k, v)
     db.flush()
     return obj
+
+
+def _sync_exam_subjects(db: Session, exam: Examination, ex: dict, subjects: dict[str, Subject]) -> None:
+    # Technical subjects first, then General Hindi / General Studies at the bottom.
+    all_subjects = [(c, False) for c in ex["subjects"]] + [(c, True) for c in ex.get("general_subjects", [])]
+    for s_order, (s_code, general) in enumerate(all_subjects):
+        _upsert(db, ExaminationSubject, {"examination_id": exam.id, "subject_id": subjects[s_code].id}, {
+            "display_order": s_order, "weightage_percent": ex["weightage"].get(s_code), "is_general": general,
+        })
+    listed = [subjects[c].id for c, _ in all_subjects]
+    for link in db.scalars(select(ExaminationSubject).where(
+            ExaminationSubject.examination_id == exam.id, ExaminationSubject.subject_id.not_in(listed))):
+        db.delete(link)
 
 
 def seed(db: Session) -> None:
@@ -104,7 +123,7 @@ def seed(db: Session) -> None:
     # purchases may still point at them.
     seeded_codes = {ex["code"] for ex in EXAMINATIONS}
     for retired in db.scalars(select(Examination).where(Examination.code.not_in(seeded_codes),
-                                                         Examination.is_active)):
+                                                         Examination.is_active, Examination.admin_edited.is_(False))):
         retired.is_active = False
         print(f"Deactivated examination {retired.code}: no longer in the seed data.")
 
@@ -114,16 +133,8 @@ def seed(db: Session) -> None:
             "name": ex["name"], "short_name": ex["short_name"], "conducting_body": ex["conducting_body"],
             "description": ex["description"], "is_active": ex.get("is_active", True), "display_order": order,
         })
-        # Technical subjects first, then General Hindi / General Studies at the bottom.
-        all_subjects = [(c, False) for c in ex["subjects"]] + [(c, True) for c in ex.get("general_subjects", [])]
-        for s_order, (s_code, general) in enumerate(all_subjects):
-            _upsert(db, ExaminationSubject, {"examination_id": exam.id, "subject_id": subjects[s_code].id}, {
-                "display_order": s_order, "weightage_percent": ex["weightage"].get(s_code), "is_general": general,
-            })
-        listed = [subjects[c].id for c, _ in all_subjects]
-        for link in db.scalars(select(ExaminationSubject).where(
-                ExaminationSubject.examination_id == exam.id, ExaminationSubject.subject_id.not_in(listed))):
-            db.delete(link)
+        if not exam.admin_edited:  # otherwise its subject list is managed in the admin catalogue
+            _sync_exam_subjects(db, exam, ex, subjects)
         for doc in ex.get("syllabus_documents", []):
             _upsert(db, SyllabusDocument, {"examination_id": exam.id, "url": doc["url"]}, {
                 "title": doc["title"], "year": doc["year"], "source_note": doc.get("source_note"),

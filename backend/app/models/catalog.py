@@ -39,6 +39,8 @@ class Examination(TimestampMixin, Base):
     conducting_body: Mapped[str | None] = mapped_column(String(200))
     description: Mapped[str | None] = mapped_column(Text)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    # Changed in the admin catalogue: the seed script then leaves this row alone.
+    admin_edited: Mapped[bool] = mapped_column(Boolean, default=False)
     display_order: Mapped[int] = mapped_column(default=0)
 
     category: Mapped[ExamCategory | None] = relationship(back_populates="examinations")
@@ -116,6 +118,8 @@ class Subject(TimestampMixin, Base):
     code: Mapped[str] = mapped_column(String(40), unique=True)
     name: Mapped[str] = mapped_column(String(200))
     description: Mapped[str | None] = mapped_column(Text)
+    # Changed in the admin catalogue: the seed script then leaves this row alone.
+    admin_edited: Mapped[bool] = mapped_column(Boolean, default=False)
     display_order: Mapped[int] = mapped_column(default=0)
 
     topics: Mapped[list["Topic"]] = relationship(
@@ -152,6 +156,8 @@ class Topic(TimestampMixin, Base):
     parent_id: Mapped[int | None] = mapped_column(ForeignKey("topics.id", ondelete="CASCADE"), index=True)
     code: Mapped[str] = mapped_column(String(60))
     name: Mapped[str] = mapped_column(String(300))
+    # Changed in the admin catalogue: the seed script then leaves this row alone.
+    admin_edited: Mapped[bool] = mapped_column(Boolean, default=False)
     display_order: Mapped[int] = mapped_column(default=0)
 
     subject: Mapped[Subject] = relationship()

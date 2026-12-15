@@ -6,7 +6,10 @@ const API_URL =
   process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 const FORWARD_REQUEST = ["content-type", "cookie", "accept", "user-agent"];
-const FORWARD_RESPONSE = ["content-type", "retry-after", "cache-control"];
+const FORWARD_RESPONSE = [
+  "content-type", "retry-after", "cache-control", "content-disposition",
+  "x-content-type-options", "content-security-policy",
+];
 
 async function proxy(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
   const { path } = await ctx.params;

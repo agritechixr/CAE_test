@@ -49,12 +49,22 @@ npm run dev
 - In development the OTP is printed in the backend log and shown on the login page. Production needs
   `ENVIRONMENT=production`, a random `SECRET_KEY` and a real SMS/email OTP sender.
 
+## Question bank (admin)
+
+- `/admin/questions`: search and filter questions, create and edit MCQ / MSQ / NAT questions with
+  equations (`$...$`) and images, then Submit → Publish (or send back with a note).
+- `/admin/import`: download the template, check a CSV/Excel file, then import (all rows or none, as drafts).
+  A starter file is in `question_bank/gate_ag/starter_questions.csv`.
+- `/admin/catalog`: examinations, subjects, topics and subtopics. Changes made here are kept when the
+  seed runs again. Uploaded images are stored in `backend/data/media/` (back it up with the CSV files).
+
 ## Layout
 
 ```
 backend/
   app/
-    api/v1/        HTTP routes: catalogue, auth, me (profile), admin
+    api/v1/        HTTP routes: catalogue, auth, me (profile), admin, admin questions/catalogue, media
+    questions/     question validation, review workflow, importer, image storage
     auth/          CSV user store, OTP service, password hashing, sessions
     core/          settings, database session
     models/        SQLAlchemy models — the schema (see docs/database.md)
@@ -69,7 +79,7 @@ frontend/
   lib/auth.ts      auth calls from the browser
   middleware.ts    sends logged-out visitors from /student and /admin to /login
   app/api/         proxy from the website to the API
-question_bank/     source question files per exam (for importers, Week 3)
+question_bank/     question files to import (starter: gate_ag/starter_questions.csv)
 docs/              database design, wireframes
 ```
 
@@ -79,7 +89,8 @@ docs/              database design, wireframes
   PostgreSQL + Docker, seeded exams/subjects/topics, scoring engine, wireframes
 - [x] **Week 2 – Authentication and student portal:** signup, OTP login, forgot password,
   email/mobile verification, profile, dashboard, exam selection, student/admin roles
-- [ ] Week 3 – Question management
+- [x] **Week 3 – Question management:** question editor (MCQ/MSQ/NAT, equations, images),
+  review and publishing, CSV/Excel import, catalogue management, starter question bank
 - [ ] Weeks 4–5 – Mock test engine
 - [ ] Week 6 – Results and analytics
 - [ ] Week 7 – Payments (Razorpay) and test series

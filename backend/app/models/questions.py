@@ -2,6 +2,9 @@
 
 Stems, options and solutions are Markdown with LaTeX ($...$ / $$...$$) and may
 reference images from question_media by URL.
+
+Author, reviewer and uploader ids are user ids from the CSV user store
+(backend/data/users.csv), so they carry no foreign key to the `users` table.
 """
 import uuid
 from datetime import datetime
@@ -54,13 +57,15 @@ class Question(TimestampMixin, Base):
     pyq_reference: Mapped[str | None] = mapped_column(String(200))  # e.g. "GATE AG 2023, Q.34"
 
     version: Mapped[int] = mapped_column(default=1)
-    created_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
-    reviewed_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    created_by_id: Mapped[uuid.UUID | None]
+    reviewed_by_id: Mapped[uuid.UUID | None]
     published_at: Mapped[datetime | None]
+    review_note: Mapped[str | None] = mapped_column(Text)  # why a reviewer sent it back
 
     options: Mapped[list["QuestionOption"]] = relationship(
         back_populates="question", cascade="all, delete-orphan", order_by="QuestionOption.position"
     )
+    exam_links: Mapped[list["QuestionExamination"]] = relationship(cascade="all, delete-orphan")
 
 
 class QuestionOption(Base):
@@ -96,7 +101,7 @@ class QuestionMedia(Base):
     content_type: Mapped[str] = mapped_column(String(100))
     size_bytes: Mapped[int]
     alt_text: Mapped[str | None] = mapped_column(String(500))
-    uploaded_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    uploaded_by_id: Mapped[uuid.UUID | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
@@ -111,5 +116,5 @@ class QuestionRevision(Base):
     version: Mapped[int]
     snapshot: Mapped[dict[str, Any]]
     change_note: Mapped[str | None] = mapped_column(String(500))
-    changed_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    changed_by_id: Mapped[uuid.UUID | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
