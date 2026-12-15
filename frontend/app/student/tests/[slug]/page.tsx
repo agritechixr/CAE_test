@@ -66,7 +66,14 @@ export default function TestInstructions() {
       <ol>{GENERAL.map((g) => <li key={g}>{g}</li>)}</ol>
 
       <div className="card">
-        {info.in_progress_attempt ? (
+        {info.locked && !info.in_progress_attempt ? (
+          <>
+            <p>🔒 This test is part of a paid test series.</p>
+            {info.unlock_with.map((u) => (
+              <p key={u.slug}><Link className="button" href={`/series/${u.slug}`}>Get {u.title}</Link></p>
+            ))}
+          </>
+        ) : info.in_progress_attempt ? (
           <Link className="button" href={`/student/test/${info.in_progress_attempt}`}>Resume the test</Link>
         ) : (
           <>

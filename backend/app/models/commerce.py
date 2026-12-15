@@ -69,7 +69,7 @@ class Order(TimestampMixin, Base):
     __tablename__ = "orders"
 
     id: Mapped[uuid_pk]
-    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(index=True)  # CSV user id
     series_id: Mapped[int] = mapped_column(ForeignKey("test_series.id"))
     coupon_id: Mapped[int | None] = mapped_column(ForeignKey("coupons.id"))
     list_price_paise: Mapped[int]
@@ -81,6 +81,11 @@ class Order(TimestampMixin, Base):
     # Client-generated key so a double-clicked "Buy" creates only one order.
     idempotency_key: Mapped[str] = mapped_column(String(64), unique=True)
     paid_at: Mapped[datetime | None]
+    # Copied when the order is made, so history stays right if the series changes later.
+    series_title: Mapped[str | None] = mapped_column(String(300))
+    validity_days: Mapped[int | None]
+    provider: Mapped[str] = mapped_column(String(20), default="razorpay")  # razorpay | fake (development)
+    failure_reason: Mapped[str | None] = mapped_column(String(300))
 
 
 class Payment(TimestampMixin, Base):
@@ -118,9 +123,10 @@ class Entitlement(TimestampMixin, Base):
     __table_args__ = (UniqueConstraint("user_id", "series_id"),)
 
     id: Mapped[int_pk]
-    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
-    series_id: Mapped[int] = mapped_column(ForeignKey("test_series.id"))
+    user_id: Mapped[uuid.UUID] = mapped_column(index=True)  # CSV user id
+    series_id: Mapped[int] = mapped_column(ForeignKey("test_series.id", ondelete="CASCADE"))
     source: Mapped[EntitlementSource] = mapped_column(str_enum(EntitlementSource, "entitlement_source"))
     last_order_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("orders.id"))
     valid_from: Mapped[datetime]
     valid_until: Mapped[datetime]
+    note: Mapped[str | None] = mapped_column(String(300))  # why an admin granted or revoked it

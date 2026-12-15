@@ -2,7 +2,7 @@
 from fastapi import HTTPException, Response, status
 
 from app.auth.csv_store import UserRecord
-from app.auth.delivery import OtpSender
+from app.auth.delivery import OtpDeliveryError, OtpSender
 from app.auth.otp import OtpCooldownError, OtpError, OtpResult, OtpService
 from app.auth.security import SESSION_COOKIE, SessionSigner
 from app.auth.validation import mask_destination
@@ -22,12 +22,20 @@ def send_otp(
     *, purpose: str, user: UserRecord, channel: str, destination: str,
     otp: OtpService, sender: OtpSender, settings: Settings, payload: str = "",
 ) -> OtpRequestOut:
+    if channel not in getattr(sender, "channels", {channel}):
+        if purpose.startswith("verify_"):  # verifying a phone needs an SMS to that phone
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY,
+                                "Mobile number verification by SMS is not available yet.")
+        channel, destination = "email", user.email  # e.g. login by mobile number: OTP goes to the email
     try:
         code = otp.issue(f"{purpose}:{user.id}", channel, rate_key=user.id, payload=payload)
     except OtpCooldownError as e:
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, e.message,
                             headers={"Retry-After": str(e.retry_after)}) from None
-    sender.send(channel, destination, code)
+    try:
+        sender.send(channel, destination, code)
+    except OtpDeliveryError as e:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(e)) from None
     masked = mask_destination(channel, destination)
     return OtpRequestOut(
         message=f"OTP sent to {masked}.",

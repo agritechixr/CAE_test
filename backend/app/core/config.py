@@ -12,6 +12,10 @@ class Settings(BaseSettings):
     app_name: str = "Agricultural Engineering Mock Test Platform"
     environment: str = "development"
     database_url: str = "postgresql+psycopg://agri:agri@localhost:5432/agri"
+    # Connections per worker process: keep workers x (pool + overflow) under Postgres max_connections (100).
+    db_pool_size: int = 10
+    db_max_overflow: int = 10
+    rate_limits: bool = True  # per-IP limits on login, payments and test starts
     # Comma-separated list of allowed browser origins.
     cors_origins: str = "http://localhost:3000"
 
@@ -32,8 +36,24 @@ class Settings(BaseSettings):
     otp_resend_seconds: int = 60  # wait before another OTP can be requested
     otp_max_attempts: int = 5  # wrong entries before the OTP is cancelled
     otp_max_sends_per_window: int = 5  # OTPs per account per 15 minutes
-    # "console" prints OTPs to the server log (development only).
+    # Pending OTPs, shared by all API worker processes (hashes only, never the codes).
+    otp_state_path: str = "data/otp_state.json"
+    # "console" prints OTPs to the server log (development only); "email" sends them over SMTP.
     otp_delivery: str = "console"
+    smtp_host: str = ""
+    smtp_port: int = 587  # 587 = STARTTLS; 465 with SMTP_SSL=true
+    smtp_ssl: bool = False
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""  # e.g. "AgriEngg Mock Tests <no-reply@yourdomain.in>"
+
+    # --- Payments (Week 7) ---
+    # "razorpay" for real payments; "fake" (development only) simulates a successful payment.
+    payments_provider: str = "fake"
+    razorpay_key_id: str = ""  # public key id (rzp_test_... / rzp_live_...)
+    razorpay_key_secret: str = ""
+    razorpay_webhook_secret: str = ""
+    business_name: str = "AgriEngg Mock Tests"
 
     @property
     def is_development(self) -> bool:
@@ -50,6 +70,12 @@ class Settings(BaseSettings):
             raise RuntimeError("Set SECRET_KEY to a random value of at least 32 characters.")
         if self.otp_delivery == "console":
             raise RuntimeError("OTP_DELIVERY=console is for development only; configure an SMS/email provider.")
+        if self.otp_delivery == "email" and not (self.smtp_host and self.smtp_from):
+            raise RuntimeError("OTP_DELIVERY=email needs SMTP_HOST and SMTP_FROM.")
+        if self.payments_provider != "razorpay":
+            raise RuntimeError("PAYMENTS_PROVIDER must be razorpay outside development.")
+        if not (self.razorpay_key_id and self.razorpay_key_secret and self.razorpay_webhook_secret):
+            raise RuntimeError("Set RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET.")
 
     @property
     def cors_origin_list(self) -> list[str]:

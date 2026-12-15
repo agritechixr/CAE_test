@@ -25,13 +25,14 @@ def get_audit_log() -> CsvAuditLog:
 def get_otp_service() -> OtpService:
     s = get_settings()
     return OtpService(
-        s.secret_key, s.otp_ttl_seconds, s.otp_resend_seconds, s.otp_max_attempts, s.otp_max_sends_per_window
+        s.secret_key, s.otp_ttl_seconds, s.otp_resend_seconds, s.otp_max_attempts, s.otp_max_sends_per_window,
+        state_path=s.otp_state_path,
     )
 
 
 @lru_cache
 def get_otp_sender() -> OtpSender:
-    return build_sender(get_settings().otp_delivery)
+    return build_sender(get_settings().otp_delivery, get_settings())
 
 
 @lru_cache
@@ -57,3 +58,16 @@ def require_admin(user: UserRecord = Depends(get_current_user)) -> UserRecord:
     if user.role != "admin":
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Admins only.")
     return user
+
+
+def get_optional_user(
+    session: str | None = Cookie(default=None, alias=SESSION_COOKIE),
+    settings: Settings = Depends(get_settings),
+    signer: SessionSigner = Depends(get_session_signer),
+    store: CsvUserStore = Depends(get_user_store),
+) -> UserRecord | None:
+    """The logged-in user, or None for visitors (public pages that show more when logged in)."""
+    try:
+        return get_current_user(session, settings, signer, store)
+    except HTTPException:
+        return None

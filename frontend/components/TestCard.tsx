@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { rupees } from "@/lib/series";
 import { KIND_LABEL, num, type TestCard } from "@/lib/tests";
 
-/** A test in the student's list: start, resume, or see the last result. */
+/** A test in the student's list: start, resume, see the last result, or unlock it with a series. */
 export default function TestCardView({ t }: { t: TestCard }) {
   return (
     <div className="card test-card">
       <div className="row-between">
         <span className="badge">{KIND_LABEL[t.kind]}</span>
-        {t.is_free && <span className="badge free">Free</span>}
+        {t.is_free ? <span className="badge free">Free</span> : t.locked && <span className="badge">🔒 Locked</span>}
       </div>
       <h3>{t.title}</h3>
       <div className="muted small">
@@ -23,7 +24,13 @@ export default function TestCardView({ t }: { t: TestCard }) {
         </div>
       )}
       <p>
-        {t.in_progress_attempt ? (
+        {t.locked && !t.in_progress_attempt ? (
+          t.unlock_with.length > 0 ? (
+            <Link className="button secondary" href={`/series/${t.unlock_with[0].slug}`}>
+              Unlock with {t.unlock_with[0].title} ({t.unlock_with[0].is_free ? "free" : rupees(t.unlock_with[0].price_paise)})
+            </Link>
+          ) : <span className="muted small">Not available yet</span>
+        ) : t.in_progress_attempt ? (
           <Link className="button" href={`/student/test/${t.in_progress_attempt}`}>Resume test</Link>
         ) : (
           <Link className="button secondary" href={`/student/tests/${t.slug}`}>{t.attempts ? "Take again" : "Start"}</Link>

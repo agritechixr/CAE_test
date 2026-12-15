@@ -74,6 +74,10 @@ class CsvUserStore:
     def __init__(self, path: str | Path):
         self.path = Path(path)
         self._lock = threading.Lock()
+        # Parsed file, reused until the file changes (every write replaces it: new inode).
+        self._cache_key: tuple | None = None
+        self._cache: list[UserRecord] = []
+        self._by_id: dict[str, UserRecord] = {}
 
     @contextmanager
     def _write_lock(self) -> Iterator[None]:
@@ -85,11 +89,18 @@ class CsvUserStore:
             finally:
                 fcntl.flock(lock_file, fcntl.LOCK_UN)
 
-    def _read(self) -> list[UserRecord]:
-        if not self.path.exists():
+    def _read(self, fresh: bool = False) -> list[UserRecord]:
+        """All users (a new list each time; the records are immutable)."""
+        try:
+            st = os.stat(self.path)
+        except FileNotFoundError:
             return []
-        with open(self.path, newline="", encoding="utf-8") as f:
-            return [_from_row(row) for row in csv.DictReader(f)]
+        key = (st.st_ino, st.st_mtime_ns, st.st_size)
+        if fresh or key != self._cache_key:
+            with open(self.path, newline="", encoding="utf-8") as f:
+                users = [_from_row(row) for row in csv.DictReader(f)]
+            self._cache, self._by_id, self._cache_key = users, {u.id: u for u in users}, key
+        return list(self._cache)
 
     def _write(self, users: list[UserRecord]) -> None:
         tmp = self.path.with_suffix(".tmp")
@@ -107,7 +118,8 @@ class CsvUserStore:
         return self._read()
 
     def get(self, user_id: str) -> UserRecord | None:
-        return next((u for u in self._read() if u.id == user_id), None)
+        self._read()  # refresh the cache if the file changed
+        return self._by_id.get(user_id)
 
     def find(self, *, email: str | None = None, phone: str | None = None) -> UserRecord | None:
         for u in self._read():
@@ -118,7 +130,7 @@ class CsvUserStore:
     # --- commands ---
     def create(self, *, name: str, email: str, phone: str, password_hash: str) -> UserRecord:
         with self._write_lock():
-            users = self._read()
+            users = self._read(fresh=True)
             if any(u.email == email for u in users):
                 raise DuplicateUserError("email")
             if any(u.phone == phone for u in users):
@@ -133,7 +145,7 @@ class CsvUserStore:
     def change_contact(self, user_id: str, kind: str, value: str, verified_at: str) -> UserRecord:
         """Set a new email or phone (already verified by OTP), keeping it unique."""
         with self._write_lock():
-            users = self._read()
+            users = self._read(fresh=True)
             if any(getattr(u, kind) == value and u.id != user_id for u in users):
                 raise DuplicateUserError(kind)
             for i, u in enumerate(users):
@@ -145,7 +157,7 @@ class CsvUserStore:
 
     def update(self, user_id: str, **changes: object) -> UserRecord:
         with self._write_lock():
-            users = self._read()
+            users = self._read(fresh=True)
             for i, u in enumerate(users):
                 if u.id == user_id:
                     users[i] = replace(u, **changes)

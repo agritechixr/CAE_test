@@ -1,7 +1,7 @@
 """Students: list tests, take them, see results and their performance over time.
 
-Paid access (test series) arrives in Week 7: until then every published test is open
-to signed-in students, and `is_free` is only shown as a label.
+Free tests (demo mocks) are open to every signed-in student. Other tests are listed but
+locked until the student has valid access to a test series that includes them.
 """
 import uuid
 from collections import defaultdict
@@ -14,12 +14,13 @@ from sqlalchemy.orm import Session, selectinload
 from app.auth.audit import CsvAuditLog
 from app.auth.csv_store import UserRecord
 from app.auth.deps import get_audit_log, get_current_user
+from app.commerce import service as commerce
 from app.core.db import get_db
 from app.models import Attempt, Examination, MarkingScheme, MockTest, MockTestSection
 from app.models.enums import AttemptStatus, PublishStatus
 from app.mocktests import analytics, engine
 from app.schemas.mocktests import (
-    AnswersIn, MarkingNote, Paper, Performance, Result, SaveOut, TestCard, TestInfo,
+    AnswersIn, MarkingNote, Paper, Performance, Result, SaveOut, TestCard, TestInfo, UnlockOption,
 )
 
 router = APIRouter(tags=["student: mock tests"])
@@ -38,6 +39,19 @@ def _card(test: MockTest, exam: Examination, mine: list[Attempt], cls=TestCard, 
         total_marks=sum((mq.marks for _, _, mq in items), Decimal(0)), sections=[s.name for s in test.sections],
         pyq_year=test.pyq_year, in_progress_attempt=running.id if running else None, attempts=len(finished),
         best_score=best, last_attempt=last, **extra)
+
+
+def _lock_info(db: Session, tests: list[MockTest], user: UserRecord) -> dict[int, dict]:
+    """Per test: locked? and which series unlock it."""
+    paid = [t.id for t in tests if not t.is_free]
+    if not paid:
+        return {}
+    unlocked = commerce.accessible_test_ids(db, user.id)
+    offers = commerce.series_offering(db, paid)
+    return {tid: {"locked": tid not in unlocked,
+                  "unlock_with": [UnlockOption(slug=s.slug, title=s.title, price_paise=s.price_paise, is_free=s.is_free)
+                                  for s in offers.get(tid, [])]}
+            for tid in paid}
 
 
 def _open_test(db: Session, slug: str) -> MockTest:
@@ -72,7 +86,8 @@ def list_tests(
     tests = [t for t in db.scalars(query.order_by(MockTest.published_at.desc(), MockTest.id.desc())) if engine.is_open(t)]
     exams = {e.id: e for e in db.scalars(select(Examination))}
     mine = _my_attempts(db, user, [t.id for t in tests])
-    return [_card(t, exams[t.examination_id], mine[t.id]) for t in tests]
+    locks = _lock_info(db, tests, user)
+    return [_card(t, exams[t.examination_id], mine[t.id], **locks.get(t.id, {})) for t in tests]
 
 
 @router.get("/tests/{slug}", response_model=TestInfo)
@@ -90,12 +105,17 @@ def test_info(slug: str, user: UserRecord = Depends(get_current_user), db: Sessi
                                    f"{' / '.join(format(m.normalize(), 'f') for m in marks)} marks; {neg}."))
     mine = _my_attempts(db, user, [test.id])[test.id]
     return _card(test, exam, mine, TestInfo, instructions=test.instructions, marking=marking,
-                 answer_key_release_at=test.answer_key_release_at)
+                 answer_key_release_at=test.answer_key_release_at, **_lock_info(db, [test], user).get(test.id, {}))
 
 
 @router.post("/tests/{slug}/start", response_model=Paper)
 def start_test(slug: str, user: UserRecord = Depends(get_current_user), db: Session = Depends(get_db)):
     test = _open_test(db, slug)
+    running = db.scalar(select(Attempt.id).where(Attempt.user_id == uuid.UUID(user.id), Attempt.mock_test_id == test.id,
+                                                 Attempt.status == AttemptStatus.IN_PROGRESS))
+    # An attempt already running may always be finished, even if access ran out meanwhile.
+    if running is None and not commerce.can_take(db, test, user.id):
+        raise HTTPException(403, detail="This test is part of a paid test series. Get the series to unlock it.")
     attempt = engine.start(db, test, user.id)
     return engine.paper(db, attempt)
 

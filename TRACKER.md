@@ -13,8 +13,8 @@ the **Change log**.
 | 3 | Question management | ✅ Done (tools + 18 starter questions; bank content still to be written) | 2026-12-15 |
 | 4–5 | Mock test engine | ✅ Done | 2026-12-15 |
 | 6 | Results and analytics | ✅ Done | 2026-12-15 |
-| 7 | Payments and test series | ⬜ Not started | |
-| 8 | Deployment and testing | ⬜ Not started | |
+| 7 | Payments and test series | ✅ Done (needs Razorpay keys to take real payments) | 2026-12-16 |
+| 8 | Deployment and testing | ✅ Done (deployment kit and tests; the actual VPS, domain and beta launch need the owner: items 26–28) | 2026-12-16 |
 
 ## Open items and decisions needed
 
@@ -24,29 +24,106 @@ the **Change log**.
 | 2 | Verify GATE AG and ICAR PG patterns against the latest official notifications, then set `is_verified`. | Content | Open |
 | 3 | Add the BPSC Agricultural Engineering paper pattern (questions, marks, time, negative marking) from the advertisement: the syllabus PDFs do not give it. Decide which other states to add. (UPPSC: item 10; RPSC: item 11.) | Content | Open |
 | 4 | Create a GitHub repository and push: https://github.com/agritechixr/CAE_test (public). | Dev | Done 2026-12-15 |
-| 5 | Run `docker compose up --build` on a machine with Docker (not yet tested). | Dev | Open |
-| 6 | Terms of service, privacy, refund policy, GST/business registration before launch. | Business | Open |
+| 5 | Run `docker compose up --build` (dev) and `docker-compose.prod.yml` on a machine with Docker: not yet built (no Docker on the development Mac). Compose files and scripts are syntax-checked; backup/restore scripts tested against PostgreSQL directly. | Dev | Open |
+| 6 | Terms of service, privacy, refund policy, GST/business registration before launch. Razorpay requires the policy pages to be linked on the site before activating live payments. | Business | Open |
 | 7 | Add official syllabus PDFs for ICAR PG and UPPSC (BPSC and RPSC added 2026-12-15). | Content | Open |
 | 8 | Confirm Agricultural Engineering eligibility for CWC Management Trainee (Technical) in the next CWC advertisement. | Content | Open |
-| 9 | Choose SMS and email providers for OTPs (e.g. MSG91/Twilio for SMS, SMTP/SES for email; SMS in India needs DLT registration) and add senders in `backend/app/auth/delivery.py`. | Business/Dev | Open |
+| 9 | OTP by email over SMTP added 2026-12-16 (logins by mobile number get the code by email). Still to choose: the SMTP provider (Gmail app password for the beta; SES/Brevo/ZeptoMail later) and an SMS provider (MSG91/Twilio; India needs DLT registration). Phone-number verification needs SMS. | Business/Dev | Open (SMS) |
 | 10 | UPPSC AE: send the official Agricultural Engineering syllabus for Mains Papers I and II, the question split inside each Mains paper, and the official notification PDF; then verify the three papers. | Content | Open |
 | 11 | RPSC Assistant Agriculture Engineer: confirm the negative marking (the syllabus says only "There will be Negative Marking"; 1/3 assumed) and the year from the advertisement, then verify the pattern. | Content | Open |
 | 12 | RPSC Assistant Agriculture Engineer: General Hindi and General Studies are not in RPSC's official syllabus for this post (Agriculture Engineering only); they follow the UPPSC syllabus. Replace them if RPSC publishes its own, and decide whether mock tests should include them. | Content | Open |
 | 13 | Write the real question bank: subject experts to author or import questions per exam and topic (starter file has 18). Keep paid questions out of this public repository (import them from files kept elsewhere). | Content | Open |
 | 14 | Upgrade Next.js 15 → 16: `npm audit` reports a PostCSS advisory in the PostCSS copy bundled with Next 15 (build-time only, our own CSS). | Dev | Open |
 | 16 | Scanned (image-only) question papers: OCR is not set up, so "Extract questions" finds no text in them. Options: Tesseract (free, Hindi + English) or a paid OCR/AI service. Type or import those papers meanwhile. | Dev | Open |
-| 17 | At deployment (Week 8): move `backend/data/documents` to private cloud storage (Cloudflare R2 or S3) with short-lived signed links, and back it up. Only `app/storage.py` needs a new class. Google Drive is the interim cloud store (item 25). | Dev | Open |
+| 17 | Documents in production: stored in the backed-up app data volume (or Google Drive, item 25). Later, if the library grows: Cloudflare R2 or S3 with short-lived signed links (only `app/storage.py` needs a new class). | Dev | Open (later) |
 | 18 | Answer keys published separately (e.g. BPSC): match an uploaded answer key to the extracted questions automatically. Today the answers are ticked by hand on the review screen. | Dev | Open |
 | 19 | Copyright: previous-year papers are government/commission papers, but coaching-made copies (with their branding) and paid notes are not ours. Use only the questions, retype explanations in our own words, and keep the files private. | Business | Open |
-| 15 | Before Week 7: orders, entitlements and audit tables still point at the empty PostgreSQL `users` table; switch them to CSV user ids (done for questions, tests and attempts on 2026-12-15) or move users into PostgreSQL. | Dev | Open (attempts done) |
+| 15 | Orders and entitlements now use CSV user ids (migration 0010, 2026-12-16), like questions, tests and attempts. The unused PostgreSQL `users`/`audit_logs`/`auth_tokens` tables remain; consider moving accounts into PostgreSQL once there are many thousands of students. | Dev | Done 2026-12-16 |
 | 20 | Section-wise timers (e.g. CWC MT has a time limit per section): the pattern records them, but the engine uses one timer for the whole test. | Dev | Open |
-| 21 | Until Week 7 every published test is open to every signed-in student; "Free" is only a label. Week 7 adds paid test series and access checks. | Dev | Open |
+| 21 | Paid access: tests not marked Free open only through a valid test series (Week 7). | Dev | Done 2026-12-16 |
 | 22 | Starter questions: the correct answer is almost always option (A). Vary the answer positions when writing the real bank (or add option shuffling per student). | Content | Open |
 | 23 | Look over the exam screen and result charts in a browser on a phone and a laptop (checked by build, API tests and page loads only). | Dev | Open |
 | 25 | Google Drive connected 2026-12-15 (folder "exam_storage"; `DOCUMENTS_STORAGE=gdrive` in `backend/.env`; upload/download/delete checked). Still to do: click **Publish app** in Google Auth Platform → Audience, otherwise Google ends the login after 7 days (then run `python -m app.gdrive_auth backend/data/google_client_secret.json` again). | Owner | Open (publish app) |
+| 26 | Razorpay: complete KYC, create test-mode keys and the webhook, run the test-mode checklist in docs/deployment.md §8, then switch to live keys. | Owner | Open |
+| 27 | Rent the VPS (2 vCPU / 4 GB, India region), buy the domain, point DNS, fill `deploy/stack.env` and `deploy/backend.env`, start the stack and pass `deploy/smoke_test.py`. | Owner/Dev | Open |
+| 28 | Beta launch: work through the checklist in docs/deployment.md §8 (content, free demo tests, coupon for testers, backups copied off the server, policy pages), then invite 20–50 students. | Owner | Open |
+| 29 | Copy backups off the server every day (rsync/rclone to another machine or cloud storage); a backup on the same disk does not survive losing the server. | Owner/Dev | Open |
+| 30 | GST invoices/receipts for purchases (the purchases page shows the Razorpay payment ID; a downloadable invoice needs the GSTIN and business details). | Business/Dev | Open |
+| 31 | Rate limits are counted per API worker process (in memory). Enough for the beta; for several servers move them (and pending OTPs, now in a shared file) to Redis. | Dev | Open (later) |
 | 24 | Only 18 published GATE AG questions exist, so a "full-length" test today has 18 questions and no General Aptitude section. Full papers need the real bank (item 13). | Content | Open |
 
 ## Change log
+
+### 2026-12-16 — Week 8: deployment and testing
+
+**Added**
+- **Production stack** `docker-compose.prod.yml`: Caddy (automatic HTTPS for the domain, HSTS,
+  HTTP→HTTPS, `www` redirect), Next.js, FastAPI (3 workers, health check, migrations + seed on
+  start), PostgreSQL 16 (not exposed), and a backup service. `.dockerignore` files keep `.env`,
+  `data/` and tests out of the images. Env examples in `deploy/` (filled copies are git-ignored).
+- **Backups**: `deploy/backup.sh` (daily `pg_dump` checked readable + app data archive, 14-day
+  retention) and `deploy/restore.sh` (restores into a new database, swaps only on success, keeps
+  the old one). Round trip tested on PostgreSQL: identical migration version and row counts.
+- **OTP by email** (`OTP_DELIVERY=email`, any SMTP server); production refuses to start without it.
+  Mobile-number logins receive the code at the registered email until SMS is added.
+- **Security**: per-IP rate limits (login/OTP, orders and payments, test starts, uploads),
+  security headers on the API and the website (CSP allowing only our scripts and Razorpay, no
+  framing, nosniff, `no-store` on API responses, no `X-Powered-By`), API docs hidden in production.
+- **Tests (176 in total, up from 141)**: security tests walk every API route (login required, admin
+  only), rate limiting, headers; recovery tests (browser crash and resume, switching device,
+  offline answers sent with Submit, lost submit response retried, two tabs, late submit after
+  the grace period); OTP shared between worker processes; email OTP sender.
+- `deploy/smoke_test.py`: checks a deployed site from outside (HTTPS, headers, pages, public API,
+  protected API, webhook signature, no simulated payments). Passes against the local build.
+- `loadtest/exam_rush.py`: N students start the same test at once, autosave, submit, open results.
+- `docs/deployment.md`: VPS, DNS/HTTPS, SMTP, Razorpay, Google Drive token, start/update, backups
+  and restore, security measures, load-test results, beta-launch checklist.
+
+**Fixed (found by the load test)**
+- Deadlock under a burst: worker threads waited for database connections that were only returned by
+  request clean-ups waiting for a free thread → 30 s timeouts. Requests in progress are now limited to
+  the connection pool and sessions close on the event loop. 200 students: 28 failures → 0.
+- The accounts CSV was parsed on every request: now cached until the file changes.
+- Result page loaded every student's answers: question statistics are now summed by PostgreSQL.
+  Submit p50 at 500 simultaneous students: 2.9 s → 0.25 s.
+- Pending OTPs lived in one worker's memory, so with several workers a code could be checked by a
+  worker that never issued it: they are now in a shared, locked file (`data/otp_state.json`, hashes only).
+
+**Load test** (laptop, 4 API workers): 500 students starting together all finished with no server errors;
+start test p95 0.88 s, autosave p95 0.38 s, submit p95 0.56 s. Details in docs/deployment.md §7.
+
+**Security check**: `pip-audit` no known vulnerabilities; `npm audit` PostCSS advisories via Next.js 15
+(build-time only; item 14).
+
+### 2026-12-16 — Week 7: test series and payments
+
+**Added**
+- **Test series** (`/admin/series`): tests for one exam, price, validity in days, tests can open on
+  a date, on sale or hidden; warnings for unpublished or other-exam tests; cannot delete a series
+  that has orders. Public catalogue `/series` filtered by exam, and a page per series.
+- **Free demo tests**: tests marked Free are open to every signed-in student. Other tests show a lock
+  and "Unlock with <series> (₹…)"; starting one without access is refused (an attempt already
+  running can always be finished).
+- **Razorpay**: server creates the order → Razorpay Checkout → the server verifies the signature,
+  fetches the payment (captures it if only authorised) and checks order and amount before giving
+  access. Signed webhooks (`payment.captured`, `order.paid`, `payment.failed`, refunds) are stored
+  once and give access even if the browser never returns; refunds end access.
+- Double-clicked Buy makes one order (idempotency key). Buying again while access is valid adds the
+  days to the current end date. Order history keeps the series name and validity at the time of sale.
+- **Coupons** (`/admin/sales`): percent or rupees, maximum discount, minimum price, one series or
+  all, number of uses, end date, one use per student; a 100% coupon gives access without payment.
+- **Purchases** (`/student/purchases`): access with days left (renew/extend), payment history with
+  payment IDs and failure reasons. Dashboard shows "My test series".
+- **Admin sales**: revenue, paid/unpaid/failed/refunded orders, students with access, order list,
+  give access by email or mobile (days added to any current access, reason logged), end access.
+- Development: simulated gateway with a "Simulate payment (dev)" button; impossible in production
+  (startup check requires Razorpay and all three keys).
+- Migration 0010: orders and entitlements use CSV user ids, entitlement notes, order snapshot columns.
+- 18 commerce tests, including the real Razorpay client against a mocked Razorpay API (signature,
+  capture, wrong amount, webhook duplicates, failure, refund, API errors).
+
+**Checked end to end** through the website: series ₹499 with a 20% coupon charged ₹399.20, the paid
+test locked before and open after, free demo open, sales figures updated, all new pages load.
 
 ### 2026-12-15 — Google Drive as document storage
 

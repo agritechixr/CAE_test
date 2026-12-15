@@ -220,3 +220,25 @@ input.narrow { width: 80px; font: inherit; padding: 4px 8px; border: 1px solid v
 .pbar-track { height: 12px; background: #eef0f3; border-radius: 4px; overflow: hidden; }
 .pbar-fill { display: block; height: 100%; border-radius: 0 4px 4px 0; }
 .pbar-value { font-variant-numeric: tabular-nums; min-width: 60px; }
+
+/* Test series, checkout and sales (Week 7) */
+.ok-text { color: #1f6b3a; margin: 8px 0 0; }
+.danger-text { color: #a12a2a !important; }
+.price { font-size: 1.5rem; font-weight: 700; margin: 8px 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.price s { font-size: 1rem; font-weight: 400; }
+.series-card h3 a { color: inherit; text-decoration: none; }
+.series-card h3 a:hover { color: var(--accent); }
+.buy-box { margin: 20px 0; }
+.inline-form { display: flex; gap: 8px; margin: 8px 0; max-width: 360px; }
+.inline-form input { flex: 1; font: inherit; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; text-transform: uppercase; }
+.grid.three { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.grid.tight { margin-top: 0; gap: 12px; }
+.form textarea { font: inherit; font-weight: 400; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; }
+.form.compact { gap: 10px; }
+.form.compact p { margin: 0; }
+.form label.inline { flex-direction: row; align-items: center; font-weight: 400; gap: 6px; }
+.form label.inline input { padding: 4px 6px; }
+.series-items { padding-left: 20px; margin: 0; }
+.series-items li { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.check-list.column { flex-direction: column; margin-top: 8px; }
+.check-list.column .check { font-weight: 400; flex-direction: row; }

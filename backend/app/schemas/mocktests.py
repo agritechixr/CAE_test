@@ -139,6 +139,13 @@ class PatternOut(BaseModel):
 
 # ---------------- student ----------------
 
+class UnlockOption(BaseModel):
+    slug: str
+    title: str
+    price_paise: int
+    is_free: bool
+
+
 class TestCard(BaseModel):
     slug: str
     title: str
@@ -155,6 +162,8 @@ class TestCard(BaseModel):
     attempts: int
     best_score: Decimal | None
     last_attempt: uuid.UUID | None
+    locked: bool = False  # paid test the student has no access to (yet)
+    unlock_with: list[UnlockOption] = []  # active test series that include it
 
 
 class MarkingNote(BaseModel):

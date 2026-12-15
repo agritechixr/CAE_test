@@ -9,6 +9,8 @@ const TABS = [
   { href: "/admin", label: "Users" },
   { href: "/admin/questions", label: "Questions" },
   { href: "/admin/tests", label: "Tests" },
+  { href: "/admin/series", label: "Test series" },
+  { href: "/admin/sales", label: "Sales" },
   { href: "/admin/import", label: "Import" },
   { href: "/admin/documents", label: "Documents" },
   { href: "/admin/catalog", label: "Catalogue" },

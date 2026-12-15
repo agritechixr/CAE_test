@@ -149,6 +149,8 @@ export type TestCard = {
   attempts: number;
   best_score: string | null;
   last_attempt: string | null;
+  locked: boolean;
+  unlock_with: { slug: string; title: string; price_paise: number; is_free: boolean }[];
 };
 
 export type TestInfo = TestCard & {

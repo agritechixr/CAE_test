@@ -6,12 +6,13 @@ Percentile = share of the other ranked students scoring lower (ties count half).
 Nothing that reveals answers is returned before the test's answer_key_release_at.
 """
 import uuid
+from datetime import datetime
 from collections import defaultdict
 from dataclasses import dataclass
 from decimal import Decimal
 
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from app.core import clock
@@ -98,9 +99,23 @@ def breakdown(items: list[Row], key, *, with_level: bool = False) -> list[Breakd
     return result
 
 
-def ranked_attempts(db: Session, test_id: int) -> list[Attempt]:
-    return list(db.scalars(select(Attempt).where(
-        Attempt.mock_test_id == test_id, Attempt.attempt_number == 1, Attempt.status.in_(engine.FINISHED))))
+@dataclass(frozen=True)
+class Ranked:
+    """The few columns ranking needs (not whole ORM objects: there can be thousands)."""
+    id: uuid.UUID
+    score: Decimal | None
+    started_at: datetime
+    submitted_at: datetime | None
+
+
+def _ranked_filter(test_id: int):
+    return (Attempt.mock_test_id == test_id, Attempt.attempt_number == 1, Attempt.status.in_(engine.FINISHED))
+
+
+def ranked_attempts(db: Session, test_id: int) -> list[Ranked]:
+    rows = db.execute(select(Attempt.id, Attempt.score, Attempt.started_at, Attempt.submitted_at)
+                      .where(*_ranked_filter(test_id))).all()
+    return [Ranked(*r) for r in rows]
 
 
 def _duration(a: Attempt) -> int | None:
@@ -124,8 +139,8 @@ def rank_of(attempt: Attempt, ranked: list[Attempt]) -> tuple[int | None, float 
     return rank, percentile, len(ranked), counted
 
 
-def comparison(db: Session, attempt: Attempt, test: MockTest) -> Comparison:
-    ranked = ranked_attempts(db, test.id)
+def comparison(db: Session, attempt: Attempt, test: MockTest, ranked: list[Ranked] | None = None) -> Comparison:
+    ranked = ranked_attempts(db, test.id) if ranked is None else ranked
     rank, percentile, candidates, counted = rank_of(attempt, ranked)
     scores = [a.score for a in ranked if a.score is not None]
     times = [d for d in (_duration(a) for a in ranked) if d is not None]
@@ -147,19 +162,16 @@ def comparison(db: Session, attempt: Attempt, test: MockTest) -> Comparison:
         average_time_seconds=round(sum(times) / len(times)) if times else None, score_distribution=buckets)
 
 
-def _question_stats(db: Session, ranked: list[Attempt]) -> dict[int, tuple[int, float]]:
-    """Per question: (average seconds spent, % of ranked students correct)."""
-    if not ranked:
+def _question_stats(db: Session, test_id: int, n: int) -> dict[int, tuple[int, float]]:
+    """Per question: (average seconds spent, % of ranked students correct), added up by the database."""
+    if not n:
         return {}
-    rows_ = db.scalars(select(AttemptResponse).where(AttemptResponse.attempt_id.in_([a.id for a in ranked])))
-    times: dict[int, list[int]] = defaultdict(list)
-    right: dict[int, int] = defaultdict(int)
-    for r in rows_:
-        times[r.mock_test_question_id].append(r.time_spent_seconds)
-        if r.is_correct:
-            right[r.mock_test_question_id] += 1
-    n = len(ranked)
-    return {k: (round(sum(v) / n), round(right[k] * 100 / n, 1)) for k, v in times.items()}
+    rows_ = db.execute(
+        select(AttemptResponse.mock_test_question_id, func.sum(AttemptResponse.time_spent_seconds),
+               func.sum(case((AttemptResponse.is_correct.is_(True), 1), else_=0)))
+        .where(AttemptResponse.attempt_id.in_(select(Attempt.id).where(*_ranked_filter(test_id))))
+        .group_by(AttemptResponse.mock_test_question_id)).all()
+    return {qid: (round((spent or 0) / n), round((right or 0) * 100 / n, 1)) for qid, spent, right in rows_}
 
 
 def _fmt(value: Decimal | None) -> str | None:
@@ -188,7 +200,7 @@ def result(db: Session, attempt: Attempt) -> Result:
     attempted = sum(1 for r in items if r.outcome != "unanswered")
     correct = sum(1 for r in items if r.outcome == "correct")
     ranked = ranked_attempts(db, test.id)
-    stats = _question_stats(db, ranked)
+    stats = _question_stats(db, test.id, len(ranked))
     mq_ids = [mq.id for _, _, mq in engine.items(test)]
     mine = list(db.scalars(select(Attempt).where(
         Attempt.user_id == attempt.user_id, Attempt.mock_test_id == test.id, Attempt.status.in_(engine.FINISHED))
@@ -207,7 +219,7 @@ def result(db: Session, attempt: Attempt) -> Result:
     base.topics = breakdown(items, lambda r: r.topic)
     base.strong_subjects = [s.name for s in subjects if s.level == "strong"]
     base.weak_subjects = [s.name for s in subjects if s.level == "weak"]
-    base.comparison = comparison(db, attempt, test)
+    base.comparison = comparison(db, attempt, test, ranked)
     base.previous_attempts = [HistoryPoint(attempt_id=a.id, submitted_at=clock.aware(a.submitted_at),
                                            score=a.score or 0, max_score=a.max_score or 0,
                                            percentage=_pct(a.score or 0, a.max_score) or 0.0) for a in mine]

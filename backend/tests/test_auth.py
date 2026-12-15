@@ -212,3 +212,71 @@ def test_otp_service_unit():
         svc.verify("u1", "999999" if code != "999999" else "888888")
     with pytest.raises(OtpExpiredError):
         svc.verify("u1", code)
+
+
+# --- OTP by email (production) ---
+
+class FakeSmtp:
+    sent: list = []
+
+    def __init__(self, host, port, timeout=None):
+        self.host = host
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def starttls(self):
+        pass
+
+    def login(self, user, password):
+        pass
+
+    def send_message(self, msg):
+        FakeSmtp.sent.append(msg)
+
+
+def test_email_sender_and_phone_login_falls_back_to_email(env, monkeypatch):
+    import smtplib
+
+    from app.auth.delivery import SmtpOtpSender
+    from app.auth.deps import get_otp_sender
+    from app.main import app
+
+    monkeypatch.setattr(smtplib, "SMTP", FakeSmtp)
+    FakeSmtp.sent = []
+    sender = SmtpOtpSender("smtp.example.in", 587, "u", "p", "no-reply@example.in", "AgriEngg Mock Tests")
+    app.dependency_overrides[get_otp_sender] = lambda: sender
+    c = env["client"]
+    signup(c)
+    r = c.post("/api/v1/auth/otp/request", json={"identifier": "98765 43210"})
+    assert r.status_code == 200, r.text
+    assert r.json()["channel"] == "email" and r.json()["destination"].endswith("@example.com")
+    msg = FakeSmtp.sent[-1]
+    assert msg["To"] == "asha@example.com" and "is your AgriEngg Mock Tests code" in msg["Subject"]
+    code = msg["Subject"].split()[0]
+    assert c.post("/api/v1/auth/otp/verify", json={"identifier": "98765 43210", "otp": code}).status_code == 200
+
+
+def test_production_requires_smtp_settings_for_email():
+    with pytest.raises(RuntimeError, match="SMTP_HOST"):
+        Settings(environment="production", secret_key="x" * 40, otp_delivery="email").check_production_safety()
+
+
+def test_otp_issued_by_one_worker_is_checked_by_another(tmp_path):
+    """Production runs several API processes: they share pending OTPs through a locked file."""
+    from app.auth.otp import OtpInvalidError, OtpService
+    path = tmp_path / "otp_state.json"
+    worker_a = OtpService(SECRET, state_path=path)
+    worker_b = OtpService(SECRET, state_path=path)
+    code = worker_a.issue("login:u1", "email")
+    wrong = "000000" if code != "000000" else "111111"
+    with pytest.raises(OtpInvalidError) as err:
+        worker_b.verify("login:u1", wrong)
+    assert err.value.attempts_left == 4  # the failed try was saved
+    assert worker_b.verify("login:u1", code).channel == "email"
+    assert code not in path.read_text()  # only hashes are stored
+    with pytest.raises(Exception):
+        worker_a.verify("login:u1", code)  # used once only

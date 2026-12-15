@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { auth, type MyExams } from "@/lib/auth";
+import { dateIN, daysLeft, series as seriesApi, type MyAccess } from "@/lib/series";
 import TestCardView from "@/components/TestCard";
 import { tests as testApi, type TestCard } from "@/lib/tests";
 import { useRequireUser } from "@/lib/useUser";
@@ -11,10 +12,12 @@ export default function StudentDashboard() {
   const { user } = useRequireUser();
   const [exams, setExams] = useState<MyExams | null>(null);
   const [tests, setTests] = useState<TestCard[] | null>(null);
+  const [access, setAccess] = useState<MyAccess[]>([]);
 
   useEffect(() => {
     if (user) auth.myExams().then(setExams).catch(() => setExams({ primary_exam: null, examinations: [] }));
     if (user) testApi.list().then(setTests).catch(() => setTests([]));
+    if (user) seriesApi.myAccess().then(setAccess).catch(() => setAccess([]));
   }, [user]);
 
   if (!user || !exams) return <p className="muted">Loading…</p>;
@@ -68,6 +71,22 @@ export default function StudentDashboard() {
         <div className="grid">{tests.slice(0, 3).map((t) => <TestCardView key={t.slug} t={t} />)}</div>
       )}
       <p><Link href="/student/tests">All mock tests</Link> · <Link href="/student/performance">My results and progress</Link></p>
+
+      <h2>My test series</h2>
+      {access.length === 0 ? (
+        <div className="card"><p>Free demo tests are open to everyone. <Link href="/series">Get a test series</Link> to unlock full mock tests.</p></div>
+      ) : (
+        <ul>
+          {access.map((a) => (
+            <li key={a.series_slug}>
+              <Link href={`/series/${a.series_slug}`}>{a.series_title}</Link>{" "}
+              {a.active ? <span className={`badge ${daysLeft(a.valid_until) <= 7 ? "warn" : "ok"}`}>until {dateIN(a.valid_until)}</span>
+                : <span className="badge archived">Expired</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p><Link href="/series">All test series</Link> · <Link href="/student/purchases">My purchases</Link></p>
 
       <h2>Account</h2>
       <div className="card">

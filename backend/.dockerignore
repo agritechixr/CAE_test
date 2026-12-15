@@ -1,6 +1,10 @@
-__pycache__/
-*.pyc
+# Never bake secrets or personal data into the image: they are mounted at run time.
 .env
-.pytest_cache/
-tests/
+.env.*
 data/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+tests/

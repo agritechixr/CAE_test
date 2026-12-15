@@ -47,7 +47,8 @@ npm run dev
 - Accounts are stored in `backend/data/users.csv` (password hashes only); admin and security actions go to
   `backend/data/audit_log.csv`. Both files are git-ignored: back them up separately.
 - In development the OTP is printed in the backend log and shown on the login page. Production needs
-  `ENVIRONMENT=production`, a random `SECRET_KEY` and a real SMS/email OTP sender.
+  `ENVIRONMENT=production`, a random `SECRET_KEY` and OTP email over SMTP (`OTP_DELIVERY=email`; mobile
+  logins get the code by email until an SMS provider is added).
 
 ## Question bank (admin)
 
@@ -71,7 +72,8 @@ npm run dev
 ```
 backend/
   app/
-    api/v1/        HTTP routes: catalogue, auth, me (profile), admin, admin questions/catalogue, media
+    api/v1/        HTTP routes: catalogue, auth, me (profile), tests, series and payments, admin, media
+    commerce/      prices, coupons, orders, Razorpay gateway, webhooks, access
     questions/     question validation, review workflow, importer, image storage
     auth/          CSV user store, OTP service, password hashing, sessions
     core/          settings, database session
@@ -88,7 +90,9 @@ frontend/
   middleware.ts    sends logged-out visitors from /student and /admin to /login
   app/api/         proxy from the website to the API
 question_bank/     question files to import (starter: gate_ag/starter_questions.csv)
-docs/              database design, wireframes
+deploy/            production: Caddyfile, backup/restore scripts, env examples, smoke test
+loadtest/          exam-rush load test
+docs/              database design, wireframes, deployment, Google Drive storage
 ```
 
 ## Roadmap status
@@ -105,8 +109,12 @@ docs/              database design, wireframes
 - [x] **Week 6 – Results and analytics:** score, sections, subjects, topics, strong/weak subjects,
   time per question, rank and estimated percentile, comparison with other students, solutions,
   progress over time
-- [ ] Week 7 – Payments (Razorpay) and test series
-- [ ] Week 8 – Deployment and testing
+- [x] **Week 7 – Test series and payments:** exam-wise catalogue, paid packages with validity,
+  coupons, Razorpay Checkout with server-side verification and webhooks, purchase history,
+  access management, free demo tests
+- [x] **Week 8 – Deployment and testing:** production Docker stack with automatic HTTPS, daily
+  backups with tested restore, rate limits and security headers, security/API/recovery tests,
+  load test (500 students starting at once), smoke test, beta-launch checklist
 
 ## Mock tests
 
@@ -118,6 +126,26 @@ docs/              database design, wireframes
   mark for review, autosave every 5 s, answers kept in the browser if the internet drops, automatic
   submission at zero) → result with analysis and solutions; `/student/performance` for progress.
 - Only each student's first attempt at a test is ranked; later attempts are practice.
+
+## Test series and payments
+
+- Admin, `/admin/series`: a test series is what students buy: tests for one exam, a price and
+  how many days access lasts (tests can also open on a date). `/admin/sales`: revenue, orders,
+  discount coupons (percent or rupees, limits, dates, one use per student) and student access
+  (give extra days, for example for a bank transfer, or end access).
+- Students: `/series` (public catalogue) → a series page → Buy (Razorpay Checkout: UPI, cards,
+  net banking) → access starts at once; buying again before it ends adds the days.
+  `/student/purchases` shows access and payment history. Tests marked **Free** are demo
+  tests open to everyone; other tests show "Unlock with …".
+- Development uses a simulated gateway (`PAYMENTS_PROVIDER=fake`, a "Simulate payment" button).
+  Production needs Razorpay keys and the webhook: see [docs/deployment.md](docs/deployment.md).
+
+## Deployment
+
+One VPS with Docker: `docker compose -f docker-compose.prod.yml --env-file deploy/stack.env up -d --build`
+(Caddy with automatic HTTPS, PostgreSQL, daily backups). Step-by-step guide, Razorpay and SMTP setup,
+backups and restore, security measures, load-test results and the beta-launch checklist:
+[docs/deployment.md](docs/deployment.md). After deploying: `python3 deploy/smoke_test.py https://<domain>`.
 
 ## Before selling tests
 

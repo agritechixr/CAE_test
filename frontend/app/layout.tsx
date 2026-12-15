@@ -17,6 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <nav>
             <Link href="/" className="brand">AgriEngg Mock Tests</Link>
             <Link href="/exams">Examinations</Link>
+            <Link href="/series">Test series</Link>
             <AuthNav />
           </nav>
         </header>

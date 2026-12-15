@@ -4,17 +4,23 @@ Codes are 6 random digits, stored only as an HMAC, expire after a few
 minutes, allow a limited number of wrong entries, and can be re-sent only
 after a cooldown (with a cap per 15-minute window).
 
-Pending codes live in this process's memory: a restart cancels them (the user
-simply asks for a new one), and with several API instances this must move to
-a shared store such as Redis or PostgreSQL.
+Pending codes are kept in a small JSON file guarded by a file lock (next to
+users.csv), so every API worker process on the server sees the same codes:
+the OTP can be requested on one worker and checked on another. Without a
+file (tests) they live in this process's memory.
 """
+import fcntl
 import hashlib
 import hmac
+import json
+import os
 import secrets
 import threading
 import time
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from dataclasses import asdict, dataclass
+from pathlib import Path
 
 WINDOW_SECONDS = 15 * 60
 
@@ -74,7 +80,8 @@ class OtpService:
         resend_seconds: int = 60,
         max_attempts: int = 5,
         max_sends_per_window: int = 5,
-        clock: Callable[[], float] = time.monotonic,
+        clock: Callable[[], float] = time.time,  # wall clock: shared between processes
+        state_path: str | Path | None = None,
     ):
         self._secret = secret.encode()
         self.ttl = ttl_seconds
@@ -82,10 +89,47 @@ class OtpService:
         self.max_attempts = max_attempts
         self.max_sends = max_sends_per_window
         self._clock = clock
-        self._pending: dict[str, _Pending] = {}
-        self._sends: dict[str, list[float]] = {}
-        self._last_sent: dict[str, float] = {}
+        self._path = Path(state_path) if state_path else None
+        self._memory: dict = {"pending": {}, "sends": {}, "last_sent": {}}
         self._lock = threading.Lock()
+
+    @contextmanager
+    def _state(self) -> Iterator[dict]:
+        """The shared state, locked for the duration (thread lock + file lock across processes)."""
+        with self._lock:
+            if self._path is None:
+                yield self._memory
+                return
+            self._path.parent.mkdir(parents=True, exist_ok=True)
+            with open(self._path.with_suffix(".lock"), "a") as lock_file:
+                fcntl.flock(lock_file, fcntl.LOCK_EX)
+                try:
+                    try:
+                        state = json.loads(self._path.read_text())
+                    except (FileNotFoundError, ValueError):
+                        state = {"pending": {}, "sends": {}, "last_sent": {}}
+                    try:
+                        yield state
+                    except OtpError:
+                        self._save(state)  # e.g. a wrong code still uses up an attempt
+                        raise
+                    self._save(state)
+                finally:
+                    fcntl.flock(lock_file, fcntl.LOCK_UN)
+
+    def _save(self, state: dict) -> None:
+        self._prune(state)
+        tmp = self._path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(state))
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, self._path)
+
+    def _prune(self, state: dict) -> None:
+        now = self._clock()
+        state["pending"] = {k: v for k, v in state["pending"].items() if v["expires_at"] > now}
+        state["sends"] = {k: [t for t in v if now - t < WINDOW_SECONDS] for k, v in state["sends"].items()}
+        state["sends"] = {k: v for k, v in state["sends"].items() if v}
+        state["last_sent"] = {k: t for k, t in state["last_sent"].items() if now - t < max(self.resend, 1)}
 
     def _hash(self, key: str, code: str) -> str:
         return hmac.new(self._secret, f"{key}:{code}".encode(), hashlib.sha256).hexdigest()
@@ -99,32 +143,34 @@ class OtpService:
         """
         now = self._clock()
         rate_key = rate_key or key
-        with self._lock:
-            sends = [t for t in self._sends.get(rate_key, []) if now - t < WINDOW_SECONDS]
-            last = self._last_sent.get(key)
+        with self._state() as state:
+            sends = [t for t in state["sends"].get(rate_key, []) if now - t < WINDOW_SECONDS]
+            last = state["last_sent"].get(key)
             if last is not None and now - last < self.resend:
                 raise OtpCooldownError(int(self.resend - (now - last)) + 1)
             if len(sends) >= self.max_sends:
                 raise OtpRateLimitError(int(WINDOW_SECONDS - (now - sends[0])) + 1)
             code = f"{secrets.randbelow(10**6):06d}"
-            self._pending[key] = _Pending(self._hash(key, code), channel, now + self.ttl, self.max_attempts, payload)
-            self._sends[rate_key] = [*sends, now]
-            self._last_sent[key] = now
+            state["pending"][key] = asdict(_Pending(self._hash(key, code), channel, now + self.ttl,
+                                                    self.max_attempts, payload))
+            state["sends"][rate_key] = [*sends, now]
+            state["last_sent"][key] = now
             return code
 
     def verify(self, key: str, code: str) -> OtpResult:
         """Check the code. Each code works once."""
         now = self._clock()
-        with self._lock:
-            pending = self._pending.get(key)
-            if pending is None or now > pending.expires_at:
-                self._pending.pop(key, None)
+        with self._state() as state:
+            raw = state["pending"].get(key)
+            if raw is None or now > raw["expires_at"]:
+                state["pending"].pop(key, None)
                 raise OtpExpiredError()
+            pending = _Pending(**raw)
             if not hmac.compare_digest(pending.code_hash, self._hash(key, code.strip())):
-                pending.attempts_left -= 1
-                if pending.attempts_left <= 0:
-                    del self._pending[key]
+                raw["attempts_left"] -= 1
+                if raw["attempts_left"] <= 0:
+                    del state["pending"][key]
                     raise OtpLockedError()
-                raise OtpInvalidError(pending.attempts_left)
-            del self._pending[key]
+                raise OtpInvalidError(raw["attempts_left"])
+            del state["pending"][key]
             return OtpResult(pending.channel, pending.payload)

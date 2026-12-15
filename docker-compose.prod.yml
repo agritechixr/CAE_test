@@ -1,0 +1,94 @@
+# Production stack for one VPS: Caddy (HTTPS) -> Next.js + FastAPI -> PostgreSQL, plus daily backups.
+#   cp deploy/stack.env.example deploy/stack.env        # domain, database password
+#   cp deploy/backend.env.example deploy/backend.env    # secrets, Razorpay, SMTP
+#   docker compose -f docker-compose.prod.yml --env-file deploy/stack.env up -d --build
+# Full guide: docs/deployment.md
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: agri
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/stack.env}
+      POSTGRES_DB: agri
+    command: ["postgres", "-c", "max_connections=100", "-c", "shared_buffers=256MB"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agri -d agri"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # No ports: the database is reachable only inside this stack.
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: deploy/backend.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://agri:${POSTGRES_PASSWORD}@db:5432/agri
+      ENVIRONMENT: production
+      CORS_ORIGINS: https://${DOMAIN}
+      USERS_CSV_PATH: /app/data/users.csv
+      AUDIT_CSV_PATH: /app/data/audit_log.csv
+      MEDIA_DIR: /app/data/media
+      DOCUMENTS_DIR: /app/data/documents
+      GDRIVE_TOKEN_FILE: /app/data/gdrive_token.json
+    volumes:
+      - appdata:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://backend:8000
+    depends_on:
+      - backend
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in deploy/stack.env}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+      - backend
+
+  # Daily database + app-data backup into ./backups (copy them off the server too: see docs/deployment.md).
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: agri
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: agri
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      BACKUP_HOUR: ${BACKUP_HOUR:-2}
+    volumes:
+      - ./deploy/backup.sh:/backup.sh:ro
+      - ./deploy/backup-loop.sh:/backup-loop.sh:ro
+      - appdata:/appdata:ro
+      - ./backups:/backups
+    entrypoint: ["sh", "/backup-loop.sh"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  appdata:
+  caddy_data:
+  caddy_config:

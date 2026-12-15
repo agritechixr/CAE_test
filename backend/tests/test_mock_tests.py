@@ -66,7 +66,7 @@ def bank(admin, db):
 def build_test(bank, scheme="GATE", **details):
     c = bank["client"]
     body = {"title": "Farm machinery practice", "exam_code": "GATE_AG", "kind": "full_length",
-            "duration_minutes": 30}
+            "duration_minutes": 30, "is_free": True}
     body.update(details)
     t = c.post("/api/v1/admin/tests", json=body)
     assert t.status_code == 201, t.text
