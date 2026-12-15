@@ -1,0 +1,67 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import OtpForm from "@/components/OtpForm";
+import { ApiError, announceAuthChange, auth, type OtpSent } from "@/lib/auth";
+
+export default function LoginPage() {
+  const router = useRouter();
+  const [identifier, setIdentifier] = useState("");
+  const [sent, setSent] = useState<OtpSent | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function sendOtp(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      setSent(await auth.requestOtp(identifier));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not send the OTP.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="auth-card">
+      <h1>Log in</h1>
+      {!sent ? (
+        <form onSubmit={sendOtp} className="form">
+          <label>
+            Email or mobile number
+            <input
+              autoComplete="username"
+              required
+              autoFocus
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+              placeholder="you@example.com or 98765 43210"
+            />
+          </label>
+          {error && (
+            <p className="error" role="alert">
+              {error} {error.includes("sign up") && <Link href="/signup">Sign up</Link>}
+            </p>
+          )}
+          <button type="submit" className="button" disabled={busy}>{busy ? "Sending…" : "Send OTP"}</button>
+        </form>
+      ) : (
+        <OtpForm
+          identifier={identifier}
+          sent={sent}
+          onResent={setSent}
+          onVerified={() => {
+            announceAuthChange();
+            router.push("/exams");
+          }}
+          onChangeIdentifier={() => setSent(null)}
+        />
+      )}
+      <p className="muted">New here? <Link href="/signup">Create an account</Link></p>
+    </div>
+  );
+}

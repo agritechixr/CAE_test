@@ -1,0 +1,93 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import OtpForm from "@/components/OtpForm";
+import { ApiError, announceAuthChange, auth, type OtpSent } from "@/lib/auth";
+
+export default function SignupPage() {
+  const router = useRouter();
+  const [form, setForm] = useState({ name: "", email: "", phone: "", password: "" });
+  const [sent, setSent] = useState<OtpSent | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setForm({ ...form, [key]: e.target.value });
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      await auth.signup(form);
+      // Verify the new account straight away with an OTP to the email address.
+      setSent(await auth.requestOtp(form.email));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not create the account.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="auth-card">
+      <h1>Create your account</h1>
+      {!sent ? (
+        <form onSubmit={submit} className="form">
+          <label>
+            Full name
+            <input autoComplete="name" required minLength={2} maxLength={100} value={form.name} onChange={set("name")} />
+          </label>
+          <label>
+            Email
+            <input type="email" autoComplete="email" required value={form.email} onChange={set("email")} />
+          </label>
+          <label>
+            Mobile number
+            <input
+              type="tel"
+              autoComplete="tel"
+              inputMode="tel"
+              required
+              placeholder="10-digit mobile number"
+              value={form.phone}
+              onChange={set("phone")}
+            />
+          </label>
+          <label>
+            Password
+            <input
+              type="password"
+              autoComplete="new-password"
+              required
+              minLength={8}
+              maxLength={128}
+              value={form.password}
+              onChange={set("password")}
+            />
+            <span className="hint">At least 8 characters, with a letter and a number.</span>
+          </label>
+          {error && (
+            <p className="error" role="alert">
+              {error} {error.includes("already exists") && <Link href="/login">Log in instead</Link>}
+            </p>
+          )}
+          <button type="submit" className="button" disabled={busy}>{busy ? "Creating…" : "Sign up"}</button>
+        </form>
+      ) : (
+        <OtpForm
+          identifier={form.email}
+          sent={sent}
+          onResent={setSent}
+          onVerified={() => {
+            announceAuthChange();
+            router.push("/exams");
+          }}
+        />
+      )}
+      <p className="muted">Already registered? <Link href="/login">Log in</Link></p>
+    </div>
+  );
+}

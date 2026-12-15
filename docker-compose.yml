@@ -21,6 +21,10 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://agri:agri@db:5432/agri
       CORS_ORIGINS: http://localhost:3000
+      ENVIRONMENT: development
+      USERS_CSV_PATH: /app/data/users.csv
+    volumes:
+      - userdata:/app/data
     ports:
       - "8000:8000"
     depends_on:
@@ -38,3 +42,4 @@ services:
 
 volumes:
   pgdata:
+  userdata:

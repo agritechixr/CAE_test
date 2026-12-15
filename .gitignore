@@ -21,3 +21,8 @@ next-env.d.ts
 .DS_Store
 .idea/
 .vscode/
+
+# User accounts (personal data and password hashes): never commit
+backend/data/
+users.csv
+*.lock

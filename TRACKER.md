@@ -9,7 +9,7 @@ the **Change log**.
 | Week | Milestone | Status | Completed |
 |---|---|---|---|
 | 1 | Project foundation | ✅ Done | 2026-12-15 |
-| 2 | Authentication and student portal | ⏳ Next | |
+| 2 | Authentication and student portal | 🔄 In progress (signup + OTP login done) | |
 | 3 | Question management | ⬜ Not started | |
 | 4–5 | Mock test engine | ⬜ Not started | |
 | 6 | Results and analytics | ⬜ Not started | |
@@ -27,9 +27,31 @@ the **Change log**.
 | 5 | Run `docker compose up --build` on a machine with Docker (not yet tested). | Dev | Open |
 | 6 | Terms of service, privacy, refund policy, GST/business registration before launch. | Business | Open |
 | 7 | Add official syllabus PDFs for ICAR PG, BPSC, RPSC and UPPSC. | Content | Open |
+| 9 | Choose SMS and email providers for OTPs (e.g. MSG91/Twilio for SMS, SMTP/SES for email; SMS in India needs DLT registration) and add senders in `backend/app/auth/delivery.py`. | Business/Dev | Open |
 | 8 | Confirm Agricultural Engineering eligibility for CWC Management Trainee (Technical) in the next CWC advertisement. | Content | Open |
 
 ## Change log
+
+### 2026-12-15 — Signup and OTP login (Week 2, part 1)
+
+**Added**
+- Signup with name, email, mobile number and password (`POST /api/v1/auth/signup`).
+  - Email lower-cased; mobile normalised to 10 digits (accepts +91/91/0 prefixes); names in any script.
+  - Password: 8–128 characters with a letter and a number, stored only as an Argon2id hash.
+  - Duplicate email or mobile rejected; names/emails that Excel would run as formulas rejected.
+- Login with email **or** mobile + 6-digit OTP (`/otp/request`, `/otp/verify`); no password at login.
+  - OTP valid 5 minutes, single use, stored only as an HMAC; 5 wrong entries cancel it.
+  - Resend after 60 s; at most 5 OTPs per account per 15 minutes (HTTP 429 with Retry-After).
+  - Verifying an OTP marks that email/phone as verified and records last login.
+- Session: signed HTTP-only cookie (7 days, SameSite=Lax, Secure outside development); `GET /me`, `POST /logout`.
+- **User accounts stored in one CSV file**: `backend/data/users.csv` (Docker volume `userdata`). Columns: id, name, email, phone, password_hash, role, is_active, email_verified_at, phone_verified_at, created_at, last_login_at. Atomic writes with file locking; file permissions 600; ignored by git.
+- Website: `/signup` and `/login` pages, OTP entry with resend countdown, login status and logout in the header. A Next.js `/api` proxy keeps the cookie on the website's own domain.
+- 25 new tests (44 in total), including concurrent signups, OTP expiry/lockout/rate limits and tampered cookies.
+
+**Decisions**
+- Users live in the CSV file as requested, not in the PostgreSQL `users` table. Fine for one server and thousands of users; move to PostgreSQL before running several API instances or linking attempts/payments to users.
+- Pending OTPs are kept in the API's memory: a restart cancels them (students just request a new one).
+- OTP delivery is `console` (printed in the server log and shown on screen) in development only; the API refuses to start in production with console delivery or the default SECRET_KEY.
 
 ### 2026-12-15 — GitHub repository
 

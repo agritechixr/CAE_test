@@ -7,7 +7,8 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
-RUN useradd --create-home app && chown -R app /app
+# /app/data holds users.csv; it is a volume so accounts survive container rebuilds.
+RUN useradd --create-home app && mkdir -p /app/data && chown -R app /app
 USER app
 
 EXPOSE 8000

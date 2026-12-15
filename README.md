@@ -36,12 +36,20 @@ npm install
 npm run dev
 ```
 
+## Accounts and login
+
+- Sign up at `/signup` (name, email, mobile, password); log in at `/login` with email or mobile and an OTP.
+- Accounts are stored in `backend/data/users.csv` (password hashes only). The file is git-ignored: back it up separately.
+- In development the OTP is printed in the backend log and shown on the login page. Production needs
+  `ENVIRONMENT=production`, a random `SECRET_KEY` and a real SMS/email OTP sender.
+
 ## Layout
 
 ```
 backend/
   app/
-    api/v1/        HTTP routes (catalogue so far)
+    api/v1/        HTTP routes: catalogue, auth
+    auth/          CSV user store, OTP service, password hashing, sessions
     core/          settings, database session
     models/        SQLAlchemy models — the schema (see docs/database.md)
     schemas/       Pydantic request/response models
@@ -51,7 +59,9 @@ backend/
   tests/
 frontend/
   app/             Next.js App Router pages
-  lib/api.ts       typed API client
+  lib/api.ts       typed API client (server side)
+  lib/auth.ts      auth calls from the browser
+  app/api/         proxy from the website to the API
 question_bank/     source question files per exam (for importers, Week 3)
 docs/              database design, wireframes
 ```
