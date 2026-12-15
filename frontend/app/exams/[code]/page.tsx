@@ -35,10 +35,13 @@ export default async function ExamPage({ params }: { params: Promise<{ code: str
       <h2>Examination pattern</h2>
       {exam.patterns.length === 0 && <p className="muted">Pattern not yet published.</p>}
       {exam.patterns.map((p) => (
-        <div key={p.effective_from_year} className="card">
+        <div key={`${p.effective_from_year}-${p.name}`} className="card">
           <h3>{p.name} (from {p.effective_from_year})</h3>
           {!p.is_verified && (
             <div className="notice">Provisional: being checked against the official notification.</div>
+          )}
+          {p.blueprint.qualifying && (
+            <p className="muted">Qualifying only: marks are used to shortlist candidates and do not count in the final merit.</p>
           )}
           <table>
             <tbody>
@@ -49,6 +52,9 @@ export default async function ExamPage({ params }: { params: Promise<{ code: str
               {p.total_questions && <tr><th>Questions</th><td>{p.total_questions}</td></tr>}
               {p.total_marks && <tr><th>Total marks</th><td>{Number(p.total_marks)}</td></tr>}
               <tr><th>Marking</th><td>{p.marking_scheme.name}</td></tr>
+              {p.blueprint.contents && (
+                <tr><th>Covers</th><td>{p.blueprint.contents.join(" + ")}</td></tr>
+              )}
               {p.blueprint.sections?.map((s) => (
                 <tr key={s.name}>
                   <th>{s.name}</th>

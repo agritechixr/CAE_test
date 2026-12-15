@@ -43,7 +43,7 @@ class Examination(TimestampMixin, Base):
 
     category: Mapped[ExamCategory | None] = relationship(back_populates="examinations")
     patterns: Mapped[list["ExamPattern"]] = relationship(
-        back_populates="examination", cascade="all, delete-orphan", order_by="ExamPattern.effective_from_year"
+        back_populates="examination", cascade="all, delete-orphan", order_by="[ExamPattern.effective_from_year, ExamPattern.display_order]"
     )
     subject_links: Mapped[list["ExaminationSubject"]] = relationship(
         back_populates="examination", cascade="all, delete-orphan", order_by="ExaminationSubject.display_order"
@@ -74,7 +74,10 @@ class MarkingScheme(TimestampMixin, Base):
 
 
 class ExamPattern(TimestampMixin, Base):
-    """Blueprint of an examination as notified in a given year.
+    """Blueprint of one paper of an examination as notified in a given year.
+
+    An examination can have several papers in the same year (e.g. Prelims,
+    Mains Paper 1, Mains Paper 2); `name` tells them apart.
 
     blueprint example:
         {"sections": [{"name": "General Aptitude", "questions": 10, "marks": 15,
@@ -82,12 +85,13 @@ class ExamPattern(TimestampMixin, Base):
     """
 
     __tablename__ = "exam_patterns"
-    __table_args__ = (UniqueConstraint("examination_id", "effective_from_year"),)
+    __table_args__ = (UniqueConstraint("examination_id", "effective_from_year", "name"),)
 
     id: Mapped[int_pk]
     examination_id: Mapped[int] = mapped_column(ForeignKey("examinations.id", ondelete="CASCADE"))
     name: Mapped[str] = mapped_column(String(200))
     effective_from_year: Mapped[int]
+    display_order: Mapped[int] = mapped_column(default=0)
     duration_minutes: Mapped[int]
     total_questions: Mapped[int | None]
     total_marks: Mapped[Decimal | None]

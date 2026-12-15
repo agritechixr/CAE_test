@@ -30,7 +30,11 @@ def slug(text: str) -> str:
 def topic_code(topic: str, subtopic: str | None = None) -> str:
     """Stable code from the name(s). Subtopics get a short hash so long names never collide."""
     if subtopic is None:
-        return slug(topic)
+        if topic.isascii():
+            return slug(topic)
+        # Hindi and other scripts slug to little or nothing: add a hash to keep codes unique.
+        digest = hashlib.sha1(topic.encode()).hexdigest()[:8]
+        return f"{slug(topic)[:51]}_{digest}" if slug(topic) else f"T_{digest}"
     digest = hashlib.sha1(f"{topic}/{subtopic}".encode()).hexdigest()[:8]
     return f"{slug(subtopic)[:51]}_{digest}"
 
@@ -112,20 +116,31 @@ def seed(db: Session) -> None:
             _upsert(db, ExaminationSubject, {"examination_id": exam.id, "subject_id": subjects[s_code].id}, {
                 "display_order": s_order, "weightage_percent": ex["weightage"].get(s_code),
             })
+        listed = [subjects[c].id for c in ex["subjects"]]
+        for link in db.scalars(select(ExaminationSubject).where(
+                ExaminationSubject.examination_id == exam.id, ExaminationSubject.subject_id.not_in(listed))):
+            db.delete(link)
         for doc in ex.get("syllabus_documents", []):
             _upsert(db, SyllabusDocument, {"examination_id": exam.id, "year": doc["year"]}, {
                 "title": doc["title"], "url": doc["url"], "source_note": doc.get("source_note"),
             })
-        for p in ex["patterns"]:
+        for p_order, p in enumerate(ex["patterns"]):
+            key = {"examination_id": exam.id, "effective_from_year": p["effective_from_year"], "name": p["name"]}
             # Never overwrite a pattern an admin has already verified.
-            existing = db.scalars(select(ExamPattern).filter_by(
-                examination_id=exam.id, effective_from_year=p["effective_from_year"])).one_or_none()
+            existing = db.scalars(select(ExamPattern).filter_by(**key)).one_or_none()
             if existing is not None and existing.is_verified:
                 continue
-            values = {k: v for k, v in p.items() if k not in ("marking_scheme", "effective_from_year")}
+            values = {k: v for k, v in p.items() if k not in ("marking_scheme", "effective_from_year", "name")}
             values["marking_scheme_id"] = schemes[p["marking_scheme"]].id
-            _upsert(db, ExamPattern, {"examination_id": exam.id,
-                                      "effective_from_year": p["effective_from_year"]}, values)
+            values["display_order"] = p_order
+            values.setdefault("is_active", True)
+            _upsert(db, ExamPattern, key, values)
+        # Papers dropped or renamed in the seed data are hidden, not deleted (mock tests may use them).
+        listed_papers = {(p["effective_from_year"], p["name"]) for p in ex["patterns"]}
+        for old in db.scalars(select(ExamPattern).where(ExamPattern.examination_id == exam.id,
+                                                        ExamPattern.is_active, ExamPattern.is_verified.is_(False))):
+            if (old.effective_from_year, old.name) not in listed_papers:
+                old.is_active = False
 
 
 def main() -> None:

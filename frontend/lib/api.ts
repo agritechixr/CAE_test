@@ -31,6 +31,8 @@ export type ExamPattern = {
   source_note: string | null;
   blueprint: {
     separately_timed?: boolean;
+    qualifying?: boolean;
+    contents?: string[];
     sections?: { name: string; questions: number; marks: number; duration_minutes?: number }[];
   };
   marking_scheme: { code: string; name: string; rules: Record<string, Record<string, string>> };

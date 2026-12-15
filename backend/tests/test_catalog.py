@@ -110,3 +110,59 @@ def test_cwc_management_trainee_technical(client):
     assert "Storage Entomology" in [t["name"] for t in subjects["ENTOMOLOGY"]["topics"]]
     assert "FARM_MACHINERY" not in subjects
     assert body["syllabus_documents"][0]["url"] == "/syllabus/CWC_2024_Advertisement.pdf"
+
+
+def test_uppsc_ae_prelims_and_mains(client):
+    body = client.get("/api/v1/examinations/UPPSC_AE").json()
+    papers = body["patterns"]
+    assert [p["name"] for p in papers] == ["Prelims", "Mains Paper 1", "Mains Paper 2"]
+    prelims, paper1, paper2 = papers
+    assert (prelims["duration_minutes"], prelims["total_questions"], float(prelims["total_marks"])) == (120, 150, 300)
+    assert prelims["blueprint"]["qualifying"] is True
+    assert [s["questions"] for s in prelims["blueprint"]["sections"]] == [25, 25, 100]
+    assert sum(s["marks"] for s in prelims["blueprint"]["sections"]) == 300
+    for paper in (paper1, paper2):
+        assert (paper["duration_minutes"], paper["total_questions"], float(paper["total_marks"])) == (150, 125, 375)
+        assert paper["marking_scheme"]["rules"]["MCQ"]["negative_fraction"] == "1/3"
+    assert all(p["is_verified"] is False for p in papers)
+    subjects = {link["subject"]["code"]: link["subject"] for link in body["subject_links"]}
+    assert list(subjects) == ["UP_GK", "GEN_HINDI", "ENGG_APTITUDE", "UP_GS"]
+    assert "समास" in [t["name"] for t in subjects["GEN_HINDI"]["topics"]]
+    assert len(subjects["ENGG_APTITUDE"]["topics"]) == 22
+
+
+def test_non_latin_topic_names_get_distinct_codes():
+    names = ["समास", "प्रत्यय", "उपसर्ग और प्रत्यय"]
+    codes = [topic_code(n) for n in names]
+    assert len(set(codes)) == 3 and all(codes)
+    assert topic_code("Hydrology") == "HYDROLOGY"  # English codes unchanged
+
+
+def test_subject_dropped_from_exam_is_unlinked(db):
+    from app.models import ExaminationSubject
+
+    exam = db.scalars(select(Examination).where(Examination.code == "UPPSC_AE")).one()
+    farm = db.scalars(select(Subject).where(Subject.code == "FARM_MACHINERY")).one()
+    db.add(ExaminationSubject(examination_id=exam.id, subject_id=farm.id))
+    db.commit()
+
+    seed(db)
+    db.commit()
+    db.refresh(exam)
+
+    assert "FARM_MACHINERY" not in [link.subject.code for link in exam.subject_links]
+
+
+def test_paper_renamed_in_seed_is_hidden(db, client):
+    exam = db.scalars(select(Examination).where(Examination.code == "UPPSC_AE")).one()
+    scheme = exam.patterns[0].marking_scheme_id
+    db.add(ExamPattern(examination_id=exam.id, name="Old paper", effective_from_year=2024, duration_minutes=60,
+                       marking_scheme_id=scheme, blueprint={}))
+    db.commit()
+
+    seed(db)
+    db.commit()
+
+    names = [p["name"] for p in client.get("/api/v1/examinations/UPPSC_AE").json()["patterns"]]
+    assert "Old paper" not in names
+    assert db.scalars(select(ExamPattern).where(ExamPattern.name == "Old paper")).one().is_active is False

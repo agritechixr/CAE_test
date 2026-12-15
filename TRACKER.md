@@ -22,15 +22,34 @@ the **Change log**.
 |---|---|---|---|
 | 1 | Decide which UPSC exam to target (ESE has no Agricultural Engineering stream). `UPSC_IES` is seeded but inactive. | Product | Open |
 | 2 | Verify GATE AG and ICAR PG patterns against the latest official notifications, then set `is_verified`. | Content | Open |
-| 3 | Add exam patterns for BPSC, RPSC and UPPSC from current advertisements; decide which other states to add. | Content | Open |
+| 3 | Add exam patterns for BPSC and RPSC from current advertisements; decide which other states to add. (UPPSC added 2026-12-15, see item 10.) | Content | Open |
 | 4 | Create a GitHub repository and push: https://github.com/agritechixr/CAE_test (public). | Dev | Done 2026-12-15 |
 | 5 | Run `docker compose up --build` on a machine with Docker (not yet tested). | Dev | Open |
 | 6 | Terms of service, privacy, refund policy, GST/business registration before launch. | Business | Open |
 | 7 | Add official syllabus PDFs for ICAR PG, BPSC, RPSC and UPPSC. | Content | Open |
 | 8 | Confirm Agricultural Engineering eligibility for CWC Management Trainee (Technical) in the next CWC advertisement. | Content | Open |
 | 9 | Choose SMS and email providers for OTPs (e.g. MSG91/Twilio for SMS, SMTP/SES for email; SMS in India needs DLT registration) and add senders in `backend/app/auth/delivery.py`. | Business/Dev | Open |
+| 10 | UPPSC AE: send the official Agricultural Engineering syllabus for Mains Papers I and II, the question split inside each Mains paper, and the official notification PDF; then verify the three papers. | Content | Open |
 
 ## Change log
+
+### 2026-12-15 — UPPSC AE syllabus and pattern
+
+**Added**
+- UPPSC AE (advertisement A-9/E-1/2024) now has three papers, all marked provisional (from details supplied by the owner, not yet checked against the official notification):
+  - **Prelims** (qualifying only): 150 questions, 300 marks (2 each), 2 hours: General Knowledge 25, General Hindi 25, Engineering Aptitude 100.
+  - **Mains Paper 1**: 125 questions, 375 marks, 2 h 30 min: General Hindi + Agricultural Engineering Paper I.
+  - **Mains Paper 2**: 125 questions, 375 marks, 2 h 30 min: General Studies + Agricultural Engineering Paper II.
+  - 1/3 negative marking (new marking scheme `THIRD_NEGATIVE`).
+- Syllabus subjects: General Knowledge (6 topics), General Hindi (13 topics, in Hindi), Engineering Aptitude (22 topics), General Studies for UPPSC Mains (11 topics with subtopics, including Culture and Traditions of Uttar Pradesh).
+- Exam page shows "Qualifying only" for Prelims and what each Mains paper covers.
+- Migration `0004`: an exam can have several papers in one year (unique on exam + year + name, new `display_order`). Tested on PostgreSQL: upgrade, downgrade, upgrade, `alembic check` clean, seed run twice.
+- Seeding now unlinks subjects removed from an exam and hides papers removed or renamed (unless verified). Hindi topic names get hash-based codes.
+- 4 new tests (66 in total).
+
+**Decisions**
+- The pasted Mains engineering syllabus was for **Civil Engineering**, so it was not added. The Agricultural Engineering parts of Mains Papers I and II are marked "syllabus to be added" (owner's choice). UPPSC AE no longer lists the generic technical subjects (Farm Machinery etc.) until the official syllabus is available.
+- Promotional text in the pasted material (coaching enrolment links) was left out.
 
 ### 2026-12-15 — Student portal, password reset and admin (Week 2 complete)
 

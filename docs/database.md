@@ -42,7 +42,10 @@ Nothing about a particular exam is hard-coded:
   MSQ `partial` can be `none` or `proportional`. Fractions are exact, so
   three wrong 1-mark GATE MCQs cost exactly 1 mark.
 - **Exam patterns** give duration, question count, marks and a section
-  blueprint for each year a pattern takes effect.
+  blueprint for each year a pattern takes effect. An exam can have several
+  papers in one year (e.g. UPPSC AE Prelims, Mains Paper 1, Mains Paper 2):
+  each paper is one row, unique by (examination, year, name) and ordered by
+  `display_order`. Blueprint flags: `qualifying`, `separately_timed`, `contents`.
 - A single question can override its negative marks
   (`mock_test_questions.negative_marks_override`).
 

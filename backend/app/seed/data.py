@@ -26,6 +26,11 @@ MARKING_SCHEMES = [
         "rules": {"MCQ": {"negative_fraction": "1/4"}},
     },
     {
+        "code": "THIRD_NEGATIVE",
+        "name": "1/3 negative for MCQ",
+        "rules": {"MCQ": {"negative_fraction": "1/3"}},
+    },
+    {
         "code": "NO_NEGATIVE",
         "name": "No negative marking",
         "rules": {"MCQ": {}, "MSQ": {"partial": "none"}, "NAT": {}},
@@ -223,6 +228,76 @@ SUBJECTS = [
         ("History and Geography", []),
         ("General Science", []),
     ]),
+    # ---- UPPSC AE (advertisement A-9/E-1/2024): papers common to all engineering branches ----
+    ("UP_GK", "General Knowledge", [
+        ("Current Affairs", []), ("Indian History", []), ("Indian Geography", []), ("Indian Polity", []),
+        ("General Science / Science in Everyday Life", []), ("Important Events", []),
+    ]),
+    ("GEN_HINDI", "General Hindi (सामान्य हिंदी)", [
+        ("हिंदी भाषा का मूलभूत ज्ञान (स्वर, व्यंजन, रस)", []),
+        ("प्रत्यय", []),
+        ("समास", []),
+        ("मुहावरे और लोकोक्तियाँ", []),
+        ("अनेक शब्दों के लिए एक शब्द", []),
+        ("उचित शब्द से दिए गए रिक्त स्थान की पूर्ति", []),
+        ("पर्यायवाची शब्द, विलोम शब्द, शब्द युग्म, लिंग परिवर्तन, वचन परिवर्तन आदि", []),
+        ("वर्ण, वर्तनी और उच्चारण", []),
+        ("वाक्य-क्रम व्यवस्थापन", []),
+        ("उपसर्ग और प्रत्यय", []),
+        ("विपरीतार्थक शब्द", []),
+        ("संधि तथा संधि-विच्छेद", []),
+        ("अनेकार्थक शब्द", []),
+    ]),
+    ("ENGG_APTITUDE", "Engineering Aptitude", [
+        (name, []) for name in [
+            "General Principles of Design and Drawing", "Engineering Materials", "Basics of Thermodynamics",
+            "Water Resources and Conservation Processes", "Basics of Project Management",
+            "Industrial Safety and Safety Standards", "Information and Communication Technologies (ICT)",
+            "Basics of Artificial Intelligence and Robotics", "Types of Machinery Maintenance", "Green Energy",
+            "Basics of Measurement & Instrumentation", "Energy Conversion Principles", "Disaster Management",
+            "Ethics and Values in Engineering Profession", "Quality Control", "Intellectual Property Rights",
+            "Human Health and Sanitation", "Handling & Storage of Products", "Climate Change",
+            "Production & Construction", "Recent Developments in Applied Sciences",
+            "Role of Science & Technology in Daily Life",
+        ]
+    ]),
+    ("UP_GS", "General Studies (UPPSC Mains)", [
+        ("Indian Polity, Economy & Culture", [
+            "Constitution, Fundamental Rights and Duties, DPSPs, Union and State Governments, Judiciary",
+            "Economic reforms, Five-Year Plans, Budget, Indian banking system",
+            "Indian culture: art, literature, heritage, cultural institutions and festivals"]),
+        ("Current National and International Important Events", [
+            "Recent national and international events",
+            "Political, economic, environmental and technological developments in India and the world"]),
+        ("Indian Agriculture, Commerce & Trade", [
+            "Agricultural policies, trends, challenges and reforms in India",
+            "Indian commerce, industries and trade relations, export-import policies, GST and their impacts"]),
+        ("Population, Ecology & Urbanization", [
+            "Population growth, policies and control",
+            "Ecological issues, environmental degradation, sustainable development, urbanization"]),
+        ("General Science", [
+            "Developments in science and technology in India and the world",
+            "Basic concepts of physics, chemistry, biology and environmental science"]),
+        ("Culture and Traditions of Uttar Pradesh", [
+            "Cultural history, traditions and festivals of Uttar Pradesh",
+            "Historical monuments, sites and cultural heritage of the state"]),
+        ("Elementary Mathematics (Arithmetic, Algebra and Geometry)", [
+            "Arithmetic: percentages, profit and loss, simple and compound interest, ratio and proportion",
+            "Algebra: basic concepts and equations",
+            "Geometry: area, perimeter and properties of shapes"]),
+        ("History of India", [
+            "Ancient, medieval and modern Indian history",
+            "Freedom struggle, social reform movements and important historical events"]),
+        ("World Geography & Indian Geography", [
+            "Physical features of the world and India, climate, vegetation and natural resources",
+            "Indian geography: states, capitals, rivers, mountains and natural resources"]),
+        ("Indian National Movement", [
+            "Key events and leaders of the Indian freedom struggle",
+            "Movements, independence and their impact on modern India"]),
+        ("Logical Reasoning", [
+            "Logical reasoning, analytical ability and problem solving",
+            "Pattern recognition, decision making and syllogisms"]),
+    ]),
 ]
 
 GATE_CORE = ["GA", "ENGG_MATH", "FARM_MACHINERY", "FARM_POWER", "SWCE", "IDE", "APE", "DFE"]
@@ -386,10 +461,69 @@ EXAMINATIONS = [
         "name": "Uttar Pradesh PSC (UPPSC) - Agricultural Engineering",
         "short_name": "UPPSC AE",
         "conducting_body": "Uttar Pradesh Public Service Commission",
-        "description": "Agricultural Engineering posts recruited by UPPSC. "
-                       "Add the pattern from the current advertisement.",
-        "subjects": STATE_SUBJECTS,
+        "description": "UPPSC Assistant Engineer examination (advertisement A-9/E-1/2024). "
+                       "Prelims is qualifying only and shortlists candidates for Mains; final selection is on "
+                       "Mains. The Agricultural Engineering syllabus for Mains Papers I and II will be added "
+                       "from the official notification.",
+        "subjects": ["UP_GK", "GEN_HINDI", "ENGG_APTITUDE", "UP_GS"],
         "weightage": {},
-        "patterns": [],
+        "patterns": [
+            {
+                "name": "Prelims",
+                "effective_from_year": 2024,
+                "duration_minutes": 120,
+                "total_questions": 150,
+                "total_marks": 300,
+                "marking_scheme": "THIRD_NEGATIVE",
+                "blueprint": {
+                    "qualifying": True,
+                    "sections": [
+                        {"name": "General Knowledge", "questions": 25, "marks": 50, "subject_codes": ["UP_GK"]},
+                        {"name": "General Hindi", "questions": 25, "marks": 50, "subject_codes": ["GEN_HINDI"]},
+                        {"name": "Engineering Aptitude", "questions": 100, "marks": 200,
+                         "subject_codes": ["ENGG_APTITUDE"]},
+                    ],
+                    "question_types": ["MCQ"],
+                    "mark_values": [2],
+                },
+                "is_verified": False,
+                "source_note": "From exam details supplied by the owner for advertisement A-9/E-1/2024 "
+                               "(not yet checked against the official notification).",
+            },
+            {
+                "name": "Mains Paper 1",
+                "effective_from_year": 2024,
+                "duration_minutes": 150,
+                "total_questions": 125,
+                "total_marks": 375,
+                "marking_scheme": "THIRD_NEGATIVE",
+                "blueprint": {
+                    "contents": ["General Hindi", "Agricultural Engineering, Paper I (syllabus to be added)"],
+                    "subject_codes": ["GEN_HINDI"],
+                    "question_types": ["MCQ"],
+                    "mark_values": [3],
+                },
+                "is_verified": False,
+                "source_note": "From exam details supplied by the owner; the split of questions between "
+                               "General Hindi and the engineering part was not given.",
+            },
+            {
+                "name": "Mains Paper 2",
+                "effective_from_year": 2024,
+                "duration_minutes": 150,
+                "total_questions": 125,
+                "total_marks": 375,
+                "marking_scheme": "THIRD_NEGATIVE",
+                "blueprint": {
+                    "contents": ["General Studies", "Agricultural Engineering, Paper II (syllabus to be added)"],
+                    "subject_codes": ["UP_GS"],
+                    "question_types": ["MCQ"],
+                    "mark_values": [3],
+                },
+                "is_verified": False,
+                "source_note": "From exam details supplied by the owner; the split of questions between "
+                               "General Studies and the engineering part was not given.",
+            },
+        ],
     },
 ]
