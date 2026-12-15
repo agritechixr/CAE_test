@@ -1,8 +1,8 @@
 # Agricultural Engineering Mock Test Platform
 
 Mock tests for Agricultural Engineering competitive examinations in India:
-GATE AG, ICAR PG, BPSC, state Agricultural Engineering exams (and UPSC once
-the target exam is confirmed). One configurable platform: exam patterns,
+general exams (GATE AG, ICAR PG, and UPSC once the target exam is confirmed)
+and State AE exams (BPSC, RPSC, UPPSC, with more states added as data). One configurable platform: exam patterns,
 marking schemes and syllabus are data, not code.
 
 **Stack:** Next.js 15 (TypeScript) · FastAPI · SQLAlchemy 2 · Alembic · PostgreSQL 16 · Docker
@@ -71,6 +71,6 @@ docs/              database design, wireframes
 
 The seeded exam patterns are marked **unverified**. Check each one against the
 latest official notification, correct it and set `is_verified`.
-Patterns for BPSC and state exams still need to be added. The UPSC entry is
+Patterns for the State AE exams (BPSC, RPSC, UPPSC) still need to be added. The UPSC entry is
 inactive because UPSC Engineering Services has no Agricultural Engineering
 stream; decide which UPSC exam (if any) to target.

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { api, type Topic } from "@/lib/api";
 
@@ -24,6 +25,10 @@ export default async function ExamPage({ params }: { params: Promise<{ code: str
 
   return (
     <>
+      <p className="muted breadcrumb">
+        <Link href="/exams">Examinations</Link>
+        {exam.category && <> › {exam.category.name}</>}
+      </p>
       <h1>{exam.name}</h1>
       {exam.description && <p className="muted">{exam.description}</p>}
 
@@ -37,12 +42,21 @@ export default async function ExamPage({ params }: { params: Promise<{ code: str
           )}
           <table>
             <tbody>
-              <tr><th>Duration</th><td>{p.duration_minutes} minutes</td></tr>
+              <tr>
+                <th>Duration</th>
+                <td>{p.duration_minutes} minutes{p.blueprint.separately_timed && " (each section separately timed)"}</td>
+              </tr>
               {p.total_questions && <tr><th>Questions</th><td>{p.total_questions}</td></tr>}
               {p.total_marks && <tr><th>Total marks</th><td>{Number(p.total_marks)}</td></tr>}
               <tr><th>Marking</th><td>{p.marking_scheme.name}</td></tr>
               {p.blueprint.sections?.map((s) => (
-                <tr key={s.name}><th>{s.name}</th><td>{s.questions} questions, {s.marks} marks</td></tr>
+                <tr key={s.name}>
+                  <th>{s.name}</th>
+                  <td>
+                    {s.questions} questions, {s.marks} marks
+                    {s.duration_minutes && <>, {s.duration_minutes} min</>}
+                  </td>
+                </tr>
               ))}
             </tbody>
           </table>
@@ -56,9 +70,26 @@ export default async function ExamPage({ params }: { params: Promise<{ code: str
             {subject.name}
             {weightage_percent && <span className="muted"> · ~{Number(weightage_percent)}% weightage</span>}
           </summary>
-          <TopicList topics={subject.topics} />
+          {subject.topics.length > 0 ? (
+            <TopicList topics={subject.topics} />
+          ) : (
+            <p className="muted">No topic list in the official syllabus.</p>
+          )}
         </details>
       ))}
+
+      {exam.syllabus_documents.length > 0 && (
+        <section className="documents">
+          <h2>Official syllabus</h2>
+          <ul>
+            {exam.syllabus_documents.map((d) => (
+              <li key={d.year}>
+                <a href={d.url} target="_blank" rel="noopener noreferrer">{d.title} (PDF)</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   );
 }

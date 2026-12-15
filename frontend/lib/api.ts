@@ -14,6 +14,13 @@ export type ExaminationSummary = {
   description: string | null;
 };
 
+export type ExamCategory = {
+  code: string;
+  name: string;
+  description: string | null;
+  examinations: ExaminationSummary[];
+};
+
 export type ExamPattern = {
   name: string;
   effective_from_year: number;
@@ -22,13 +29,20 @@ export type ExamPattern = {
   total_marks: string | null;
   is_verified: boolean;
   source_note: string | null;
-  blueprint: { sections?: { name: string; questions: number; marks: number }[] };
+  blueprint: {
+    separately_timed?: boolean;
+    sections?: { name: string; questions: number; marks: number; duration_minutes?: number }[];
+  };
   marking_scheme: { code: string; name: string; rules: Record<string, Record<string, string>> };
 };
 
+export type SyllabusDocument = { year: number; title: string; url: string };
+
 export type ExaminationDetail = ExaminationSummary & {
+  category: { code: string; name: string } | null;
   patterns: ExamPattern[];
   subject_links: { weightage_percent: string | null; subject: Subject }[];
+  syllabus_documents: SyllabusDocument[];
 };
 
 async function get<T>(path: string): Promise<T | null> {
@@ -40,5 +54,6 @@ async function get<T>(path: string): Promise<T | null> {
 
 export const api = {
   examinations: () => get<ExaminationSummary[]>("/examinations").then((r) => r ?? []),
+  categories: () => get<ExamCategory[]>("/exam-categories").then((r) => r ?? []),
   examination: (code: string) => get<ExaminationDetail>(`/examinations/${encodeURIComponent(code)}`),
 };

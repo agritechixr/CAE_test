@@ -2,17 +2,52 @@
 
 Safe to run repeatedly; rows are matched by their codes and updated in place.
 """
+import hashlib
 import re
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import Examination, ExaminationSubject, ExamPattern, MarkingScheme, Subject, Topic
-from app.seed.data import EXAMINATIONS, MARKING_SCHEMES, SUBJECTS
+from app.models import (
+    ExamCategory,
+    Examination,
+    ExaminationSubject,
+    ExamPattern,
+    MarkingScheme,
+    MockTest,
+    Question,
+    Subject,
+    SyllabusDocument,
+    Topic,
+)
+from app.seed.data import EXAM_CATEGORIES, EXAMINATIONS, MARKING_SCHEMES, SUBJECTS
 
 
 def slug(text: str) -> str:
     return re.sub(r"[^A-Z0-9]+", "_", text.upper()).strip("_")[:60]
+
+
+def topic_code(topic: str, subtopic: str | None = None) -> str:
+    """Stable code from the name(s). Subtopics get a short hash so long names never collide."""
+    if subtopic is None:
+        return slug(topic)
+    digest = hashlib.sha1(f"{topic}/{subtopic}".encode()).hexdigest()[:8]
+    return f"{slug(subtopic)[:51]}_{digest}"
+
+
+def _remove_stale_topics(db: Session, subject: Subject, keep_ids: set[int]) -> None:
+    """Delete topics no longer in the seed data, unless a question or mock test uses them."""
+    used = set(db.scalars(select(Question.topic_id).where(Question.topic_id.is_not(None))))
+    used |= set(db.scalars(select(MockTest.topic_id).where(MockTest.topic_id.is_not(None))))
+    stale = db.scalars(select(Topic).where(Topic.subject_id == subject.id, Topic.id.not_in(keep_ids))).all()
+    # Subtopics first, so their parents can then be removed.
+    for t in sorted(stale, key=lambda t: t.parent_id is None):
+        has_children = db.scalar(select(func.count()).select_from(Topic).where(Topic.parent_id == t.id))
+        if t.id in used or has_children:
+            print(f"Kept outdated topic {subject.code}/{t.name}: still in use; move its questions first.")
+            continue
+        db.delete(t)
+        db.flush()
 
 
 def _upsert(db: Session, model, where: dict, values: dict):
@@ -37,25 +72,49 @@ def seed(db: Session) -> None:
     for order, (code, name, topics) in enumerate(SUBJECTS):
         subj = _upsert(db, Subject, {"code": code}, {"name": name, "display_order": order})
         subjects[code] = subj
+        keep: set[int] = set()
         for t_order, (t_name, subtopics) in enumerate(topics):
             topic = _upsert(
-                db, Topic, {"subject_id": subj.id, "code": slug(t_name)},
+                db, Topic, {"subject_id": subj.id, "code": topic_code(t_name)},
                 {"name": t_name, "display_order": t_order, "parent_id": None},
             )
+            keep.add(topic.id)
             for s_order, s_name in enumerate(subtopics):
-                _upsert(
-                    db, Topic, {"subject_id": subj.id, "code": slug(f"{t_name} {s_name}")},
+                sub = _upsert(
+                    db, Topic, {"subject_id": subj.id, "code": topic_code(t_name, s_name)},
                     {"name": s_name, "display_order": s_order, "parent_id": topic.id},
                 )
+                keep.add(sub.id)
+        _remove_stale_topics(db, subj, keep)
+
+    categories = {
+        c["code"]: _upsert(db, ExamCategory, {"code": c["code"]}, {
+            "name": c["name"], "description": c.get("description"), "display_order": order,
+        })
+        for order, c in enumerate(EXAM_CATEGORIES)
+    }
+
+    # Exams dropped from the seed data are hidden, not deleted: tests or
+    # purchases may still point at them.
+    seeded_codes = {ex["code"] for ex in EXAMINATIONS}
+    for retired in db.scalars(select(Examination).where(Examination.code.not_in(seeded_codes),
+                                                         Examination.is_active)):
+        retired.is_active = False
+        print(f"Deactivated examination {retired.code}: no longer in the seed data.")
 
     for order, ex in enumerate(EXAMINATIONS):
         exam = _upsert(db, Examination, {"code": ex["code"]}, {
+            "category_id": categories[ex["category"]].id,
             "name": ex["name"], "short_name": ex["short_name"], "conducting_body": ex["conducting_body"],
             "description": ex["description"], "is_active": ex.get("is_active", True), "display_order": order,
         })
         for s_order, s_code in enumerate(ex["subjects"]):
             _upsert(db, ExaminationSubject, {"examination_id": exam.id, "subject_id": subjects[s_code].id}, {
                 "display_order": s_order, "weightage_percent": ex["weightage"].get(s_code),
+            })
+        for doc in ex.get("syllabus_documents", []):
+            _upsert(db, SyllabusDocument, {"examination_id": exam.id, "year": doc["year"]}, {
+                "title": doc["title"], "url": doc["url"], "source_note": doc.get("source_note"),
             })
         for p in ex["patterns"]:
             # Never overwrite a pattern an admin has already verified.

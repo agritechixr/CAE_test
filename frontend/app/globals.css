@@ -30,3 +30,7 @@ details { background: var(--surface); border: 1px solid var(--border); border-ra
 summary { cursor: pointer; font-weight: 600; }
 ul.topics { margin: 8px 0 0; padding-left: 20px; }
 ul.topics ul { color: var(--muted); }
+.documents { margin-top: 40px; padding-top: 8px; border-top: 1px solid var(--border); }
+.documents ul { padding-left: 20px; }
+.breadcrumb { margin: 0 0 6px; font-size: 0.9rem; }
+section > h2:first-child { margin-top: 36px; }

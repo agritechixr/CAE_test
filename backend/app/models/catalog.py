@@ -12,11 +12,28 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.models.base import Base, TimestampMixin, int_pk
 
 
+class ExamCategory(TimestampMixin, Base):
+    """Group of examinations shown together, e.g. General (GATE, ICAR) or State AE (BPSC, RPSC...)."""
+
+    __tablename__ = "exam_categories"
+
+    id: Mapped[int_pk]
+    code: Mapped[str] = mapped_column(String(40), unique=True)
+    name: Mapped[str] = mapped_column(String(200))
+    description: Mapped[str | None] = mapped_column(Text)
+    display_order: Mapped[int] = mapped_column(default=0)
+
+    examinations: Mapped[list["Examination"]] = relationship(
+        back_populates="category", order_by="Examination.display_order"
+    )
+
+
 class Examination(TimestampMixin, Base):
     __tablename__ = "examinations"
 
     id: Mapped[int_pk]
     code: Mapped[str] = mapped_column(String(40), unique=True)  # e.g. GATE_AG
+    category_id: Mapped[int | None] = mapped_column(ForeignKey("exam_categories.id"), index=True)
     name: Mapped[str] = mapped_column(String(200))
     short_name: Mapped[str] = mapped_column(String(60))
     conducting_body: Mapped[str | None] = mapped_column(String(200))
@@ -24,11 +41,15 @@ class Examination(TimestampMixin, Base):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     display_order: Mapped[int] = mapped_column(default=0)
 
+    category: Mapped[ExamCategory | None] = relationship(back_populates="examinations")
     patterns: Mapped[list["ExamPattern"]] = relationship(
         back_populates="examination", cascade="all, delete-orphan", order_by="ExamPattern.effective_from_year"
     )
     subject_links: Mapped[list["ExaminationSubject"]] = relationship(
         back_populates="examination", cascade="all, delete-orphan", order_by="ExaminationSubject.display_order"
+    )
+    syllabus_documents: Mapped[list["SyllabusDocument"]] = relationship(
+        back_populates="examination", cascade="all, delete-orphan", order_by="SyllabusDocument.year.desc()"
     )
 
 
@@ -129,3 +150,20 @@ class Topic(TimestampMixin, Base):
 
     subject: Mapped[Subject] = relationship()
     subtopics: Mapped[list["Topic"]] = relationship(order_by="Topic.display_order")
+
+
+class SyllabusDocument(TimestampMixin, Base):
+    """Official syllabus file for an examination and year (e.g. the GATE AG PDF)."""
+
+    __tablename__ = "syllabus_documents"
+    __table_args__ = (UniqueConstraint("examination_id", "year"),)
+
+    id: Mapped[int_pk]
+    examination_id: Mapped[int] = mapped_column(ForeignKey("examinations.id", ondelete="CASCADE"))
+    year: Mapped[int]
+    title: Mapped[str] = mapped_column(String(300))
+    # Absolute URL, or a path served by the website (e.g. /syllabus/GATE_AG_2026_Syllabus.pdf).
+    url: Mapped[str] = mapped_column(String(500))
+    source_note: Mapped[str | None] = mapped_column(Text)
+
+    examination: Mapped[Examination] = relationship(back_populates="syllabus_documents")

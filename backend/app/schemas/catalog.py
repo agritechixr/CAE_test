@@ -45,6 +45,12 @@ class ExamPatternOut(ORM):
     marking_scheme: MarkingSchemeOut
 
 
+class SyllabusDocumentOut(ORM):
+    year: int
+    title: str
+    url: str
+
+
 class ExaminationSummary(ORM):
     code: str
     name: str
@@ -53,6 +59,18 @@ class ExaminationSummary(ORM):
     description: str | None
 
 
+class ExamCategoryRef(ORM):
+    code: str
+    name: str
+
+
+class ExamCategoryOut(ExamCategoryRef):
+    description: str | None
+    examinations: list[ExaminationSummary]
+
+
 class ExaminationDetail(ExaminationSummary):
+    category: ExamCategoryRef | None
     patterns: list[ExamPatternOut]
     subject_links: list[ExamSubjectOut]
+    syllabus_documents: list[SyllabusDocumentOut]

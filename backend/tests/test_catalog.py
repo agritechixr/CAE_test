@@ -1,7 +1,9 @@
 from sqlalchemy import func, select
 
-from app.models import Examination, ExamPattern, Topic
-from app.seed.run import seed
+from app.models import Examination, ExamPattern, Question, Subject, Topic
+from app.models.enums import QuestionType
+from app.seed.data import SUBJECTS
+from app.seed.run import seed, topic_code
 
 
 def test_health(client):
@@ -10,7 +12,7 @@ def test_health(client):
 
 def test_lists_only_active_examinations(client):
     codes = [e["code"] for e in client.get("/api/v1/examinations").json()]
-    assert codes == ["GATE_AG", "ICAR_PG", "BPSC_AE", "STATE_AE"]
+    assert codes == ["GATE_AG", "ICAR_PG", "CWC_MT_TECH", "BPSC_AE", "RPSC_AE", "UPPSC_AE"]
 
 
 def test_gate_detail_has_pattern_and_syllabus_tree(client):
@@ -25,6 +27,10 @@ def test_gate_detail_has_pattern_and_syllabus_tree(client):
     assert "RE" not in subjects
     hydro = next(t for t in subjects["SWCE"]["subject"]["topics"] if t["name"] == "Hydrology")
     assert "Runoff estimation" in [s["name"] for s in hydro["subtopics"]]
+    assert body["category"] == {"code": "GENERAL", "name": "General examinations"}
+    assert subjects["APE"]["subject"]["name"] == "Agricultural Process Engineering"
+    docs = body["syllabus_documents"]
+    assert docs == [{"year": 2026, "title": docs[0]["title"], "url": "/syllabus/GATE_AG_2026_Syllabus.pdf"}]
 
 
 def test_unknown_or_inactive_exam_404(client):
@@ -45,3 +51,62 @@ def test_seed_is_idempotent_and_keeps_verified_patterns(db):
     assert db.scalar(select(func.count()).select_from(Topic)) == topics_before
     db.refresh(pattern)
     assert pattern.duration_minutes == 181
+
+
+def test_topic_codes_unique_and_fit_column():
+    for _, _, topics in SUBJECTS:
+        codes = [topic_code(t) for t, _ in topics] + [topic_code(t, st) for t, subs in topics for st in subs]
+        assert len(codes) == len(set(codes))
+        assert all(len(c) <= 60 for c in codes)
+
+
+def test_seed_removes_outdated_topics_but_keeps_used_ones(db):
+    subj = db.scalars(select(Subject).where(Subject.code == "SWCE")).one()
+    unused = Topic(subject_id=subj.id, code="OLD_UNUSED", name="Old unused topic")
+    used = Topic(subject_id=subj.id, code="OLD_USED", name="Old used topic")
+    db.add_all([unused, used])
+    db.flush()
+    db.add(Question(type=QuestionType.NAT, stem="x", nat_answer_min=1, nat_answer_max=1,
+                    subject_id=subj.id, topic_id=used.id))
+    db.commit()
+
+    seed(db)
+    db.commit()
+
+    codes = set(db.scalars(select(Topic.code).where(Topic.subject_id == subj.id)))
+    assert "OLD_UNUSED" not in codes
+    assert "OLD_USED" in codes
+
+
+def test_exam_categories_group_general_and_state_exams(client):
+    cats = client.get("/api/v1/exam-categories").json()
+    grouped = {c["code"]: [e["code"] for e in c["examinations"]] for c in cats}
+    assert list(grouped) == ["GENERAL", "STATE_AE"]
+    assert grouped["GENERAL"] == ["GATE_AG", "ICAR_PG", "CWC_MT_TECH"]  # UPSC inactive, so hidden
+    assert grouped["STATE_AE"] == ["BPSC_AE", "RPSC_AE", "UPPSC_AE"]
+
+
+def test_exam_removed_from_seed_is_deactivated_not_deleted(db):
+    db.add(Examination(code="STATE_AE", name="Old generic state exam", short_name="State AE"))
+    db.commit()
+
+    seed(db)
+    db.commit()
+
+    old = db.scalars(select(Examination).where(Examination.code == "STATE_AE")).one()
+    assert old.is_active is False
+
+
+def test_cwc_management_trainee_technical(client):
+    body = client.get("/api/v1/examinations/CWC_MT_TECH").json()
+    assert body["category"]["code"] == "GENERAL"
+    pattern = body["patterns"][0]
+    assert (pattern["duration_minutes"], pattern["total_questions"], float(pattern["total_marks"])) == (150, 200, 200)
+    assert pattern["marking_scheme"]["rules"]["MCQ"]["negative_fraction"] == "1/4"
+    sections = pattern["blueprint"]["sections"]
+    assert sum(s["questions"] for s in sections) == 200
+    assert sum(s["duration_minutes"] for s in sections) == 150
+    subjects = {link["subject"]["code"]: link["subject"] for link in body["subject_links"]}
+    assert "Storage Entomology" in [t["name"] for t in subjects["ENTOMOLOGY"]["topics"]]
+    assert "FARM_MACHINERY" not in subjects
+    assert body["syllabus_documents"][0]["url"] == "/syllabus/CWC_2024_Advertisement.pdf"

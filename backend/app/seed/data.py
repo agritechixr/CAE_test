@@ -40,73 +40,172 @@ SUBJECTS = [
         ("Analytical Aptitude", []),
         ("Spatial Aptitude", []),
     ]),
+    # ---- Sections 1-7: official GATE 2026 AG syllabus (syllabus/AG_2026_Syllabus.pdf) ----
     ("ENGG_MATH", "Engineering Mathematics", [
-        ("Linear Algebra", ["Matrices and determinants", "Systems of linear equations", "Eigenvalues and eigenvectors"]),
-        ("Calculus", ["Limits, continuity and differentiability", "Mean value theorems", "Maxima and minima",
-                      "Definite and improper integrals", "Partial derivatives"]),
-        ("Vector Calculus", ["Gradient, divergence and curl", "Line, surface and volume integrals"]),
-        ("Differential Equations", ["First order equations", "Higher order linear equations",
-                                    "Partial differential equations"]),
-        ("Probability and Statistics", ["Probability and distributions", "Mean, median, mode and standard deviation",
-                                        "Correlation and regression"]),
-        ("Numerical Methods", ["Solution of non-linear equations", "Numerical integration",
-                               "Numerical solution of ODEs"]),
+        ("Linear Algebra", [
+            "Matrices and determinants", "Linear and orthogonal transformations", "Cayley-Hamilton theorem",
+            "Eigenvalues and eigenvectors", "Solutions of linear equations"]),
+        ("Calculus", [
+            "Limit, continuity and differentiability", "Partial derivatives",
+            "Homogeneous functions and Euler's theorem", "Total differentiation",
+            "Maxima and minima of functions of several independent variables",
+            "Sequences and series - infinite series and tests for convergence",
+            "Fourier, Taylor and Maclaurin series"]),
+        ("Vector Calculus", [
+            "Vector differentiation", "Scalar and vector point functions",
+            "Vector differential operators - del, gradient, divergence and curl",
+            "Physical interpretations - line, surface and volume integrals", "Stokes, Gauss and Green's theorems"]),
+        ("Differential Equations", [
+            "Linear and non-linear first order ODEs", "Homogeneous differential equations",
+            "Higher order linear ODEs with constant coefficients", "Laplace transforms and their inverse",
+            "Partial differential equations - Laplace, heat and wave equations"]),
+        ("Probability and Statistics", [
+            "Mean, median, mode and standard deviation", "Random variables",
+            "Poisson, normal and binomial distributions", "Correlation and regression analysis"]),
+        ("Numerical Methods", [
+            "Solutions of linear and non-linear algebraic equations",
+            "Numerical integration - trapezoidal and Simpson's rule", "Numerical solutions of ODEs"]),
     ]),
     ("FARM_MACHINERY", "Farm Machinery", [
-        ("Machine Design", ["Design of shafts, keys and couplings", "Gears and bearings", "Belt and chain drives",
-                            "Springs and clutches"]),
-        ("Farm Machinery", ["Tillage implements", "Sowing and planting machinery", "Fertiliser application",
-                            "Plant protection equipment", "Harvesting and threshing machinery",
-                            "Testing and performance of farm machinery", "Cost of operation"]),
+        ("Machine Design", [
+            "Design and selection of machine elements - gears, pulleys, chains and sprockets, belts",
+            "Overload safety devices used in farm machinery",
+            "Measurement of force, stress, torque, speed, displacement and acceleration",
+            "Shafts, couplings, keys, bearings and knuckle joints"]),
+        ("Farm Machinery", [
+            "Soil tillage", "Forces acting on a tillage tool", "Hitch systems and hitching of tillage implements",
+            "Manual, animal and power operated tillage equipment",
+            "Sowing, planting and fertilizer application equipment", "Inter-cultivation and spraying equipment",
+            "Mowing and chaff cutting equipment", "Harvesting and threshing equipment",
+            "Performance parameters - field capacity, efficiency, application rate and losses",
+            "Cost analysis of implements and tractors"]),
     ]),
     ("FARM_POWER", "Farm Power", [
-        ("Sources of Power", ["Human and animal power", "Renewable sources of farm power"]),
-        ("IC Engines", ["Thermodynamic cycles", "Engine components and systems", "Engine performance"]),
-        ("Tractors and Power Tillers", ["Transmission systems", "Traction and stability", "Hydraulics and hitching",
-                                        "Tractor testing"]),
+        ("Sources of Power", [
+            "Human and animal power", "Mechanical and electrical power", "Wind, solar and biomass", "Bio-fuels"]),
+        ("Farm Power", [
+            "Thermodynamic principles of I.C. engines", "I.C. engine cycles", "Engine components",
+            "Fuels and combustion", "Lubricants and their properties",
+            "I.C. engine systems - fuel, cooling, lubrication, ignition, electrical, intake and exhaust",
+            "Selection, operation, maintenance and repair of I.C. engines", "Power efficiencies and measurement",
+            "Calculation of power, torque, fuel consumption, heat load and power losses",
+            "Performance index and cost analysis"]),
+        ("Tractors and Power Tillers", [
+            "Types, selection, maintenance and repair of tractors and power tillers", "Tractor clutches and brakes",
+            "Power transmission - gear trains, differential, final drives and power take-off",
+            "Mechanics of tractor chassis", "Traction theory",
+            "Three point hitches - free link and restrained link operations",
+            "Steering and hydraulic control systems", "Tractor tests and performance",
+            "Human engineering and safety in design of tractors and implements"]),
     ]),
     ("SWCE", "Soil and Water Conservation Engineering", [
-        ("Fluid Mechanics", ["Fluid statics", "Fluid kinematics and dynamics", "Flow through pipes",
-                             "Open channel flow", "Dimensional analysis"]),
-        ("Soil Mechanics", ["Index properties and classification", "Permeability and seepage",
-                            "Compaction and consolidation", "Shear strength", "Slope stability"]),
-        ("Hydrology", ["Precipitation and its measurement", "Infiltration and evaporation", "Runoff estimation",
-                       "Hydrographs", "Flood routing"]),
-        ("Surveying and Levelling", ["Chain and compass surveying", "Levelling", "Contouring",
-                                     "Area and volume computation"]),
-        ("Soil and Water Erosion", ["Water erosion and its estimation", "Wind erosion",
-                                    "Erosion control measures", "Terraces and bunds"]),
-        ("Watershed Management", ["Watershed characteristics", "Water harvesting structures",
-                                  "Gully control structures"]),
+        ("Fluid Mechanics", [
+            "Ideal and real fluids, properties of fluids", "Hydrostatic pressure and its measurement",
+            "Continuity equation, kinematics and dynamics of flow", "Bernoulli's theorem",
+            "Laminar and turbulent flow in pipes - Darcy-Weisbach, Hazen-Williams, Moody's diagram",
+            "Flow through orifices, weirs and notches", "Flow in open channels",
+            "Dimensional analysis and dimensionless numbers"]),
+        ("Soil Mechanics", [
+            "Engineering properties of soils", "Fundamental definitions and relationships",
+            "Index properties of soils", "Permeability and seepage analysis", "Shear strength and Mohr's circle of stress",
+            "Active and passive earth pressures", "Stability of slopes",
+            "Terzaghi's one dimensional consolidation theory"]),
+        ("Hydrology", [
+            "Hydrological cycle and measurement of its components",
+            "Meteorological parameters and their measurement", "Analysis of precipitation data", "Runoff estimation",
+            "Hydrograph analysis and unit hydrograph theory", "Stream flow measurement",
+            "Flood routing - reservoir and channel routing", "Infiltration - indices and equations",
+            "Drought and its classification"]),
+        ("Surveying and Leveling", [
+            "Measurement of distance and area", "Instruments for surveying and levelling",
+            "Chain surveying and methods of traversing", "Measurement of angles and bearings", "Plane table surveying",
+            "Types of levelling", "Theodolite traversing", "Contouring", "Total station and introduction to GPS survey",
+            "Computation of areas and volumes"]),
+        ("Soil and Water Erosion", [
+            "Mechanics of wind and water erosion", "Soil erosion types and factors affecting erosion",
+            "Soil loss estimation", "Biological and engineering measures to control erosion", "Terraces and bunds",
+            "Vegetative waterways", "Gully control structures - drop, drop inlet and chute spillways", "Earthen dams"]),
+        ("Watershed Management", [
+            "Watershed characterization", "Land use capability classification", "Water budgeting in watershed",
+            "Rainwater harvesting", "Check dams and farm ponds"]),
     ]),
     ("IDE", "Irrigation and Drainage Engineering", [
-        ("Soil-Water-Plant Relationship", ["Soil moisture constants", "Evapotranspiration", "Irrigation scheduling"]),
-        ("Irrigation Water Conveyance and Application Methods", ["Canals and lining", "Surface irrigation",
-                                                                 "Sprinkler irrigation", "Drip irrigation",
-                                                                 "Irrigation efficiencies"]),
-        ("Agricultural Drainage", ["Surface drainage", "Subsurface drainage design", "Salinity and alkalinity"]),
-        ("Groundwater Hydrology", ["Aquifer properties", "Well hydraulics"]),
-        ("Wells and Pumps", ["Well construction", "Centrifugal and other pumps", "Pump selection and performance"]),
+        ("Soil-Water-Plant Relationship", [
+            "Water requirement of crops", "Consumptive use and evapotranspiration",
+            "Measurement of infiltration and soil moisture", "Irrigation water infiltration"]),
+        ("Irrigation Water Conveyance and Application Methods", [
+            "Design of irrigation channels and underground pipelines", "Irrigation scheduling",
+            "Surface irrigation methods", "Sprinkler irrigation", "Micro irrigation",
+            "Design and evaluation of irrigation methods", "Irrigation efficiencies"]),
+        ("Agricultural Drainage", [
+            "Drainage coefficient", "Planning, design and layout of surface drainage systems",
+            "Planning, design and layout of subsurface drainage systems", "Leaching requirement and salinity control",
+            "Irrigation and drainage water quality and reuse", "Non-conventional drainage systems"]),
+        ("Groundwater Hydrology", [
+            "Groundwater occurrence", "Darcy's law",
+            "Steady and unsteady flow in confined and unconfined aquifers", "Groundwater exploration techniques",
+            "Groundwater recharge estimation and artificial recharge techniques"]),
+        ("Wells and Pumps", [
+            "Types of wells", "Steady flow through wells", "Design and construction of water wells",
+            "Classification of pumps", "Pump characteristics", "Pump selection and installation"]),
     ]),
-    ("APE", "Agricultural Processing Engineering", [
-        ("Engineering Properties of Agricultural Produce", []),
-        ("Size Reduction", []),
-        ("Mixing", []),
-        ("Mechanical Separation", ["Cleaning and grading", "Sieving", "Centrifugation and filtration"]),
-        ("Drying", ["Psychrometry", "Drying theory and rate", "Grain dryers"]),
-        ("Storage", ["Storage structures", "Controlled atmosphere storage"]),
-        ("Processing of Cereals, Pulses and Oilseeds", ["Parboiling and milling", "Pulse milling",
-                                                        "Oil expression and extraction"]),
-        ("Material Handling", ["Conveyors and elevators"]),
+    ("APE", "Agricultural Process Engineering", [
+        ("Engineering Properties of Agricultural Produce", [
+            "Physical properties", "Thermal properties", "Frictional properties", "Rheological properties",
+            "Electrical properties"]),
+        ("Evaporation and Drying", [
+            "Concentration and drying of liquid foods", "Evaporators", "Tray, drum and spray dryers",
+            "Hydrothermal treatments", "Drying and milling of cereals, pulses and oilseeds", "Drying kinetics",
+            "Psychrometry - properties of air-water vapour mixture"]),
+        ("Size Reduction and Material Handling", [
+            "Mechanics and energy requirement in size reduction", "Particle size analysis for comminuted solids",
+            "Size separation by screening", "Fluidization of granular solids",
+            "Pneumatic, bucket, screw and belt conveying", "Cleaning and grading", "Effectiveness of separation",
+            "Centrifugal separation of solids, liquids and gases", "Homogenization",
+            "Filtration and membrane separation"]),
+        ("Processing of Agricultural Produce", [
+            "Processing of seeds and spices", "Processing of fruits and vegetables",
+            "Value addition of agricultural produce"]),
+        ("Storage Systems", [
+            "Controlled and modified atmosphere storage", "Perishable food storage", "Godowns, bins and grain silos",
+            "Packaging materials and machines"]),
     ]),
     ("DFE", "Dairy and Food Engineering", [
-        ("Heat and Mass Transfer", ["Conduction, convection and radiation", "Heat exchangers", "Mass transfer"]),
-        ("Thermal Processing", ["Pasteurisation and sterilisation", "Thermal death kinetics"]),
-        ("Evaporation", []),
-        ("Refrigeration and Freezing", []),
-        ("Dairy Processing", ["Homogenisation", "Butter, cheese and milk powder"]),
-        ("Food Preservation", []),
+        ("Heat and Mass Transfer", [
+            "Steady state heat transfer in conduction, convection and radiation",
+            "Transient heat transfer in simple geometry", "Working principles of heat exchangers",
+            "Diffusive and convective mass transfer",
+            "Simultaneous heat and mass transfer in agricultural processing operations",
+            "Material and energy balances in food processing systems",
+            "Water activity, sorption and desorption isotherms"]),
+        ("Preservation of Food", [
+            "Kinetics of microbial death", "Pasteurization and sterilization of milk and other liquid foods",
+            "Preservation of food by cooling and freezing", "Refrigeration and cold storage basics and applications"]),
     ]),
+    # ---- CWC Management Trainee (Technical): advertisement CWC/1-Manpower/DR/Rectt/2024/01, page 12 ----
+    ("BASIC_AGRI", "Basic Agriculture", [
+        ("Principles of Crop Production", []), ("Crop Protection", []), ("Post-harvest Care", []),
+        ("Grain Protection", []), ("Agriculture Extension", []), ("Horticulture", []), ("Animal Husbandry", []),
+        ("Distribution and Economic Scenario", []),
+    ]),
+    ("BIOTECH", "Biotechnology", [
+        ("Microbes: Beneficial and Harmful", []), ("Genetic Engineering", []), ("Biotechnological Principles", []),
+        ("Economic Biotechnology", []), ("Pathogens and Control", []), ("Recent Trends", []),
+    ]),
+    ("ENTOMOLOGY", "Entomology", [
+        ("Basic Entomology", []), ("Economic Entomology", []), ("Beneficial and Harmful Insects", []),
+        ("Integrated Pest Management (IPM)", []), ("Storage Entomology", []), ("Vertebrate Pests", []),
+        ("Taxonomy", []), ("Insect Pest Management", []),
+    ]),
+    ("CHEMISTRY", "Chemistry", [
+        ("Physical Chemistry", []), ("Inorganic Chemistry", []), ("Organic Chemistry", []),
+    ]),
+    # Aptitude tests of the CWC paper: the advertisement gives no topic list for these.
+    ("GEN_AWARENESS", "General Awareness", []),
+    ("ENGLISH", "English Language", []),
+    ("REASONING_COMPUTER", "Reasoning and Computer Aptitude", []),
+    ("DATA_QUANT", "Data Analysis & Interpretation and Quantitative Aptitude", []),
+    # ---- Additional subjects for ICAR / BPSC / state exams (not in the GATE AG syllabus) ----
     ("RE", "Renewable Energy and Rural Electrification", [
         ("Solar Energy", []),
         ("Biomass and Biogas", []),
@@ -129,9 +228,22 @@ SUBJECTS = [
 GATE_CORE = ["GA", "ENGG_MATH", "FARM_MACHINERY", "FARM_POWER", "SWCE", "IDE", "APE", "DFE"]
 TECHNICAL = ["ENGG_MATH", "FARM_MACHINERY", "FARM_POWER", "SWCE", "IDE", "APE", "DFE", "RE", "SOM"]
 
+STATE_SUBJECTS = TECHNICAL + ["GS"]
+
+# Groups shown on the examinations page, in this order.
+EXAM_CATEGORIES = [
+    {"code": "GENERAL", "name": "General examinations",
+     "description": "National examinations: GATE, ICAR, CWC and UPSC."},
+    {"code": "STATE_AE", "name": "State AE examinations",
+     "description": "Agricultural Engineering recruitment by state public service commissions."},
+]
+
+# Examinations listed in the order they appear within their category. An exam
+# removed from this list is deactivated by the seed, never deleted.
 EXAMINATIONS = [
     {
         "code": "GATE_AG",
+        "category": "GENERAL",
         "name": "GATE Agricultural Engineering",
         "short_name": "GATE AG",
         "conducting_body": "IISc / IITs (on rotation)",
@@ -152,9 +264,16 @@ EXAMINATIONS = [
             ], "question_types": ["MCQ", "MSQ", "NAT"], "mark_values": [1, 2]},
             "source_note": "Check against the current GATE information brochure and AG syllabus.",
         }],
+        "syllabus_documents": [{
+            "year": 2026,
+            "title": "GATE 2026 Agricultural Engineering (AG) syllabus - IIT Guwahati",
+            "url": "/syllabus/GATE_AG_2026_Syllabus.pdf",
+            "source_note": "Official syllabus published by IIT Guwahati, organising institute for GATE 2026.",
+        }],
     },
     {
         "code": "ICAR_PG",
+        "category": "GENERAL",
         "name": "ICAR AIEEA PG - Agricultural Engineering",
         "short_name": "ICAR PG",
         "conducting_body": "NTA for ICAR",
@@ -175,27 +294,57 @@ EXAMINATIONS = [
         }],
     },
     {
-        "code": "BPSC_AE",
-        "name": "BPSC Agricultural Engineering",
-        "short_name": "BPSC",
-        "conducting_body": "Bihar Public Service Commission",
-        "description": "Agricultural Engineering posts recruited by BPSC. Add the pattern from the current advertisement.",
-        "subjects": TECHNICAL + ["GS"],
-        "weightage": {},
-        "patterns": [],
-    },
-    {
-        "code": "STATE_AE",
-        "name": "State Agricultural Engineering Examinations",
-        "short_name": "State AE",
-        "conducting_body": "State PSCs / Agriculture departments",
-        "description": "Agricultural Engineer / Assistant Agricultural Engineer recruitment by state bodies.",
-        "subjects": TECHNICAL + ["GS"],
-        "weightage": {},
-        "patterns": [],
+        "code": "CWC_MT_TECH",
+        "category": "GENERAL",
+        "name": "CWC Management Trainee (Technical)",
+        "short_name": "CWC MT (Technical)",
+        "conducting_body": "Central Warehousing Corporation",
+        "description": "Central Warehousing Corporation online test for Management Trainee (Technical), "
+                       "advertisement No. CWC/1-Manpower/DR/Rectt/2024/01.",
+        "subjects": ["BASIC_AGRI", "BIOTECH", "ENTOMOLOGY", "CHEMISTRY",
+                     "GEN_AWARENESS", "ENGLISH", "REASONING_COMPUTER", "DATA_QUANT"],
+        # Share of the 200-mark paper.
+        "weightage": {"BASIC_AGRI": 15, "BIOTECH": 10, "ENTOMOLOGY": 15, "CHEMISTRY": 10,
+                      "GEN_AWARENESS": 10, "ENGLISH": 12.5, "REASONING_COMPUTER": 12.5, "DATA_QUANT": 15},
+        "patterns": [{
+            "name": "CWC Management Trainee (Technical) online test",
+            "effective_from_year": 2024,
+            "duration_minutes": 150,
+            "total_questions": 200,
+            "total_marks": 200,
+            "marking_scheme": "QUARTER_NEGATIVE",
+            "blueprint": {
+                "separately_timed": True,
+                "sections": [
+                    {"name": "Professional Knowledge", "questions": 100, "marks": 100, "duration_minutes": 70,
+                     "subject_codes": ["BASIC_AGRI", "BIOTECH", "ENTOMOLOGY", "CHEMISTRY"],
+                     "min_qualifying_percent": 60},
+                    {"name": "General Awareness", "questions": 20, "marks": 20, "duration_minutes": 15,
+                     "subject_codes": ["GEN_AWARENESS"]},
+                    {"name": "English Language", "questions": 25, "marks": 25, "duration_minutes": 20,
+                     "subject_codes": ["ENGLISH"]},
+                    {"name": "Reasoning and Computer Aptitude", "questions": 25, "marks": 25,
+                     "duration_minutes": 20, "subject_codes": ["REASONING_COMPUTER"]},
+                    {"name": "Data Analysis & Interpretation and Quantitative Aptitude", "questions": 30,
+                     "marks": 30, "duration_minutes": 25, "subject_codes": ["DATA_QUANT"]},
+                ],
+                "question_types": ["MCQ"],
+                "mark_values": [1],
+            },
+            "is_verified": True,
+            "source_note": "Taken from CWC advertisement No. CWC/1-Manpower/DR/Rectt/2024/01 (14.12.2024), "
+                           "section C: pattern, syllabus and 1/4 penalty for wrong answers.",
+        }],
+        "syllabus_documents": [{
+            "year": 2024,
+            "title": "CWC recruitment advertisement 2024/01 (Management Trainee (Technical) syllabus on page 12)",
+            "url": "/syllabus/CWC_2024_Advertisement.pdf",
+            "source_note": "Official advertisement, Central Warehousing Corporation, 14.12.2024.",
+        }],
     },
     {
         "code": "UPSC_IES",
+        "category": "GENERAL",
         "name": "UPSC (Agricultural Engineering)",
         "short_name": "UPSC",
         "conducting_body": "Union Public Service Commission",
@@ -203,6 +352,43 @@ EXAMINATIONS = [
                        "Agricultural Engineering stream.",
         "is_active": False,
         "subjects": TECHNICAL,
+        "weightage": {},
+        "patterns": [],
+    },
+    # ---- State AE examinations: add a new state by copying one of these ----
+    {
+        "code": "BPSC_AE",
+        "category": "STATE_AE",
+        "name": "Bihar PSC (BPSC) - Agricultural Engineering",
+        "short_name": "BPSC AE",
+        "conducting_body": "Bihar Public Service Commission",
+        "description": "Agricultural Engineering posts recruited by BPSC. "
+                       "Add the pattern from the current advertisement.",
+        "subjects": STATE_SUBJECTS,
+        "weightage": {},
+        "patterns": [],
+    },
+    {
+        "code": "RPSC_AE",
+        "category": "STATE_AE",
+        "name": "Rajasthan PSC (RPSC) - Agricultural Engineering",
+        "short_name": "RPSC AE",
+        "conducting_body": "Rajasthan Public Service Commission",
+        "description": "Agricultural Engineering posts recruited by RPSC. "
+                       "Add the pattern from the current advertisement.",
+        "subjects": STATE_SUBJECTS,
+        "weightage": {},
+        "patterns": [],
+    },
+    {
+        "code": "UPPSC_AE",
+        "category": "STATE_AE",
+        "name": "Uttar Pradesh PSC (UPPSC) - Agricultural Engineering",
+        "short_name": "UPPSC AE",
+        "conducting_body": "Uttar Pradesh Public Service Commission",
+        "description": "Agricultural Engineering posts recruited by UPPSC. "
+                       "Add the pattern from the current advertisement.",
+        "subjects": STATE_SUBJECTS,
         "weightage": {},
         "patterns": [],
     },
