@@ -50,9 +50,21 @@ the **Change log**.
 | 29 | Copy backups off the server every day (rsync/rclone to another machine or cloud storage); a backup on the same disk does not survive losing the server. | Owner/Dev | Open |
 | 30 | GST invoices/receipts for purchases (the purchases page shows the Razorpay payment ID; a downloadable invoice needs the GSTIN and business details). | Business/Dev | Open |
 | 31 | Rate limits are counted per API worker process (in memory). Enough for the beta; for several servers move them (and pending OTPs, now in a shared file) to Redis. | Dev | Open (later) |
-| 24 | Only 18 published GATE AG questions exist, so a "full-length" test today has 18 questions and no General Aptitude section. Full papers need the real bank (item 13). | Content | Open |
+| 24 | Full GATE AG papers now exist as tests: the previous-year papers 2012 and 2014–2022 (item 32). Topic-wise and mixed full-length tests from the bank still need the written bank (item 13). | Content | Partly done 2026-12-16 |
+| 32 | GATE AG previous-year papers 2007–2011 and 2013 are not loaded: their PDFs have no answer key and only official keys are used. Send the official keys (or decide to use another source) and they can be added the same way. 2007–2011 are scans and 2007–2009 follow the old pattern (85 questions / 150 marks or 60 questions, no GA section). | Owner/Content | Open |
+| 33 | The 646 previous-year questions have no written solutions yet (the loader reports "No solution yet"). Write them in our own words (item 19). | Content | Open |
+| 34 | Previous-year tests are all marked Free; change it per test in Admin → Tests if some should be paid. Managing them needs an admin account: `python -m app.auth.manage make-admin <email>`. | Owner | Open |
+| 35 | Previous-year paper limits: GATE 2021 AG Q.14 (paper AG Q.4) officially accepts two ranges (13.47–13.57 or 15.93–16.03) but a NAT answer here has one range, so 13.47–13.57 is used and the solution text says so. Linked-answer pairs (2012) are scored independently, with negative marks on both. "Marks to All" questions are left out (2019 AG Q.37 and Q.55, 2012 AG Q.42 and Q.45), so those tests total 96 marks. | Dev | Open (known limits) |
 
 ## Change log
+
+### 2026-12-16 — GATE AG previous-year papers as mock tests
+
+- New `backend/app/questions/paper_loader.py`: `python -m app.questions.paper_loader <paper.json> [--publish] [--free] [--dry-run]`. It reads a transcribed paper (questions, official key, figure crops), crops figures from the PDF (pen marks/annotations ignored), validates every question with the importer, adds new ones to the bank (codes `GATEAG<yy>-Q<nn>`, existing codes skipped), publishes them and builds a "GATE AG <year> previous-year paper" test (General Aptitude Q.1–10, Agricultural Engineering Q.11–65, GATE marking). Authorship falls back to a fixed importer id when there is no admin account.
+- Loaded and published, all free: **2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2012** — 646 questions with LaTeX maths, tables and cropped figures, each tagged with subject, topic and subtopic. Answers, types and marks come only from the official keys (2015 from the official response sheet ticks).
+- Checked per paper: every question renders without KaTeX/Markdown errors, the figure crops were looked at, and a throwaway student sat each test through the API with the official answers (full marks every time) and with wrong answers (−1/3 per MCQ mark as expected). The throwaway accounts and their attempts were removed afterwards.
+- The transcriptions and the papers stay in `paper/` (git-ignored, not in this public repository).
+- Not loaded: 2007–2011 and 2013 (no answer key in the PDFs; item 32). Known limits in item 35.
 
 ### 2026-12-16 — Week 8: deployment and testing
 
