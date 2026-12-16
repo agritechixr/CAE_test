@@ -119,6 +119,8 @@ class AdminTestSummary(BaseModel):
     release_at: datetime | None
     answer_key_release_at: datetime | None
     updated_at: datetime
+    demo_of_id: int | None = None  # this is the free demo of that test
+    demo_id: int | None = None  # its free demo
 
 
 class AdminTest(AdminTestSummary):
@@ -159,6 +161,14 @@ class UnlockOption(BaseModel):
     is_free: bool
 
 
+class DemoInfo(BaseModel):
+    """The free demo of a full test, or (on a demo) the full test it comes from."""
+    slug: str
+    title: str
+    question_count: int
+    duration_minutes: int
+
+
 class TestCard(BaseModel):
     slug: str
     title: str
@@ -177,6 +187,7 @@ class TestCard(BaseModel):
     last_attempt: uuid.UUID | None
     locked: bool = False  # paid test the student has no access to (yet)
     unlock_with: list[UnlockOption] = []  # active test series that include it
+    demo: DemoInfo | None = None  # its free demo, if it has one
 
 
 class PublicTestCard(BaseModel):
@@ -193,6 +204,8 @@ class PublicTestCard(BaseModel):
     pyq_year: int | None
     subject: str | None  # subject and topic tests
     topic: str | None
+    demo: DemoInfo | None = None  # free demo of this test
+    unlock_with: list[UnlockOption] = []  # packs that unlock it (paid tests)
 
 
 class MarkingNote(BaseModel):
@@ -204,6 +217,7 @@ class TestInfo(TestCard):
     instructions: str | None
     marking: list[MarkingNote]
     answer_key_release_at: datetime | None
+    full_test: DemoInfo | None = None  # set on a demo: the full test, with unlock_with its packs
 
 
 class PaperOption(BaseModel):
@@ -332,6 +346,7 @@ class Result(BaseModel):
     attempt_id: uuid.UUID
     test_slug: str
     test_title: str
+    full_test_slug: str | None = None  # the attempt was a free demo of this test
     exam_name: str
     status: AttemptStatus
     attempt_number: int

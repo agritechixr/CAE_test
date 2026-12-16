@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import MathText from "@/components/MathText";
 import { ApiError } from "@/lib/auth";
+import { rupees } from "@/lib/series";
 import { KIND_LABEL, num, tests, type TestInfo } from "@/lib/tests";
 
 const GENERAL = [
@@ -45,6 +46,19 @@ export default function TestInstructions() {
     <>
       <p className="muted breadcrumb"><Link href="/student/tests">Mock tests</Link> › {info.title}</p>
       <h1>{info.title}</h1>
+      {info.full_test && (
+        <div className="demo-banner">
+          <div>
+            <b>🎁 Free demo</b>: {info.question_count} of the {info.full_test.question_count} questions of{" "}
+            <Link href={`/student/tests/${info.full_test.slug}`}>{info.full_test.title}</Link>.
+          </div>
+          {info.unlock_with[0] && (
+            <Link className="button small" href={`/series/${info.unlock_with[0].slug}`}>
+              Unlock the full test · {rupees(info.unlock_with[0].price_paise)}
+            </Link>
+          )}
+        </div>
+      )}
       <p className="muted">
         {KIND_LABEL[info.kind]} · {info.exam_name} · {info.question_count} questions · {num(info.total_marks)} marks ·{" "}
         <b>{info.duration_minutes} minutes</b>
@@ -68,10 +82,19 @@ export default function TestInstructions() {
       <div className="card">
         {info.locked && !info.in_progress_attempt ? (
           <>
-            <p>🔒 This test is part of a paid test series.</p>
-            {info.unlock_with.map((u) => (
-              <p key={u.slug}><Link className="button" href={`/series/${u.slug}`}>Get {u.title}</Link></p>
-            ))}
+            <p>🔒 This full test is part of a paid pack.</p>
+            <div className="actions">
+              {info.unlock_with.map((u) => (
+                <Link key={u.slug} className="button" href={`/series/${u.slug}`}>
+                  Unlock with {u.title} · {u.is_free ? "free" : rupees(u.price_paise)}
+                </Link>
+              ))}
+              {info.demo && (
+                <Link className="button secondary" href={`/student/tests/${info.demo.slug}`}>
+                  Try the free demo ({info.demo.question_count} questions)
+                </Link>
+              )}
+            </div>
           </>
         ) : info.in_progress_attempt ? (
           <Link className="button" href={`/student/test/${info.in_progress_attempt}`}>Resume the test</Link>

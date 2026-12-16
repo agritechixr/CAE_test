@@ -61,6 +61,21 @@ export type PublicTest = {
   pyq_year: number | null;
   subject: string | null;
   topic: string | null;
+  demo: { slug: string; title: string; question_count: number; duration_minutes: number } | null;
+  unlock_with: { slug: string; title: string; price_paise: number; is_free: boolean }[];
+};
+
+/** A pack (test series) as the public catalogue shows it. */
+export type PublicPack = {
+  slug: string;
+  title: string;
+  exam_code: string;
+  exam_name: string;
+  description: string | null;
+  price_paise: number;
+  validity_days: number;
+  is_free: boolean;
+  test_count: number;
 };
 
 async function get<T>(path: string): Promise<T | null> {
@@ -75,4 +90,5 @@ export const api = {
   categories: () => get<ExamCategory[]>("/exam-categories").then((r) => r ?? []),
   examination: (code: string) => get<ExaminationDetail>(`/examinations/${encodeURIComponent(code)}`),
   tests: () => get<PublicTest[]>("/catalog/tests").then((r) => r ?? []),
+  packs: () => get<PublicPack[]>("/series").then((r) => r ?? []),
 };

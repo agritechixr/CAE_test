@@ -100,6 +100,12 @@ export default function ResultPage() {
     <>
       <p className="muted breadcrumb"><Link href="/student/performance">My results</Link> › {r.test_title}</p>
       <h1>{r.test_title}</h1>
+      {r.full_test_slug && (
+        <div className="demo-banner">
+          <div><b>That was the free demo.</b> Attempt every question of the full test, with solutions and analysis.</div>
+          <Link className="button small" href={`/student/tests/${r.full_test_slug}`}>See the full test →</Link>
+        </div>
+      )}
       <p className="muted">
         {r.exam_name} · attempt {r.attempt_number} ·{" "}
         {r.status === "auto_submitted" ? "submitted automatically when time ran out" : "submitted"}{" "}

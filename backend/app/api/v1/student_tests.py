@@ -18,7 +18,7 @@ from app.commerce import service as commerce
 from app.core.db import get_db
 from app.models import Attempt, Examination, MarkingScheme, MockTest, MockTestSection
 from app.models.enums import AttemptStatus, PublishStatus
-from app.mocktests import analytics, engine
+from app.mocktests import analytics, demo as demos, engine
 from app.schemas.mocktests import (
     AnswersIn, MarkingNote, Paper, Performance, Result, SaveOut, TestCard, TestInfo, UnlockOption,
 )
@@ -79,7 +79,8 @@ def list_tests(
 ):
     engine.finalize_expired(db, user_id=user.id)
     codes = [exam.upper()] if exam else user.exam_code_list
-    query = select(MockTest).where(MockTest.status == PublishStatus.PUBLISHED).options(
+    # Demos are offered on their full test's card, not listed on their own.
+    query = select(MockTest).where(MockTest.status == PublishStatus.PUBLISHED, MockTest.demo_of_id.is_(None)).options(
         selectinload(MockTest.sections).selectinload(MockTestSection.questions))
     if codes:
         query = query.where(MockTest.examination_id.in_(select(Examination.id).where(Examination.code.in_(codes))))
@@ -87,7 +88,9 @@ def list_tests(
     exams = {e.id: e for e in db.scalars(select(Examination))}
     mine = _my_attempts(db, user, [t.id for t in tests])
     locks = _lock_info(db, tests, user)
-    return [_card(t, exams[t.examination_id], mine[t.id], **locks.get(t.id, {})) for t in tests]
+    free_demos = demos.open_demos(db, [t.id for t in tests])
+    return [_card(t, exams[t.examination_id], mine[t.id], demo=free_demos.get(t.id), **locks.get(t.id, {}))
+            for t in tests]
 
 
 @router.get("/tests/{slug}", response_model=TestInfo)
@@ -104,8 +107,17 @@ def test_info(slug: str, user: UserRecord = Depends(get_current_user), db: Sessi
         marking.append(MarkingNote(section=s.name, text=f"{len(s.questions)} questions of "
                                    f"{' / '.join(format(m.normalize(), 'f') for m in marks)} marks; {neg}."))
     mine = _my_attempts(db, user, [test.id])[test.id]
+    extra = _lock_info(db, [test], user).get(test.id, {})
+    if test.demo_of_id is not None:
+        # A demo: point to the full test and the packs that unlock it.
+        full = engine.load_test(db, test.demo_of_id)
+        if engine.is_open(full):
+            extra["full_test"] = demos.info(full)
+            extra["unlock_with"] = _lock_info(db, [full], user).get(full.id, {}).get("unlock_with", [])
+    else:
+        extra["demo"] = demos.open_demos(db, [test.id]).get(test.id)
     return _card(test, exam, mine, TestInfo, instructions=test.instructions, marking=marking,
-                 answer_key_release_at=test.answer_key_release_at, **_lock_info(db, [test], user).get(test.id, {}))
+                 answer_key_release_at=test.answer_key_release_at, **extra)
 
 
 @router.post("/tests/{slug}/start", response_model=Paper)

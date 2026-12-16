@@ -39,6 +39,9 @@ class MockTest(TimestampMixin, Base):
     answer_key_release_at: Mapped[datetime | None]
     published_at: Mapped[datetime | None]
     created_by_id: Mapped[uuid.UUID | None]  # CSV user id
+    # A free demo: a few questions of another (usually paid) test, built by app.mocktests.demo.
+    demo_of_id: Mapped[int | None] = mapped_column(
+        ForeignKey("mock_tests.id", ondelete="CASCADE"), unique=True, index=True)
 
     sections: Mapped[list["MockTestSection"]] = relationship(
         back_populates="mock_test", cascade="all, delete-orphan", order_by="MockTestSection.position"

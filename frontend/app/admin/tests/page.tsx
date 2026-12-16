@@ -219,7 +219,7 @@ export default function AdminTestsPage() {
             <tbody>
               {items.map((t) => (
                 <tr key={t.id}>
-                  <td><Link href={`/admin/tests/${t.id}`}>{t.title}</Link>{t.is_free && <span className="badge"> Free</span>}</td>
+                  <td><Link href={`/admin/tests/${t.id}`}>{t.title}</Link>{t.demo_of_id ? <span className="badge free"> Demo</span> : t.is_free && <span className="badge"> Free</span>}</td>
                   <td>{t.exam_name}</td>
                   <td>{KIND_LABEL[t.kind]}</td>
                   <td>{t.question_count} · {num(t.total_marks)} marks</td>

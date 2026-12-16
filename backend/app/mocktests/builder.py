@@ -18,6 +18,7 @@ from app.models import (
     Attempt, Examination, ExaminationSubject, ExamPattern, MarkingScheme, MockTest, MockTestQuestion,
     MockTestSection, Question, QuestionExamination, Subject, TestSeries, TestSeriesItem, Topic,
 )
+from app.mocktests import demo
 from app.mocktests.syllabus import Syllabus, Target
 from app.models.enums import MockTestKind, PublishStatus, QuestionSource, QuestionStatus
 from app.schemas.mocktests import (
@@ -493,12 +494,14 @@ def change_status(db: Session, test: MockTest, action: str) -> None:
                 mq.snapshot = None
         test.status = PublishStatus.DRAFT
         test.published_at = None
+        demo.retire_demo(db, test)
     elif action == "archive":
         if test.status == PublishStatus.ARCHIVED:
             raise bad("Already archived.", 409)
         if test.status == PublishStatus.DRAFT:
             raise bad("Delete a draft test instead of archiving it.", 409)
         test.status = PublishStatus.ARCHIVED
+        demo.retire_demo(db, test)
 
 
 def delete(db: Session, test: MockTest) -> None:
@@ -518,6 +521,7 @@ def summary(db: Session, test: MockTest, exam: Examination | None = None) -> Adm
         question_count=len(items), total_marks=sum((mq.marks for mq in items), Decimal(0)),
         attempt_count=attempt_count(db, test), release_at=test.release_at,
         answer_key_release_at=test.answer_key_release_at, updated_at=test.updated_at or test.created_at,
+        demo_of_id=test.demo_of_id, demo_id=db.scalar(select(MockTest.id).where(MockTest.demo_of_id == test.id)),
     )
 
 

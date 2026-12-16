@@ -188,6 +188,7 @@ def result(db: Session, attempt: Attempt) -> Result:
     released = engine.answers_released(test)
     base = Result(
         attempt_id=attempt.id, test_slug=test.slug, test_title=test.title, exam_name=exam.short_name,
+        full_test_slug=db.scalar(select(MockTest.slug).where(MockTest.id == test.demo_of_id)) if test.demo_of_id else None,
         status=attempt.status, attempt_number=attempt.attempt_number, started_at=clock.aware(attempt.started_at),
         submitted_at=clock.aware(attempt.submitted_at), released=released,
         answer_key_release_at=clock.aware(test.answer_key_release_at))

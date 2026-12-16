@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PublicTest } from "@/lib/api";
+import { rupees } from "@/lib/series";
 
 /** What the home page needs to know about one exam (trimmed on the server). */
 export type ExamInfo = {
@@ -24,20 +25,39 @@ function paperLabel(t: PublicTest) {
   return part ? `Paper ${part[1]}` : "Full paper";
 }
 
+/** "Free demo" and "full test" buttons for a test: the full test is free, or unlocked by its pack. */
+function TestActions({ t }: { t: PublicTest }) {
+  const pack = t.unlock_with[0];
+  return (
+    <div className="test-actions">
+      {t.demo && (
+        <Link className="button small" href={`/student/tests/${t.demo.slug}`} title={`${t.demo.question_count} questions, ${t.demo.duration_minutes} min`}>
+          🎁 Free demo · {t.demo.question_count} Q
+        </Link>
+      )}
+      {t.is_free ? (
+        <Link className="button small secondary" href={`/student/tests/${t.slug}`}>Start test</Link>
+      ) : pack ? (
+        <Link className="button small secondary" href={`/series/${pack.slug}`}>🔒 Full test · {rupees(pack.price_paise)}</Link>
+      ) : null}
+    </div>
+  );
+}
+
 function TestTile({ t, label }: { t: PublicTest; label?: string }) {
   return (
-    <Link className="card test-tile lift" href={`/student/tests/${t.slug}`}>
+    <div className="card test-tile lift">
       <div className="row-between">
-        <h3>{label ?? t.title}</h3>
-        {t.is_free && <span className="badge free">Free</span>}
+        <h3><Link href={`/student/tests/${t.slug}`}>{label ?? t.title}</Link></h3>
+        {t.is_free ? <span className="badge free">Free</span> : t.demo && <span className="badge free">Free demo</span>}
       </div>
       <div className="tile-facts">
         <span>❓ {t.question_count} Q</span>
         <span>🏆 {num(t.total_marks)} marks</span>
         <span>⏱ {t.duration_minutes} min</span>
       </div>
-      <span className="tile-go">{t.is_free ? "Start test" : "View test"} →</span>
-    </Link>
+      <TestActions t={t} />
+    </div>
   );
 }
 
@@ -176,19 +196,18 @@ export default function ExamHub({ exams, tests }: { exams: ExamInfo[]; tests: Pu
               <h3>Previous-year papers</h3>
               {papers.length > 0 ? (
                 <>
-                  <p className="muted small">Real papers as timed tests, with answers and worked solutions.</p>
+                  <p className="muted small">Real papers as timed tests, with answers and worked solutions. Try any of them free with a 20-question demo.</p>
                   <ul className="paper-list">
                     {(allPapers ? papers : papers.slice(0, 5)).map((t) => (
                       <li key={t.slug}>
-                        <Link href={`/student/tests/${t.slug}`} className="paper-row">
+                        <div className="paper-row">
                           <span className="paper-year">{t.pyq_year}</span>
                           <span className="paper-info">
                             <b>{paperLabel(t)}</b>
                             <span className="muted small">{t.question_count} Q · {num(t.total_marks)} marks · {t.duration_minutes} min</span>
                           </span>
-                          {t.is_free && <span className="badge free">Free</span>}
-                          <span className="paper-go" aria-hidden>→</span>
-                        </Link>
+                          <TestActions t={t} />
+                        </div>
                       </li>
                     ))}
                   </ul>

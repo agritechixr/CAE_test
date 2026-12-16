@@ -24,6 +24,9 @@ export default function TestCardView({ t }: { t: TestCard }) {
         </div>
       )}
       <p>
+        {t.locked && !t.in_progress_attempt && t.demo && (
+          <><Link className="button" href={`/student/tests/${t.demo.slug}`}>Free demo ({t.demo.question_count} Q)</Link>{" "}</>
+        )}
         {t.locked && !t.in_progress_attempt ? (
           t.unlock_with.length > 0 ? (
             <Link className="button secondary" href={`/series/${t.unlock_with[0].slug}`}>

@@ -9,7 +9,7 @@ from app.auth.deps import get_audit_log, require_admin
 from app.core.db import get_db
 from app.models import Examination, ExamPattern, MarkingScheme, MockTest, MockTestSection
 from app.models.enums import MockTestKind, PublishStatus
-from app.mocktests import builder
+from app.mocktests import builder, demo as demos
 from app.schemas.mocktests import (
     AdminTest, AdminTestSummary, GenerateIn, MarkingSchemeOut, PatternOut, SectionsIn, TestActionIn, TestDetailsIn,
 )
@@ -109,6 +109,24 @@ def change_status(test_id: int, body: TestActionIn, admin: UserRecord = Depends(
     db.commit()
     audit.record(admin.id, f"test.{body.action}", str(test_id))
     return builder.to_admin(db, test)
+
+
+@router.post("/tests/{test_id}/demo", response_model=AdminTest)
+def make_demo(test_id: int, size: int | None = Query(None, ge=1, le=100, description="Questions; default 20 (10 for topic tests)"),
+              admin: UserRecord = Depends(require_admin), db: Session = Depends(get_db),
+              audit: CsvAuditLog = Depends(get_audit_log)):
+    """Create or refresh the free demo of a published test. Returns the demo."""
+    test = builder.get_test(db, test_id)
+    if test.demo_of_id is not None:
+        raise builder.bad("This is already a demo.", 409)
+    if test.status != PublishStatus.PUBLISHED:
+        raise builder.bad("Publish the test before making its demo.", 409)
+    demo = demos.make_demo(db, test, size)
+    if demo is None:
+        raise builder.bad("The test has no more questions than a demo would; it needs no demo.")
+    db.commit()
+    audit.record(admin.id, "test.demo", str(test_id), {"demo_id": demo.id})
+    return builder.to_admin(db, demo)
 
 
 @router.delete("/tests/{test_id}", status_code=204)

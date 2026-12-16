@@ -46,6 +46,8 @@ export type AdminTestSummary = {
   release_at: string | null;
   answer_key_release_at: string | null;
   updated_at: string;
+  demo_of_id: number | null; // this test is the free demo of that one
+  demo_id: number | null; // this test's free demo
 };
 
 export type AdminTestQuestion = {
@@ -136,6 +138,8 @@ export const adminTests = {
   action: (id: number, action: "publish" | "unpublish" | "archive") =>
     call<AdminTest>(`/admin/tests/${id}/status`, json("POST", { action })),
   remove: (id: number) => call<void>(`/admin/tests/${id}`, { method: "DELETE" }),
+  /** Create or refresh the free demo (20 questions; 10 for topic tests). Returns the demo. */
+  makeDemo: (id: number) => call<AdminTest>(`/admin/tests/${id}/demo`, { method: "POST" }),
   schemes: () => call<MarkingScheme[]>("/admin/marking-schemes"),
   patterns: (exam?: string) => call<Pattern[]>(`/admin/patterns${exam ? `?exam=${exam}` : ""}`),
 };
@@ -159,13 +163,19 @@ export type TestCard = {
   best_score: string | null;
   last_attempt: string | null;
   locked: boolean;
-  unlock_with: { slug: string; title: string; price_paise: number; is_free: boolean }[];
+  unlock_with: UnlockOption[];
+  demo: DemoInfo | null;
 };
+
+export type UnlockOption = { slug: string; title: string; price_paise: number; is_free: boolean };
+/** A full test's free demo, or (on a demo) the full test it comes from. */
+export type DemoInfo = { slug: string; title: string; question_count: number; duration_minutes: number };
 
 export type TestInfo = TestCard & {
   instructions: string | null;
   marking: { section: string; text: string }[];
   answer_key_release_at: string | null;
+  full_test: DemoInfo | null;
 };
 
 export type PaperQuestion = {
@@ -263,6 +273,7 @@ export type Result = {
   attempt_id: string;
   test_slug: string;
   test_title: string;
+  full_test_slug: string | null;
   exam_name: string;
   status: AttemptStatus;
   attempt_number: number;

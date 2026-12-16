@@ -59,7 +59,7 @@ export default async function Home() {
         </p>
         <div className="actions">
           <a className="button" href="#choose-exam">Choose your exam ↓</a>
-          <Link className="button secondary" href="/signup">Create a free account</Link>
+          <Link className="button secondary" href="/demo">🎁 Try free demo tests</Link>
         </div>
         {!failed && (
           <div className="hero-stats">

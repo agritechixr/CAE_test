@@ -144,12 +144,30 @@ export default function AdminTestPage() {
       <p className="muted">
         {KIND_LABEL[test.kind]} · {test.exam_name} · {count} questions · {num(total)} marks · {test.duration_minutes} min · {test.attempt_count} attempts
       </p>
+      {test.demo_of_id && (
+        <div className="notice">This is the free demo of <Link href={`/admin/tests/${test.demo_of_id}`}>its full test</Link>.
+          To change it, use <b>Refresh free demo</b> on the full test (a demo students have taken stays as it is).</div>
+      )}
+      {test.demo_id && <p className="small">🎁 Free demo: <Link href={`/admin/tests/${test.demo_id}`}>open it</Link></p>}
 
       <div className="actions">
         {draft && <button className="button" disabled={busy || dirty} title={dirty ? "Save the questions first" : undefined}
           onClick={() => run("Published: students can take it now (or from its opening time).", () => adminTests.action(test.id, "publish"))}>Publish</button>}
         {test.status === "published" && test.attempt_count === 0 &&
           <button className="button secondary" disabled={busy} onClick={() => run("Back to draft.", () => adminTests.action(test.id, "unpublish"))}>Unpublish</button>}
+        {test.status === "published" && test.demo_of_id === null &&
+          <button className="button secondary" disabled={busy} title="A free short version: 20 questions (10 for topic tests), spread over the paper"
+            onClick={async () => {
+              setBusy(true);
+              setError(null);
+              try {
+                const d = await adminTests.makeDemo(test.id);
+                router.push(`/admin/tests/${d.id}`);
+              } catch (err) {
+                setError(err instanceof ApiError ? err.message : "Could not make the demo.");
+                setBusy(false);
+              }
+            }}>{test.demo_id ? "Refresh free demo" : "Make free demo"}</button>}
         {test.status === "published" &&
           <button className="button danger" disabled={busy} onClick={() => window.confirm("Archive? Students will no longer see it; results stay.") && run("Archived.", () => adminTests.action(test.id, "archive"))}>Archive</button>}
         {draft && test.attempt_count === 0 &&
