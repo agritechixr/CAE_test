@@ -47,6 +47,7 @@ function Review({ q, attemptId, report, onReported }: {
         <span className="small">
           <span className={`outcome ${q.outcome}`}>{OUTCOME[q.outcome]}</span> · {Number(q.marks_awarded) > 0 ? "+" : ""}{num(q.marks_awarded)} / {num(q.marks)}
           {q.marked_for_review && " · marked for review"}
+          {q.bonus && <> · <span className="badge free" title="This question was found faulty: everyone gets its full marks">Bonus marks</span></>}
         </span>
       </div>
       <div className="muted small">{q.subject}{q.topic ? ` › ${q.topic}` : ""} · {q.section}</div>

@@ -343,6 +343,7 @@ export type QuestionReview = {
   solution: string | null;
   average_time_seconds: number | null;
   correct_rate: number | null;
+  bonus?: boolean; // the admin gave this question's marks to everyone
 };
 
 export type Comparison = {
