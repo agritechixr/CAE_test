@@ -100,6 +100,10 @@ export type GenerateRequest = {
   numerical_percent?: number | null;
   /** With no numerical_percent: false allows any theory/numerical mix even if the pattern sets one. */
   use_pattern_mix?: boolean;
+  /** Full-length tests: give each weighted subject its share of the section (default true). */
+  use_weightage?: boolean;
+  /** Subject code -> % of the paper's marks, instead of the exam's weightage. */
+  weightage?: Record<string, number> | null;
 };
 
 export type SectionsRequest = {
@@ -233,6 +237,7 @@ export type Breakdown = {
 };
 
 export type QuestionReview = {
+  id: number;
   number: number;
   section: string;
   subject: string;
@@ -338,6 +343,36 @@ export const tests = {
     call<Result>(`/attempts/${attemptId}/submit`, json("POST", { answers })),
   result: (attemptId: string) => call<Result>(`/attempts/${attemptId}/result`),
   performance: () => call<Performance>("/me/performance"),
+  report: (attemptId: string, questionId: number, body: { reason: ReportReason; comment: string | null }) =>
+    call<MyReport>(`/attempts/${attemptId}/questions/${questionId}/report`, json("POST", body)),
+  myReports: (attemptId: string) => call<MyReport[]>(`/attempts/${attemptId}/reports`),
+};
+
+// ---------------- reporting a question ----------------
+
+export type ReportReason = "unclear" | "wrong_options" | "wrong_answer" | "other";
+export type ReportStatus = "open" | "fixed" | "rejected";
+
+export const REASON_LABEL: Record<ReportReason, string> = {
+  unclear: "The question is not clear",
+  wrong_options: "An option is wrong, missing or repeated",
+  wrong_answer: "The correct answer is wrong",
+  other: "Something else",
+};
+
+export const REPORT_STATUS_LABEL: Record<ReportStatus, string> = {
+  open: "Reported: we will check it",
+  fixed: "Corrected after your report",
+  rejected: "Checked: the question is correct",
+};
+
+export type MyReport = {
+  question_id: number;
+  reason: ReportReason;
+  comment: string | null;
+  status: ReportStatus;
+  admin_reply: string | null;
+  created_at: string;
 };
 
 export function duration(seconds: number | null | undefined): string {

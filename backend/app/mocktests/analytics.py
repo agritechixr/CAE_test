@@ -229,7 +229,7 @@ def result(db: Session, attempt: Attempt) -> Result:
         snap, r = row.snap, row.response
         avg_time, rate = stats.get(mq_id, (None, None)) if ranked else (None, None)
         reviews.append(QuestionReview(
-            number=row.number, section=row.section, subject=row.subject, topic=row.topic,
+            id=mq_id, number=row.number, section=row.section, subject=row.subject, topic=row.topic,
             type=QuestionType(snap["type"]), stem=snap["stem"],
             options=[PaperOption(position=i, content=o["content"]) for i, o in enumerate(snap["options"])],
             correct_positions=[i for i, o in enumerate(snap["options"]) if o["is_correct"]],

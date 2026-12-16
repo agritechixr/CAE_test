@@ -319,6 +319,48 @@ def _numerical_percent(data: GenerateIn, pattern: ExamPattern | None, part: dict
     return int(value) if value is not None else None
 
 
+def _weights(db: Session, exam: Examination, data: GenerateIn) -> dict[str, float]:
+    """Subject code -> percent of the paper's marks: given in the request, else the exam's subject weightage."""
+    if not data.use_weightage:
+        return {}
+    if data.weightage is not None:
+        return {code.strip().upper(): float(w) for code, w in data.weightage.items() if w and float(w) > 0}
+    rows = db.execute(select(Subject.code, ExaminationSubject.weightage_percent)
+                      .join(ExaminationSubject, ExaminationSubject.subject_id == Subject.id)
+                      .where(ExaminationSubject.examination_id == exam.id,
+                             ExaminationSubject.weightage_percent.is_not(None))).all()
+    return {code: float(w) for code, w in rows if w and float(w) > 0}
+
+
+def _quotas(part: dict, codes: list[str], weights: dict[str, float], pattern: ExamPattern) -> dict[str, int] | None:
+    """How many of a section's questions each weighted subject gets; None when no subject of it has a weight.
+
+    A subject's weight is its percent of the whole paper's marks, so its share of the section is
+    weight x paper marks / section marks (by question count when marks are not known). When every
+    subject of the section is weighted the shares are scaled to fill it exactly; otherwise the
+    unweighted subjects share what is left.
+    """
+    want = int(part.get("questions") or 0)
+    weighted = {c: weights[c] for c in codes if c in weights}
+    if not weighted or want <= 0 or len(codes) < 2:
+        return None
+    paper_marks = float(pattern.total_marks or 0)
+    section_marks = float(part.get("marks") or 0)
+    if paper_marks and section_marks:
+        share = {c: w / 100 * paper_marks / section_marks for c, w in weighted.items()}
+    else:
+        share = {c: w / 100 * float(pattern.total_questions or want) / want for c, w in weighted.items()}
+    total = sum(share.values())
+    if len(weighted) == len(codes) or total > 1:
+        share = {c: v / total for c, v in share.items()}  # fill the section exactly
+    raw = {c: want * v for c, v in share.items()}
+    quotas = {c: int(v) for c, v in raw.items()}
+    target = round(sum(raw.values()))
+    for c in sorted(raw, key=lambda c: raw[c] - quotas[c], reverse=True)[:max(0, target - sum(quotas.values()))]:
+        quotas[c] += 1  # largest remainders
+    return quotas
+
+
 def _marks(q: Question, pattern: ExamPattern | None) -> Decimal:
     values = (pattern.blueprint or {}).get("mark_values") if pattern else None
     if values and len(values) == 1:
@@ -356,12 +398,40 @@ def generate(db: Session, data: GenerateIn, user_id: str) -> tuple[MockTest, lis
             "subject_codes": blueprint.get("subject_codes") or [],
         }]
         used: set[int] = set()
+        weights = _weights(db, exam, data)
         for part in plan:
             codes = part.get("subject_codes") or []
             subject_ids = list(db.scalars(select(Subject.id).where(Subject.code.in_(codes)))) if codes else None
-            pool = [(q, g) for q, g in picker.pool(subject_ids=subject_ids) if q.id not in used]
             want = int(part.get("questions") or 0)
-            chosen = _mix(pool, want, rng, _numerical_percent(data, pattern, part), part["name"], warnings)
+            percent = _numerical_percent(data, pattern, part)
+            quotas = _quotas(part, codes, weights, pattern) if codes else None
+            chosen = []
+            if quotas:
+                ids = dict(db.execute(select(Subject.code, Subject.id).where(Subject.code.in_(list(quotas)))).all())
+                names = dict(db.execute(select(Subject.code, Subject.name).where(Subject.code.in_(list(quotas)))).all())
+                for code, n in quotas.items():
+                    if code not in ids or n <= 0:
+                        continue
+                    pool = [(q, g) for q, g in picker.pool(subject_ids=[ids[code]]) if q.id not in used]
+                    got = _mix(pool, n, rng, percent, f"{part['name']}, {names[code]}", warnings)
+                    used.update(q.id for q in got)
+                    chosen += got
+                    if len(got) < n:
+                        warnings.append(f"{part['name']}: {names[code]} has {len(got)} of its {n} questions "
+                                        f"(weightage); the rest come from the section's other subjects.")
+            if quotas and len(chosen) < want:  # the section's unweighted subjects share what is left
+                rest_ids = list(db.scalars(select(Subject.id).where(Subject.code.in_(
+                    [c for c in codes if c not in quotas]))))
+                if rest_ids:
+                    pool = [(q, g) for q, g in picker.pool(subject_ids=rest_ids) if q.id not in used]
+                    got = _mix(pool, want - len(chosen), rng, percent, part["name"], warnings)
+                    used.update(q.id for q in got)
+                    chosen += got
+            if len(chosen) < want:  # no weightage, or not enough questions: any subject of the section
+                pool = [(q, g) for q, g in picker.pool(subject_ids=subject_ids) if q.id not in used]
+                chosen += _mix(pool, want - len(chosen), rng, percent, part["name"], warnings)
+            if quotas:
+                rng.shuffle(chosen)  # subjects mixed through the section, as in the paper
             used.update(q.id for q in chosen)
             picker.note(chosen)
             if len(chosen) < want:

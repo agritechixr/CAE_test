@@ -18,6 +18,7 @@ RULES = [
     ("otp", "POST", re.compile(r"^/api/v1/(auth/otp/request|auth/forgot|me/verify)"), 6, 60),
     ("orders", "POST", re.compile(r"^/api/v1/(series/[^/]+/(orders|quote|enroll)|orders/)"), 30, 60),
     ("start", "POST", re.compile(r"^/api/v1/tests/[^/]+/start$"), 20, 60),
+    ("report", "POST", re.compile(r"^/api/v1/attempts/[^/]+/questions/[^/]+/report$"), 20, 60),
     ("upload", "POST", re.compile(r"^/api/v1/admin/(documents|media|questions-import)"), 30, 60),
 ]
 

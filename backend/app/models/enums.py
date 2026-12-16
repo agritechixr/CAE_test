@@ -85,3 +85,16 @@ class EntitlementSource(str, enum.Enum):
     PURCHASE = "purchase"
     FREE = "free"
     ADMIN_GRANT = "admin_grant"
+
+
+class ReportReason(str, enum.Enum):
+    UNCLEAR = "unclear"              # the question is hard to understand
+    WRONG_OPTIONS = "wrong_options"  # an option is wrong, missing or repeated
+    WRONG_ANSWER = "wrong_answer"    # the marked correct answer is wrong
+    OTHER = "other"
+
+
+class ReportStatus(str, enum.Enum):
+    OPEN = "open"
+    FIXED = "fixed"        # the question was corrected
+    REJECTED = "rejected"  # checked: the question is right as it is

@@ -427,3 +427,22 @@ header .nav-links > a.nav-demo { font-weight: 700; }
   .pack-buy { width: 100%; justify-content: space-between; }
 }
 .demo-row .button, .test-actions .button { white-space: nowrap; }
+
+/* Reporting a question */
+.link-button { background: none; border: none; padding: 0; color: var(--accent); cursor: pointer; font: inherit; text-decoration: underline; }
+.report-q { display: inline-flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.report-state { font-size: 0.82rem; border-radius: 999px; padding: 1px 10px; background: var(--warn-bg); color: var(--warn-text); }
+.report-state.fixed { background: #e3f4e6; color: #1f5d2c; }
+.report-state.rejected { background: #eceff1; color: #455a64; }
+.report-reply { margin: 4px 0 8px; color: var(--muted); }
+.report-reasons { border: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
+.report-reasons label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.report-comment, .question-reports label, .report-card label { display: grid; gap: 4px; margin: 8px 0; }
+.report-comment textarea, .report-card textarea, .question-reports textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; border: 1px solid var(--border); border-radius: 8px; }
+.report-list { display: grid; gap: 12px; margin: 12px 0; }
+.report-card.open { border-left: 4px solid #d08a00; }
+.report-card.fixed { border-left: 4px solid var(--accent); }
+.report-card.rejected { border-left: 4px solid #90a4ae; }
+.report-status { font-size: 0.8rem; font-weight: 600; }
+.report-comment-text { margin: 8px 0; padding: 8px 12px; background: var(--bg); border-radius: 8px; white-space: pre-wrap; }
+.question-reports { margin-top: 20px; }

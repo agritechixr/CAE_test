@@ -19,6 +19,8 @@ from app.core.db import get_db
 from app.models import Attempt, Examination, MarkingScheme, MockTest, MockTestSection
 from app.models.enums import AttemptStatus, PublishStatus
 from app.mocktests import analytics, demo as demos, engine
+from app.questions import reports
+from app.schemas.reports import MyReport, ReportIn
 from app.schemas.mocktests import (
     AnswersIn, MarkingNote, Paper, Performance, Result, SaveOut, TestCard, TestInfo, UnlockOption,
 )
@@ -167,3 +169,28 @@ def get_result(attempt_id: uuid.UUID, user: UserRecord = Depends(get_current_use
 @router.get("/me/performance", response_model=Performance)
 def my_performance(user: UserRecord = Depends(get_current_user), db: Session = Depends(get_db)):
     return analytics.performance(db, user.id)
+
+
+# ---------------- reporting a question ----------------
+
+def _mine(r, mq_id: int) -> MyReport:
+    return MyReport(question_id=mq_id, reason=r.reason, comment=r.comment, status=r.status,
+                    admin_reply=r.admin_reply, created_at=r.created_at)
+
+
+@router.post("/attempts/{attempt_id}/questions/{question_id}/report", response_model=MyReport)
+def report_question(attempt_id: uuid.UUID, question_id: int, body: ReportIn,
+                    user: UserRecord = Depends(get_current_user), db: Session = Depends(get_db),
+                    audit: CsvAuditLog = Depends(get_audit_log)):
+    """Report a problem with a question of the student's own attempt (during the test or after)."""
+    attempt = engine.get_attempt(db, attempt_id, user.id)
+    row, mq = reports.report(db, user_id=user.id, attempt=attempt, mq_id=question_id,
+                             reason=body.reason, comment=body.comment)
+    audit.record(user.id, "question.report", str(row.id), {"reason": body.reason.value})
+    return _mine(row, mq.id)
+
+
+@router.get("/attempts/{attempt_id}/reports", response_model=list[MyReport])
+def my_reports(attempt_id: uuid.UUID, user: UserRecord = Depends(get_current_user), db: Session = Depends(get_db)):
+    attempt = engine.get_attempt(db, attempt_id, user.id)
+    return [_mine(r, mq_id) for mq_id, r in reports.mine_for_attempt(db, user.id, attempt).items()]

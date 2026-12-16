@@ -14,6 +14,7 @@ from app.models.commerce import (
     TestSeriesItem,
 )
 from app.models.mock_tests import MockTest, MockTestQuestion, MockTestSection
+from app.models.reports import QuestionReport
 from app.models.questions import Question, QuestionExamination, QuestionMedia, QuestionOption, QuestionRevision
 from app.models.users import AuthToken, User, UserExamination
 

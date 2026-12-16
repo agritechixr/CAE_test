@@ -5,8 +5,9 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DistributionChart, PercentBars, TrendChart } from "@/components/Charts";
 import MathText from "@/components/MathText";
+import ReportQuestion from "@/components/ReportQuestion";
 import { ApiError } from "@/lib/auth";
-import { duration, num, tests, type Breakdown, type QuestionReview, type Result } from "@/lib/tests";
+import { duration, num, tests, type Breakdown, type MyReport, type QuestionReview, type Result } from "@/lib/tests";
 
 const LETTERS = "ABCDEFGH";
 const LEVEL: Record<string, string> = { strong: "▲ Strong", average: "● Average", weak: "▼ Needs work", too_few: "Too few questions" };
@@ -36,7 +37,9 @@ function BreakdownTable({ rows, levels }: { rows: Breakdown[]; levels?: boolean 
   );
 }
 
-function Review({ q }: { q: QuestionReview }) {
+function Review({ q, attemptId, report, onReported }: {
+  q: QuestionReview; attemptId: string; report?: MyReport; onReported: (r: MyReport) => void;
+}) {
   return (
     <div className={`card review ${q.outcome}`} id={`q${q.number}`}>
       <div className="row-between">
@@ -47,6 +50,7 @@ function Review({ q }: { q: QuestionReview }) {
         </span>
       </div>
       <div className="muted small">{q.subject}{q.topic ? ` › ${q.topic}` : ""} · {q.section}</div>
+      <ReportQuestion attemptId={attemptId} questionId={q.id} number={q.number} report={report} onReported={onReported} />
       <MathText text={q.stem} />
       {q.type === "NAT" ? (
         <p>
@@ -89,9 +93,11 @@ export default function ResultPage() {
   const [r, setR] = useState<Result | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | QuestionReview["outcome"] | "marked">("all");
+  const [reports, setReports] = useState<Record<number, MyReport>>({});
 
   useEffect(() => {
     tests.result(attemptId).then(setR).catch((err) => setError(err instanceof ApiError ? err.message : "Could not load the result."));
+    tests.myReports(attemptId).then((rs) => setReports(Object.fromEntries(rs.map((x) => [x.question_id, x])))).catch(() => {});
   }, [attemptId]);
 
   if (!r) return error ? <p className="error">{error}</p> : <p className="muted">Loading…</p>;
@@ -197,7 +203,10 @@ export default function ResultPage() {
           );
         })}
       </div>
-      {shown.map((q) => <Review key={q.number} q={q} />)}
+      {shown.map((q) => (
+        <Review key={q.number} q={q} attemptId={attemptId} report={reports[q.id]}
+          onReported={(x) => setReports((all) => ({ ...all, [x.question_id]: x }))} />
+      ))}
 
       <p><Link className="button secondary" href={`/student/tests/${r.test_slug}`}>Take this test again</Link></p>
     </>

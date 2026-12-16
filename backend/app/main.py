@@ -4,7 +4,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.api.v1 import (
-    admin, admin_catalog, admin_commerce, admin_documents, admin_questions, admin_tests, auth, catalog, me, media,
+    admin, admin_catalog, admin_commerce, admin_documents, admin_questions, admin_reports, admin_tests, auth, catalog, me, media,
     series, student_tests,
 )
 from app.core.config import get_settings
@@ -40,6 +40,7 @@ app.include_router(admin_questions.router, prefix="/api/v1")
 app.include_router(admin_catalog.router, prefix="/api/v1")
 app.include_router(admin_documents.router, prefix="/api/v1")
 app.include_router(admin_tests.router, prefix="/api/v1")
+app.include_router(admin_reports.router, prefix="/api/v1")
 app.include_router(student_tests.router, prefix="/api/v1")
 app.include_router(series.router, prefix="/api/v1")
 app.include_router(admin_commerce.router, prefix="/api/v1")

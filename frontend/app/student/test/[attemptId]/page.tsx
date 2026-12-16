@@ -3,8 +3,9 @@
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MathText from "@/components/MathText";
+import ReportQuestion from "@/components/ReportQuestion";
 import { ApiError } from "@/lib/auth";
-import { tests, type AnswerPayload, type Paper, type PaperQuestion } from "@/lib/tests";
+import { tests, type AnswerPayload, type MyReport, type Paper, type PaperQuestion } from "@/lib/tests";
 
 const LETTERS = "ABCDEFGH";
 const SAVE_EVERY_MS = 5000;
@@ -57,6 +58,7 @@ export default function ExamScreen() {
   const [confirming, setConfirming] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [reports, setReports] = useState<Record<number, MyReport>>({});
 
   // Refs hold the latest values for timers and the save loop.
   const answersRef = useRef(answers);
@@ -185,6 +187,7 @@ export default function ExamScreen() {
       const firstUnvisited = p.questions.findIndex((q) => !merged[q.id]?.visited);
       setCurrent(firstUnvisited > 0 ? firstUnvisited : 0);
       setPaper(p);
+      tests.myReports(attemptId).then((rs) => setReports(Object.fromEntries(rs.map((r) => [r.question_id, r])))).catch(() => {});
     }).catch((err) => setError(err instanceof ApiError ? err.message : "Could not load the test."));
   }, [attemptId, goToResult, storageKey]);
 
@@ -280,6 +283,8 @@ export default function ExamScreen() {
               {question.type === "MCQ" ? "Single correct" : question.type === "MSQ" ? "One or more correct" : "Numerical answer"}
               {" · "}+{Number(question.marks)}{Number(question.negative_marks) > 0 && <>, −{Number(question.negative_marks)}</>}
             </span>
+            <ReportQuestion attemptId={attemptId} questionId={question.id} number={question.number}
+              report={reports[question.id]} onReported={(r) => setReports((all) => ({ ...all, [r.question_id]: r }))} />
           </div>
           <MathText text={question.stem} className="exam-stem" />
 

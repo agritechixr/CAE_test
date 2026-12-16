@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import MathText from "@/components/MathText";
+import QuestionReports from "@/components/QuestionReports";
 import { ApiError } from "@/lib/auth";
 import {
   catalog, flattenTopics, questions, STATUS_LABEL,
@@ -421,6 +422,8 @@ export default function QuestionEditor({ id }: { id?: string }) {
           {dirty && <span className="muted">Unsaved changes</span>}
         </div>
       </form>
+
+      {question && <QuestionReports publicId={question.public_id} published={question.status === "published"} />}
 
       {question && (
         <details onToggle={(e) => (e.target as HTMLDetailsElement).open && !revisions &&

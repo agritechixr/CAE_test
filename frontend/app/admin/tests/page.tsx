@@ -19,7 +19,8 @@ export default function AdminTestsPage() {
   const [filter, setFilter] = useState({ exam: "", status: "" });
   const [form, setForm] = useState({ exam_code: "", kind: "full_length" as TestKind, pattern_id: "", subject_code: "",
                                      topic_id: "", pyq_year: "", question_count: "20", duration_minutes: "", title: "",
-                                     whole_bank: true, avoid_series_id: "", mix: "pattern", numerical_percent: "20" });
+                                     whole_bank: true, avoid_series_id: "", mix: "pattern", numerical_percent: "20",
+                                     use_weightage: true });
   const [allSeries, setAllSeries] = useState<AdminSeries[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -55,6 +56,7 @@ export default function AdminTestsPage() {
         duration_minutes: n(form.duration_minutes), title: form.title || null,
         whole_bank: form.whole_bank, avoid_series_id: n(form.avoid_series_id),
         numerical_percent: form.mix === "custom" ? n(form.numerical_percent) : null, use_pattern_mix: form.mix === "pattern",
+        use_weightage: form.use_weightage,
       });
       sessionStorage.setItem(`test-warnings:${t.id}`, JSON.stringify(t.warnings));
       router.push(`/admin/tests/${t.id}`);
@@ -179,6 +181,12 @@ export default function AdminTestsPage() {
             </label>
           )}
         </div>
+        {form.kind === "full_length" && (
+          <label className="check">
+            <input type="checkbox" checked={form.use_weightage} onChange={(e) => setForm({ ...form, use_weightage: e.target.checked })} />
+            Follow the subject weightage (e.g. CWC Professional Knowledge: Basic Agriculture 30, Biotechnology 20, Entomology 30, Chemistry 20 questions)
+          </label>
+        )}
         {form.kind !== "previous_year" && (
           <label className="check">
             <input type="checkbox" checked={form.whole_bank} onChange={(e) => setForm({ ...form, whole_bank: e.target.checked })} />
@@ -193,7 +201,8 @@ export default function AdminTestsPage() {
           {form.whole_bank
             ? "Questions come from every exam's published bank when their topic falls within the chosen exam's syllabus (linked through the syllabus crosswalk), and only in the question types the pattern allows. The draft lists how many came from other exams: check them before publishing."
             : "Only published questions tagged for the chosen exam are used."}{" "}
-          Full-length tests follow the pattern's sections and spread questions across subjects; subject tests spread them across topics.
+          Full-length tests follow the pattern's sections; inside a section each subject with a weightage gets its share
+          (from the exam's official pattern) and the other subjects share the rest; questions are picked at random and spread over topics.
           Numerical questions are those needing a calculation (all NAT, and MCQs worked out from given data); the rest are theory.
           The pattern's share comes from past papers (GATE AG about 80% numerical in the technical section, BPSC AE about 5%).
         </p>

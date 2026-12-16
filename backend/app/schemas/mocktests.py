@@ -52,6 +52,12 @@ class GenerateIn(BaseModel):
         "Leave out questions already used in any test of this test series."))
     numerical_percent: int | None = Field(default=None, ge=0, le=100, description=(
         "Share of numerical (calculation) questions; the rest are theory. Default: the exam pattern's share."))
+    use_weightage: bool = Field(default=True, description=(
+        "Full-length tests: give each subject its share of a section from the subject weightage "
+        "(the exam's, or `weightage` below). False: spread questions evenly over the subjects."))
+    weightage: dict[str, float] | None = Field(default=None, description=(
+        "Subject code -> percent of the whole paper's marks, instead of the exam's weightage. "
+        "Subjects left out share what is left of their section evenly."))
     use_pattern_mix: bool = Field(default=True, description=(
         "When numerical_percent is not given, follow the pattern's theory/numerical share (if it has one). "
         "False: any mix."))
@@ -300,6 +306,7 @@ class Breakdown(BaseModel):
 
 
 class QuestionReview(BaseModel):
+    id: int  # mock_test_question id: used to report the question
     number: int
     section: str
     subject: str
