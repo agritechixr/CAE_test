@@ -1,0 +1,5 @@
+# Separate from the backend: Docling brings PyTorch and layout models (several GB),
+# which the web server does not need. Tested with Python 3.14 on an Apple-silicon Mac
+# (Python 3.10 failed there: its SciPy build does not load on recent macOS).
+docling>=2.159
+ocrmac>=1.0; sys_platform == "darwin"   # Apple Vision OCR; elsewhere Docling's default OCR is used

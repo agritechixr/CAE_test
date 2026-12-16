@@ -68,6 +68,12 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-16 — PDF to JSON with Docling
+
+- New tool `tools/pdf_to_json/convert.py`: reads a question-paper PDF with [Docling](https://github.com/docling-project/docling) (layout + OCR, Apple Vision OCR on a Mac, all local) and writes a **draft** paper JSON for the paper loader, with `warnings` on every question that needs a look (answer missing, option count, maths, figures, guessed question numbers). Handles NTA papers (2023-on and up-to-2022 layouts) and printed papers with `12.` / `(a)` numbering and printed answers.
+- Measured on hand-checked papers: ICAR PG 2024 found 120/120 questions, 106 with all options right; ICAR PG 2019 160/160, 129 with all options right; an OPSC printed paper read questions, options and answers cleanly. Maths and match-the-list tables still need fixing by hand (flagged). A filled-in draft passes the loader's dry run.
+- Kept separate from the backend (own `requirements.txt`, Python 3.14): Docling brings PyTorch, which the server does not need. MinerU was not used: AGPL-3.0 licence and much heavier. See `tools/pdf_to_json/README.md`.
+
 ### 2026-12-16 — ICAR AIEEA PG Agricultural Engineering papers 2019–2024
 
 - Six previous-year papers loaded as tests: 2019 (160 questions, 150 min, 640 marks) and 2020–2024 (120 questions, 120 min, 480 marks each), +4 / −1 marking, English only, figures included. Answers and explanations are our own (open item 45 lists judgment calls, question fixes and misprints).
