@@ -16,6 +16,11 @@ The paper file (kept out of git with the papers themselves):
          "figures": [{"page": 4, "clip": [x0, y0, x1, y1]}],   # PDF points, page counted from 1
          "solution": "...", "difficulty": "moderate"}]}
 
+Optional keys: "title" (needed when an exam has several papers a year, e.g. Paper I and II:
+tests are then told apart by title), "marking_scheme" (a scheme code such as NO_NEGATIVE;
+default: the exam pattern's scheme) and "instructions" (shown before the test starts) and
+"reference_prefix" (e.g. "Paper I, " before each question's "Q.n" source reference).
+
 {figN} in the question or an option is replaced by the cropped picture. Questions are
 created with stable codes (<code_prefix>-Q01 ...), so running the file again skips
 questions already in the bank. With --publish the questions are published and the test
@@ -69,7 +74,8 @@ def exchange_item(paper: dict, q: dict, urls: list[str]) -> dict:
         "options": [with_figures(o, urls) for o in q.get("options", [])],
         "explanation": q.get("solution", ""), "difficulty": q.get("difficulty", "moderate"),
         "question_id": f"{paper['code_prefix']}-Q{q['no']:02d}",
-        "source": {"type": "PYQ", "exam": paper["exam"], "year": paper["year"], "reference": f"Q.{q['no']}"},
+        "source": {"type": "PYQ", "exam": paper["exam"], "year": paper["year"],
+                   "reference": f"{paper.get('reference_prefix', '')}Q.{q['no']}"},
     }
     if q["type"] == "NAT":
         lo, hi = q["answer"]
@@ -143,15 +149,18 @@ def load(path: Path, *, publish: bool, free: bool, dry_run: bool) -> int:
 
 def build_test(db, paper: dict, made: dict[int, Question], user_id: str, *, free: bool) -> MockTest | None:
     exam = builder.exam_by_code(db, paper["exam"])
-    existing = db.scalar(select(MockTest).where(
-        MockTest.examination_id == exam.id, MockTest.kind == MockTestKind.PREVIOUS_YEAR,
-        MockTest.pyq_year == paper["year"], MockTest.status != PublishStatus.ARCHIVED))
+    title = paper.get("title") or f"{exam.short_name} {paper['year']} previous-year paper"
+    same = [MockTest.examination_id == exam.id, MockTest.kind == MockTestKind.PREVIOUS_YEAR,
+            MockTest.pyq_year == paper["year"], MockTest.status != PublishStatus.ARCHIVED]
+    if paper.get("title"):  # exams with several papers a year (e.g. Paper I and II) are told apart by title
+        same.append(MockTest.title == title)
+    existing = db.scalar(select(MockTest).where(*same))
     if existing is not None:
         print(f"A {exam.short_name} {paper['year']} paper test already exists ({existing.title!r}); left as it is.")
         return None
     pattern = builder.pattern_for(db, exam, None)
-    scheme = builder.default_scheme(db, pattern)
-    title = paper.get("title") or f"{exam.short_name} {paper['year']} previous-year paper"
+    scheme = (builder.scheme_by_code(db, paper["marking_scheme"]) if paper.get("marking_scheme")
+              else builder.default_scheme(db, pattern))
     test = MockTest(
         slug=builder._slug(title), title=title, examination_id=exam.id,
         exam_pattern_id=pattern.id if pattern else None, kind=MockTestKind.PREVIOUS_YEAR,

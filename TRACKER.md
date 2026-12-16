@@ -22,7 +22,7 @@ the **Change log**.
 |---|---|---|---|
 | 1 | Decide which UPSC exam to target (ESE has no Agricultural Engineering stream). `UPSC_IES` is seeded but inactive. | Product | Open |
 | 2 | Verify GATE AG and ICAR PG patterns against the latest official notifications, then set `is_verified`. | Content | Open |
-| 3 | Add the BPSC Agricultural Engineering paper pattern (questions, marks, time, negative marking) from the advertisement: the syllabus PDFs do not give it. Decide which other states to add. (UPPSC: item 10; RPSC: item 11.) | Content | Open |
+| 3 | Add the BPSC Agricultural Engineering paper pattern (questions, marks, time, negative marking) from the advertisement: the syllabus PDFs do not give it. The 2023 question booklets show each Agricultural Engineering paper as 100 MCQs, 200 marks (2 each), 2 hours, no negative marking stated. Decide which other states to add. (UPPSC: item 10; RPSC: item 11.) | Content | Open |
 | 4 | Create a GitHub repository and push: https://github.com/agritechixr/CAE_test (public). | Dev | Done 2026-12-15 |
 | 5 | Run `docker compose up --build` (dev) and `docker-compose.prod.yml` on a machine with Docker: not yet built (no Docker on the development Mac). Compose files and scripts are syntax-checked; backup/restore scripts tested against PostgreSQL directly. | Dev | Open |
 | 6 | Terms of service, privacy, refund policy, GST/business registration before launch. Razorpay requires the policy pages to be linked on the site before activating live payments. | Business | Open |
@@ -55,8 +55,16 @@ the **Change log**.
 | 33 | The 646 previous-year questions have no written solutions yet (the loader reports "No solution yet"). Write them in our own words (item 19). | Content | Open |
 | 34 | Previous-year tests are all marked Free; change it per test in Admin → Tests if some should be paid. Managing them needs an admin account: `python -m app.auth.manage make-admin <email>`. | Owner | Open |
 | 35 | Previous-year paper limits: GATE 2021 AG Q.14 (paper AG Q.4) officially accepts two ranges (13.47–13.57 or 15.93–16.03) but a NAT answer here has one range, so 13.47–13.57 is used and the solution text says so. Linked-answer pairs (2012) are scored independently, with negative marks on both. "Marks to All" questions are left out (2019 AG Q.37 and Q.55, 2012 AG Q.42 and Q.45), so those tests total 96 marks. | Dev | Open (known limits) |
+| 36 | BPSC AE 2023 Papers I and II are loaded with answers worked out by our team (no official key was available). Check them against BPSC's official final answer key for booklet series A when you have it, and correct any that differ (Admin → Questions, codes `BPSCAE23P1-Qnn` / `BPSCAE23P2-Qnn`). A few were judgment calls: Paper I Q.37, 48, 57, 68, 81, 99; Paper II Q.5, 8, 15, 17, 18, 25, 28, 40, 41, 47, 49, 53, 56, 59, 61, 65, 73–77, 88. The tests and every solution say the answers are not BPSC's official key. Questions are in English only (the booklet's standard version); the Hindi text in the PDFs is in a legacy font. | Owner/Content | Open |
 
 ## Change log
+
+### 2026-12-16 — BPSC AE 2023 previous-year papers
+
+- Loaded and published, both free: **BPSC AE 2023 Paper I** and **Paper II** (Agricultural Engineering, booklet series A): 100 MCQs each, 2 marks each, 2 hours, no negative marking. Questions transcribed in English with LaTeX maths and tables, tagged to the BPSC Paper 1 / Paper 2 syllabus topics.
+- No official key was available, so the answers and a short explanation for each question were prepared by our team; each solution and the test instructions say so (item 36).
+- `paper_loader`: an exam with several papers a year is now told apart by the test title; a paper file can set `marking_scheme`, `instructions` and `reference_prefix` (e.g. "Paper I, Q.12").
+- Checked: all stems, options and explanations render; a throwaway student sat both tests through the API (200/200 with the answers, 0 with all wrong as there is no negative marking) and was removed afterwards.
 
 ### 2026-12-16 — GATE AG previous-year papers as mock tests
 
