@@ -25,7 +25,7 @@ function QuestionList() {
   const [subjects, setSubjects] = useState<SubjectAdmin[]>([]);
   const [exams, setExams] = useState<ExamAdmin[]>([]);
   const [filters, setFilters] = useState({
-    status: initialStatus, type: "", difficulty: "", source: "", subject_id: "", topic_id: "", exam: "", q: "",
+    status: initialStatus, type: "", difficulty: "", numerical: "", source: "", subject_id: "", topic_id: "", exam: "", q: "",
   });
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -103,6 +103,10 @@ function QuestionList() {
           <option value="">Any difficulty</option>
           <option value="easy">Easy</option><option value="moderate">Moderate</option><option value="difficult">Difficult</option>
         </select>
+        <select value={filters.numerical} onChange={(e) => set("numerical", e.target.value)} aria-label="Kind">
+          <option value="">Theory and numerical</option>
+          <option value="false">Theory only</option><option value="true">Numerical only</option>
+        </select>
         <select value={filters.source} onChange={(e) => set("source", e.target.value)} aria-label="Source">
           <option value="">Any source</option>
           <option value="original">Original</option><option value="previous_year">Previous-year</option>
@@ -135,7 +139,7 @@ function QuestionList() {
                       {q.source === "ai_generated" && <span className="badge"> AI</span>}
                       <br /><code className="qcode">{q.code}</code>
                     </td>
-                    <td>{q.type}</td>
+                    <td>{q.type}<br /><span className="muted small">{q.is_numerical ? "numerical" : "theory"}</span></td>
                     <td>{q.subject_name}{q.topic_name && <><br /><span className="muted">{q.topic_name}</span></>}</td>
                     <td>{q.difficulty}</td>
                     <td>{q.exam_codes.join(", ") || "—"}</td>

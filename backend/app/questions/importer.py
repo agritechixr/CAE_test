@@ -25,7 +25,7 @@ LETTERS = "ABCDEFGH"[:MAX_OPTIONS]
 OPTION_COLUMNS = [f"option_{c.lower()}" for c in LETTERS]
 
 COLUMNS = [
-    "type", "subject", "topic", "subtopic", "difficulty", "stem",
+    "type", "subject", "topic", "subtopic", "difficulty", "kind", "stem",
     *OPTION_COLUMNS[:6], "correct", "nat_min", "nat_max", "nat_unit", "marks", "solution",
     "exams", "source", "pyq_exam", "pyq_year", "pyq_reference", "question_id",
 ]
@@ -39,10 +39,16 @@ DIFFICULTY_WORDS = {
     "difficult": Difficulty.DIFFICULT, "hard": Difficulty.DIFFICULT, "d": Difficulty.DIFFICULT,
 }
 
+# Theory or numerical (needs a calculation); blank: worked out from the question.
+KIND_WORDS = {
+    "theory": False, "theoretical": False, "t": False, "conceptual": False,
+    "numerical": True, "numeric": True, "n": True, "calculation": True, "calculative": True,
+}
+
 TEMPLATE_ROWS = [
     {
         "type": "MCQ", "subject": "FARM_MACHINERY", "topic": "Farm Machinery", "subtopic": "Soil tillage",
-        "difficulty": "easy", "stem": "Which implement is used for primary tillage?",
+        "difficulty": "easy", "kind": "theory", "stem": "Which implement is used for primary tillage?",
         "option_a": "Mould board plough", "option_b": "Seed drill", "option_c": "Sprayer", "option_d": "Thresher",
         "correct": "A", "marks": "1", "solution": "A mould board plough breaks and inverts the soil.",
         "exams": "GATE_AG;ICAR_PG",
@@ -137,7 +143,7 @@ def json_to_rows(items: list[dict]) -> list[dict[str, str]]:
     {"exam": "ICAR_PG" or ["ICAR_PG", ...], "subject": "...", "topic": "...", "subtopic": "...",
      "type": "MCQ", "question": "...", "options": [{"key": "A", "text": "..."}, ...],
      "correct_answer": ["B"], "numerical_answer": {"min": 2.45, "max": 2.55, "unit": "kW"},
-     "explanation": "...", "difficulty": "Easy", "marks": 1, "question_id": "AG-SWC-0001",
+     "explanation": "...", "difficulty": "Easy", "kind": "theory" | "numerical" (optional), "marks": 1, "question_id": "AG-SWC-0001",
      "source": {"type": "PYQ" | "original" | "AI", "exam": "ICAR_PG", "year": 2024, "reference": "Q.12",
                 "document_id": "<uuid>", "page": 3}}
     "status" is ignored: imported questions always start as drafts.
@@ -160,6 +166,7 @@ def json_to_rows(items: list[dict]) -> list[dict[str, str]]:
         row = {
             "type": text(item.get("type")), "subject": text(item.get("subject")), "topic": text(item.get("topic")),
             "subtopic": text(item.get("subtopic")), "difficulty": text(item.get("difficulty")),
+            "kind": text(item.get("kind")),
             "stem": text(item.get("question", item.get("stem"))), "correct": ",".join(map(str, correct)),
             "nat_min": text(nat.get("min")), "nat_max": text(nat.get("max")), "nat_unit": text(nat.get("unit")),
             "marks": text(item.get("marks")), "solution": text(item.get("explanation", item.get("solution"))),
@@ -270,6 +277,12 @@ def parse_row(row: dict[str, str], cat: Catalogue) -> tuple[QuestionIn | None, l
         if difficulty is None:
             errors.append("difficulty must be easy, moderate or difficult.")
 
+    is_numerical = None
+    if get("kind"):
+        is_numerical = KIND_WORDS.get(get("kind").lower())
+        if is_numerical is None:
+            errors.append("kind must be theory or numerical (or blank to detect it).")
+
     options = [get(c) for c in OPTION_COLUMNS]
     while options and not options[-1]:
         options.pop()
@@ -308,7 +321,7 @@ def parse_row(row: dict[str, str], cat: Catalogue) -> tuple[QuestionIn | None, l
             options=[OptionIn(content=text, is_correct=LETTERS[i] in correct) for i, text in enumerate(options)]
             if qtype != "NAT" else [],
             nat_answer_min=nat_min, nat_answer_max=nat_max, nat_unit=get("nat_unit") or None,
-            solution=get("solution") or None, difficulty=difficulty, default_marks=marks,
+            solution=get("solution") or None, difficulty=difficulty, default_marks=marks, is_numerical=is_numerical,
             subject_id=subject.id, topic_id=topic.id if topic else None,
             exam_codes=[c for c in re.split(r"[;,]", get("exams")) if c.strip()],
             source=source, pyq_exam_code=get("pyq_exam") or None, pyq_year=pyq_year,

@@ -23,6 +23,8 @@ export type QuestionInput = {
   nat_unit: string | null;
   solution: string | null;
   difficulty: Difficulty;
+  /** Theory (false) or numerical, needing a calculation (true); null: detected from the question. NAT is always numerical. */
+  is_numerical?: boolean | null;
   default_marks: string;
   subject_id: number;
   topic_id: number | null;
@@ -44,6 +46,7 @@ export type QuestionSummary = {
   type: QuestionType;
   stem: string;
   difficulty: Difficulty;
+  is_numerical: boolean;
   status: QuestionStatus;
   source: Source;
   subject_id: number;

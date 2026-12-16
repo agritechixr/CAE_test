@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.models import Document, Examination, Question, QuestionExamination, QuestionOption, QuestionRevision, Subject, Topic
 from app.models.enums import QuestionSource, QuestionStatus, QuestionType
 from app.questions.codes import next_code
+from app.questions.nature import looks_numerical
 from app.questions.validation import Checked, StemIndex, check, publish_problems
 from app.schemas.questions import OptionOut, QuestionIn, QuestionOut, QuestionSummary
 
@@ -29,7 +30,8 @@ def _exam_codes(db: Session, question: Question) -> list[str]:
 def summary(db: Session, q: Question, names: dict | None = None) -> QuestionSummary:
     names = names or _names(db, [q])
     return QuestionSummary(
-        public_id=q.public_id, code=q.code, type=q.type, stem=q.stem, difficulty=q.difficulty, status=q.status,
+        public_id=q.public_id, code=q.code, type=q.type, stem=q.stem, difficulty=q.difficulty,
+        is_numerical=q.is_numerical, status=q.status,
         source=q.source, subject_id=q.subject_id, subject_name=names["subjects"].get(q.subject_id, "?"),
         topic_id=q.topic_id, topic_name=names["topics"].get(q.topic_id), exam_codes=_exam_codes(db, q),
         version=q.version, updated_at=q.updated_at,
@@ -64,6 +66,7 @@ def snapshot(db: Session, q: Question) -> dict:
     """Everything needed to see exactly what a version said."""
     return {
         "code": q.code, "type": q.type.value, "stem": q.stem, "solution": q.solution, "difficulty": q.difficulty.value,
+        "is_numerical": q.is_numerical,
         "status": q.status.value, "default_marks": str(q.default_marks),
         "options": [{"content": o.content, "is_correct": o.is_correct} for o in q.options],
         "nat_answer_min": None if q.nat_answer_min is None else str(q.nat_answer_min),
@@ -110,6 +113,12 @@ def _apply(q: Question, data: QuestionIn, checked: Checked) -> None:
         q.options.append(QuestionOption(position=pos, content=opt.content.strip(), is_correct=opt.is_correct))
     for exam in checked.exams:
         q.exam_links.append(QuestionExamination(examination_id=exam.id))
+    if is_nat:
+        q.is_numerical = True
+    elif data.is_numerical is not None:
+        q.is_numerical = data.is_numerical
+    else:
+        q.is_numerical = looks_numerical(data.type, data.stem, [o.content for o in data.options])
 
 
 def validation_error(checked: Checked) -> HTTPException:

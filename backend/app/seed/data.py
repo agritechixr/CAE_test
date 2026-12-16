@@ -571,9 +571,12 @@ EXAMINATIONS = [
             "total_marks": 100,
             "marking_scheme": "GATE",
             "blueprint": {"sections": [
-                {"name": "General Aptitude", "questions": 10, "marks": 15, "subject_codes": ["GA"]},
+                # numerical_percent: share of questions needing a calculation, measured on the GATE AG
+                # 2012-2022 papers (about 34% in General Aptitude, 78% in the technical section).
+                {"name": "General Aptitude", "questions": 10, "marks": 15, "subject_codes": ["GA"],
+                 "numerical_percent": 30},
                 {"name": "Agricultural Engineering", "questions": 55, "marks": 85,
-                 "subject_codes": [c for c in GATE_CORE if c != "GA"]},
+                 "subject_codes": [c for c in GATE_CORE if c != "GA"], "numerical_percent": 80},
             ], "question_types": ["MCQ", "MSQ", "NAT"], "mark_values": [1, 2]},
             "source_note": "Check against the current GATE information brochure and AG syllabus.",
         }],
@@ -690,7 +693,9 @@ EXAMINATIONS = [
             "blueprint": {"sections": [
                 {"name": f"Agricultural Engineering Paper {n}", "questions": 100, "marks": 200,
                  "subject_codes": [f"BR_AE_P{n}"]},
-            ], "question_types": ["MCQ"], "mark_values": [2]},
+            ], "question_types": ["MCQ"], "mark_values": [2],
+                # Share of questions needing a calculation: about 6% in the 2023 papers.
+                "numerical_percent": 5},
             "is_verified": False,
             "source_note": "From the 2023 question booklets: 100 objective questions of 2 marks each in 2 hours. "
                            "The booklets state no negative marking; check the advertisement for the current year.",

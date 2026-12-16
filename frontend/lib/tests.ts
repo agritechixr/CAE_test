@@ -56,6 +56,7 @@ export type AdminTestQuestion = {
   subject_name: string;
   topic_name: string | null;
   question_status: string;
+  is_numerical: boolean;
   marks: string;
   negative_marks_override: string | null;
 };
@@ -93,6 +94,10 @@ export type GenerateRequest = {
   whole_bank?: boolean;
   question_types?: QuestionType[] | null;
   avoid_series_id?: number | null;
+  /** Share of numerical (calculation) questions, 0-100. Not given: the pattern's share. */
+  numerical_percent?: number | null;
+  /** With no numerical_percent: false allows any theory/numerical mix even if the pattern sets one. */
+  use_pattern_mix?: boolean;
 };
 
 export type SectionsRequest = {

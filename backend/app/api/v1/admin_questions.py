@@ -34,6 +34,7 @@ def list_questions(
     type: QuestionType | None = None,
     difficulty: Difficulty | None = None,
     source: QuestionSource | None = None,
+    numerical: bool | None = Query(None, description="true: numerical (calculation) questions; false: theory"),
     subject_id: int | None = None,
     topic_id: int | None = Query(None, description="A topic includes its subtopics"),
     exam: str | None = Query(None, max_length=40),
@@ -52,6 +53,8 @@ def list_questions(
         query = query.where(Question.difficulty == difficulty)
     if source:
         query = query.where(Question.source == source)
+    if numerical is not None:
+        query = query.where(Question.is_numerical.is_(numerical))
     if subject_id:
         query = query.where(Question.subject_id == subject_id)
     if topic_id:

@@ -23,6 +23,7 @@ const EMPTY: QuestionInput = {
   nat_unit: null,
   solution: null,
   difficulty: "moderate",
+  is_numerical: null,
   default_marks: "1",
   subject_id: 0,
   topic_id: null,
@@ -40,7 +41,7 @@ function fromQuestion(q: Question): QuestionInput {
   return {
     type: q.type, stem: q.stem, options: q.options.map(({ content, is_correct }) => ({ content, is_correct })),
     nat_answer_min: q.nat_answer_min, nat_answer_max: q.nat_answer_max, nat_unit: q.nat_unit,
-    solution: q.solution, difficulty: q.difficulty, default_marks: String(Number(q.default_marks)),
+    solution: q.solution, difficulty: q.difficulty, is_numerical: q.is_numerical, default_marks: String(Number(q.default_marks)),
     subject_id: q.subject_id, topic_id: q.topic_id, exam_codes: q.exam_codes, source: q.source,
     pyq_exam_code: q.pyq_exam_code, pyq_year: q.pyq_year, pyq_reference: q.pyq_reference,
     source_document_id: q.source_document_id, source_page: q.source_page,
@@ -266,6 +267,16 @@ export default function QuestionEditor({ id }: { id?: string }) {
               Difficulty
               <select value={form.difficulty} onChange={(e) => update({ difficulty: e.target.value as Difficulty })}>
                 <option value="easy">Easy</option><option value="moderate">Moderate</option><option value="difficult">Difficult</option>
+              </select>
+            </label>
+            <label>
+              Kind
+              <select disabled={form.type === "NAT"} title="Numerical: answering needs a calculation. Tests can keep a set share of each."
+                value={form.type === "NAT" ? "numerical" : form.is_numerical == null ? "" : form.is_numerical ? "numerical" : "theory"}
+                onChange={(e) => update({ is_numerical: e.target.value === "" ? null : e.target.value === "numerical" })}>
+                <option value="">Detect automatically</option>
+                <option value="theory">Theory</option>
+                <option value="numerical">Numerical (calculation)</option>
               </select>
             </label>
             <label>

@@ -12,6 +12,7 @@ for example. The file (keep it out of git):
          "answer": "C",                       # MCQ: one letter; MSQ: "A,C"; NAT: [min, max]
          "unit": "mm",                        # NAT only, optional
          "solution": "...", "difficulty": "moderate",
+         "kind": "theory",                    # optional: theory or numerical; blank: detected
          "exams": ["BPSC_AE"]}]}              # optional: added to the set's exams
 
 "source" is original or ai_generated (AI-generated questions need a worked solution to be
@@ -39,7 +40,7 @@ def exchange_item(qset: dict, q: dict) -> dict:
     item = {
         "exam": exams, "subject": q["subject"], "topic": q.get("topic", ""), "subtopic": q.get("subtopic", ""),
         "type": q["type"], "marks": q["marks"], "question": q["question"], "options": q.get("options", []),
-        "explanation": q.get("solution", ""), "difficulty": q.get("difficulty", "moderate"),
+        "explanation": q.get("solution", ""), "difficulty": q.get("difficulty", "moderate"), "kind": q.get("kind", ""),
         "question_id": f"{qset['code_prefix']}-Q{q['no']:03d}", "source": {"type": qset.get("source", "original")},
     }
     if q["type"] == "NAT":

@@ -277,6 +277,47 @@ def _spread(pool: list[tuple[Question, int]], count: int, rng: random.Random) ->
     return picked
 
 
+def _mix(pool: list[tuple[Question, int]], count: int, rng: random.Random, percent: int | None,
+         label: str, warnings: list[str]) -> list[Question]:
+    """Pick `count` questions with `percent`% numerical and the rest theory (any mix when percent is None).
+
+    If one kind runs short, the other fills the gap and a warning gives the actual mix.
+    """
+    if percent is None:
+        return _spread(pool, count, rng)
+    numerical = [(q, g) for q, g in pool if q.is_numerical]
+    theory = [(q, g) for q, g in pool if not q.is_numerical]
+    target = round(count * percent / 100)
+    picked_num = _spread(numerical, target, rng)
+    picked_theory = _spread(theory, count - len(picked_num), rng)
+    short = count - len(picked_num) - len(picked_theory)
+    if short > 0:  # not enough theory: take more numerical questions
+        taken = {q.id for q in picked_num}
+        picked_num += _spread([(q, g) for q, g in numerical if q.id not in taken], short, rng)
+    chosen = picked_num + picked_theory
+    if chosen and len(picked_num) != target:
+        warnings.append(f"{label}: {len(picked_num)} numerical and {len(picked_theory)} theory questions "
+                        f"({round(100 * len(picked_num) / len(chosen))}% numerical); the target was {percent}%.")
+    rng.shuffle(chosen)
+    return chosen
+
+
+def _numerical_percent(data: GenerateIn, pattern: ExamPattern | None, part: dict | None = None,
+                       subject_code: str | None = None) -> int | None:
+    """The share asked for, else the pattern's: the section's own (for a subject or topic test, the
+    section that holds its subject), else the whole paper's."""
+    if data.numerical_percent is not None:
+        return data.numerical_percent
+    if not data.use_pattern_mix or pattern is None:
+        return None
+    blueprint = pattern.blueprint or {}
+    if part is None and subject_code:
+        part = next((s for s in blueprint.get("sections") or [] if subject_code in (s.get("subject_codes") or [])),
+                    None)
+    value = (part or {}).get("numerical_percent", blueprint.get("numerical_percent"))
+    return int(value) if value is not None else None
+
+
 def _marks(q: Question, pattern: ExamPattern | None) -> Decimal:
     values = (pattern.blueprint or {}).get("mark_values") if pattern else None
     if values and len(values) == 1:
@@ -319,7 +360,7 @@ def generate(db: Session, data: GenerateIn, user_id: str) -> tuple[MockTest, lis
             subject_ids = list(db.scalars(select(Subject.id).where(Subject.code.in_(codes)))) if codes else None
             pool = [(q, g) for q, g in picker.pool(subject_ids=subject_ids) if q.id not in used]
             want = int(part.get("questions") or 0)
-            chosen = _spread(pool, want, rng)
+            chosen = _mix(pool, want, rng, _numerical_percent(data, pattern, part), part["name"], warnings)
             used.update(q.id for q in chosen)
             picker.note(chosen)
             if len(chosen) < want:
@@ -343,7 +384,7 @@ def generate(db: Session, data: GenerateIn, user_id: str) -> tuple[MockTest, lis
             pool = picker.pool(subject_ids=[subject.id])
             name = subject.name
         want = data.question_count or 20
-        chosen = _spread(pool, want, rng)
+        chosen = _mix(pool, want, rng, _numerical_percent(data, pattern, subject_code=subject.code), name, warnings)
         picker.note(chosen)
         if len(chosen) < want:
             warnings.append(f"Only {len(chosen)} of {want} questions are available for {name}.")
@@ -499,7 +540,8 @@ def to_admin(db: Session, test: MockTest, warnings: list[str] | None = None) -> 
             rows.append(AdminTestQuestion(
                 question_id=q.public_id, code=q.code, type=snap.get("type", q.type.value),
                 stem=snap.get("stem", q.stem), subject_name=subject_names.get(q.subject_id, ""),
-                topic_name=topic_names.get(q.topic_id), question_status=q.status.value, marks=mq.marks,
+                topic_name=topic_names.get(q.topic_id), question_status=q.status.value,
+                is_numerical=q.is_numerical, marks=mq.marks,
                 negative_marks_override=mq.negative_marks_override))
         scheme = schemes[s.marking_scheme_id]
         sections.append(AdminSection(name=s.name, marking_scheme_code=scheme.code, marking_scheme_name=scheme.name,

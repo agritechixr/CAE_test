@@ -50,6 +50,11 @@ class GenerateIn(BaseModel):
         "Only these question types. Default: the types in the exam pattern."))
     avoid_series_id: int | None = Field(default=None, description=(
         "Leave out questions already used in any test of this test series."))
+    numerical_percent: int | None = Field(default=None, ge=0, le=100, description=(
+        "Share of numerical (calculation) questions; the rest are theory. Default: the exam pattern's share."))
+    use_pattern_mix: bool = Field(default=True, description=(
+        "When numerical_percent is not given, follow the pattern's theory/numerical share (if it has one). "
+        "False: any mix."))
 
     @field_validator("exam_code", "subject_code")
     @classmethod
@@ -85,6 +90,7 @@ class AdminTestQuestion(BaseModel):
     subject_name: str
     topic_name: str | None
     question_status: str
+    is_numerical: bool = False
     marks: Decimal
     negative_marks_override: Decimal | None
 

@@ -7,7 +7,7 @@ import { ApiError } from "@/lib/auth";
 import { questions, type QuestionSummary } from "@/lib/questions";
 import { adminTests, KIND_LABEL, num, type AdminTest, type MarkingScheme, type TestDetails } from "@/lib/tests";
 
-type Row = { question_id: string; code: string; type: string; stem: string; subject: string; status: string; marks: string; negative: string };
+type Row = { question_id: string; code: string; type: string; numerical: boolean; stem: string; subject: string; status: string; marks: string; negative: string };
 type Section = { name: string; scheme: string; rows: Row[] };
 
 const toLocal = (iso: string | null) => {
@@ -22,7 +22,7 @@ const plain = (s: string) => s.replace(/[$*_`#>|]/g, "").replace(/!\[[^\]]*\]\([
 function sectionsOf(t: AdminTest): Section[] {
   return t.sections.map((s) => ({
     name: s.name, scheme: s.marking_scheme_code,
-    rows: s.questions.map((q) => ({ question_id: q.question_id, code: q.code, type: q.type, stem: q.stem, subject: q.subject_name,
+    rows: s.questions.map((q) => ({ question_id: q.question_id, code: q.code, type: q.type, numerical: q.is_numerical, stem: q.stem, subject: q.subject_name,
                                     status: q.question_status, marks: String(Number(q.marks)), negative: q.negative_marks_override ?? "" })),
   }));
 }
@@ -196,7 +196,11 @@ export default function AdminTestPage() {
                 {schemes.map((m) => <option key={m.code} value={m.code}>{m.name}</option>)}
               </select>
             </label>
-            <div className="muted small">{s.rows.length} questions · {num(s.rows.reduce((a, r) => a + (Number(r.marks) || 0), 0))} marks</div>
+            <div className="muted small">
+              {s.rows.length} questions · {num(s.rows.reduce((a, r) => a + (Number(r.marks) || 0), 0))} marks
+              {s.rows.length > 0 && <> · {s.rows.filter((r) => !r.numerical).length} theory, {s.rows.filter((r) => r.numerical).length} numerical
+                ({Math.round((100 * s.rows.filter((r) => r.numerical).length) / s.rows.length)}% numerical)</>}
+            </div>
           </div>
           {s.rows.length > 0 && (
             <div className="table-wrap">
@@ -207,7 +211,7 @@ export default function AdminTestPage() {
                     <tr key={r.question_id}>
                       <td>{ri + 1}</td>
                       <td><code className="qcode">{r.code}</code> {plain(r.stem).slice(0, 110)}<br /><span className="muted small">{r.subject}{r.status !== "published" && <b className="error"> · {r.status}</b>}</span></td>
-                      <td>{r.type}</td>
+                      <td>{r.type}<br /><span className="muted small">{r.numerical ? "numerical" : "theory"}</span></td>
                       <td><input className="narrow" disabled={!draft} inputMode="decimal" value={r.marks}
                         onChange={(e) => edit(si, (x) => ({ ...x, rows: x.rows.map((y, j) => (j === ri ? { ...y, marks: e.target.value } : y)) }))} /></td>
                       <td><input className="narrow" disabled={!draft} inputMode="decimal" placeholder="scheme" value={r.negative}
@@ -233,7 +237,7 @@ export default function AdminTestPage() {
           )}
           {draft && pickerFor === si && (
             <Picker exam={test.exam_code} used={used} onAdd={(q) => edit(si, (x) => ({
-              ...x, rows: [...x.rows, { question_id: q.public_id, code: q.code, type: q.type, stem: q.stem, subject: q.subject_name,
+              ...x, rows: [...x.rows, { question_id: q.public_id, code: q.code, type: q.type, numerical: q.is_numerical, stem: q.stem, subject: q.subject_name,
                                         status: q.status, marks: "1", negative: "" }],
             }))} />
           )}

@@ -33,6 +33,8 @@ class QuestionIn(BaseModel):
     solution: str | None = Field(default=None, max_length=20000)
     difficulty: Difficulty = Difficulty.MODERATE
     default_marks: Decimal = Field(default=Decimal("1"), gt=0, le=100)
+    # Theory or numerical (needs a calculation). None: worked out from the question (NAT is always numerical).
+    is_numerical: bool | None = None
     subject_id: int
     topic_id: int | None = None
     exam_codes: list[str] = Field(default_factory=list, max_length=20)
@@ -79,6 +81,7 @@ class QuestionSummary(BaseModel):
     type: QuestionType
     stem: str
     difficulty: Difficulty
+    is_numerical: bool
     status: QuestionStatus
     source: QuestionSource
     subject_id: int

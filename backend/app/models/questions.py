@@ -11,7 +11,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import Boolean, CheckConstraint, ForeignKey, Numeric, String, Text, UniqueConstraint, func
+from sqlalchemy import Boolean, CheckConstraint, ForeignKey, Numeric, String, Text, UniqueConstraint, false, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, TimestampMixin, int_pk, str_enum
@@ -44,6 +44,8 @@ class Question(TimestampMixin, Base):
     nat_unit: Mapped[str | None] = mapped_column(String(40))
     difficulty: Mapped[Difficulty] = mapped_column(str_enum(Difficulty, "difficulty"), default=Difficulty.MODERATE)
     default_marks: Mapped[Decimal] = mapped_column(default=Decimal("1"))
+    # Needs a calculation (numerical) rather than recall or reasoning (theory); see app/questions/nature.py.
+    is_numerical: Mapped[bool] = mapped_column(default=False, server_default=false(), index=True)
 
     subject_id: Mapped[int] = mapped_column(ForeignKey("subjects.id"), index=True)
     topic_id: Mapped[int | None] = mapped_column(ForeignKey("topics.id"), index=True)

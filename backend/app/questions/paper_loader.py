@@ -72,7 +72,7 @@ def exchange_item(paper: dict, q: dict, urls: list[str]) -> dict:
         "subtopic": q.get("subtopic", ""), "type": q["type"], "marks": q["marks"],
         "question": with_figures(q["question"], urls),
         "options": [with_figures(o, urls) for o in q.get("options", [])],
-        "explanation": q.get("solution", ""), "difficulty": q.get("difficulty", "moderate"),
+        "explanation": q.get("solution", ""), "difficulty": q.get("difficulty", "moderate"), "kind": q.get("kind", ""),
         "question_id": f"{paper['code_prefix']}-Q{q['no']:02d}",
         "source": {"type": "PYQ", "exam": paper["exam"], "year": paper["year"],
                    "reference": f"{paper.get('reference_prefix', '')}Q.{q['no']}"},

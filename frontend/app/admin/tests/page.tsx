@@ -19,7 +19,7 @@ export default function AdminTestsPage() {
   const [filter, setFilter] = useState({ exam: "", status: "" });
   const [form, setForm] = useState({ exam_code: "", kind: "full_length" as TestKind, pattern_id: "", subject_code: "",
                                      topic_id: "", pyq_year: "", question_count: "20", duration_minutes: "", title: "",
-                                     whole_bank: true, avoid_series_id: "" });
+                                     whole_bank: true, avoid_series_id: "", mix: "pattern", numerical_percent: "20" });
   const [allSeries, setAllSeries] = useState<AdminSeries[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -54,6 +54,7 @@ export default function AdminTestsPage() {
         question_count: form.kind === "subject_wise" || form.kind === "topic_wise" ? n(form.question_count) : null,
         duration_minutes: n(form.duration_minutes), title: form.title || null,
         whole_bank: form.whole_bank, avoid_series_id: n(form.avoid_series_id),
+        numerical_percent: form.mix === "custom" ? n(form.numerical_percent) : null, use_pattern_mix: form.mix === "pattern",
       });
       sessionStorage.setItem(`test-warnings:${t.id}`, JSON.stringify(t.warnings));
       router.push(`/admin/tests/${t.id}`);
@@ -153,6 +154,23 @@ export default function AdminTestsPage() {
           </label>
           {form.kind !== "previous_year" && (
             <label>
+              Theory / numerical mix
+              <select value={form.mix} onChange={(e) => setForm({ ...form, mix: e.target.value })}>
+                <option value="pattern">As in the exam pattern</option>
+                <option value="any">Any mix</option>
+                <option value="custom">Set the numerical share…</option>
+              </select>
+            </label>
+          )}
+          {form.kind !== "previous_year" && form.mix === "custom" && (
+            <label>
+              Numerical questions (%)
+              <input type="number" min="0" max="100" step="5" value={form.numerical_percent}
+                onChange={(e) => setForm({ ...form, numerical_percent: e.target.value })} />
+            </label>
+          )}
+          {form.kind !== "previous_year" && (
+            <label>
               Avoid questions already in
               <select value={form.avoid_series_id} onChange={(e) => setForm({ ...form, avoid_series_id: e.target.value })}>
                 <option value="">No series (any question)</option>
@@ -176,6 +194,8 @@ export default function AdminTestsPage() {
             ? "Questions come from every exam's published bank when their topic falls within the chosen exam's syllabus (linked through the syllabus crosswalk), and only in the question types the pattern allows. The draft lists how many came from other exams: check them before publishing."
             : "Only published questions tagged for the chosen exam are used."}{" "}
           Full-length tests follow the pattern's sections and spread questions across subjects; subject tests spread them across topics.
+          Numerical questions are those needing a calculation (all NAT, and MCQs worked out from given data); the rest are theory.
+          The pattern's share comes from past papers (GATE AG about 80% numerical in the technical section, BPSC AE about 5%).
         </p>
       </form>
 
