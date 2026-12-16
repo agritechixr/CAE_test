@@ -43,6 +43,13 @@ class GenerateIn(BaseModel):
     duration_minutes: int | None = Field(default=None, ge=1, le=600)
     title: str | None = Field(default=None, max_length=300)
     seed: int | None = Field(default=None, description="Same seed, same questions (for repeatable tests)")
+    whole_bank: bool = Field(default=True, description=(
+        "Draw from the whole published bank (any exam's previous-year papers and new questions), matched to "
+        "this exam's syllabus through the crosswalk. False: only questions tagged for this exam."))
+    question_types: list[QuestionType] | None = Field(default=None, description=(
+        "Only these question types. Default: the types in the exam pattern."))
+    avoid_series_id: int | None = Field(default=None, description=(
+        "Leave out questions already used in any test of this test series."))
 
     @field_validator("exam_code", "subject_code")
     @classmethod

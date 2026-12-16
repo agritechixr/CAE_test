@@ -175,7 +175,10 @@ def test_bpsc_two_papers_and_two_official_pdfs(client):
     assert "Parshall" in str(subjects["BR_AE_P1"]["topics"])
     assert "Bond's" in str(subjects["BR_AE_P2"]["topics"])
     assert "दसवीं" in subjects["BR_HINDI"]["description"]
-    assert body["patterns"] == []  # not published in the syllabus PDFs
+    # Taken from the 2023 question booklets (the syllabus PDFs give no pattern): unverified.
+    papers = [(p["name"], p["total_questions"], float(p["total_marks"]), p["is_verified"]) for p in body["patterns"]]
+    assert papers == [("Agricultural Engineering Paper 1", 100, 200.0, False),
+                      ("Agricultural Engineering Paper 2", 100, 200.0, False)]
     urls = [d["url"] for d in body["syllabus_documents"]]
     assert urls == ["/syllabus/BPSC_Agri_Engg_Syllabus_2024.pdf", "/syllabus/BPSC_General_Hindi_GK_Syllabus_2024.pdf"]
 

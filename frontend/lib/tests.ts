@@ -89,6 +89,10 @@ export type GenerateRequest = {
   question_count?: number | null;
   duration_minutes?: number | null;
   title?: string | null;
+  /** Default true: any exam's questions, matched by syllabus. False: only questions tagged for this exam. */
+  whole_bank?: boolean;
+  question_types?: QuestionType[] | null;
+  avoid_series_id?: number | null;
 };
 
 export type SectionsRequest = {

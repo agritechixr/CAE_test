@@ -343,3 +343,84 @@ def test_performance_history(bank, tick):
     assert perf["tests_taken"] == 2 and perf["best_percentage"] == 100.0
     assert [a["attempt_number"] for a in perf["attempts"]] == [2, 1]  # newest first
     assert perf["subjects"][0]["questions"] == 6 and perf["subjects"][0]["correct"] == 3
+
+
+# ---------------- whole-bank generation, matched by syllabus ----------------
+
+def _topic(db, subject_code, name, parent=None):
+    from sqlalchemy import select
+
+    from app.models import Subject, Topic
+    subject = db.scalars(select(Subject).where(Subject.code == subject_code)).one()
+    query = select(Topic).where(Topic.subject_id == subject.id, Topic.name == name)
+    if parent is not None:
+        query = query.where(Topic.parent_id == _topic(db, subject_code, parent)[1].id)
+    return subject, db.scalars(query).one()
+
+
+def _in(a, subject_code, topic, parent=None, **changes):
+    subject, t = _topic(a["db"], subject_code, topic, parent)
+    return publish_question(a, subject_id=subject.id, topic_id=t.id, **changes)
+
+
+@pytest.fixture()
+def crossbank(admin):
+    """GATE hydrology/pump questions, a BPSC hydrology question and a BPSC workshop question."""
+    a = admin
+    return {**a,
+            "gate_hydro": _in(a, "SWCE", "Analysis of precipitation data", "Hydrology", stem="Rain gauge density?"),
+            "gate_nat": _in(a, "SWCE", "Hydrology", type="NAT", stem="Runoff depth (mm)?", options=[],
+                            nat_answer_min="10", nat_answer_max="12"),
+            "gate_pump": _in(a, "IDE", "Pump characteristics", "Wells and Pumps", stem="Specific speed?"),
+            "bpsc_hydro": _in(a, "BR_AE_P1", "Hydrology", stem="Isohyetal method?", exam_codes=["BPSC_AE"]),
+            "bpsc_workshop": _in(a, "BR_AE_P2", "Workshop Technology", stem="Arc welding?", exam_codes=["BPSC_AE"])}
+
+
+def stems(test):
+    return {q["stem"] for s in test["sections"] for q in s["questions"]}
+
+
+def test_generate_from_the_whole_bank_by_syllabus(crossbank):
+    c = crossbank["client"]
+    gen = lambda **body: c.post("/api/v1/admin/tests/generate", json={"seed": 3, **body})  # noqa: E731
+    _, hydro = _topic(crossbank["db"], "BR_AE_P1", "Hydrology")
+    r = gen(exam_code="BPSC_AE", kind="topic_wise", topic_id=hydro.id, question_count=10)
+    assert r.status_code == 201, r.text
+    t = r.json()
+    # GATE's hydrology MCQ comes in through the crosswalk; its NAT does not (BPSC papers are MCQ only).
+    assert stems(t) == {"Rain gauge density?", "Isohyetal method?"}
+    assert any("1 question(s) come from other exams' banks" in w for w in t["warnings"])
+    assert gen(exam_code="BPSC_AE", kind="topic_wise", topic_id=hydro.id, whole_bank=False).json()["question_count"] == 1
+
+    # Pumps sit under BPSC's "Hydraulic Machines and Soil Mechanics", not under its Hydrology.
+    _, machines = _topic(crossbank["db"], "BR_AE_P1", "Hydraulic Machines and Soil Mechanics")
+    assert stems(gen(exam_code="BPSC_AE", kind="topic_wise", topic_id=machines.id).json()) == {"Specific speed?"}
+
+    # The other way: BPSC hydrology counts for GATE SWCE; BPSC workshop practice has no GATE counterpart.
+    swce = gen(exam_code="GATE_AG", kind="subject_wise", subject_code="SWCE").json()
+    assert stems(swce) == {"Rain gauge density?", "Runoff depth (mm)?", "Isohyetal method?"}
+    full = gen(exam_code="GATE_AG", kind="full_length").json()
+    assert "Arc welding?" not in stems(full) and "Isohyetal method?" in stems(full)
+    only_nat = gen(exam_code="GATE_AG", kind="subject_wise", subject_code="SWCE", question_types=["NAT"]).json()
+    assert stems(only_nat) == {"Runoff depth (mm)?"}
+
+    # A full BPSC paper uses its new pattern: 2 marks each, no negative marking.
+    paper = gen(exam_code="BPSC_AE", kind="full_length").json()
+    assert {q["stem"] for q in paper["sections"][0]["questions"]} >= {"Rain gauge density?", "Isohyetal method?"}
+    assert paper["sections"][0]["marking_scheme_code"] == "NO_NEGATIVE"
+    assert all(Decimal(q["marks"]) == 2 for s in paper["sections"] for q in s["questions"])
+
+
+def test_generate_avoids_questions_already_in_a_series(crossbank):
+    c = crossbank["client"]
+    first = c.post("/api/v1/admin/tests/generate", json={"exam_code": "GATE_AG", "kind": "subject_wise",
+                                                         "subject_code": "SWCE", "question_count": 2, "seed": 1}).json()
+    r = c.post("/api/v1/admin/series", json={"title": "SWCE series", "exam_code": "GATE_AG", "price_rupees": 499,
+                                             "validity_days": 30, "items": [{"test_id": first["id"]}]})
+    assert r.status_code == 201, r.text
+    second = c.post("/api/v1/admin/tests/generate", json={"exam_code": "GATE_AG", "kind": "subject_wise",
+                                                          "subject_code": "SWCE", "seed": 1,
+                                                          "avoid_series_id": r.json()["id"]}).json()
+    assert len(stems(second)) == 1 and not stems(second) & stems(first)
+    assert c.post("/api/v1/admin/tests/generate", json={"exam_code": "GATE_AG", "kind": "subject_wise",
+                                                        "subject_code": "SWCE", "avoid_series_id": 99999}).status_code == 422

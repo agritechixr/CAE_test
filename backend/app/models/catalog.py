@@ -164,6 +164,23 @@ class Topic(TimestampMixin, Base):
     subtopics: Mapped[list["Topic"]] = relationship(order_by="Topic.display_order")
 
 
+class TopicLink(Base):
+    """Syllabus crosswalk: `topic_id` (a state exam's syllabus topic) covers `linked_topic_id`.
+
+    The linked topics belong to the reference syllabus (the GATE AG / ICAR PG subjects). A link to a
+    topic covers its subtopics too. Test generation uses the links to draw questions written for any
+    exam (previous-year papers of other exams, new questions) into a test, matched by syllabus.
+    Rows are rebuilt from app/seed/crosswalk.py by the seed script.
+    """
+
+    __tablename__ = "topic_links"
+    __table_args__ = (UniqueConstraint("topic_id", "linked_topic_id"),)
+
+    id: Mapped[int_pk]
+    topic_id: Mapped[int] = mapped_column(ForeignKey("topics.id", ondelete="CASCADE"), index=True)
+    linked_topic_id: Mapped[int] = mapped_column(ForeignKey("topics.id", ondelete="CASCADE"), index=True)
+
+
 class SyllabusDocument(TimestampMixin, Base):
     """Official syllabus file for an examination and year (e.g. the GATE AG PDF)."""
 

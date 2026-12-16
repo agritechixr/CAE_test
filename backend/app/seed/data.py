@@ -676,12 +676,25 @@ EXAMINATIONS = [
         "short_name": "BPSC AE",
         "conducting_body": "Bihar Public Service Commission",
         "description": "Bihar Agriculture Service Category-2 (Agri. Engg.): two Agricultural Engineering papers, "
-                       "plus General Hindi and General Knowledge. The paper pattern (questions, marks, time) will "
-                       "be added from the advertisement.",
+                       "plus General Hindi and General Knowledge.",
         "subjects": ["BR_AE_P1", "BR_AE_P2"],
         "general_subjects": ["BR_HINDI", "BR_GK"],
         "weightage": {},
-        "patterns": [],
+        "patterns": [{
+            "name": f"Agricultural Engineering Paper {n}",
+            "effective_from_year": 2023,
+            "duration_minutes": 120,
+            "total_questions": 100,
+            "total_marks": 200,
+            "marking_scheme": "NO_NEGATIVE",
+            "blueprint": {"sections": [
+                {"name": f"Agricultural Engineering Paper {n}", "questions": 100, "marks": 200,
+                 "subject_codes": [f"BR_AE_P{n}"]},
+            ], "question_types": ["MCQ"], "mark_values": [2]},
+            "is_verified": False,
+            "source_note": "From the 2023 question booklets: 100 objective questions of 2 marks each in 2 hours. "
+                           "The booklets state no negative marking; check the advertisement for the current year.",
+        } for n in (1, 2)],
         "syllabus_documents": [
             {
                 "year": 2024,

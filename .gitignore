@@ -30,6 +30,8 @@ users.csv
 # Private exam documents: previous-year papers, notes, answer keys.
 # Keep them in the app's document store (backend/data/documents) or cloud storage, never in this public repo.
 paper/
+# Third-party study material (books, lecture notes) used to write practice questions.
+books/
 private_documents/
 uploads/
 

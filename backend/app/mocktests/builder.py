@@ -15,9 +15,10 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core import clock
 from app.models import (
-    Attempt, Examination, ExamPattern, MarkingScheme, MockTest, MockTestQuestion, MockTestSection, Question,
-    QuestionExamination, Subject, Topic,
+    Attempt, Examination, ExaminationSubject, ExamPattern, MarkingScheme, MockTest, MockTestQuestion,
+    MockTestSection, Question, QuestionExamination, Subject, TestSeries, TestSeriesItem, Topic,
 )
+from app.mocktests.syllabus import Syllabus, Target
 from app.models.enums import MockTestKind, PublishStatus, QuestionSource, QuestionStatus
 from app.schemas.mocktests import (
     AdminSection, AdminTest, AdminTestQuestion, AdminTestSummary, GenerateIn, SectionsIn, TestDetailsIn,
@@ -189,23 +190,81 @@ def set_sections(db: Session, test: MockTest, data: SectionsIn) -> list[str]:
             for i in ids if found[i].status != QuestionStatus.PUBLISHED]
 
 
-def _published_pool(db: Session, exam: Examination, *, subject_ids: list[int] | None = None,
-                    topic_ids: list[int] | None = None) -> list[Question]:
-    query = (select(Question).where(Question.status == QuestionStatus.PUBLISHED)
-             .where(Question.id.in_(select(QuestionExamination.question_id)
-                                    .where(QuestionExamination.examination_id == exam.id))))
-    if subject_ids is not None:
-        query = query.where(Question.subject_id.in_(subject_ids))
-    if topic_ids is not None:
-        query = query.where(Question.topic_id.in_(topic_ids))
-    return list(db.scalars(query.order_by(Question.id)))
+class Picker:
+    """Chooses the questions for a generated test.
+
+    With `whole_bank`, any published question fits if its topic matches the target's syllabus
+    (see app/mocktests/syllabus.py), whichever exam it came from. Without it, only questions
+    tagged for the exam are used, filtered by subject or topic as before.
+    """
+
+    def __init__(self, db: Session, exam: Examination, data: GenerateIn, pattern: ExamPattern | None):
+        self.db, self.exam, self.whole_bank = db, exam, data.whole_bank
+        types = data.question_types
+        if types is None and data.whole_bank and pattern is not None:
+            types = (pattern.blueprint or {}).get("question_types")
+        self.types = [str(getattr(t, "value", t)) for t in types] if types else None
+        self.avoid: set[int] = set()
+        if data.avoid_series_id is not None:
+            if self.db.get(TestSeries, data.avoid_series_id) is None:
+                raise bad("Unknown test series.")
+            self.avoid = set(db.scalars(
+                select(MockTestQuestion.question_id).join(TestSeriesItem,
+                                                          TestSeriesItem.mock_test_id == MockTestQuestion.mock_test_id)
+                .where(TestSeriesItem.series_id == data.avoid_series_id)))
+        self.tagged = set(db.scalars(select(QuestionExamination.question_id)
+                                     .where(QuestionExamination.examination_id == exam.id)))
+        self.syllabus = Syllabus(db) if data.whole_bank else None
+        self._bank: list[Question] | None = None
+        self.from_other_exams = 0
+
+    def _published(self) -> list[Question]:
+        if self._bank is None:
+            query = select(Question).where(Question.status == QuestionStatus.PUBLISHED)
+            if self.types:
+                query = query.where(Question.type.in_(self.types))
+            if not self.whole_bank:
+                query = query.where(Question.id.in_(self.tagged)) if self.tagged else query.where(False)
+            self._bank = [q for q in self.db.scalars(query.order_by(Question.id)) if q.id not in self.avoid]
+        return self._bank
+
+    def pool(self, *, subject_ids: list[int] | None = None, topic_id: int | None = None
+             ) -> list[tuple[Question, int]]:
+        """Questions that fit, each with the group to spread picks over."""
+        bank = self._published()
+        if not self.whole_bank:
+            if topic_id is not None:
+                ids = set(_topic_ids(self.db, topic_id))
+                return [(q, q.topic_id) for q in bank if q.topic_id in ids]
+            return [(q, q.subject_id) for q in bank if subject_ids is None or q.subject_id in subject_ids]
+        if topic_id is not None:
+            target: Target = self.syllabus.target([topic_id])
+        else:
+            if subject_ids is None:
+                subject_ids = list(self.db.scalars(select(ExaminationSubject.subject_id)
+                                                   .where(ExaminationSubject.examination_id == self.exam.id)))
+            target = self.syllabus.subject_target(subject_ids)
+        out = []
+        for q in bank:
+            g = target.group(q.topic_id, q.subject_id)
+            if g is None:
+                continue
+            if topic_id is not None:
+                g = q.topic_id or 0
+            elif subject_ids is not None and len(subject_ids) > 1:
+                g = self.syllabus.subject_of.get(g, -g)  # several subjects: spread over subjects
+            out.append((q, g))
+        return out
+
+    def note(self, chosen: list[Question]) -> None:
+        self.from_other_exams += sum(1 for q in chosen if q.id not in self.tagged)
 
 
-def _spread(pool: list[Question], count: int, rng: random.Random) -> list[Question]:
-    """Pick `count` questions, taking subjects in turn so every subject is covered."""
+def _spread(pool: list[tuple[Question, int]], count: int, rng: random.Random) -> list[Question]:
+    """Pick `count` questions, taking the groups (subjects or topics) in turn so every one is covered."""
     groups: dict[int, list[Question]] = defaultdict(list)
-    for q in pool:
-        groups[q.subject_id].append(q)
+    for q, g in pool:
+        groups[g].append(q)
     for g in groups.values():
         rng.shuffle(g)
     order = list(groups)
@@ -242,6 +301,9 @@ def generate(db: Session, data: GenerateIn, user_id: str) -> tuple[MockTest, lis
     warnings: list[str] = []
     sections: list[tuple[str, list[Question]]] = []
     subject = topic = None
+    picker = Picker(db, exam, data, pattern)
+    available = "published and matching this exam's syllabus" if data.whole_bank else \
+        "published and tagged for this exam"
 
     if data.kind == MockTestKind.FULL_LENGTH:
         if pattern is None:
@@ -255,13 +317,14 @@ def generate(db: Session, data: GenerateIn, user_id: str) -> tuple[MockTest, lis
         for part in plan:
             codes = part.get("subject_codes") or []
             subject_ids = list(db.scalars(select(Subject.id).where(Subject.code.in_(codes)))) if codes else None
-            pool = [q for q in _published_pool(db, exam, subject_ids=subject_ids) if q.id not in used]
+            pool = [(q, g) for q, g in picker.pool(subject_ids=subject_ids) if q.id not in used]
             want = int(part.get("questions") or 0)
             chosen = _spread(pool, want, rng)
             used.update(q.id for q in chosen)
+            picker.note(chosen)
             if len(chosen) < want:
                 warnings.append(f"{part['name']}: only {len(chosen)} of {want} questions are available "
-                                "(published and tagged for this exam).")
+                                f"({available}).")
             sections.append((part["name"], chosen))
         duration = data.duration_minutes or pattern.duration_minutes
         default_title = f"{exam.short_name} full-length mock test"
@@ -271,16 +334,17 @@ def generate(db: Session, data: GenerateIn, user_id: str) -> tuple[MockTest, lis
             if topic is None:
                 raise bad("Choose the topic.")
             subject = db.get(Subject, topic.subject_id)
-            pool = _published_pool(db, exam, topic_ids=_topic_ids(db, topic.id))
+            pool = picker.pool(topic_id=topic.id)
             name = topic.name
         else:
             subject = db.scalar(select(Subject).where(Subject.code == (data.subject_code or "")))
             if subject is None:
                 raise bad("Choose the subject.")
-            pool = _published_pool(db, exam, subject_ids=[subject.id])
+            pool = picker.pool(subject_ids=[subject.id])
             name = subject.name
         want = data.question_count or 20
-        chosen = rng.sample(pool, min(want, len(pool)))
+        chosen = _spread(pool, want, rng)
+        picker.note(chosen)
         if len(chosen) < want:
             warnings.append(f"Only {len(chosen)} of {want} questions are available for {name}.")
         sections.append((name, chosen))
@@ -302,7 +366,11 @@ def generate(db: Session, data: GenerateIn, user_id: str) -> tuple[MockTest, lis
         default_title = f"{exam.short_name} {data.pyq_year} previous-year paper"
 
     if not any(qs for _, qs in sections):
-        raise bad("No published questions match. Publish questions tagged for this exam first.")
+        raise bad("No published questions match. Publish questions for this exam's syllabus first."
+                  if data.whole_bank else "No published questions match. Publish questions tagged for this exam first.")
+    if picker.from_other_exams:
+        warnings.append(f"{picker.from_other_exams} question(s) come from other exams' banks, matched by syllabus: "
+                        "check they suit this exam.")
     skipped = [name for name, qs in sections if not qs]
     if skipped:
         warnings.append(f"Left out empty section(s): {', '.join(skipped)}.")

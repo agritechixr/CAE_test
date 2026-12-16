@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ApiError } from "@/lib/auth";
 import { catalog, type ExamAdmin, type SubjectAdmin } from "@/lib/questions";
+import { adminSeries, type AdminSeries } from "@/lib/series";
 import { adminTests, KIND_LABEL, num, type AdminTestSummary, type Pattern, type TestKind } from "@/lib/tests";
 
 const STATUS: Record<string, string> = { draft: "Draft", published: "Published", archived: "Archived" };
@@ -17,7 +18,9 @@ export default function AdminTestsPage() {
   const [patterns, setPatterns] = useState<Pattern[]>([]);
   const [filter, setFilter] = useState({ exam: "", status: "" });
   const [form, setForm] = useState({ exam_code: "", kind: "full_length" as TestKind, pattern_id: "", subject_code: "",
-                                     topic_id: "", pyq_year: "", question_count: "20", duration_minutes: "", title: "" });
+                                     topic_id: "", pyq_year: "", question_count: "20", duration_minutes: "", title: "",
+                                     whole_bank: true, avoid_series_id: "" });
+  const [allSeries, setAllSeries] = useState<AdminSeries[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,6 +30,7 @@ export default function AdminTestsPage() {
   useEffect(() => {
     catalog.exams().then((e) => { setExams(e); setForm((f) => ({ ...f, exam_code: f.exam_code || e[0]?.code || "" })); }).catch(() => {});
     catalog.subjects().then(setSubjects).catch(() => {});
+    adminSeries.list().then(setAllSeries).catch(() => {});
   }, []);
   useEffect(() => {
     if (form.exam_code) adminTests.patterns(form.exam_code).then(setPatterns).catch(() => setPatterns([]));
@@ -49,6 +53,7 @@ export default function AdminTestsPage() {
         pyq_year: form.kind === "previous_year" ? n(form.pyq_year) : null,
         question_count: form.kind === "subject_wise" || form.kind === "topic_wise" ? n(form.question_count) : null,
         duration_minutes: n(form.duration_minutes), title: form.title || null,
+        whole_bank: form.whole_bank, avoid_series_id: n(form.avoid_series_id),
       });
       sessionStorage.setItem(`test-warnings:${t.id}`, JSON.stringify(t.warnings));
       router.push(`/admin/tests/${t.id}`);
@@ -146,12 +151,32 @@ export default function AdminTestsPage() {
             Title (optional)
             <input maxLength={300} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
           </label>
+          {form.kind !== "previous_year" && (
+            <label>
+              Avoid questions already in
+              <select value={form.avoid_series_id} onChange={(e) => setForm({ ...form, avoid_series_id: e.target.value })}>
+                <option value="">No series (any question)</option>
+                {allSeries.filter((s) => s.exam_code === form.exam_code).map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
+              </select>
+            </label>
+          )}
         </div>
+        {form.kind !== "previous_year" && (
+          <label className="check">
+            <input type="checkbox" checked={form.whole_bank} onChange={(e) => setForm({ ...form, whole_bank: e.target.checked })} />
+            Use the whole question bank, matched by syllabus (GATE and state PSC past papers and new questions)
+          </label>
+        )}
         <div className="actions">
           <button className="button" disabled={busy || !form.exam_code}>{busy ? "Building…" : "Build from the question bank"}</button>
           <button type="button" className="button secondary" disabled={busy || !form.exam_code} onClick={empty}>Empty test (add questions by hand)</button>
         </div>
-        <p className="hint">Only published questions tagged for the chosen exam are used. Full-length tests follow the pattern's sections and spread questions across subjects.</p>
+        <p className="hint">
+          {form.whole_bank
+            ? "Questions come from every exam's published bank when their topic falls within the chosen exam's syllabus (linked through the syllabus crosswalk), and only in the question types the pattern allows. The draft lists how many came from other exams: check them before publishing."
+            : "Only published questions tagged for the chosen exam are used."}{" "}
+          Full-length tests follow the pattern's sections and spread questions across subjects; subject tests spread them across topics.
+        </p>
       </form>
 
       {error && <p className="error" role="alert">{error}</p>}

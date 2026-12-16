@@ -19,7 +19,9 @@ from app.models import (
     Subject,
     SyllabusDocument,
     Topic,
+    TopicLink,
 )
+from app.seed.crosswalk import CROSSWALK, REFERENCE_SUBJECTS
 from app.seed.data import EXAM_CATEGORIES, EXAMINATIONS, MARKING_SCHEMES, SUBJECTS
 
 
@@ -85,6 +87,37 @@ def _sync_exam_subjects(db: Session, exam: Examination, ex: dict, subjects: dict
         db.delete(link)
 
 
+def _sync_topic_links(db: Session, subjects: dict[str, Subject]) -> None:
+    """Rebuild the syllabus crosswalk (topic_links) from app/seed/crosswalk.py."""
+    def find(subject_code: str, topic: str, subtopic: str | None = None) -> Topic:
+        if subject_code not in subjects:
+            raise ValueError(f"Crosswalk: unknown subject {subject_code}")
+        found = db.scalars(select(Topic).where(Topic.subject_id == subjects[subject_code].id,
+                                               Topic.code == topic_code(topic, subtopic))).one_or_none()
+        if found is None:
+            raise ValueError(f"Crosswalk: unknown topic {subject_code}/{topic}" + (f"/{subtopic}" if subtopic else ""))
+        return found
+
+    missing = [code for code in REFERENCE_SUBJECTS if code not in subjects]
+    if missing:
+        raise ValueError(f"Crosswalk: unknown reference subjects {missing}")
+    pairs: set[tuple[int, int]] = set()
+    for s_code, topics in CROSSWALK.items():
+        if s_code in REFERENCE_SUBJECTS:
+            raise ValueError(f"Crosswalk: {s_code} is a reference subject and cannot have links")
+        for t_name, paths in topics.items():
+            source = find(s_code, t_name)
+            for path in paths:
+                parts = path.split("/")
+                if len(parts) not in (2, 3) or parts[0] not in REFERENCE_SUBJECTS:
+                    raise ValueError(f"Crosswalk: bad path {path!r} under {s_code}/{t_name}")
+                pairs.add((source.id, find(*parts).id))
+    db.query(TopicLink).delete()
+    db.flush()
+    db.add_all(TopicLink(topic_id=a, linked_topic_id=b) for a, b in sorted(pairs))
+    db.flush()
+
+
 def seed(db: Session) -> None:
     schemes = {
         s["code"]: _upsert(db, MarkingScheme, {"code": s["code"]}, {"name": s["name"], "rules": s["rules"]})
@@ -111,6 +144,7 @@ def seed(db: Session) -> None:
                 )
                 keep.add(sub.id)
         _remove_stale_topics(db, subj, keep)
+    _sync_topic_links(db, subjects)
 
     categories = {
         c["code"]: _upsert(db, ExamCategory, {"code": c["code"]}, {
