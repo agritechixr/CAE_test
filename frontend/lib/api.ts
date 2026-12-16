@@ -47,6 +47,22 @@ export type ExaminationDetail = ExaminationSummary & {
   syllabus_documents: SyllabusDocument[];
 };
 
+/** A published test as the home page lists it (no sign-in needed). */
+export type PublicTest = {
+  slug: string;
+  title: string;
+  exam_code: string;
+  exam_name: string;
+  kind: "full_length" | "subject_wise" | "topic_wise" | "previous_year";
+  is_free: boolean;
+  duration_minutes: number;
+  question_count: number;
+  total_marks: string;
+  pyq_year: number | null;
+  subject: string | null;
+  topic: string | null;
+};
+
 async function get<T>(path: string): Promise<T | null> {
   const res = await fetch(`${API_URL}/api/v1${path}`, { cache: "no-store" });
   if (res.status === 404) return null;
@@ -58,4 +74,5 @@ export const api = {
   examinations: () => get<ExaminationSummary[]>("/examinations").then((r) => r ?? []),
   categories: () => get<ExamCategory[]>("/exam-categories").then((r) => r ?? []),
   examination: (code: string) => get<ExaminationDetail>(`/examinations/${encodeURIComponent(code)}`),
+  tests: () => get<PublicTest[]>("/catalog/tests").then((r) => r ?? []),
 };

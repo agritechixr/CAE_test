@@ -287,6 +287,23 @@ def test_tests_open_at_release_time(bank, tick):
     assert s.post(f"/api/v1/tests/{t['slug']}/start").status_code == 200
 
 
+def test_public_catalog_lists_open_tests_without_sign_in(bank, tick):
+    pyq = publish(bank, build_test(bank, title="GATE AG 2020 paper", kind="previous_year", pyq_year=2020))
+    later = publish(bank, build_test(bank, title="Next week", release_at=(tick.now + timedelta(days=7)).isoformat()))
+    build_test(bank, title="Still a draft")
+    anon = TestClient(app)
+    cards = anon.get("/api/v1/catalog/tests").json()
+    assert [c["slug"] for c in cards] == [pyq["slug"]]
+    card = cards[0]
+    assert card["kind"] == "previous_year" and card["pyq_year"] == 2020 and card["exam_code"] == "GATE_AG"
+    assert card["question_count"] == 3 and Decimal(card["total_marks"]) == 5
+    assert "questions" not in card and "sections" not in card
+    assert anon.get("/api/v1/catalog/tests?exam=BPSC_AE").json() == []
+    tick.advance(days=8)
+    assert {c["slug"] for c in anon.get("/api/v1/catalog/tests?exam=gate_ag").json()} == {pyq["slug"], later["slug"]}
+    assert anon.post(f"/api/v1/tests/{pyq['slug']}/start").status_code == 401
+
+
 # ---------------- results and analytics ----------------
 
 def test_results_wait_for_the_answer_key_release(bank, tick):

@@ -45,6 +45,12 @@ services:
     restart: unless-stopped
     environment:
       API_INTERNAL_URL: http://backend:8000
+      # Contact details shown in the site footer (set them in deploy/stack.env).
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      CONTACT_PHONE: ${CONTACT_PHONE:-}
+      CONTACT_WHATSAPP: ${CONTACT_WHATSAPP:-}
+      CONTACT_ADDRESS: ${CONTACT_ADDRESS:-}
+      CONTACT_HOURS: ${CONTACT_HOURS:-}
     depends_on:
       - backend
 

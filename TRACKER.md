@@ -61,8 +61,20 @@ the **Change log**.
 | 39 | Six free topic practice tests were built from the whole bank (GATE AG: Hydrology, Groundwater hydrology, Wells and pumps, Fluid mechanics and open channel flow; BPSC AE: Hydrology, Groundwater and wells). Each mixes GATE and BPSC previous-year questions with the new questions. Review them in Admin → Tests and change free/paid as needed. | Owner | Open |
 | 40 | Theory/numerical mix: every question is marked theory or numerical (needs a calculation). Existing questions were classified automatically (migration 0012); 12 past-paper guesses were corrected by hand on the dev database (BPSC 2023 Paper II Q.13, 45, 53 and GATE 2016 Q.27 set to theory; GATE 2012 Q.7, 2016 Q.14, 2017 Q.12, 2018 Q.5, 2019 Q.40, 2020 Q.11 and Q.42, 2022 Q.36 set to numerical). Re-apply these on the production database after migrating (Admin → Questions → Kind). Pattern shares are set from past papers for GATE AG (30% GA, 80% technical), BPSC AE (5%) and RPSC AE (3%, from the 2026 paper); set UPPSC and ICAR shares once their papers are loaded, or choose a share per test. | Content | Open |
 | 41 | RPSC Assistant Agriculture Engineer 2026 paper (150 questions, codes `RPSCAE26-Qnn`) is loaded as a free previous-year test with answers worked out by our team; RPSC's official answer key was not used. Check against the official final key when available and correct any that differ (Admin → Questions). The copy we had was a coaching institute's typed version: only the questions were used, its branding and adverts were left out, explanations are our own, and the file stays private (`paper/rajasthanpcs/`). Where our answer differs from the coaching copy's marked answer: Q.13 (drip system, ours D) and Q.113 (survey instrument, ours C). Judgment calls where we kept the coaching answer: Q.3, 22, 93, 102, 111, 116, 146 (Q.111, 116 and 146 say so in the solution). Printing errors fixed: Q.103 options (b) and (c) were identical, (c) read as q^{3/2}; Q.126 option (b) "by 105" read as "by 10%". Q.54 and Q.87 ask the same thing in the paper; both are kept. Questions are in English only. | Owner/Content | Open |
+| 42 | Site footer contact details: set `CONTACT_EMAIL`, `CONTACT_PHONE`, `CONTACT_WHATSAPP`, `CONTACT_ADDRESS` and `CONTACT_HOURS` in `deploy/stack.env` on the server (any left blank is hidden). Local preview uses sample values in `frontend/.env.local` (git-ignored); replace them with the real ones. | Owner | Open |
+| 43 | No full-length mock tests are published yet for any exam, so the home page's **Full-length test** option points students to previous-year papers instead. Generate and publish at least one full-length mock per exam (Admin → Tests → Build a test, whole bank) when the bank is ready. | Owner/Content | Open |
 
 ## Change log
+
+### 2026-12-16 — New home page and site footer
+
+- The home page now says what the site offers (syllabus and pattern, previous-year papers, mock tests, result analysis), with live counts, and has two numbered sections:
+  1. **Syllabus & previous-year papers**: a card per exam with its syllabus link and every past paper as a year chip (e.g. 2023 · Paper II) that opens the test.
+  2. **Mock tests**: pick an exam, then **Full-length test** or **Topic-wise test**; topic tests are grouped by subject. When an exam has no tests of a type yet, it says so and offers its past papers.
+  Then a short "How it works" with a sign-up button.
+- New public endpoint `GET /api/v1/catalog/tests` (no sign-in): published, released tests with title, kind, size, year and subject/topic, never the questions. Taking a test still needs an account (the test pages send visitors to log in first).
+- Every page has a footer with links and **contact details**, read from `CONTACT_*` environment variables when the page is served, so they stay out of the public repo (open item 42). The header links now go to the two home sections.
+- Checked on desktop and at 375 px phone width (no sideways scrolling); 192 backend tests pass.
 
 ### 2026-12-16 — RPSC Assistant Agriculture Engineer 2026 paper
 

@@ -179,6 +179,22 @@ class TestCard(BaseModel):
     unlock_with: list[UnlockOption] = []  # active test series that include it
 
 
+class PublicTestCard(BaseModel):
+    """A published test as anyone (signed in or not) sees it on the home page."""
+    slug: str
+    title: str
+    exam_code: str
+    exam_name: str
+    kind: MockTestKind
+    is_free: bool
+    duration_minutes: int
+    question_count: int
+    total_marks: Decimal
+    pyq_year: int | None
+    subject: str | None  # subject and topic tests
+    topic: str | None
+
+
 class MarkingNote(BaseModel):
     section: str
     text: str
