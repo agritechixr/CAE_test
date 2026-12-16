@@ -74,7 +74,7 @@ export default function StudentDashboard() {
 
       <h2>My test series</h2>
       {access.length === 0 ? (
-        <div className="card"><p>Free demo tests are open to everyone. <Link href="/series">Get a test series</Link> to unlock full mock tests.</p></div>
+        <div className="card"><p>Each exam has one <Link href="/demo">free test per section</Link>. <Link href="/series">Get a test series</Link> to unlock every other test.</p></div>
       ) : (
         <ul>
           {access.map((a) => (

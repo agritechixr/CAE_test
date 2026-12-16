@@ -41,6 +41,7 @@ class Row:
     outcome: str
     awarded: Decimal
     time: int
+    bonus: bool = False
 
 
 def _pct(part, whole) -> float | None:
@@ -61,10 +62,12 @@ def rows(db: Session, attempt: Attempt, test: MockTest) -> list[Row]:
     out = []
     for number, (_, section, mq) in enumerate(engine.items(test), start=1):
         r = saved.get(mq.id)
+        bonus = mq.removal == engine.BONUS  # full marks to everyone
         out.append(Row(number=number, section=section.name, subject=mq.snapshot.get("subject_name") or "—",
                        topic=mq.snapshot.get("topic_name"), snap=mq.snapshot, marks=mq.marks, response=r,
-                       outcome=_outcome(r), awarded=(r.marks_awarded if r and r.marks_awarded is not None else Decimal(0)),
-                       time=r.time_spent_seconds if r else 0))
+                       outcome="correct" if bonus else _outcome(r),
+                       awarded=mq.marks if bonus else (r.marks_awarded if r and r.marks_awarded is not None else Decimal(0)),
+                       time=r.time_spent_seconds if r else 0, bonus=bonus))
     return out
 
 
@@ -238,7 +241,7 @@ def result(db: Session, attempt: Attempt) -> Result:
             outcome=row.outcome, marks=row.marks, marks_awarded=row.awarded, time_spent_seconds=row.time,
             marked_for_review=bool(r and r.marked_for_review), solution=snap.get("solution"),
             average_time_seconds=avg_time if avg_time is not None else (0 if ranked else None),
-            correct_rate=rate if rate is not None else (0.0 if ranked else None)))
+            correct_rate=rate if rate is not None else (0.0 if ranked else None), bonus=row.bonus))
     base.questions = reviews
     return base
 

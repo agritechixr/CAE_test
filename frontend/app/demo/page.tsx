@@ -4,7 +4,7 @@ import DemoBrowser from "@/components/DemoBrowser";
 import { api, type PublicPack, type PublicTest } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Free demo tests · AgriEngg Mock Tests" };
+export const metadata: Metadata = { title: "Free tests · AgriEngg Mock Tests" };
 
 export default async function DemoPage() {
   let exams: { code: string; short_name: string }[] = [];
@@ -23,15 +23,15 @@ export default async function DemoPage() {
   return (
     <>
       <section className="hero">
-        <h1>🎁 Free demo tests</h1>
+        <h1>🎁 Free tests</h1>
         <p className="lead">
-          Try every test before you pay. Each previous-year paper and full-length mock has a free <b>20-question demo</b>,
-          and each topic test a free <b>10-question demo</b>, with score, answers and solutions.
+          Every exam has <b>one complete free test in each section</b>: a previous-year paper, a full-length mock and a
+          topic-wise test, in the real pattern and time, with score, answers and solutions. Log in to take them.
         </p>
         <ol className="flow">
-          <li><span>1</span>Try a free demo</li>
-          <li><span>2</span>See your score and solutions</li>
-          <li><span>3</span>Unlock every full test of your exam with one pack</li>
+          <li><span>1</span>Log in (free account)</li>
+          <li><span>2</span>Take a free test in each section</li>
+          <li><span>3</span>Unlock every other test of your exam with one pack</li>
         </ol>
       </section>
       {failed ? (

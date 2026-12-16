@@ -36,8 +36,16 @@ def load_test(db: Session, test_id: int) -> MockTest:
         selectinload(MockTest.sections).selectinload(MockTestSection.questions)))
 
 
+DROP, BONUS = "drop", "bonus"
+
+
 def items(test: MockTest) -> list[tuple[int, MockTestSection, MockTestQuestion]]:
-    """(section index, section, question) in paper order."""
+    """(section index, section, question) in paper order, leaving out questions an admin dropped."""
+    return [(i, s, mq) for i, s in enumerate(test.sections) for mq in s.questions if mq.removal != DROP]
+
+
+def all_items(test: MockTest) -> list[tuple[int, MockTestSection, MockTestQuestion]]:
+    """Like items(), dropped questions included (for the admin review)."""
     return [(i, s, mq) for i, s in enumerate(test.sections) for mq in s.questions]
 
 
@@ -169,7 +177,7 @@ def _parse_nat(value: str | None) -> Decimal | None:
 
 
 def _apply_answers(db: Session, attempt: Attempt, test: MockTest, answers: list[AnswerIn]) -> tuple[int, int]:
-    by_id = {mq.id: mq for _, _, mq in items(test)}
+    by_id = {mq.id: mq for _, _, mq in all_items(test)}
     saved = _responses(db, attempt)
     elapsed = int((clock.now() - clock.aware(attempt.started_at)).total_seconds()) + GRACE_SECONDS
     stored = ignored = 0
@@ -177,6 +185,9 @@ def _apply_answers(db: Session, attempt: Attempt, test: MockTest, answers: list[
         mq = by_id.get(a.question_id)
         if mq is None:
             raise HTTPException(422, detail="That question is not in this test.")
+        if mq.removal == DROP:
+            ignored += 1  # dropped while the student had the paper open
+            continue
         snap = mq.snapshot
         qtype = QuestionType(snap["type"])
         selected = sorted(set(a.selected))
@@ -261,11 +272,15 @@ def evaluate(db: Session, attempt: Attempt) -> None:
         s_score = s_max = Fraction(0)
         s_counts = {"correct": 0, "incorrect": 0, "partial": 0, "unanswered": 0}
         for mq in section.questions:
+            if mq.removal == DROP:
+                continue
             key = _key(mq)
             r = saved.get(mq.id)
             answer = scoring.StudentAnswer(selected_option_ids=frozenset(r.selected_positions or []),
                                            nat_value=r.nat_value) if r else None
             outcome = scoring.score_question(key, answer, rules)
+            if mq.removal == BONUS:  # everyone gets the full marks, answered or not
+                outcome = scoring.Outcome(attempted=True, is_correct=True, marks=Fraction(str(mq.marks)))
             if r is not None:
                 r.is_correct = outcome.is_correct
                 r.marks_awarded = scoring.to_decimal(outcome.marks)

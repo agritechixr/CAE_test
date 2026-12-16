@@ -19,7 +19,7 @@ export default function SiteHeader() {
           {open ? "✕" : "☰"}<span className="sr-only">Menu</span>
         </button>
         <div className="nav-links" id="site-links" onClick={(e) => (e.target as HTMLElement).closest("a") && setOpen(false)}>
-          <Link href="/demo" className="nav-demo">🎁 Free demo</Link>
+          <Link href="/demo" className="nav-demo">🎁 Free tests</Link>
           <Link href="/#syllabus">Syllabus &amp; PYQs</Link>
           <Link href="/#mock-tests">Mock tests</Link>
           <Link href="/series">Test series</Link>

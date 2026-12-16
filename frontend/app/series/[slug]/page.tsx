@@ -173,7 +173,7 @@ export default function SeriesPage() {
                 const open = (t.is_free || active) && !later;
                 return (
                   <tr key={t.slug}>
-                    <td>{t.title} {t.is_free && <span className="badge free">Free demo</span>}</td>
+                    <td>{t.title} {t.is_free && <span className="badge free">Free</span>}</td>
                     <td>{KIND_LABEL[t.kind]}</td>
                     <td>{t.question_count}</td>
                     <td>{t.duration_minutes} min</td>

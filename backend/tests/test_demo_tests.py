@@ -94,3 +94,31 @@ def test_small_tests_need_no_demo(bank, tick):
 def test_students_cannot_make_demos(bank):
     s = student(bank, STUDENTS[2])
     assert s.post("/api/v1/admin/tests/1/demo").status_code == 403
+
+
+
+def test_one_free_test_per_section(bank, db, tick):
+    """Per exam: the newest previous-year paper and the first full mock are free; the rest are paid."""
+    from app.models import MockTest
+    from app.models.enums import PublishStatus
+
+    ids = {}
+    for name, kind, year in [("old", "previous_year", 2021), ("new", "previous_year", 2023),
+                             ("mock1", "full_length", None), ("mock2", "full_length", None)]:
+        extra = {"pyq_year": year} if year else {}
+        tid = build_test(bank, title=f"Test {name}", kind=kind, is_free=name in ("old", "mock2"), **extra)
+        publish(bank, tid)
+        ids[name] = tid
+    db.expire_all()
+    changed = demos.one_free_per_section(db)
+    db.commit()
+    free = {name for name, tid in ids.items() if db.get(MockTest, tid).is_free}
+    assert free == {"new", "mock1"}
+    assert len(changed) == 4
+    assert demos.one_free_per_section(db) == []  # nothing left to change
+
+    demo = demos.make_demo(db, db.get(MockTest, ids["mock2"]), size=1)
+    db.commit()
+    assert demo is not None and demos.retire_all_demos(db) == 1
+    db.commit()
+    assert db.get(MockTest, demo.id).status == PublishStatus.ARCHIVED

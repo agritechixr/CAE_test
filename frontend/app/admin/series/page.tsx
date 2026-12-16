@@ -107,7 +107,7 @@ export default function AdminSeriesPage() {
       </div>
       <p className="muted">
         A test series is what students buy: a set of mock tests for one examination, a price and how many days access lasts.
-        Tests marked <b>free</b> (in Tests) are open to everyone as demo mocks. Discount codes and sales are under <Link href="/admin/sales">Sales</Link>.
+        Tests marked <b>free</b> (in Tests) are free for logged-in students (one per section for each exam; listed on the Free tests page). Discount codes and sales are under <Link href="/admin/sales">Sales</Link>.
       </p>
       {error && <p className="error" role="alert">{error}</p>}
 

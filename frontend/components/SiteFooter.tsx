@@ -29,7 +29,7 @@ export default async function SiteFooter() {
         <div>
           <h4>Explore</h4>
           <ul>
-            <li><Link href="/demo">Free demo tests</Link></li>
+            <li><Link href="/demo">Free tests</Link></li>
             <li><Link href="/#syllabus">Syllabus &amp; previous-year papers</Link></li>
             <li><Link href="/#mock-tests">Mock tests</Link></li>
             <li><Link href="/exams">All examinations</Link></li>

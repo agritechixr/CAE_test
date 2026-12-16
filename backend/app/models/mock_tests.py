@@ -86,6 +86,11 @@ class MockTestQuestion(Base):
     # test is published. Students are served it and it is marked against it, so later edits to the
     # question bank never change a test that students have taken.
     snapshot: Mapped[dict[str, Any] | None]
+    # Set by an admin when the question turns out to be faulty after students took the test:
+    # "drop" takes it out of the paper and the marking, "bonus" gives everyone its full marks.
+    removal: Mapped[str | None] = mapped_column(String(8))
+    removed_at: Mapped[datetime | None]
+    removed_note: Mapped[str | None] = mapped_column(Text)
 
     section: Mapped[MockTestSection] = relationship(back_populates="questions")
     question: Mapped[Question] = relationship()

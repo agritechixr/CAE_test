@@ -328,6 +328,7 @@ class QuestionReview(BaseModel):
     solution: str | None
     average_time_seconds: int | None
     correct_rate: float | None  # % of ranked students who got it right
+    bonus: bool = False  # the admin gave this question's marks to everyone
 
 
 class Comparison(BaseModel):
@@ -414,3 +415,122 @@ class Performance(BaseModel):
     tests_taken: int
     average_percentage: float | None
     best_percentage: float | None
+
+
+# ---------------- admin: test review ----------------
+
+class ReviewOption(BaseModel):
+    position: int
+    content: str
+    is_correct: bool
+
+
+class ReviewReport(BaseModel):
+    id: int
+    reason: str
+    comment: str | None
+    created_at: datetime
+
+
+class ReviewQuestion(BaseModel):
+    id: int  # mock_test_question id
+    number: int | None  # None when dropped
+    section_index: int
+    section: str
+    question_public_id: uuid.UUID
+    code: str
+    bank_status: str
+    bank_version: int
+    type: QuestionType
+    stem: str
+    options: list[ReviewOption]
+    nat_answer_min: str | None
+    nat_answer_max: str | None
+    nat_unit: str | None
+    solution: str | None
+    subject: str
+    topic: str | None
+    marks: Decimal
+    negative_marks: Decimal
+    removal: str | None  # drop | bonus
+    removed_note: str | None
+    removed_at: datetime | None
+    answered: int
+    correct: int
+    correct_rate: float | None
+    open_reports: int
+    total_reports: int
+    reports: list[ReviewReport]
+    bank_differs: bool  # the question bank has a newer version than the copy in this test
+
+
+class ReviewStats(BaseModel):
+    finished_attempts: int
+    students: int
+    in_progress: int
+    average_score: Decimal | None
+    highest_score: Decimal | None
+    max_score: Decimal
+    questions: int
+    dropped: int
+    bonus: int
+    open_reports: int
+
+
+class AdminTestReview(BaseModel):
+    id: int
+    slug: str
+    title: str
+    exam_code: str
+    exam_name: str
+    kind: MockTestKind
+    status: PublishStatus
+    is_free: bool
+    duration_minutes: int
+    release_at: datetime | None
+    answer_key_release_at: datetime | None
+    published_at: datetime | None
+    created_at: datetime
+    updated_at: datetime | None
+    open_now: bool
+    answers_released: bool
+    sections: list[str]
+    stats: ReviewStats
+    questions: list[ReviewQuestion]
+
+
+class FixOption(BaseModel):
+    content: str = Field(max_length=5000)
+    is_correct: bool = False
+
+
+class FixIn(BaseModel):
+    """Only what is sent changes."""
+    stem: str | None = Field(None, max_length=20000)
+    options: list[FixOption] | None = Field(None, max_length=10)
+    nat_answer_min: Decimal | None = None
+    nat_answer_max: Decimal | None = None
+    solution: str | None = Field(None, max_length=20000)
+    change_note: str | None = Field(None, max_length=500)
+    close_reports: bool = True
+    reply: str | None = Field(None, max_length=1000)
+
+
+class FixOut(BaseModel):
+    tests_updated: list[str]
+    tests_skipped: list[str]
+    attempts_remarked: int
+    reports_closed: int
+    warnings: list[str]
+    question_status: str
+
+
+class RemoveIn(BaseModel):
+    mode: str = Field(pattern="^(drop|bonus|restore)$")
+    note: str | None = Field(None, max_length=1000)
+
+
+class RemoveOut(BaseModel):
+    removed: bool  # deleted from a draft test
+    attempts_remarked: int
+    reports_closed: int

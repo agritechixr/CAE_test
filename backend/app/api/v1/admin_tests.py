@@ -9,9 +9,9 @@ from app.auth.deps import get_audit_log, require_admin
 from app.core.db import get_db
 from app.models import Examination, ExamPattern, MarkingScheme, MockTest, MockTestSection
 from app.models.enums import MockTestKind, PublishStatus
-from app.mocktests import builder, demo as demos
+from app.mocktests import builder, demo as demos, review
 from app.schemas.mocktests import (
-    AdminTest, AdminTestSummary, GenerateIn, MarkingSchemeOut, PatternOut, SectionsIn, TestActionIn, TestDetailsIn,
+    AdminTest, AdminTestReview, AdminTestSummary, FixIn, FixOut, GenerateIn, RemoveIn, RemoveOut, MarkingSchemeOut, PatternOut, SectionsIn, TestActionIn, TestDetailsIn,
 )
 
 router = APIRouter(prefix="/admin", tags=["admin: mock tests"])
@@ -138,3 +138,33 @@ def delete_test(test_id: int, admin: UserRecord = Depends(require_admin), db: Se
     db.commit()
     audit.record(admin.id, "test.delete", str(test_id), {"title": title})
     return Response(status_code=204)
+
+
+# ---------------- review: every question with its answer, how students did, and fixes ----------------
+
+@router.get("/tests/{test_id}/review", response_model=AdminTestReview)
+def review_test(test_id: int, admin: UserRecord = Depends(require_admin), db: Session = Depends(get_db)):
+    return review.build(db, builder.get_test(db, test_id))
+
+
+@router.post("/tests/{test_id}/questions/{mq_id}/fix", response_model=FixOut)
+def fix_question(test_id: int, mq_id: int, body: FixIn, admin: UserRecord = Depends(require_admin),
+                 db: Session = Depends(get_db), audit: CsvAuditLog = Depends(get_audit_log)):
+    """Correct the question (text, options, answer, solution) everywhere it is used, and re-mark attempts."""
+    test = builder.get_test(db, test_id)
+    mq = review.get_item(db, test, mq_id)
+    result = review.fix(db, test, mq, body, admin.id)
+    audit.record(admin.id, "test.question_fix", str(test_id),
+                 {"mq": mq_id, "tests": len(result["tests_updated"]), "attempts": result["attempts_remarked"]})
+    return FixOut(**result)
+
+
+@router.post("/tests/{test_id}/questions/{mq_id}/remove", response_model=RemoveOut)
+def remove_question(test_id: int, mq_id: int, body: RemoveIn, admin: UserRecord = Depends(require_admin),
+                    db: Session = Depends(get_db), audit: CsvAuditLog = Depends(get_audit_log)):
+    """Drop a faulty question from the test, give it as a bonus, or restore it; finished attempts are re-marked."""
+    test = builder.get_test(db, test_id)
+    mq = review.get_item(db, test, mq_id)
+    result = review.remove(db, test, mq, body.mode, body.note, admin.id)
+    audit.record(admin.id, f"test.question_{body.mode}", str(test_id), {"mq": mq_id, **result})
+    return RemoveOut(**result)

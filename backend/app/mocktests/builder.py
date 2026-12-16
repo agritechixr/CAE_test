@@ -584,7 +584,7 @@ def delete(db: Session, test: MockTest) -> None:
 
 def summary(db: Session, test: MockTest, exam: Examination | None = None) -> AdminTestSummary:
     exam = exam or db.get(Examination, test.examination_id)
-    items = [mq for s in test.sections for mq in s.questions]
+    items = [mq for s in test.sections for mq in s.questions if mq.removal != "drop"]
     return AdminTestSummary(
         id=test.id, slug=test.slug, title=test.title, exam_code=exam.code, exam_name=exam.short_name,
         kind=test.kind, status=test.status, is_free=test.is_free, duration_minutes=test.duration_minutes,

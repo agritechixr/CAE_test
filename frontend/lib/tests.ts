@@ -127,6 +127,84 @@ export type Pattern = {
   is_verified: boolean;
 };
 
+// ---------------- admin: test review ----------------
+
+export type ReviewQuestion = {
+  id: number; // mock_test_question id
+  number: number | null; // null when dropped
+  section_index: number;
+  section: string;
+  question_public_id: string;
+  code: string;
+  bank_status: string;
+  bank_version: number;
+  type: QuestionType;
+  stem: string;
+  options: { position: number; content: string; is_correct: boolean }[];
+  nat_answer_min: string | null;
+  nat_answer_max: string | null;
+  nat_unit: string | null;
+  solution: string | null;
+  subject: string;
+  topic: string | null;
+  marks: string;
+  negative_marks: string;
+  removal: "drop" | "bonus" | null;
+  removed_note: string | null;
+  removed_at: string | null;
+  answered: number;
+  correct: number;
+  correct_rate: number | null;
+  open_reports: number;
+  total_reports: number;
+  reports: { id: number; reason: string; comment: string | null; created_at: string }[];
+  bank_differs: boolean;
+};
+
+export type TestReview = {
+  id: number;
+  slug: string;
+  title: string;
+  exam_code: string;
+  exam_name: string;
+  kind: TestKind;
+  status: TestStatus;
+  is_free: boolean;
+  duration_minutes: number;
+  release_at: string | null;
+  answer_key_release_at: string | null;
+  published_at: string | null;
+  created_at: string;
+  updated_at: string | null;
+  open_now: boolean;
+  answers_released: boolean;
+  sections: string[];
+  stats: {
+    finished_attempts: number; students: number; in_progress: number; average_score: string | null;
+    highest_score: string | null; max_score: string; questions: number; dropped: number; bonus: number;
+    open_reports: number;
+  };
+  questions: ReviewQuestion[];
+};
+
+export type FixRequest = {
+  stem?: string;
+  options?: { content: string; is_correct: boolean }[];
+  nat_answer_min?: string | null;
+  nat_answer_max?: string | null;
+  solution?: string;
+  change_note?: string;
+  close_reports?: boolean;
+  reply?: string;
+};
+
+export type FixResult = {
+  tests_updated: string[]; tests_skipped: string[]; attempts_remarked: number; reports_closed: number;
+  warnings: string[]; question_status: string;
+};
+
+export type RemoveResult = { removed: boolean; attempts_remarked: number; reports_closed: number };
+
 const json = (method: string, body: unknown): RequestInit => ({ method, body: JSON.stringify(body) });
 
 export const adminTests = {
@@ -142,8 +220,14 @@ export const adminTests = {
   action: (id: number, action: "publish" | "unpublish" | "archive") =>
     call<AdminTest>(`/admin/tests/${id}/status`, json("POST", { action })),
   remove: (id: number) => call<void>(`/admin/tests/${id}`, { method: "DELETE" }),
-  /** Create or refresh the free demo (20 questions; 10 for topic tests). Returns the demo. */
-  makeDemo: (id: number) => call<AdminTest>(`/admin/tests/${id}/demo`, { method: "POST" }),
+  /** Every question with its answer, how students did on it and their reports. */
+  review: (id: number | string) => call<TestReview>(`/admin/tests/${id}/review`),
+  /** Correct the question everywhere it is used and re-mark finished attempts. */
+  fixQuestion: (id: number, mqId: number, body: FixRequest) =>
+    call<FixResult>(`/admin/tests/${id}/questions/${mqId}/fix`, json("POST", body)),
+  /** Drop a faulty question, give it as a bonus, or restore it. */
+  removeQuestion: (id: number, mqId: number, mode: "drop" | "bonus" | "restore", note?: string) =>
+    call<RemoveResult>(`/admin/tests/${id}/questions/${mqId}/remove`, json("POST", { mode, note: note || null })),
   schemes: () => call<MarkingScheme[]>("/admin/marking-schemes"),
   patterns: (exam?: string) => call<Pattern[]>(`/admin/patterns${exam ? `?exam=${exam}` : ""}`),
 };

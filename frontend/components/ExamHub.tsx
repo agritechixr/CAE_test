@@ -196,7 +196,7 @@ export default function ExamHub({ exams, tests }: { exams: ExamInfo[]; tests: Pu
               <h3>Previous-year papers</h3>
               {papers.length > 0 ? (
                 <>
-                  <p className="muted small">Real papers as timed tests, with answers and worked solutions. Try any of them free with a 20-question demo.</p>
+                  <p className="muted small">Real papers as timed tests, with answers and worked solutions. One of them is free after you log in.</p>
                   <ul className="paper-list">
                     {(allPapers ? papers : papers.slice(0, 5)).map((t) => (
                       <li key={t.slug}>

@@ -1,11 +1,19 @@
-"""Free demo tests: a few questions of a full test, so students can try it before paying.
+"""Free tests: what a student can take without paying.
 
-A demo is an ordinary published, free test linked to its full test by ``demo_of_id``. Its questions
+Since December 2026 each exam has **one complete free test in each section** of the site (previous-year
+papers, full-length mocks, topic/subject tests), taken after logging in; every other test is in the
+exam's pack. Choose them from the command line:
+
+    python -m app.mocktests.demo --one-free-per-section   # newest PYQ, first full mock, first topic test
+    add --dry-run to see what would change; an admin can change the choice with each test's "Free" box.
+
+The older short demos are below. A demo is an ordinary published, free test linked to its full test by ``demo_of_id``. Its questions
 are copied from the full test's frozen copies (snapshots), spread over the sections and through
 each section, with the same marks and marking. Time is cut in proportion, rounded up to 5 minutes.
 
 Set up every test from the command line:
 
+    python -m app.mocktests.demo --retire-demos     # archive every short demo (attempts and results stay)
     python -m app.mocktests.demo --all              # make (or refresh) a demo for every published test
     python -m app.mocktests.demo --all --paid       # ... and make the full tests paid
     python -m app.mocktests.demo --packs 499        # one pack (test series) per exam with all its full tests
@@ -187,21 +195,71 @@ def sync_packs(db: Session, price_rupees: int, validity_days: int = 365) -> list
     return out
 
 
+SECTIONS = {MockTestKind.PREVIOUS_YEAR: "previous_year", MockTestKind.FULL_LENGTH: "full_length",
+            MockTestKind.SUBJECT_WISE: "topic", MockTestKind.TOPIC_WISE: "topic"}
+
+
+def section_of(test: MockTest) -> str:
+    return SECTIONS.get(test.kind, "topic")
+
+
+def choose_free(tests: list[MockTest]) -> dict[tuple[int, str], MockTest]:
+    """(exam id, section) -> the one test to give free: the newest previous-year paper, else the first test."""
+    out: dict[tuple[int, str], MockTest] = {}
+    for t in sorted(tests, key=lambda t: (-(t.pyq_year or 0), t.id)):
+        out.setdefault((t.examination_id, section_of(t)), t)
+    return out
+
+
+def one_free_per_section(db: Session) -> list[tuple[MockTest, bool]]:
+    """Make exactly one test per exam and section free, the rest paid. Returns (test, now free) for changes."""
+    tests = full_tests(db)
+    free = {t.id for t in choose_free(tests).values()}
+    changed = []
+    for t in tests:
+        want = t.id in free
+        if t.is_free != want:
+            t.is_free = want
+            changed.append((t, want))
+    db.flush()
+    return changed
+
+
+def retire_all_demos(db: Session) -> int:
+    """Archive every published short demo: students keep their results, nobody can start one again."""
+    demos = list(db.scalars(select(MockTest).where(MockTest.demo_of_id.is_not(None),
+                                                   MockTest.status == PublishStatus.PUBLISHED)))
+    for d in demos:
+        d.status = PublishStatus.ARCHIVED
+    db.flush()
+    return len(demos)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--one-free-per-section", action="store_true",
+                        help="per exam, one free test in each section (PYQ, full mock, topic); the rest paid")
+    parser.add_argument("--retire-demos", action="store_true", help="archive every short demo test")
     parser.add_argument("--all", action="store_true", help="make or refresh a demo for every published test")
     parser.add_argument("--paid", action="store_true", help="make every full test that has a demo paid")
     parser.add_argument("--packs", type=int, metavar="RUPEES", help="create/update one pack per exam at this price")
     parser.add_argument("--validity", type=int, default=365, help="pack validity in days (new packs)")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
-    if not (args.all or args.paid or args.packs):
-        parser.error("nothing to do: give --all, --paid and/or --packs")
+    if not (args.all or args.paid or args.packs or args.one_free_per_section or args.retire_demos):
+        parser.error("nothing to do: give --one-free-per-section, --retire-demos, --all, --paid and/or --packs")
 
     from app.core.db import SessionLocal
     db = SessionLocal()
     try:
         tests = full_tests(db)
+        if args.retire_demos:
+            print(f"{retire_all_demos(db)} short demo(s) archived.")
+        if args.one_free_per_section:
+            for t, now_free in one_free_per_section(db):
+                print(f"{'free' if now_free else 'paid':5} {t.title}")
+            for (exam_id, section), t in sorted(choose_free(tests).items()):
+                print(f"  free {section:14} {db.get(Examination, exam_id).code:12} {t.title}")
         if args.all:
             for t in tests:
                 demo = make_demo(db, t)

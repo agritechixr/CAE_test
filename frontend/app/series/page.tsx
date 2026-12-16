@@ -28,7 +28,7 @@ export default function SeriesCatalogue() {
   return (
     <>
       <h1>Test series</h1>
-      <p className="muted">Full-length mocks, subject tests and previous-year papers, by examination. Every series has free demo tests where marked.</p>
+      <p className="muted">Full-length mocks, subject tests and previous-year papers, by examination. Each exam also has one free test per section.</p>
       {exams.length > 1 && (
         <div className="status-tabs" role="group" aria-label="Filter by examination">
           <button className={exam === "" ? "active" : undefined} onClick={() => setExam("")}>All</button>
@@ -56,7 +56,7 @@ function SeriesTile({ s }: { s: SeriesCard }) {
       <h3><Link href={`/series/${s.slug}`}>{s.title}</Link></h3>
       <div className="muted small">
         {s.test_count} test{s.test_count === 1 ? "" : "s"}
-        {s.free_tests > 0 && <> · {s.free_tests} free demo</>} · valid {s.validity_days} days
+        {s.free_tests > 0 && <> · {s.free_tests} free</>} · valid {s.validity_days} days
       </div>
       <p className="price">{s.is_free ? "Free" : rupees(s.price_paise)}</p>
       <Link className="button secondary small" href={`/series/${s.slug}`}>{s.access?.active ? "Open" : "View tests"}</Link>

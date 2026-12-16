@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import MathText from "@/components/MathText";
 import QuestionReports from "@/components/QuestionReports";
+import RichField from "@/components/RichField";
 import { ApiError } from "@/lib/auth";
 import {
   catalog, flattenTopics, questions, STATUS_LABEL,
@@ -59,53 +60,6 @@ const ACTIONS: Record<string, { action: StatusAction; label: string; style?: str
   published: [{ action: "archive", label: "Archive", style: "danger" }],
   archived: [{ action: "restore", label: "Restore as draft" }],
 };
-
-/** Textarea with "Insert image" (upload) and a live preview of Markdown + LaTeX. */
-function RichField({ label, value, onChange, required, hint }: {
-  label: string; value: string; onChange: (v: string) => void; required?: boolean; hint?: string;
-}) {
-  const fileRef = useRef<HTMLInputElement>(null);
-  const areaRef = useRef<HTMLTextAreaElement>(null);
-  const [uploading, setUploading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function insertImage(file: File) {
-    setUploading(true);
-    setError(null);
-    try {
-      const alt = window.prompt("Short description of the image (for screen readers):", "diagram") ?? "diagram";
-      const { markdown } = await questions.uploadImage(file, alt);
-      const at = areaRef.current?.selectionStart ?? value.length;
-      onChange(`${value.slice(0, at)}\n${markdown}\n${value.slice(at)}`);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Upload failed.");
-    } finally {
-      setUploading(false);
-      if (fileRef.current) fileRef.current.value = "";
-    }
-  }
-
-  return (
-    <div>
-      <label>
-        {label}
-        <textarea ref={areaRef} required={required} value={value} onChange={(e) => onChange(e.target.value)} />
-      </label>
-      <div className="actions">
-        <span className="hint">{hint ?? "Markdown; equations as $x^2$ or $$\\frac{a}{b}$$."}</span>
-        <button type="button" className="link" disabled={uploading} onClick={() => fileRef.current?.click()}>
-          {uploading ? "Uploading…" : "Insert image"}
-        </button>
-        <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden
-          onChange={(e) => e.target.files?.[0] && insertImage(e.target.files[0])} />
-      </div>
-      {error && <p className="error" role="alert">{error}</p>}
-      {value.trim() && (
-        <div className="preview"><div className="label">Preview</div><MathText text={value} /></div>
-      )}
-    </div>
-  );
-}
 
 export default function QuestionEditor({ id }: { id?: string }) {
   const router = useRouter();

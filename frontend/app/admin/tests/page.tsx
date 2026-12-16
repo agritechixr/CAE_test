@@ -9,6 +9,16 @@ import { adminSeries, type AdminSeries } from "@/lib/series";
 import { adminTests, KIND_LABEL, num, type AdminTestSummary, type Pattern, type TestKind } from "@/lib/tests";
 
 const STATUS: Record<string, string> = { draft: "Draft", published: "Published", archived: "Archived" };
+const day = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+/** When the test opens and when answers are shown, if either is set. */
+function schedule(t: AdminTestSummary) {
+  const now = Date.now();
+  const parts: string[] = [];
+  if (t.release_at) parts.push(`${new Date(t.release_at).getTime() > now ? "Opens" : "Opened"} ${day(t.release_at)}`);
+  if (t.answer_key_release_at) parts.push(`answers ${day(t.answer_key_release_at)}`);
+  return parts.length ? parts.join(" · ") : "—";
+}
 
 export default function AdminTestsPage() {
   const router = useRouter();
@@ -224,17 +234,19 @@ export default function AdminTestsPage() {
       {!items ? <p className="muted">Loading…</p> : items.length === 0 ? <div className="card"><p>No tests yet.</p></div> : (
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Test</th><th>Exam</th><th>Type</th><th>Questions</th><th>Time</th><th>Status</th><th>Attempts</th></tr></thead>
+            <thead><tr><th>Test</th><th>Exam</th><th>Type</th><th>Questions</th><th>Time</th><th>Status</th><th>Schedule</th><th>Attempts</th><th></th></tr></thead>
             <tbody>
               {items.map((t) => (
                 <tr key={t.id}>
-                  <td><Link href={`/admin/tests/${t.id}`}>{t.title}</Link>{t.demo_of_id ? <span className="badge free"> Demo</span> : t.is_free && <span className="badge"> Free</span>}</td>
+                  <td><Link href={`/admin/tests/${t.id}`}>{t.title}</Link>{t.demo_of_id ? <span className="badge"> Old demo</span> : t.is_free && <span className="badge free"> Free</span>}</td>
                   <td>{t.exam_name}</td>
                   <td>{KIND_LABEL[t.kind]}</td>
                   <td>{t.question_count} · {num(t.total_marks)} marks</td>
                   <td>{t.duration_minutes} min</td>
                   <td><span className={`badge ${t.status}`}>{STATUS[t.status]}</span></td>
+                  <td className="small">{schedule(t)}</td>
                   <td>{t.attempt_count}</td>
+                  <td><Link className="small" href={`/admin/tests/${t.id}/review`}>Review</Link></td>
                 </tr>
               ))}
             </tbody>
