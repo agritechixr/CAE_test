@@ -741,11 +741,15 @@ EXAMINATIONS = [
                 "question_types": ["MCQ"],
                 "mark_values": [1],
                 "medium": "English",
+                # Measured: 4 of the 150 questions in the 2026 paper need a calculation.
+                "numerical_percent": 3,
             },
             "is_verified": False,
             "source_note": "Questions, marks, time and medium from the official RPSC syllabus PDF, which says only "
                            "'There will be Negative Marking': 1/3 is assumed (RPSC's usual rule) until checked "
-                           "against the advertisement. The PDF is undated; 2026 is the year it was added.",
+                           "against the advertisement. The PDF is undated; 2026 is the year it was added. "
+                           "The 2026 question paper's instructions agree: 150 questions, 2 h 30 min, "
+                           "one-third of a question's marks deducted for a wrong answer.",
         }],
         "syllabus_documents": [{
             "year": 2026,
