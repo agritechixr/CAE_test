@@ -1,64 +1,65 @@
 import Link from "next/link";
-import MockTestPicker from "@/components/MockTestPicker";
-import { api, type ExamCategory, type PublicTest } from "@/lib/api";
+import BackToTop from "@/components/BackToTop";
+import ExamHub, { type ExamInfo } from "@/components/ExamHub";
+import { api, type ExaminationDetail, type PublicTest } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
-/** "2023 · Paper II" from a paper's year and title. */
-function paperLabel(t: PublicTest) {
-  const part = t.title.match(/Paper\s+([IVX]+|\d+)\b/);
-  return `${t.pyq_year ?? ""}${part ? ` · Paper ${part[1]}` : ""}`;
-}
-
 const FEATURES = [
-  {
-    icon: "📘",
-    title: "Syllabus and exam pattern",
-    text: "Official syllabus of every exam, topic by topic, with the number of questions, marks, time and negative marking.",
-  },
-  {
-    icon: "📝",
-    title: "Previous-year papers (PYQ)",
-    text: "Real papers of past years as timed tests in the exam's own pattern, with the answer and a worked solution for every question.",
-  },
-  {
-    icon: "⏱",
-    title: "Mock tests",
-    text: "Full-length tests in the exam pattern, and short topic-wise tests to practise one subject at a time.",
-  },
-  {
-    icon: "📊",
-    title: "Result and analysis",
-    text: "Score, section-wise marks, strong and weak topics, progress over your attempts, and a review of every question.",
-  },
+  { icon: "📘", href: "#syllabus", title: "Syllabus and exam pattern",
+    text: "Every exam's official syllabus, topic by topic, with questions, marks, time and negative marking." },
+  { icon: "📝", href: "#syllabus", title: "Previous-year papers (PYQ)",
+    text: "Real past papers as timed tests in the exam's own pattern, with answers and worked solutions." },
+  { icon: "⏱", href: "#mock-tests", title: "Mock tests",
+    text: "Full-length tests in the exam pattern, and short topic-wise tests to practise one subject at a time." },
+  { icon: "📊", href: "/student/performance", title: "Result and analysis",
+    text: "Score, section-wise marks, strong and weak topics, progress over attempts, and a review of every question." },
 ];
 
+/** Only what the home page shows: pattern facts and subject/topic names. */
+function trim(e: ExaminationDetail, category: string): ExamInfo {
+  return {
+    code: e.code, short_name: e.short_name, name: e.name, conducting_body: e.conducting_body, category,
+    patterns: e.patterns.map((p) => ({
+      name: p.name, duration: p.duration_minutes, questions: p.total_questions,
+      marks: p.total_marks != null ? Number(p.total_marks) : null, marking: p.marking_scheme.name,
+    })),
+    subjects: e.subject_links.map((l) => ({
+      name: l.subject.name, general: l.is_general,
+      weightage: l.weightage_percent != null ? Number(l.weightage_percent) : null,
+      topics: l.subject.topics.map((t) => t.name),
+    })),
+  };
+}
+
 export default async function Home() {
-  let categories: ExamCategory[] = [];
+  let exams: ExamInfo[] = [];
   let tests: PublicTest[] = [];
   let failed = false;
   try {
-    [categories, tests] = await Promise.all([api.categories(), api.tests()]);
+    const [categories, all] = await Promise.all([api.categories(), api.tests()]);
+    tests = all;
+    const list = categories.flatMap((c) => c.examinations.map((e) => ({ code: e.code, category: c.name })));
+    const details = await Promise.all(list.map((e) => api.examination(e.code)));
+    exams = details.flatMap((d, i) => (d ? [trim(d, list[i].category)] : []));
   } catch {
     failed = true;
   }
-  const exams = categories.flatMap((c) => c.examinations.map((e) => ({ ...e, category: c.name })));
   const papers = tests.filter((t) => t.kind === "previous_year");
   const mocks = tests.filter((t) => t.kind !== "previous_year");
   const pyqQuestions = papers.reduce((n, t) => n + t.question_count, 0);
 
   return (
     <>
-      {/* 1. What we provide */}
       <section className="hero">
         <h1>Prepare for Agricultural Engineering exams</h1>
         <p className="lead">
-          Everything for GATE AG, ICAR PG, BPSC, RPSC, UPPSC and other Agricultural Engineering exams in one place:
-          the syllabus, previous-year papers and mock tests in the real exam pattern.
+          GATE AG, ICAR PG, BPSC, RPSC, UPPSC and other Agricultural Engineering exams in one place: the syllabus,
+          previous-year papers and mock tests in the real exam pattern.
         </p>
         <div className="actions">
-          <a className="button" href="#mock-tests">Take a mock test</a>
-          <a className="button secondary" href="#syllabus">Syllabus &amp; previous-year papers</a>
+          <a className="button" href="#choose-exam">Choose your exam ↓</a>
+          <Link className="button secondary" href="/signup">Create a free account</Link>
         </div>
         {!failed && (
           <div className="hero-stats">
@@ -74,69 +75,20 @@ export default async function Home() {
         <h2>What we provide</h2>
         <div className="features">
           {FEATURES.map((f) => (
-            <div className="card feature" key={f.title}>
+            <a className="card feature lift" key={f.title} href={f.href}>
               <span className="feature-icon" aria-hidden>{f.icon}</span>
               <h3>{f.title}</h3>
               <p className="muted small">{f.text}</p>
-            </div>
+            </a>
           ))}
         </div>
       </section>
 
-      {failed && <div className="notice">Tests could not be loaded just now. Please refresh the page in a minute.</div>}
-
-      {/* 2. Syllabus and previous-year papers, exam by exam */}
-      <section id="syllabus" className="home-section">
-        <div className="section-head">
-          <span className="section-no">1</span>
-          <div>
-            <h2>Syllabus &amp; previous-year papers</h2>
-            <p className="muted">Pick your exam: read its syllabus and pattern, then attempt its past papers as timed tests.</p>
-          </div>
-        </div>
-        <div className="grid two">
-          {exams.map((e) => {
-            const own = papers.filter((t) => t.exam_code === e.code);
-            return (
-              <div className="card exam-card" key={e.code}>
-                <div className="row-between">
-                  <h3>{e.short_name}</h3>
-                  <span className="badge">{e.category}</span>
-                </div>
-                <div className="muted small">{e.name}{e.conducting_body && <> · {e.conducting_body}</>}</div>
-                <p><Link href={`/exams/${e.code}`}>📘 Syllabus &amp; exam pattern →</Link></p>
-                <div className="pyq-block">
-                  <span className="step-label">Previous-year papers</span>
-                  {own.length > 0 ? (
-                    <div className="year-chips">
-                      {own.map((t) => (
-                        <Link key={t.slug} className="year-chip" href={`/student/tests/${t.slug}`}
-                              title={`${t.title}: ${t.question_count} questions, ${t.duration_minutes} min`}>
-                          {paperLabel(t)}
-                        </Link>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="muted small">Coming soon.</p>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 3. Mock tests by exam: full-length or topic-wise */}
-      <section id="mock-tests" className="home-section">
-        <div className="section-head">
-          <span className="section-no">2</span>
-          <div>
-            <h2>Mock tests</h2>
-            <p className="muted">Choose your exam, then a full-length test or a topic-wise test.</p>
-          </div>
-        </div>
-        <MockTestPicker exams={exams.map(({ code, short_name, name }) => ({ code, short_name, name }))} tests={tests} />
-      </section>
+      {failed ? (
+        <div className="notice">Exams and tests could not be loaded just now. Please refresh the page in a minute.</div>
+      ) : (
+        <ExamHub exams={exams} tests={tests} />
+      )}
 
       <section className="home-section">
         <h2>How it works</h2>
@@ -146,8 +98,8 @@ export default async function Home() {
           <li><b>Take it like the real exam</b><span>Timer, question palette, mark for review, negative marking.</span></li>
           <li><b>Review and improve</b><span>Answers with solutions, and your strong and weak topics.</span></li>
         </ol>
-        <p><Link className="button" href="/signup">Create a free account</Link></p>
       </section>
+      <BackToTop />
     </>
   );
 }

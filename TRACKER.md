@@ -66,6 +66,14 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-16 — Home page made interactive
+
+- **Pick your exam once**: an "I am preparing for" bar (stays at the top while scrolling, remembered on the device) switches the whole page to that exam.
+- **Section 1** for the chosen exam: *Exam at a glance* (questions, marks, time, negative marking per paper), the syllabus as expandable subjects with a live **topic search**, and its previous-year papers as clickable rows (latest five, "Show all").
+- **Section 2**: Full-length / Topic-wise switch with counts; topic tests have a search box and subject filters. Empty states point to what is available instead.
+- **Compare exams** table: all exams side by side; clicking a row switches the page to it.
+- Phone menu (☰) in the header, back-to-top button, hover and fade effects (switched off for users who prefer reduced motion). "What we provide" cards link to their sections.
+
 ### 2026-12-16 — New home page and site footer
 
 - The home page now says what the site offers (syllabus and pattern, previous-year papers, mock tests, result analysis), with live counts, and has two numbered sections:
