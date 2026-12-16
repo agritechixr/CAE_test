@@ -36,6 +36,7 @@ and any missing or repeated question numbers.
 | `--tables` | detect tables (off by default: on NTA papers it splits question boxes and drops text) |
 | `--formulas` | try to read formulas as LaTeX (slower, downloads another model) |
 | `--markdown` | also write Docling's Markdown, handy to compare with the PDF |
+| `--question-images` | papers where each question is one embedded picture (NTA 2023–24 PDFs): reads every picture with macOS text recognition (`ocrmac`, on this computer), the n-th picture is question n. About 10 seconds a paper. Each question keeps `image` (page and box) so it can be checked against the PDF. Roman numerals in match options are often misread: check those |
 
 ## Then finish the draft
 

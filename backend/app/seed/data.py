@@ -247,6 +247,24 @@ SUBJECTS = [
     ("CHEMISTRY", "Chemistry", [
         ("Physical Chemistry", []), ("Inorganic Chemistry", []), ("Organic Chemistry", []),
     ]),
+    # ---- ICAR AIEEA PG subject papers (Agronomy, Plant Sciences, Dairy, Food Science...), used as CWC MT
+    # practice: questions outside the CWC syllabus are filed here, so CWC mocks do not draw them. ----
+    ("PLANT_SCI", "Plant Sciences", [
+        ("Genetics", []), ("Plant Breeding", []), ("Seed Science and Technology", []),
+        ("Plant Physiology", []), ("Biochemistry", []), ("Nematology", []),
+    ]),
+    ("DAIRY_SCI", "Dairy Science and Technology", [
+        ("Milk Chemistry and Composition", []), ("Dairy Microbiology", []), ("Milk Processing", []),
+        ("Dairy Products Technology", []), ("Dairy Engineering", []), ("Dairy Quality and Standards", []),
+    ]),
+    ("FOOD_SCI", "Food Science and Technology", [
+        ("Food Chemistry and Nutrition", []), ("Food Microbiology", []), ("Food Processing and Preservation", []),
+        ("Technology of Food Products", []), ("Food Quality, Safety and Packaging", []),
+    ]),
+    ("AGRI_SCI", "General Agricultural Science", [
+        ("Soil Science", []), ("Agrometeorology", []), ("Statistics and Mathematics", []),
+        ("Environmental Science", []), ("General Science", []),
+    ]),
     # Aptitude tests of the CWC paper: the advertisement gives no topic list for these.
     ("GEN_AWARENESS", "General Awareness", []),
     ("ENGLISH", "English Language", []),

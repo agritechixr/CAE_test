@@ -125,6 +125,111 @@ def lines_of(doc) -> list[dict]:
     return out
 
 
+# --- NTA papers where each question is one picture ------------------------------------
+
+LABEL = re.compile(r"^\(?([1-4])[.)]?\s*(.*)$")
+
+
+def question_images(pdf: Path, min_width: int = 60) -> list[dict]:
+    """OCR every question picture on its own (NTA 2023-on papers print each question as one image).
+
+    Pictures come in paper order, so the n-th wide picture is question n. Lines are read with
+    Apple Vision (ocrmac) with their positions: option labels "1." to "4." sit at the left
+    edge and the option text is indented, which tells options from the question text.
+    """
+    import io
+
+    import pymupdf
+    from ocrmac import ocrmac
+    from PIL import Image
+
+    doc = pymupdf.open(pdf)
+    out = []
+    for pno, page in enumerate(doc, 1):
+        for info in page.get_image_info(xrefs=True):
+            if not info["xref"] or info["width"] < min_width:
+                continue  # logos, ticks
+            img = Image.open(io.BytesIO(pymupdf.Pixmap(doc, info["xref"]).tobytes("png")))
+            lines = ocrmac.OCR(img, language_preference=["en-US"], recognition_level="accurate").recognize(px=True)
+            q = _picture_question(lines, img.size[0])
+            box = [round(v, 1) for v in info["bbox"]]
+            q.update(no=len(out) + 1, page=pno, answer="", solution=[], figures=[],
+                     image={"page": pno, "clip": box})
+            out.append(q)
+    return out
+
+
+def _picture_question(lines, width: int) -> dict:
+    """Question text and four options from the OCR lines of one question picture.
+
+    Option text starts in one column (indented); the labels "1." to "4." sit at the left edge but
+    OCR often misses them. The options are the block of lines at the bottom that start in that
+    column; they are split at the labels that were read, then at the widest gaps between lines.
+    """
+    frags = sorted((box[1], box[0], box[3] - box[1], text.strip()) for text, _conf, box in lines if text.strip())
+    # Group the pieces into visual lines (a label and the text beside it are read as separate pieces).
+    visual: list[list[tuple]] = []
+    for f in frags:
+        if visual and f[0] - visual[-1][0][0] <= max(8.0, 0.5 * f[2]):
+            visual[-1].append(f)
+        else:
+            visual.append([f])
+    edge = max(40.0, width * 0.05)
+    labels, body = [], []
+    for line in visual:
+        line.sort(key=lambda f: f[1])
+        y, x, _h, first = line[0]
+        rest = " ".join(f[3] for f in line[1:]).strip()
+        m = LABEL.match(first)
+        if x < edge and m and (m.group(2) == "" or first[1:2] in ".)"):
+            labels.append(y)
+            text = " ".join(t for t in (m.group(2), rest) if t)
+            if text:
+                body.append((y, x, text, True))  # an option, label and text on one line
+        else:
+            body.append((y, x, " ".join(f[3] for f in line), False))
+    column = [x for _y, x, _t, opt in body if not opt and edge <= x < max(width * 0.2, 150)]
+    col = sorted(column)[len(column) // 2] if column else None
+
+    def option_line(row) -> bool:
+        return row[3] or (col is not None and abs(row[1] - col) <= 25)
+
+    k = len(body)
+    while k > 0 and option_line(body[k - 1]):
+        k -= 1
+    options_block = [(y, t) for y, _x, t, _o in body[k:]]
+    stem_rows = [(y, x, t) for y, x, t, _o in body[:k]]
+    options: list[list[str]] = []
+    if options_block:
+        gaps = [(options_block[i][0] - options_block[i - 1][0], i) for i in range(1, len(options_block))]
+        cuts = {i for _g, i in gaps if any(abs(options_block[i][0] - ly) <= 12 for ly in labels)}
+        for _g, i in sorted(gaps, reverse=True):
+            if len(cuts) >= 3:
+                break
+            cuts.add(i)
+        current: list[str] = []
+        for i, (_y, t) in enumerate(options_block):
+            if i in cuts and current:
+                options.append(current)
+                current = []
+            current.append(t)
+        options.append(current)
+    stem_lines: list[str] = []
+    prev_x = None
+    for _y, x, t in stem_rows:  # join wrapped lines; a new item starts a new paragraph
+        new_item = re.match(r"^(\(?[ivxIVX]+\)|\(?[A-E][.)]|Statement|Assertion|Reason|Choose|In (the )?light|List)", t)
+        if stem_lines and not new_item and not stem_lines[-1].endswith((":", "?")) or \
+                (stem_lines and prev_x is not None and x > prev_x + 40 and not new_item):
+            stem_lines[-1] += " " + t
+        else:
+            stem_lines.append(t)
+        prev_x = x if not stem_lines or x < edge * 2 else prev_x
+    q = {"stem": stem_lines, "options": options}
+    if len(labels) < 4:
+        q["note"] = f"{len(labels)} option labels read: options split by spacing, check them"
+    return q
+
+
 # --- questions -----------------------------------------------------------------------
 
 def split_questions(lines: list[dict]) -> tuple[str, list[dict]]:
@@ -239,7 +344,8 @@ def to_paper(questions: list[dict], args) -> dict:
         out.append({"no": q["no"], "type": "MCQ", "marks": args.marks, "subject": "", "topic": "",
                     "subtopic": "", "question": stem, "options": options, "answer": q["answer"],
                     "figures": q["figures"], "kind": "", "solution": " ".join(q["solution"]).strip(),
-                    "difficulty": "moderate", "page": q["page"], "warnings": warnings})
+                    "difficulty": "moderate", "page": q["page"], "warnings": warnings,
+                    **({"image": q["image"]} if q.get("image") else {})})
     numbers = [q["no"] for q in out]
     missing = sorted(set(range(1, max(numbers) + 1)) - set(numbers)) if numbers else []
     duplicates = sorted({n for n in numbers if numbers.count(n) > 1})
@@ -259,6 +365,8 @@ def main() -> None:
                     help="detect tables (off by default: it splits NTA question boxes and drops text)")
     ap.add_argument("--formulas", action="store_true", help="read formulas as LaTeX (slower, downloads a model)")
     ap.add_argument("--markdown", action="store_true", help="also write Docling's Markdown next to OUT, for review")
+    ap.add_argument("--question-images", action="store_true",
+                    help="NTA 2023-on papers: each question is one picture; OCR each picture (Mac: ocrmac)")
     ap.add_argument("--exam", default="")
     ap.add_argument("--year", type=int, default=0)
     ap.add_argument("--prefix", default="")
@@ -268,10 +376,13 @@ def main() -> None:
     pages = tuple(int(p) for p in args.pages.split("-")) if args.pages else None
 
     started = time.time()
-    doc = run_docling(args.pdf, pages, args.ocr, args.formulas, args.tables)
-    if args.markdown:
-        args.out.with_suffix(".md").write_text(doc.export_to_markdown())
-    layout, questions = split_questions(lines_of(doc))
+    if args.question_images:
+        layout, questions = "question-images", question_images(args.pdf)
+    else:
+        doc = run_docling(args.pdf, pages, args.ocr, args.formulas, args.tables)
+        if args.markdown:
+            args.out.with_suffix(".md").write_text(doc.export_to_markdown())
+        layout, questions = split_questions(lines_of(doc))
     paper = to_paper(questions, args)
     paper["draft"]["layout"] = layout
     args.out.write_text(json.dumps(paper, indent=1, ensure_ascii=False))
