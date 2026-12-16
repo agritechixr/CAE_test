@@ -605,7 +605,9 @@ EXAMINATIONS = [
             "marking_scheme": "PLUS4_MINUS1",
             "blueprint": {"sections": [
                 {"name": "Agricultural Engineering", "questions": 120, "marks": 480, "subject_codes": TECHNICAL},
-            ], "question_types": ["MCQ"], "mark_values": [4]},
+            ], "question_types": ["MCQ"], "mark_values": [4],
+                # Share of questions needing a calculation: 111 of 600 (18.5%) in the 2020-2024 papers.
+                "numerical_percent": 18},
             "source_note": "Check the current ICAR/NTA information bulletin: admission routes have changed in recent years.",
         }],
     },

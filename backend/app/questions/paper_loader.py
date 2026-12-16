@@ -43,6 +43,7 @@ from app.models import MockTest, MockTestQuestion, MockTestSection, Question
 from app.models.enums import MockTestKind, PublishStatus, QuestionStatus
 from app.mocktests import builder
 from app.questions import media, service
+from app.questions.validation import check_structure
 from app.questions.importer import Catalogue, json_to_rows, parse_row
 
 FIG = re.compile(r"\{fig(\d+)\}")
@@ -109,6 +110,8 @@ def load(path: Path, *, publish: bool, free: bool, dry_run: bool) -> int:
             urls = [] if dry_run else [crop(pdf, f, settings.media_dir) for f in q.get("figures", [])]
             row = json_to_rows([exchange_item(paper, q, urls or ["#"] * len(q.get("figures", [])))])[0]
             parsed, errors = parse_row(row, cat)
+            if not errors and parsed is not None:
+                errors = check_structure(parsed)  # the same rules saving applies, so --dry-run catches them too
             if errors:
                 problems += 1
                 print(f"Q.{q['no']}: {' '.join(errors)}", file=sys.stderr)
