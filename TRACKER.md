@@ -73,6 +73,11 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-17 — Admin guide with screenshots (private)
+
+- A step-by-step guide for admins: log in, the admin tabs, finding a question, checking questions one by one, correcting the question, options or answer, adding a worked solution with a picture (Insert image or paste a screenshot), deleting and restoring, the full editor, test review (correct, drop, bonus), student reports, test series and what students see. Each step has a screenshot with numbered red markers that match the numbered steps.
+- It contains the local admin login, so it is kept in `private_documents/admin_guide/` (git-ignored) as `index.html` (pictures inside the file) and `admin_guide.pdf`; it is not in the repository. Screenshots show no student's contacts. Nothing on the site was changed while taking them: the correction form was opened and cancelled.
+
 ### 2026-12-17 — Admin: Check questions screen, fixes from the bank, admins open every test
 
 - **Admin → ✓ Check questions** (`/admin/questions/check`): the bank one question at a time, as students see it (rendered maths and pictures), with the correct option highlighted (or the NAT range) and the worked solution. Buttons: **It's correct, next** (C), **Correct it** (E), **Delete** (archive; restorable), Skip (→) and Back (←). Filters: not checked / checked / all, exam, subject and topic, source, type, status, words or a code prefix (`ICPGAGRON22-`, `F1FM-`). A progress bar shows how many of the matching questions are checked.
