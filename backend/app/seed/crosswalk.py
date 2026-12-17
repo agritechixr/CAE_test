@@ -16,7 +16,7 @@ left out: their questions stay with their own exam. Edit this file and run the s
 
 # GEN_AWARENESS (the CWC MT General Awareness subject) is the reference for the state exams' general
 # knowledge papers, so their tests can use the general awareness question bank. GA/Analytical Aptitude
-# (reasoning) is the reference for the CWC and state reasoning topics.
+# (reasoning) is the reference for the CWC and state reasoning topics, and GA/Verbal Aptitude for CWC's English.
 REFERENCE_SUBJECTS = ["GA", "ENGG_MATH", "FARM_MACHINERY", "FARM_POWER", "SWCE", "IDE", "APE", "DFE", "RE", "SOM",
                       "GEN_AWARENESS"]
 
@@ -58,6 +58,7 @@ CROSSWALK: dict[str, dict[str, list[str]]] = {
     },
     "UP_GS": STATE_GS,
     "REASONING_COMPUTER": {"Reasoning": ["GA/Analytical Aptitude"]},
+    "ENGLISH": {"Verbal Ability": ["GA/Verbal Aptitude"]},
     "RJ_GS": STATE_GS,
     "GS": {
         "Current Affairs": GK_EVENTS,

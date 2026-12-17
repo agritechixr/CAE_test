@@ -277,7 +277,7 @@ SUBJECTS = [
         ("General Science", []), ("Art, Culture and Festivals", []), ("Sports", []),
         ("Awards, Books and Personalities", []),
     ]),
-    ("ENGLISH", "English Language", []),
+    ("ENGLISH", "English Language", [("Verbal Ability", [])]),
     ("REASONING_COMPUTER", "Reasoning and Computer Aptitude", [("Reasoning", []), ("Computer Aptitude", [])]),
     ("DATA_QUANT", "Data Analysis & Interpretation and Quantitative Aptitude", []),
     # ---- Additional subjects for ICAR / BPSC / state exams (not in the GATE AG syllabus) ----

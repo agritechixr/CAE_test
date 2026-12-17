@@ -73,6 +73,12 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-17 — General English for CWC MT (bank link and 28 section tests)
+
+- CWC MT has a 25-question English Language section; the state AE exams (BPSC, UPPSC, RPSC) test General Hindi, not English, so only CWC needed the English bank.
+- Catalogue: CWC's English Language subject has one topic, Verbal Ability; the crosswalk links it to GA/Verbal Aptitude, so CWC full tests can draw on all 711 GATE English questions (GAEN, GAEN2, GAEN3), and on GATE verbal-ability PYQs. The 711 questions are now tagged CWC MT as well as GATE AG.
+- Tests (published, CWC MT pack): English practice test 1–28 (CWC MT), the 711 questions dealt round-robin so each test of 25–26 mixes all the question types; −¼ marking, 0.8 min a question (20–21 min), like the real section.
+
 ### 2026-12-17 — 70 reasoning questions (GARS) for GATE, CWC and the state exams; 8 practice tests
 
 - Catalogue: GA › Analytical Aptitude now has subtopics (number and letter series, analogy, classification, coding-decoding, blood relations, syllogisms, mathematical operations, alphabet and word arrangement). CWC's "Reasoning and Computer Aptitude" subject has two topics, Reasoning and Computer Aptitude.
