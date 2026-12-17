@@ -14,7 +14,10 @@ Topics with no reference counterpart (e.g. Rajasthan programmes, factory acts, w
 left out: their questions stay with their own exam. Edit this file and run the seed to change links.
 """
 
-REFERENCE_SUBJECTS = ["GA", "ENGG_MATH", "FARM_MACHINERY", "FARM_POWER", "SWCE", "IDE", "APE", "DFE", "RE", "SOM"]
+# GEN_AWARENESS (the CWC MT General Awareness subject) is the reference for the state exams' general
+# knowledge papers, so their tests can use the general awareness question bank.
+REFERENCE_SUBJECTS = ["GA", "ENGG_MATH", "FARM_MACHINERY", "FARM_POWER", "SWCE", "IDE", "APE", "DFE", "RE", "SOM",
+                      "GEN_AWARENESS"]
 
 PUMPS = ["IDE/Wells and Pumps/Classification of pumps", "IDE/Wells and Pumps/Pump characteristics",
          "IDE/Wells and Pumps/Pump selection and installation"]
@@ -22,8 +25,43 @@ WELLS = ["IDE/Wells and Pumps/Types of wells", "IDE/Wells and Pumps/Steady flow 
          "IDE/Wells and Pumps/Design and construction of water wells"]
 WEIRS = ["SWCE/Fluid Mechanics/Flow through orifices, weirs and notches"]
 SOLAR_WIND_BIOMASS = "FARM_POWER/Sources of Power/Wind, solar and biomass"
+GK_HIST = ["GEN_AWARENESS/History", "GEN_AWARENESS/Art, Culture and Festivals"]
+GK_EVENTS = ["GEN_AWARENESS/Economy and Government Schemes", "GEN_AWARENESS/Sports",
+             "GEN_AWARENESS/Awards, Books and Personalities"]
+GK_POLITY = ["GEN_AWARENESS/Indian Polity"]
+GK_GEO = ["GEN_AWARENESS/Geography"]
+GK_SCI = ["GEN_AWARENESS/General Science"]
+STATE_GS = {  # general_studies() topics shared by the UPPSC and RPSC General Studies papers
+    "Indian Polity, Economy & Culture": [*GK_POLITY, "GEN_AWARENESS/Economy and Government Schemes",
+                                         "GEN_AWARENESS/Art, Culture and Festivals"],
+    "Current National and International Important Events": GK_EVENTS,
+    "Indian Agriculture, Commerce & Trade": ["GEN_AWARENESS/Economy and Government Schemes"],
+    "General Science": GK_SCI,
+    "History of India": GK_HIST,
+    "World Geography & Indian Geography": GK_GEO,
+    "Indian National Movement": ["GEN_AWARENESS/History"],
+}
 
 CROSSWALK: dict[str, dict[str, list[str]]] = {
+    # ---- General knowledge papers of the state exams -> General Awareness ----
+    "BR_GK": {
+        "Current events (सामयिक घटनाएँ)": [*GK_EVENTS, *GK_POLITY, *GK_SCI],
+        "Indian history and culture": GK_HIST,
+        "Geography": GK_GEO,
+    },
+    "UP_GK": {
+        "Current Affairs": GK_EVENTS, "Indian History": GK_HIST, "Indian Geography": GK_GEO,
+        "Indian Polity": GK_POLITY, "General Science / Science in Everyday Life": GK_SCI,
+        "Important Events": GK_EVENTS,
+    },
+    "UP_GS": STATE_GS,
+    "RJ_GS": STATE_GS,
+    "GS": {
+        "Current Affairs": GK_EVENTS,
+        "Indian Polity and Economy": [*GK_POLITY, "GEN_AWARENESS/Economy and Government Schemes"],
+        "History and Geography": [*GK_HIST, *GK_GEO],
+        "General Science": GK_SCI,
+    },
     # ---- BPSC Agricultural Engineering Paper 1 ----
     "BR_AE_P1": {
         "Fluid Mechanics": ["SWCE/Fluid Mechanics"],

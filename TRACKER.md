@@ -73,6 +73,13 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-17 — 372 more General Awareness questions (GAW2), 16 CWC practice tests, and state GK papers linked
+
+- Crosswalk (`app/seed/crosswalk.py`): `GEN_AWARENESS` is now a reference subject, and the state exams' general knowledge papers link to its topics: BPSC General Knowledge, UPPSC General Knowledge and General Studies, RPSC General Studies, and the shared General Studies subject. State tests built from the whole bank can now use the general awareness questions (all 515 fit each of these papers); GATE and ICAR tests do not pick them up.
+- The owner sent 16 more sets of 25 SSC-style general awareness questions (the same coaching institute's copy: facts only, our own wording, no branding; the file stays private). 372 published as `GAW2-Q001`–`Q372`, tagged CWC MT, BPSC AE, UPPSC AE and RPSC AE. The first batch (`GAW-Q…`) was tagged for the three state exams too.
+- Left out (28): 10 with the match table or question text missing; 12 repeats of a question already in the bank or in the batch; 6 with doubtful or unverifiable keys (e.g. the Sikkim "Mero Rukh Mero Santati" scheme plants 108 trees, not an option; banks lend to SHGs as groups, not to members). Fixed: an option that made a second answer right (silver chloride); Girija Devi was a thumri singer, not ghazal; Bhimsen Joshi was not the first vocalist with a Bharat Ratna (M. S. Subbulakshmi, 1998), question reworded; garbled options (Khudai Khidmatgar); the 1791 Benares college was the Sanskrit College. Solutions written for all.
+- **General Awareness practice test 7–22 (CWC MT)**: 21–25 questions each, CWC timing, 1 mark, −1/4, in the CWC MT (Technical) pack.
+
 ### 2026-12-17 — 143 General Awareness questions (GAW) and six CWC practice tests
 
 - Catalogue: **General Awareness** (`GEN_AWARENESS`, the CWC MT section) gets topics: History, Geography, Indian Polity, Economy and Government Schemes, General Science, Art, Culture and Festivals, Sports, and Awards, Books and Personalities (`app/seed/data.py`).
