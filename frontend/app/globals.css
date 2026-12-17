@@ -457,3 +457,27 @@ header .nav-links > a.nav-demo { font-weight: 700; }
 .paper-groups details > .paper-list { margin: 0; padding: 0 12px 8px; }
 .paper-groups summary .badge.free { font-size: 0.72rem; }
 .paper-groups summary > span:last-child, .paper-groups summary .badge { white-space: nowrap; }
+
+/* Admin: Check questions screen */
+.check-progress { display: flex; align-items: center; gap: 12px; margin: 10px 0 14px; }
+.check-progress .bar { flex: 1; max-width: 420px; height: 10px; background: var(--border); border-radius: 999px; overflow: hidden; }
+.check-progress .bar span { display: block; height: 100%; background: var(--accent); transition: width 0.3s ease; }
+.check-card { margin-bottom: 12px; }
+.check-card:hover { border-color: var(--border); }
+.check-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
+.check-stem { font-size: 1.05rem; line-height: 1.6; margin: 10px 0 14px; }
+.check-options { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }
+.check-options li { display: grid; grid-template-columns: 32px 1fr auto; gap: 10px; align-items: start; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+.check-options li.right { border-color: #2f8a4c; background: #eef8f1; }
+.check-options .letter { font-weight: 700; width: 26px; height: 26px; border-radius: 50%; background: var(--border);
+  display: inline-flex; align-items: center; justify-content: center; }
+.check-options li.right .letter { background: #2f8a4c; color: #fff; }
+.check-options .tick { color: #1f6b3a; font-weight: 600; font-size: 0.85rem; white-space: nowrap; }
+.check-answer { padding: 10px 12px; border: 1px solid #2f8a4c; background: #eef8f1; border-radius: 8px; margin-bottom: 14px; }
+.check-solution { border-top: 1px dashed var(--border); padding-top: 10px; }
+.check-solution h3 { font-size: 0.95rem; margin: 0 0 6px; }
+.check-actions .spacer { flex: 1; }
+.check-edit-options { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+kbd { font-family: inherit; font-size: 0.8rem; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: #fff; }

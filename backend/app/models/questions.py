@@ -68,6 +68,10 @@ class Question(TimestampMixin, Base):
     created_by_id: Mapped[uuid.UUID | None]
     reviewed_by_id: Mapped[uuid.UUID | None]
     published_at: Mapped[datetime | None]
+    # An admin went through the question on the Check questions screen and found it correct
+    # (or corrected it there). Cleared again when the question is edited elsewhere.
+    checked_at: Mapped[datetime | None] = mapped_column(index=True)
+    checked_by_id: Mapped[uuid.UUID | None]
     review_note: Mapped[str | None] = mapped_column(Text)  # why a reviewer sent it back
 
     options: Mapped[list["QuestionOption"]] = relationship(

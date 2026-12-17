@@ -10,6 +10,7 @@ faulty question out of a test that students have already taken:
 
 In a draft test nobody has seen the paper yet, so "drop" simply removes the question.
 """
+import uuid
 from collections import defaultdict
 from decimal import Decimal
 
@@ -155,14 +156,22 @@ def _question_in(db: Session, q: Question, body: FixIn) -> QuestionIn:
 
 
 def fix(db: Session, test: MockTest, mq: MockTestQuestion, body: FixIn, admin_id: str) -> dict:
-    """Correct the question in the bank, publish it again and copy it into the tests that use it."""
+    """Correct a test's question in the bank, publish it again and copy it into the tests that use it."""
     q = db.scalar(select(Question).options(*service.LOAD).where(Question.id == mq.question_id))
+    return fix_question(db, q, body, admin_id)
+
+
+def fix_question(db: Session, q: Question, body: FixIn, admin_id: str, *, mark_checked: bool = False) -> dict:
+    """Correct a question, publish it again if it was published, and copy it into the tests that use it
+    (re-marking their attempts). mark_checked: the admin checked it while correcting it."""
     was_published = q.status == QuestionStatus.PUBLISHED
     data = _question_in(db, q, body)
     q, warnings = service.update(db, q, data, admin_id)
     db.flush()
     if was_published or q.status == QuestionStatus.IN_REVIEW:
         service.change_status(q, "publish", admin_id, None)
+    if mark_checked:
+        q.checked_at, q.checked_by_id = clock.now(), uuid.UUID(admin_id)
     db.commit()
     result = reports.apply_to_tests(db, q) if q.status == QuestionStatus.PUBLISHED else {
         "tests_updated": [], "tests_skipped": [], "attempts_remarked": 0}

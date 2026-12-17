@@ -1,4 +1,5 @@
 """Admin question bank: list, create, edit, review/publish, revisions, images, import."""
+import re
 import uuid
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile
@@ -9,11 +10,14 @@ from sqlalchemy.orm import Session
 from app.auth.audit import CsvAuditLog
 from app.auth.csv_store import UserRecord
 from app.auth.deps import get_audit_log, require_admin
+from app.core import clock
 from app.core.config import Settings, get_settings
 from app.core.db import get_db
 from app.models import Examination, Question, QuestionExamination, QuestionMedia, QuestionRevision, Topic
 from app.models.enums import Difficulty, QuestionSource, QuestionStatus, QuestionType
+from app.mocktests import review
 from app.questions import importer, media, service
+from app.schemas.mocktests import FixIn, FixOut
 from app.schemas.questions import (
     ImportResult,
     ImportRowError,
@@ -26,6 +30,9 @@ from app.schemas.questions import (
 )
 
 router = APIRouter(prefix="/admin", tags=["admin: questions"])
+# Question codes: AG-FARMMACH-0001 (made on the site), ICPGAG22-Q05, F1FM-Q001; a prefix such as "F1FM-"
+# lists a set.
+CODE = re.compile(r"^(AG-[A-Z0-9-]*|[A-Z][A-Z0-9]{2,}-(Q\d*)?)$", re.IGNORECASE)
 
 
 @router.get("/questions", response_model=QuestionPage)
@@ -37,8 +44,10 @@ def list_questions(
     numerical: bool | None = Query(None, description="true: numerical (calculation) questions; false: theory"),
     subject_id: int | None = None,
     topic_id: int | None = Query(None, description="A topic includes its subtopics"),
-    exam: str | None = Query(None, max_length=40),
-    q: str = Query("", max_length=200, description="Words in the question text"),
+    exam: str | None = Query(None, max_length=40, description="Tagged for this exam, or its previous-year question"),
+    q: str = Query("", max_length=200, description="Words in the question text, or a question code"),
+    checked: bool | None = Query(None, description="true: checked by an admin; false: not yet checked"),
+    sort: str = Query("updated", pattern="^(updated|code)$", description="updated: newest first; code: A to Z"),
     page: int = Query(1, ge=1),
     page_size: int = Query(25, ge=1, le=100),
     admin: UserRecord = Depends(require_admin),
@@ -63,8 +72,9 @@ def list_questions(
     if exam:
         exam_ids = select(Examination.id).where(Examination.code == exam.upper())
         linked = select(QuestionExamination.question_id).where(QuestionExamination.examination_id.in_(exam_ids))
-        query = query.where(Question.id.in_(linked))
-    if q.strip().upper().startswith("AG-"):  # a question ID
+        # Tagged for the exam, or one of its previous-year questions (e.g. ICAR PG Agronomy papers).
+        query = query.where(or_(Question.id.in_(linked), Question.pyq_examination_id.in_(exam_ids)))
+    if CODE.match(q.strip()):  # a question code, e.g. AG-000123, ICPGAG22-Q05 or F1FM
         query = query.where(Question.code.ilike(f"{q.strip()}%"))
         q = ""
     for word in q.split():
@@ -72,14 +82,21 @@ def list_questions(
         query = query.where(Question.stem.ilike(f"%{escaped}%", escape="\\"))
 
     total = db.scalar(select(func.count()).select_from(query.subquery()))
+    done = db.scalar(select(func.count()).select_from(query.where(Question.checked_at.is_not(None)).subquery()))
+    if checked is not None:
+        query = query.where(Question.checked_at.is_not(None) if checked else Question.checked_at.is_(None))
+        total_shown = db.scalar(select(func.count()).select_from(query.subquery()))
+    else:
+        total_shown = total
+    order = (Question.code, Question.id) if sort == "code" else (Question.updated_at.desc(), Question.id.desc())
     rows = db.scalars(
-        query.options(*service.LOAD).order_by(Question.updated_at.desc(), Question.id.desc())
+        query.options(*service.LOAD).order_by(*order)
         .offset((page - 1) * page_size).limit(page_size)
     ).all()
     names = service._names(db, rows) if rows else {"subjects": {}, "topics": {}}
     return QuestionPage(
-        items=[service.summary(db, r, names) for r in rows], total=total, page=page, page_size=page_size,
-        status_counts=service.status_counts(db),
+        items=[service.summary(db, r, names) for r in rows], total=total_shown, page=page, page_size=page_size,
+        status_counts=service.status_counts(db), checked=done, matching=total,
     )
 
 
@@ -129,6 +146,44 @@ def change_status(
     db.commit()
     audit.record(admin.id, f"question.{body.action}", str(public_id), {"note": body.note} if body.note else None)
     return service.to_out(db, service.get_or_404(db, public_id))
+
+
+class CheckIn(BaseModel):
+    checked: bool = True
+
+
+@router.post("/questions/{public_id}/check", response_model=QuestionOut)
+def check_question(
+    public_id: uuid.UUID,
+    body: CheckIn,
+    admin: UserRecord = Depends(require_admin),
+    db: Session = Depends(get_db),
+    audit: CsvAuditLog = Depends(get_audit_log),
+):
+    """Mark a question as checked by an admin (answer, options and solution are right), or undo that."""
+    question = service.get_or_404(db, public_id)
+    question.checked_at, question.checked_by_id = (clock.now(), uuid.UUID(admin.id)) if body.checked else (None, None)
+    db.commit()
+    audit.record(admin.id, "question.check" if body.checked else "question.uncheck", str(public_id))
+    return service.to_out(db, service.get_or_404(db, public_id))
+
+
+@router.post("/questions/{public_id}/fix", response_model=FixOut)
+def fix_question(
+    public_id: uuid.UUID,
+    body: FixIn,
+    admin: UserRecord = Depends(require_admin),
+    db: Session = Depends(get_db),
+    audit: CsvAuditLog = Depends(get_audit_log),
+):
+    """Correct a question from the Check questions screen: the bank question is changed (and published
+    again if it was published), copied into every test that uses it, their attempts are re-marked, and
+    the question counts as checked."""
+    question = service.get_or_404(db, public_id)
+    result = review.fix_question(db, question, body, admin.id, mark_checked=True)
+    audit.record(admin.id, "question.fix", str(public_id),
+                 {"tests": len(result["tests_updated"]), "remarked": result["attempts_remarked"]})
+    return result
 
 
 @router.get("/questions/{public_id}/revisions", response_model=list[RevisionOut])

@@ -25,7 +25,7 @@ function QuestionList() {
   const [subjects, setSubjects] = useState<SubjectAdmin[]>([]);
   const [exams, setExams] = useState<ExamAdmin[]>([]);
   const [filters, setFilters] = useState({
-    status: initialStatus, type: "", difficulty: "", numerical: "", source: "", subject_id: "", topic_id: "", exam: "", q: "",
+    status: initialStatus, type: "", difficulty: "", numerical: "", source: "", subject_id: "", topic_id: "", exam: "", q: "", checked: "",
   });
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -61,6 +61,7 @@ function QuestionList() {
       <div className="row">
         <h1>Question bank</h1>
         <div className="actions">
+          <Link href="/admin/questions/check" className="button secondary">✓ Check questions one by one</Link>
           <Link href="/admin/import" className="button secondary">Import CSV/Excel</Link>
           <Link href="/admin/questions/new" className="button">New question</Link>
         </div>
@@ -80,7 +81,7 @@ function QuestionList() {
       )}
 
       <form className="filters" onSubmit={(e) => { e.preventDefault(); set("q", search); }}>
-        <input placeholder="Search question text" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input placeholder="Search question text or a code (ICPGAG22-, F1FM-…)" value={search} onChange={(e) => setSearch(e.target.value)} />
         <select value={filters.subject_id} onChange={(e) => set("subject_id", e.target.value)} aria-label="Subject">
           <option value="">All subjects</option>
           {subjects.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.question_count})</option>)}
@@ -111,6 +112,10 @@ function QuestionList() {
           <option value="">Any source</option>
           <option value="original">Original</option><option value="previous_year">Previous-year</option>
           <option value="ai_generated">AI-generated</option>
+        </select>
+        <select value={filters.checked} onChange={(e) => set("checked", e.target.value)} aria-label="Checked">
+          <option value="">Checked or not</option>
+          <option value="true">Checked</option><option value="false">Not checked</option>
         </select>
         <button className="button small">Search</button>
       </form>
@@ -143,7 +148,10 @@ function QuestionList() {
                     <td>{q.subject_name}{q.topic_name && <><br /><span className="muted">{q.topic_name}</span></>}</td>
                     <td>{q.difficulty}</td>
                     <td>{q.exam_codes.join(", ") || "—"}</td>
-                    <td><span className={`badge ${q.status}`}>{STATUS_LABEL[q.status]}</span></td>
+                    <td>
+                      <span className={`badge ${q.status}`}>{STATUS_LABEL[q.status]}</span>
+                      {q.checked_at && <><br /><span className="badge ok" title={`Checked ${new Date(q.checked_at).toLocaleString("en-IN")}`}>✓ checked</span></>}
+                    </td>
                     <td>{new Date(q.updated_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}</td>
                   </tr>
                 ))}
@@ -152,7 +160,7 @@ function QuestionList() {
           </div>
           <div className="pager">
             <button className="button small secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
-            <span className="muted">Page {page} of {pages} · {data.total} questions</span>
+            <span className="muted">Page {page} of {pages} · {data.total} questions · {data.checked} of {data.matching} checked</span>
             <button className="button small secondary" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button>
           </div>
         </>

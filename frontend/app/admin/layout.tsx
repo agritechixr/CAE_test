@@ -8,6 +8,7 @@ import { useRequireUser } from "@/lib/useUser";
 const TABS = [
   { href: "/admin", label: "Users" },
   { href: "/admin/questions", label: "Questions" },
+  { href: "/admin/questions/check", label: "✓ Check questions" },
   { href: "/admin/reports", label: "Reports" },
   { href: "/admin/tests", label: "Tests" },
   { href: "/admin/series", label: "Test series" },
@@ -29,7 +30,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   if (!user || user.role !== "admin") return <p className="muted">Loading…</p>;
 
-  const active = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
+  // The most specific tab wins (Check questions inside Questions).
+  const current = TABS.filter((t) => (t.href === "/admin" ? pathname === "/admin" : pathname.startsWith(t.href)))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  const active = (href: string) => href === current;
   return (
     <>
       <nav className="tabs" aria-label="Admin sections">

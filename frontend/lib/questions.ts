@@ -1,4 +1,5 @@
 // Admin question bank and catalogue calls (browser side, through the /api proxy).
+import type { FixRequest, FixResult } from "@/lib/tests";
 import { ApiError, call, errorMessage } from "@/lib/auth";
 
 export type QuestionType = "MCQ" | "MSQ" | "NAT";
@@ -56,6 +57,8 @@ export type QuestionSummary = {
   exam_codes: string[];
   version: number;
   updated_at: string;
+  /** An admin checked it on the Check questions screen (cleared when it is edited elsewhere). */
+  checked_at?: string | null;
 };
 
 export type Question = QuestionSummary & {
@@ -83,6 +86,9 @@ export type QuestionPage = {
   page: number;
   page_size: number;
   status_counts: Record<QuestionStatus, number>;
+  /** Of the questions matching the other filters: how many are checked, and how many there are. */
+  checked: number;
+  matching: number;
 };
 
 export type Revision = { version: number; change_note: string | null; created_at: string; snapshot: Record<string, unknown> };
@@ -145,6 +151,10 @@ export const questions = {
   changeStatus: (id: string, action: StatusAction, note?: string) =>
     call<Question>(`/admin/questions/${id}/status`, json("POST", { action, note: note ?? null })),
   revisions: (id: string) => call<Revision[]>(`/admin/questions/${id}/revisions`),
+  /** Mark as checked (answer, options and solution are right), or undo. */
+  check: (id: string, checked = true) => call<Question>(`/admin/questions/${id}/check`, json("POST", { checked })),
+  /** Correct it: republished, copied into every test that uses it (attempts re-marked), counted as checked. */
+  fix: (id: string, body: FixRequest) => call<FixResult>(`/admin/questions/${id}/fix`, json("POST", body)),
   uploadImage: (file: File, alt: string) =>
     upload<{ url: string; markdown: string }>(`/admin/media?alt=${encodeURIComponent(alt)}`, file),
   importFile: (file: File, dryRun: boolean) =>

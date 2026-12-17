@@ -91,6 +91,7 @@ class QuestionSummary(BaseModel):
     exam_codes: list[str]
     version: int
     updated_at: datetime
+    checked_at: datetime | None = None
 
 
 class QuestionOut(QuestionSummary):
@@ -120,6 +121,8 @@ class QuestionPage(BaseModel):
     page: int
     page_size: int
     status_counts: dict[str, int]
+    checked: int = 0  # of the questions matching the other filters, how many an admin has checked
+    matching: int = 0  # questions matching the other filters (checked or not)
 
 
 class StatusChangeIn(BaseModel):

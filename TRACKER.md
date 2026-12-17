@@ -73,6 +73,15 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-17 — Admin: Check questions screen, fixes from the bank, admins open every test
+
+- **Admin → ✓ Check questions** (`/admin/questions/check`): the bank one question at a time, as students see it (rendered maths and pictures), with the correct option highlighted (or the NAT range) and the worked solution. Buttons: **It's correct, next** (C), **Correct it** (E), **Delete** (archive; restorable), Skip (→) and Back (←). Filters: not checked / checked / all, exam, subject and topic, source, type, status, words or a code prefix (`ICPGAGRON22-`, `F1FM-`). A progress bar shows how many of the matching questions are checked.
+- **Correct it** changes the question text, option texts, the correct option(s) or NAT range and the solution (Insert image or paste a screenshot), with a note kept in the question's history. Saving publishes it again, copies it into every test that uses it, re-marks the attempts (students see the new solution in their result analysis) and closes open student reports, as the test review's fix did; the number of options stays the same.
+- New columns `questions.checked_at` / `checked_by_id` (migration 0017). Editing a question anywhere else clears "checked". New API: `POST /admin/questions/{id}/check`, `POST /admin/questions/{id}/fix`; the list takes `checked`, `sort=code`, and returns `checked` and `matching` counts. The question list shows a ✓ checked badge, a Checked filter and the count.
+- Admin question list and checker: the exam filter also finds the exam's previous-year questions (e.g. ICAR PG Agronomy papers, which keep their CWC MT tag); searching a code works for every code format, not only `AG-`.
+- Admins can open and take every published test, paid ones included, without a pack (Tests → Open ↗, or "Open as a student" on a test). Their attempts count in the test's statistics like any other.
+- Tests: `tests/test_question_check.py` (check/uncheck and filter, edit clears checked, code search, fix from the bank re-marks and shows the solution, admin opens a paid test while a student cannot). 220 backend tests pass.
+
 ### 2026-12-17 — Local admin account
 
 - The owner asked for an admin login on this computer. A separate admin account was added to the local `backend/data/users.csv` (not in git) with a `.local` email, so it works only where login codes are shown on screen (development, `OTP_DELIVERY=console`) and is not removed with the `@example.com` test users. The owner's own account stays a student account. Login is by one-time code to an email or mobile number; the site has no username-and-password login.

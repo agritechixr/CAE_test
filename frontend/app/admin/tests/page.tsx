@@ -254,7 +254,10 @@ export default function AdminTestsPage() {
                   <td><span className={`badge ${t.status}`}>{STATUS[t.status]}</span></td>
                   <td className="small">{schedule(t)}</td>
                   <td>{t.attempt_count}</td>
-                  <td><Link className="small" href={`/admin/tests/${t.id}/review`}>Review</Link></td>
+                  <td className="small">
+                    <Link href={`/admin/tests/${t.id}/review`}>Review</Link>
+                    {t.status === "published" && <> · <Link href={`/student/tests/${t.slug}`} target="_blank">Open ↗</Link></>}
+                  </td>
                 </tr>
               ))}
             </tbody>

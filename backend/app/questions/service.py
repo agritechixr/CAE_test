@@ -34,7 +34,7 @@ def summary(db: Session, q: Question, names: dict | None = None) -> QuestionSumm
         is_numerical=q.is_numerical, status=q.status,
         source=q.source, subject_id=q.subject_id, subject_name=names["subjects"].get(q.subject_id, "?"),
         topic_id=q.topic_id, topic_name=names["topics"].get(q.topic_id), exam_codes=_exam_codes(db, q),
-        version=q.version, updated_at=q.updated_at,
+        version=q.version, updated_at=q.updated_at, checked_at=q.checked_at,
     )
 
 
@@ -152,6 +152,7 @@ def update(db: Session, q: Question, data: QuestionIn, user_id: str) -> tuple[Qu
         warnings.insert(0, "This question was published: it is back in review until it is published again.")
     _apply(q, data, checked)
     q.version += 1
+    q.checked_at = q.checked_by_id = None  # changed: check it again
     _record_revision(db, q, user_id, data.change_note or "Edited")
     return q, warnings
 

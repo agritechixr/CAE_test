@@ -155,6 +155,10 @@ export default function AdminTestPage() {
         {test.status === "published" && test.attempt_count === 0 &&
           <button className="button secondary" disabled={busy} onClick={() => run("Back to draft.", () => adminTests.action(test.id, "unpublish"))}>Unpublish</button>}
         <Link className="button secondary" href={`/admin/tests/${test.id}/review`}>Review questions and answers</Link>
+        {test.status === "published" && (
+          <Link className="button secondary" href={`/student/tests/${test.slug}`} target="_blank"
+                title="Take it as a student would; admins can open every test without buying a pack">Open as a student ↗</Link>
+        )}
         {test.status === "published" &&
           <button className="button danger" disabled={busy} onClick={() => window.confirm("Archive? Students will no longer see it; results stay.") && run("Archived.", () => adminTests.action(test.id, "archive"))}>Archive</button>}
         {draft && test.attempt_count === 0 &&

@@ -48,7 +48,8 @@ def _lock_info(db: Session, tests: list[MockTest], user: UserRecord) -> dict[int
     paid = [t.id for t in tests if not t.is_free]
     if not paid:
         return {}
-    unlocked = commerce.accessible_test_ids(db, user.id)
+    # Admins can open every test (to check it as students see it) without buying a pack.
+    unlocked = set(paid) if user.role == "admin" else commerce.accessible_test_ids(db, user.id)
     offers = commerce.series_offering(db, paid)
     return {tid: {"locked": tid not in unlocked,
                   "unlock_with": [UnlockOption(slug=s.slug, title=s.title, price_paise=s.price_paise, is_free=s.is_free)
@@ -128,7 +129,7 @@ def start_test(slug: str, user: UserRecord = Depends(get_current_user), db: Sess
     running = db.scalar(select(Attempt.id).where(Attempt.user_id == uuid.UUID(user.id), Attempt.mock_test_id == test.id,
                                                  Attempt.status == AttemptStatus.IN_PROGRESS))
     # An attempt already running may always be finished, even if access ran out meanwhile.
-    if running is None and not commerce.can_take(db, test, user.id):
+    if running is None and user.role != "admin" and not commerce.can_take(db, test, user.id):
         raise HTTPException(403, detail="This test is part of a paid test series. Get the series to unlock it.")
     attempt = engine.start(db, test, user.id)
     return engine.paper(db, attempt)
