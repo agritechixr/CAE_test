@@ -15,7 +15,8 @@ left out: their questions stay with their own exam. Edit this file and run the s
 """
 
 # GEN_AWARENESS (the CWC MT General Awareness subject) is the reference for the state exams' general
-# knowledge papers, so their tests can use the general awareness question bank.
+# knowledge papers, so their tests can use the general awareness question bank. GA/Analytical Aptitude
+# (reasoning) is the reference for the CWC and state reasoning topics.
 REFERENCE_SUBJECTS = ["GA", "ENGG_MATH", "FARM_MACHINERY", "FARM_POWER", "SWCE", "IDE", "APE", "DFE", "RE", "SOM",
                       "GEN_AWARENESS"]
 
@@ -40,6 +41,7 @@ STATE_GS = {  # general_studies() topics shared by the UPPSC and RPSC General St
     "History of India": GK_HIST,
     "World Geography & Indian Geography": GK_GEO,
     "Indian National Movement": ["GEN_AWARENESS/History"],
+    "Logical Reasoning": ["GA/Analytical Aptitude"],
 }
 
 CROSSWALK: dict[str, dict[str, list[str]]] = {
@@ -55,6 +57,7 @@ CROSSWALK: dict[str, dict[str, list[str]]] = {
         "Important Events": GK_EVENTS,
     },
     "UP_GS": STATE_GS,
+    "REASONING_COMPUTER": {"Reasoning": ["GA/Analytical Aptitude"]},
     "RJ_GS": STATE_GS,
     "GS": {
         "Current Affairs": GK_EVENTS,

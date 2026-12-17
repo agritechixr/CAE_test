@@ -87,7 +87,9 @@ SUBJECTS = [
                              "Active and passive voice", "Fill in the blanks and cloze",
                              "Sentence and paragraph arrangement"]),
         ("Quantitative Aptitude", []),
-        ("Analytical Aptitude", []),
+        ("Analytical Aptitude", ["Number and letter series", "Analogy", "Classification (odd one out)",
+                                 "Coding-decoding", "Blood relations", "Syllogisms", "Mathematical operations",
+                                 "Alphabet and word arrangement"]),
         ("Spatial Aptitude", []),
     ]),
     # ---- Sections 1-7: official GATE 2026 AG syllabus (syllabus/AG_2026_Syllabus.pdf) ----
@@ -276,7 +278,7 @@ SUBJECTS = [
         ("Awards, Books and Personalities", []),
     ]),
     ("ENGLISH", "English Language", []),
-    ("REASONING_COMPUTER", "Reasoning and Computer Aptitude", []),
+    ("REASONING_COMPUTER", "Reasoning and Computer Aptitude", [("Reasoning", []), ("Computer Aptitude", [])]),
     ("DATA_QUANT", "Data Analysis & Interpretation and Quantitative Aptitude", []),
     # ---- Additional subjects for ICAR / BPSC / state exams (not in the GATE AG syllabus) ----
     ("RE", "Renewable Energy and Rural Electrification", [

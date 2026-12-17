@@ -73,6 +73,14 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-17 — 70 reasoning questions (GARS) for GATE, CWC and the state exams; 8 practice tests
+
+- Catalogue: GA › Analytical Aptitude now has subtopics (number and letter series, analogy, classification, coding-decoding, blood relations, syllogisms, mathematical operations, alphabet and word arrangement). CWC's "Reasoning and Computer Aptitude" subject has two topics, Reasoning and Computer Aptitude.
+- Crosswalk: CWC "Reasoning" and the UPPSC/RPSC General Studies "Logical Reasoning" topic link to GA/Analytical Aptitude, so full tests for those papers can use the reasoning bank (all 70 fit GA, CWC Reasoning, UPPSC GS and RPSC GS). BPSC's general knowledge syllabus has no reasoning topic, so it gets none.
+- The owner sent four SSC-style general intelligence shifts of 25 (a coaching institute's copy: our own wording and solutions, no branding; the file stays private). 70 published as `GARS-Q001`–`Q070`, tagged GATE AG, CWC MT, BPSC AE, UPPSC AE and RPSC AE. Every key was checked and all were right.
+- Left out (29): all the questions that need a figure the file does not have (paper folding, mirror images, figure series, embedded figures, dice, counting triangles, Venn diagrams).
+- Tests (published): Reasoning practice test 1–4 (GATE AG), GATE marking, 1 min a question, in the GATE AG pack; Reasoning practice test 1–4 (CWC MT), −¼ marking, 14 min each, in the CWC MT pack.
+
 ### 2026-12-17 — 372 more General Awareness questions (GAW2), 16 CWC practice tests, and state GK papers linked
 
 - Crosswalk (`app/seed/crosswalk.py`): `GEN_AWARENESS` is now a reference subject, and the state exams' general knowledge papers link to its topics: BPSC General Knowledge, UPPSC General Knowledge and General Studies, RPSC General Studies, and the shared General Studies subject. State tests built from the whole bank can now use the general awareness questions (all 515 fit each of these papers); GATE and ICAR tests do not pick them up.
