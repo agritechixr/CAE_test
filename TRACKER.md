@@ -73,6 +73,13 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-17 — 48 soil erosion and sediment yield questions (SWES) and a topic-wise practice test
+
+- The owner sent 50 questions on soil erosion and sediment yield, written from a textbook chapter. 48 published as `SWES-Q001`–`Q048` (45 MCQ, 3 NAT), SWCE › Soil and Water Erosion (subtopics: erosion types and factors; mechanics of erosion; soil loss estimation), for GATE AG and ICAR PG.
+- Two answers were wrong and were corrected: the slope-steepness question (the formula given is $LS/\sqrt{\lambda}$; on the 9% unit plot $S$ must be 1, so it now asks $LS$ on the unit plot = 1.0, where the file had 0.118) and the Garde–Kothyari calculation (0.059 cm, where the file had 0.0079 cm). Also fixed: a Wischmeier–Smith option that was the same equation in other units (two right answers), "erodibility decreases with particle size" limited to non-cohesive particles, references to the book's "Table 3.x" removed, options shuffled (the key is spread over A–D), and the Fournier options written in words (p²/P and P²/p count as the same text). Left out: a value read off one table of the book, and "RUSLE R relates to EI15" (RUSLE keeps EI30), held until the owner checks the book.
+- **Soil erosion and sediment yield practice test (GATE AG)**: 48 questions, 133 min, GATE marking, in the GATE AG pack.
+- The full-length test builder (whole bank, matched by syllabus) can now pick the SWDB, SWDB2 and SWES questions: GATE AG all 125; ICAR PG, BPSC, RPSC and UPPSC 105 (MCQ only, as their patterns have no NAT).
+
 ### 2026-12-17 — 67 more drainage-basin questions (SWDB2) and two topic-wise practice tests
 
 - The owner sent 75 more questions on drainage basins and channel networks, written from a textbook chapter (introduction, drainage patterns and texture, stream order, Horton's laws, basin area and shape, lithology, vegetation, drainage density, relief, basin hydrology, random walk model). 67 were published as `SWDB2-Q001`–`Q067` (52 MCQ, 15 NAT), SWCE › Watershed Management › Watershed characterization, for GATE AG and ICAR PG.
