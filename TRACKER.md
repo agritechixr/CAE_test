@@ -73,6 +73,12 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-17 — 67 more drainage-basin questions (SWDB2) and two topic-wise practice tests
+
+- The owner sent 75 more questions on drainage basins and channel networks, written from a textbook chapter (introduction, drainage patterns and texture, stream order, Horton's laws, basin area and shape, lithology, vegetation, drainage density, relief, basin hydrology, random walk model). 67 were published as `SWDB2-Q001`–`Q067` (52 MCQ, 15 NAT), SWCE › Watershed Management › Watershed characterization, for GATE AG and ICAR PG.
+- Left out: 6 repeats of the SWDB set already loaded, and the two questions on Melton's relation ($F = 0.434\,D_d^2$ in the file; Melton (1958) gives 0.694), held until the owner checks the book. Fixed: the bifurcation-ratio definition (it is $N_u/N_{u+1}$, not $N_u/N_{u-1}$), a "which is dimensional" question with two dimensional options, a question that referred to "the chapter"; units written as km⁻¹, km²; options shuffled so the key is spread over A–D (the file had nearly every answer as A).
+- Two topic-wise tests, published in the GATE AG pack: **Drainage basins and channel networks practice test 1** (36 questions, 100 min: introduction to basin area) and **test 2** (41 questions, 114 min: basin shape to the random walk model), with all 77 SWDB/SWDB2 questions, GATE marking. Generator: private `paper/bank/src/swce_drainage_basins2.py`.
+
 ### 2026-12-17 — 10 drainage-basin questions from the owner (SWDB set)
 
 - The owner wrote 10 questions (8 MCQ, 2 NAT) on drainage basin morphometry from a textbook: drainage patterns, Strahler order, Horton's law of stream numbers, drainage density, constant of channel maintenance, hypsometric integral, relief ratio and the random walk model. All answers were checked and are correct; none duplicates a question in the bank.
