@@ -73,6 +73,13 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-17 — 295 more General English questions (GAEN2) and six practice tests
+
+- The owner sent a second English file of 300 questions. 295 published as `GAEN2-Q001`–`Q295` under **GA › Verbal Aptitude** (its nine subtopics; homophones under vocabulary, phrasal verbs under idioms), GATE AG only, like the first set. Left out: one whose underlined part was lost and whose key is doubtful, one where no option keeps the meaning, two whose keys are wrong or unclear ("a jaundiced eye", the antonym of "jibes"), and one whose sentence was missing.
+- Fixed: underlined and italicised words now in bold; "Fill blank n" items turned into self-contained sentences, and two cloze pairs reworded so neither gives away the other's answer; one key changed ("suggested him to apply" is ungrammatical, so the answer is now "encouraged"); typos in options ("Polem ist", "OS PQR"); a missing sentence in an ordering question; short solutions written for all 295 (the file only said "As per answer key"). Options shuffled (key A 77, B 61, C 72, D 85).
+- Duplicate check against the 259 verbal questions already in the bank: none repeated. "Pugnacious" is asked again, with different options.
+- **General English practice test 6–11 (GATE AG)**: 49, 50, 50, 50, 49 and 47 questions, one minute each, 1 mark, −1/3, in the GATE AG pack.
+
 ### 2026-12-17 — 221 General English questions (GAEN) and five practice tests
 
 - Catalogue: **GA › Verbal Aptitude** gets nine subtopics (synonyms and antonyms; one-word substitution and vocabulary; idioms and phrases; spelling; grammar and error spotting; sentence improvement; active and passive voice; fill in the blanks and cloze; sentence and paragraph arrangement) in `app/seed/data.py`. The 38 verbal questions already there stay on the topic itself.
