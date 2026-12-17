@@ -106,7 +106,13 @@ def _sync_topic_links(db: Session, subjects: dict[str, Subject]) -> None:
         if s_code in REFERENCE_SUBJECTS:
             raise ValueError(f"Crosswalk: {s_code} is a reference subject and cannot have links")
         for t_name, paths in topics.items():
-            source = find(s_code, t_name)
+            # A key is a topic name, or "Topic/Subtopic" to link one subtopic (names may contain " / " too).
+            try:
+                source = find(s_code, t_name)
+            except ValueError:
+                if "/" not in t_name:
+                    raise
+                source = find(s_code, *t_name.split("/", 1))
             for path in paths:
                 parts = path.split("/")
                 if len(parts) not in (2, 3) or parts[0] not in REFERENCE_SUBJECTS:

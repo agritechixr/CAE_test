@@ -97,18 +97,22 @@ def test_exam_removed_from_seed_is_deactivated_not_deleted(db):
     assert old.is_active is False
 
 
-def test_cwc_management_trainee_technical(client):
+def test_cwc_assistant_manager_technical(client):
     body = client.get("/api/v1/examinations/CWC_MT_TECH").json()
     assert body["category"]["code"] == "GENERAL"
+    assert body["name"] == "CWC Assistant Manager (Technical)"
     pattern = body["patterns"][0]
     assert (pattern["duration_minutes"], pattern["total_questions"], float(pattern["total_marks"])) == (150, 200, 200)
     assert pattern["marking_scheme"]["rules"]["MCQ"]["negative_fraction"] == "1/4"
     sections = pattern["blueprint"]["sections"]
-    assert sum(s["questions"] for s in sections) == 200
+    assert [s["questions"] for s in sections] == [60, 40, 40, 30, 30]
     assert sum(s["duration_minutes"] for s in sections) == 150
     subjects = {link["subject"]["code"]: link["subject"] for link in body["subject_links"]}
-    assert "Storage Entomology" in [t["name"] for t in subjects["ENTOMOLOGY"]["topics"]]
-    assert "FARM_MACHINERY" not in subjects
+    assert [t["name"] for t in subjects["CWC_PROF"]["topics"]] == [
+        "Agricultural Process Engineering & Storage Systems", "Food Engineering & Preservation",
+        "Food Chemistry & Nutrition", "Food Microbiology & Pest Control", "General Biology & Biotechnology",
+        "Grain Storage, Quality Control & Chemical Preservation"]
+    assert "ENTOMOLOGY" not in subjects and "FARM_MACHINERY" not in subjects
     assert body["syllabus_documents"][0]["url"] == "/syllabus/CWC_2024_Advertisement.pdf"
 
 

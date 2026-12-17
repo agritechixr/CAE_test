@@ -239,7 +239,34 @@ SUBJECTS = [
             "Kinetics of microbial death", "Pasteurization and sterilization of milk and other liquid foods",
             "Preservation of food by cooling and freezing", "Refrigeration and cold storage basics and applications"]),
     ]),
-    # ---- CWC Management Trainee (Technical): advertisement CWC/1-Manpower/DR/Rectt/2024/01, page 12 ----
+    # ---- CWC Assistant Manager (Technical), Post Code 02: Professional/Subject Knowledge syllabus ----
+    ("CWC_PROF", "Professional Knowledge (Warehousing, Food Processing and Storage)", [
+        ("Agricultural Process Engineering & Storage Systems", [
+            "Engineering properties of agricultural produce", "Drying and moisture management",
+            "Cleaning, grading and material handling", "Processing of cereals, pulses and oilseeds",
+            "Storage systems: godowns, silos, controlled and modified atmosphere storage", "Packaging"]),
+        ("Food Engineering & Preservation", [
+            "Heat and mass transfer (basic concepts)",
+            "Food preservation by cooling, freezing, refrigeration and cold storage",
+            "Pasteurization and sterilization", "Water activity and food storage principles"]),
+        ("Food Chemistry & Nutrition", [
+            "Carbohydrates, proteins, lipids and enzymes", "Chemical and biochemical changes during storage and processing",
+            "Food quality parameters and deterioration"]),
+        ("Food Microbiology & Pest Control", [
+            "Microorganisms associated with food grains", "Microbial growth and food spoilage",
+            "Storage fungi and mycotoxins", "Food-borne pathogens", "Fumigation principles",
+            "Stored grain pests, rodent control, IPM, pesticide application, dosage and safety"]),
+        ("General Biology & Biotechnology", [
+            "Biomolecules, enzymes, microorganisms, microbial growth and nutrition",
+            "Basic genetics and molecular biology",
+            "Biotechnology in food preservation, grain quality, pest management and storage"]),
+        ("Grain Storage, Quality Control & Chemical Preservation", [
+            "Quality inspection and grading of food grains", "Sampling, moisture determination and grain standards",
+            "Storage losses and scientific storage practices", "Pre-monsoon and post-monsoon prophylactic treatment",
+            "Fumigation practices, chemicals and dosage", "Quality control measures in warehouses"]),
+    ]),
+    # ---- CWC Management Trainee (Technical), advertisement CWC/1-Manpower/DR/Rectt/2024/01, page 12. The exam now
+    # follows the Assistant Manager (Technical) syllabus above; these subjects keep their questions. ----
     ("BASIC_AGRI", "Basic Agriculture", [
         ("Principles of Crop Production", []), ("Crop Protection", []), ("Post-harvest Care", []),
         ("Grain Protection", []), ("Agriculture Extension", []), ("Horticulture", []), ("Animal Husbandry", []),
@@ -651,19 +678,18 @@ EXAMINATIONS = [
     {
         "code": "CWC_MT_TECH",
         "category": "GENERAL",
-        "name": "CWC Management Trainee (Technical)",
-        "short_name": "CWC MT (Technical)",
+        "name": "CWC Assistant Manager (Technical)",
+        "short_name": "CWC AM (Technical)",
         "conducting_body": "Central Warehousing Corporation",
-        "description": "Central Warehousing Corporation online test for Management Trainee (Technical), "
-                       "advertisement No. CWC/1-Manpower/DR/Rectt/2024/01.",
-        "subjects": ["BASIC_AGRI", "BIOTECH", "ENTOMOLOGY", "CHEMISTRY",
-                     "GEN_AWARENESS", "ENGLISH", "REASONING_COMPUTER", "DATA_QUANT"],
-        # Share of the 200-mark paper.
-        "weightage": {"BASIC_AGRI": 15, "BIOTECH": 10, "ENTOMOLOGY": 15, "CHEMISTRY": 10,
-                      "GEN_AWARENESS": 10, "ENGLISH": 12.5, "REASONING_COMPUTER": 12.5, "DATA_QUANT": 15},
+        "description": "Central Warehousing Corporation online test for Assistant Manager (Technical), Post Code 02 "
+                       "(earlier Management Trainee (Technical)).",
+        "subjects": ["CWC_PROF", "GEN_AWARENESS", "ENGLISH", "REASONING_COMPUTER", "DATA_QUANT"],
+        # Share of the 200 objective marks.
+        "weightage": {"CWC_PROF": 30, "GEN_AWARENESS": 20, "ENGLISH": 20, "REASONING_COMPUTER": 15,
+                      "DATA_QUANT": 15},
         "patterns": [{
-            "name": "CWC Management Trainee (Technical) online test",
-            "effective_from_year": 2024,
+            "name": "CWC Assistant Manager (Technical) online test",
+            "effective_from_year": 2026,
             "duration_minutes": 150,
             "total_questions": 200,
             "total_marks": 200,
@@ -671,24 +697,26 @@ EXAMINATIONS = [
             "blueprint": {
                 "separately_timed": True,
                 "sections": [
-                    {"name": "Professional Knowledge", "questions": 100, "marks": 100, "duration_minutes": 70,
-                     "subject_codes": ["BASIC_AGRI", "BIOTECH", "ENTOMOLOGY", "CHEMISTRY"],
-                     "min_qualifying_percent": 60},
-                    {"name": "General Awareness", "questions": 20, "marks": 20, "duration_minutes": 15,
+                    {"name": "Professional/Subject Knowledge", "questions": 60, "marks": 60, "duration_minutes": 55,
+                     "subject_codes": ["CWC_PROF"]},
+                    {"name": "General Awareness", "questions": 40, "marks": 40, "duration_minutes": 20,
                      "subject_codes": ["GEN_AWARENESS"]},
-                    {"name": "English Language", "questions": 25, "marks": 25, "duration_minutes": 20,
+                    {"name": "English Language", "questions": 40, "marks": 40, "duration_minutes": 25,
                      "subject_codes": ["ENGLISH"]},
-                    {"name": "Reasoning and Computer Aptitude", "questions": 25, "marks": 25,
-                     "duration_minutes": 20, "subject_codes": ["REASONING_COMPUTER"]},
+                    {"name": "Reasoning and Computer Aptitude", "questions": 30, "marks": 30,
+                     "duration_minutes": 25, "subject_codes": ["REASONING_COMPUTER"]},
                     {"name": "Data Analysis & Interpretation and Quantitative Aptitude", "questions": 30,
                      "marks": 30, "duration_minutes": 25, "subject_codes": ["DATA_QUANT"]},
                 ],
                 "question_types": ["MCQ"],
                 "mark_values": [1],
             },
-            "is_verified": True,
-            "source_note": "Taken from CWC advertisement No. CWC/1-Manpower/DR/Rectt/2024/01 (14.12.2024), "
-                           "section C: pattern, syllabus and 1/4 penalty for wrong answers.",
+            "is_verified": False,
+            "source_note": "Pattern and syllabus for Assistant Manager (Technical), Post Code 02, as sent by the owner "
+                           "(202 questions, 230 marks, 3 hours). Online tests here cover the five objective tests "
+                           "(200 questions, 150 min); the 30-mark descriptive English test (2 questions, 30 min) is "
+                           "not part of them. Negative marking (1/4) is carried over from the 2024 advertisement: "
+                           "check the new advertisement.",
         }],
         "syllabus_documents": [{
             "year": 2024,

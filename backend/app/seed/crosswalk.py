@@ -18,8 +18,10 @@ left out: their questions stay with their own exam. Edit this file and run the s
 # knowledge papers, so their tests can use the general awareness question bank. GA/Analytical Aptitude
 # (reasoning) is the reference for the CWC and state reasoning topics, GA/Verbal Aptitude for CWC's English, and
 # GA/Quantitative Aptitude for CWC's quantitative aptitude and the state papers' elementary mathematics.
+# FOOD_SCI, ENTOMOLOGY, BIOTECH and BASIC_AGRI are reference subjects for the CWC Assistant Manager (Technical)
+# professional paper, so its tests can also use the food science, storage pest, biotech and grain protection questions.
 REFERENCE_SUBJECTS = ["GA", "ENGG_MATH", "FARM_MACHINERY", "FARM_POWER", "SWCE", "IDE", "APE", "DFE", "RE", "SOM",
-                      "GEN_AWARENESS"]
+                      "GEN_AWARENESS", "FOOD_SCI", "ENTOMOLOGY", "BIOTECH", "BASIC_AGRI"]
 
 PUMPS = ["IDE/Wells and Pumps/Classification of pumps", "IDE/Wells and Pumps/Pump characteristics",
          "IDE/Wells and Pumps/Pump selection and installation"]
@@ -62,6 +64,44 @@ CROSSWALK: dict[str, dict[str, list[str]]] = {
     "REASONING_COMPUTER": {"Reasoning": ["GA/Analytical Aptitude"]},
     "ENGLISH": {"Verbal Ability": ["GA/Verbal Aptitude"]},
     "DATA_QUANT": {"Quantitative Aptitude": ["GA/Quantitative Aptitude"]},
+    # ---- CWC Assistant Manager (Technical): Professional/Subject Knowledge ----
+    "CWC_PROF": {
+        "Agricultural Process Engineering & Storage Systems/Engineering properties of agricultural produce": [
+            "APE/Engineering Properties of Agricultural Produce"],
+        "Agricultural Process Engineering & Storage Systems/Drying and moisture management": [
+            "APE/Evaporation and Drying/Drying kinetics", "APE/Evaporation and Drying/Hydrothermal treatments",
+            "APE/Evaporation and Drying/Tray, drum and spray dryers",
+            "APE/Evaporation and Drying/Psychrometry - properties of air-water vapour mixture"],
+        "Agricultural Process Engineering & Storage Systems/Cleaning, grading and material handling": [
+            "APE/Size Reduction and Material Handling/Cleaning and grading",
+            "APE/Size Reduction and Material Handling/Effectiveness of separation",
+            "APE/Size Reduction and Material Handling/Size separation by screening",
+            "APE/Size Reduction and Material Handling/Pneumatic, bucket, screw and belt conveying"],
+        "Agricultural Process Engineering & Storage Systems/Processing of cereals, pulses and oilseeds": [
+            "APE/Evaporation and Drying/Drying and milling of cereals, pulses and oilseeds"],
+        "Agricultural Process Engineering & Storage Systems/"
+        "Storage systems: godowns, silos, controlled and modified atmosphere storage": [
+            "APE/Storage Systems/Controlled and modified atmosphere storage",
+            "APE/Storage Systems/Godowns, bins and grain silos"],
+        "Agricultural Process Engineering & Storage Systems/Packaging": [
+            "APE/Storage Systems/Packaging materials and machines"],
+        "Food Engineering & Preservation/Heat and mass transfer (basic concepts)": ["DFE/Heat and Mass Transfer"],
+        "Food Engineering & Preservation/Food preservation by cooling, freezing, refrigeration and cold storage": [
+            "DFE/Preservation of Food/Preservation of food by cooling and freezing",
+            "DFE/Preservation of Food/Refrigeration and cold storage basics and applications"],
+        "Food Engineering & Preservation/Pasteurization and sterilization": [
+            "DFE/Preservation of Food/Pasteurization and sterilization of milk and other liquid foods",
+            "DFE/Preservation of Food/Kinetics of microbial death"],
+        "Food Engineering & Preservation/Water activity and food storage principles": [
+            "DFE/Heat and Mass Transfer/Water activity, sorption and desorption isotherms"],
+        "Food Chemistry & Nutrition": ["FOOD_SCI/Food Chemistry and Nutrition"],
+        "Food Microbiology & Pest Control": ["FOOD_SCI/Food Microbiology", "ENTOMOLOGY/Storage Entomology",
+                                             "ENTOMOLOGY/Vertebrate Pests", "BASIC_AGRI/Grain Protection"],
+        "General Biology & Biotechnology": ["BIOTECH/Microbes: Beneficial and Harmful", "BIOTECH/Genetic Engineering",
+                                           "BIOTECH/Biotechnological Principles"],
+        "Grain Storage, Quality Control & Chemical Preservation": ["BASIC_AGRI/Grain Protection",
+                                                                   "BASIC_AGRI/Post-harvest Care"],
+    },
     "RJ_GS": STATE_GS,
     "GS": {
         "Current Affairs": GK_EVENTS,

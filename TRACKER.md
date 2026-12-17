@@ -74,6 +74,13 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-18 — CWC exam now follows the Assistant Manager (Technical) syllabus
+
+- The CWC exam (code `CWC_MT_TECH`, unchanged so tests, packs and student choices keep working) is now **CWC Assistant Manager (Technical)**, Post Code 02, with the pattern the owner sent: Professional/Subject Knowledge 60 questions in 55 min, General Awareness 40 in 20 min, English 40 in 25 min, Reasoning & Computer Aptitude 30 in 25 min, Data Analysis & Quantitative Aptitude 30 in 25 min (200 objective questions, 150 min, separately timed). The 30-mark descriptive English test (2 questions, 30 min) is listed in the pattern note but is not an online test here. The ¼ negative marking is carried over from the 2024 advertisement and the pattern is left unverified until it is checked against the new advertisement.
+- New subject **Professional Knowledge (Warehousing, Food Processing and Storage)** (`CWC_PROF`) with the six syllabus parts as topics and their items as subtopics: A Agricultural Process Engineering & Storage Systems, B Food Engineering & Preservation, C Food Chemistry & Nutrition, D Food Microbiology & Pest Control, E General Biology & Biotechnology, F Grain Storage, Quality Control & Chemical Preservation. (The syllabus repeats "Storage fungi and mycotoxins" under E.ii; it is kept once, under D.)
+- Crosswalk: A and B link subtopic by subtopic to APE and DFE; C to Food Science › Food Chemistry and Nutrition; D to Food Microbiology, Storage Entomology, Vertebrate Pests and Grain Protection; E to three Biotechnology topics; F to Grain Protection and Post-harvest Care. Food Science, Entomology, Biotechnology and Basic Agriculture became reference subjects for this. 1,135 published questions already fit the new professional paper. The seed now accepts "Topic/Subtopic" keys in the crosswalk.
+- The old 2024 Management Trainee pattern (admin-verified) was hidden, not deleted, so existing CWC tests keep working. Basic Agriculture, Biotechnology, Entomology and Chemistry stay in the catalogue with their questions but are no longer CWC sections. Existing test and pack titles still say "CWC MT".
+
 ### 2026-12-18 — 301 topic-wise practice questions from books/f2
 
 - New practice sets written in our own words from the topics in `books/f2` (open item 51). The material was read locally by text recognition (PDFs, Word files, slides and phone photos of papers); five PDFs identical to `books/f1` files were skipped.
