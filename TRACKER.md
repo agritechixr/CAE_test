@@ -73,6 +73,11 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-17 — 10 drainage-basin questions from the owner (SWDB set)
+
+- The owner wrote 10 questions (8 MCQ, 2 NAT) on drainage basin morphometry from a textbook: drainage patterns, Strahler order, Horton's law of stream numbers, drainage density, constant of channel maintenance, hypsometric integral, relief ratio and the random walk model. All answers were checked and are correct; none duplicates a question in the bank.
+- Before loading: the topic "Drainage Basins and Channel Networks" is not in the catalogue, so they were put under SWCE › Watershed Management › Watershed characterization (with the bank's other morphometry questions); options were reordered so the key is spread over A–D (it was only A and B); units written as km⁻¹. Published as `SWDB-Q001`–`Q010` for GATE AG and ICAR PG. The file stays in the private `paper/bank/json/`.
+
 ### 2026-12-17 — Admin guide with screenshots (private)
 
 - A step-by-step guide for admins: log in, the admin tabs, finding a question, checking questions one by one, correcting the question, options or answer, adding a worked solution with a picture (Insert image or paste a screenshot), deleting and restoring, the full editor, test review (correct, drop, bonus), student reports, test series and what students see. Each step has a screenshot with numbered red markers that match the numbered steps.
