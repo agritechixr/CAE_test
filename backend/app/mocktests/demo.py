@@ -107,6 +107,7 @@ def make_demo(db: Session, test: MockTest, size: int | None = None) -> MockTest 
     demo.title = test.title[: 300 - len(DEMO_SUFFIX)] + DEMO_SUFFIX
     demo.examination_id, demo.exam_pattern_id, demo.kind = test.examination_id, test.exam_pattern_id, test.kind
     demo.subject_id, demo.topic_id, demo.pyq_year = test.subject_id, test.topic_id, test.pyq_year
+    demo.paper = test.paper
     demo.duration_minutes = max(5, math.ceil(test.duration_minutes * n / total / 5) * 5)
     note = (f"**Free demo:** {n} of the {total} questions of the full test, in {demo.duration_minutes} minutes. "
             "Unlock the full test to attempt every question.")

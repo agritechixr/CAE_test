@@ -452,3 +452,8 @@ header .nav-links > a.nav-demo { font-weight: 700; }
 .free-login { max-width: 640px; margin: 24px auto; }
 .fix-form { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 8px; }
 .fix-form fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+
+/* Previous-year papers grouped by paper (exams that set one paper per subject) */
+.paper-groups details > .paper-list { margin: 0; padding: 0 12px 8px; }
+.paper-groups summary .badge.free { font-size: 0.72rem; }
+.paper-groups summary > span:last-child, .paper-groups summary .badge { white-space: nowrap; }

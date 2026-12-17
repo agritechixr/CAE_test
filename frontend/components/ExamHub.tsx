@@ -22,7 +22,30 @@ const norm = (s: string) => s.toLowerCase().normalize("NFKD");
 
 function paperLabel(t: PublicTest) {
   const part = t.title.match(/Paper\s+([IVX]+|\d+)\b/);
-  return part ? `Paper ${part[1]}` : "Full paper";
+  if (part) return `Paper ${part[1]}`;
+  const shift = t.title.match(/\(shift\s+(\d+)\)/i);
+  return shift ? `Shift ${shift[1]}` : "Full paper";
+}
+
+/** Short name of a past paper for a button: year, and the paper when the exam sets several. */
+function paperButton(t: PublicTest) {
+  const label = paperLabel(t);
+  return [t.pyq_year, t.paper, label !== "Full paper" ? label : t.paper ? "" : "paper"].filter(Boolean).join(" ");
+}
+
+function PaperRow({ t }: { t: PublicTest }) {
+  return (
+    <li>
+      <div className="paper-row">
+        <span className="paper-year">{t.pyq_year}</span>
+        <span className="paper-info">
+          <b>{paperLabel(t)}</b>
+          <span className="muted small">{t.question_count} Q · {num(t.total_marks)} marks · {t.duration_minutes} min</span>
+        </span>
+        <TestActions t={t} />
+      </div>
+    </li>
+  );
 }
 
 /** "Free demo" and "full test" buttons for a test: the full test is free, or unlocked by its pack. */
@@ -74,16 +97,31 @@ export default function ExamHub({ exams, tests }: { exams: ExamInfo[]; tests: Pu
   const [allPapers, setAllPapers] = useState(false);
   const hubRef = useRef<HTMLDivElement>(null);
 
-  // Remembered choice from an earlier visit.
+  // A link to one exam (/?exam=ICAR_PG), else the remembered choice from an earlier visit.
   useEffect(() => {
+    const linked = new URLSearchParams(window.location.search).get("exam")?.toUpperCase();
     const saved = window.localStorage.getItem(STORE);
-    if (saved && exams.some((e) => e.code === saved)) setCode(saved);
+    const pick = [linked, saved].find((c) => c && exams.some((e) => e.code === c));
+    if (pick) setCode(pick);
   }, [exams]);
 
   const exam = exams.find((e) => e.code === code) ?? exams[0];
   const papers = tests.filter((t) => t.exam_code === code && t.kind === "previous_year");
   const full = tests.filter((t) => t.exam_code === code && t.kind === "full_length");
   const topic = tests.filter((t) => t.exam_code === code && (t.kind === "topic_wise" || t.kind === "subject_wise"));
+  // Exams that set several papers a year (ICAR PG: one per subject) list them by paper; the exam's
+  // own paper (no name, or the one with the most papers on a tie) first, then the rest A to Z.
+  const byPaper = new Map<string, PublicTest[]>();
+  for (const t of papers) {
+    const key = t.paper ?? "";
+    byPaper.set(key, [...(byPaper.get(key) ?? []), t]);
+  }
+  const paperGroups = [...byPaper.entries()].sort(([a], [b]) =>
+    (a === "" ? -1 : b === "" ? 1 : 0) || mainFirst(a, b) || a.localeCompare(b));
+  function mainFirst(a: string, b: string) {
+    const main = exam?.name.toLowerCase() ?? "";
+    return Number(main.includes(b.toLowerCase())) - Number(main.includes(a.toLowerCase()));
+  }
 
   // A new exam: start on whichever kind of mock test it has, with filters cleared.
   useEffect(() => {
@@ -194,22 +232,35 @@ export default function ExamHub({ exams, tests }: { exams: ExamInfo[]; tests: Pu
 
             <div className="card">
               <h3>Previous-year papers</h3>
-              {papers.length > 0 ? (
+              {papers.length > 0 && paperGroups.length > 1 ? (
+                <>
+                  <p className="muted small">
+                    {papers.length} real papers in {paperGroups.length} subjects, as timed tests with answers and worked
+                    solutions. Open a subject to see its papers; one paper is free after you log in.
+                  </p>
+                  <div className="accordion paper-groups">
+                    {paperGroups.map(([name, list], i) => {
+                      const years = list.map((t) => t.pyq_year ?? 0).filter(Boolean);
+                      return (
+                        <details key={name || "main"} open={i === 0}>
+                          <summary>
+                            <span>{name || exam.short_name}{list.some((t) => t.is_free) && <span className="badge free">Free paper</span>}</span>
+                            <span className="muted small">
+                              {list.length} paper{list.length === 1 ? "" : "s"}
+                              {years.length > 0 && <> · {Math.min(...years)}–{Math.max(...years)}</>}
+                            </span>
+                          </summary>
+                          <ul className="paper-list">{list.map((t) => <PaperRow key={t.slug} t={t} />)}</ul>
+                        </details>
+                      );
+                    })}
+                  </div>
+                </>
+              ) : papers.length > 0 ? (
                 <>
                   <p className="muted small">Real papers as timed tests, with answers and worked solutions. One of them is free after you log in.</p>
                   <ul className="paper-list">
-                    {(allPapers ? papers : papers.slice(0, 5)).map((t) => (
-                      <li key={t.slug}>
-                        <div className="paper-row">
-                          <span className="paper-year">{t.pyq_year}</span>
-                          <span className="paper-info">
-                            <b>{paperLabel(t)}</b>
-                            <span className="muted small">{t.question_count} Q · {num(t.total_marks)} marks · {t.duration_minutes} min</span>
-                          </span>
-                          <TestActions t={t} />
-                        </div>
-                      </li>
-                    ))}
+                    {(allPapers ? papers : papers.slice(0, 5)).map((t) => <PaperRow key={t.slug} t={t} />)}
                   </ul>
                   {papers.length > 5 && (
                     <button className="link show-more" onClick={() => setAllPapers(!allPapers)}>
@@ -265,9 +316,9 @@ export default function ExamHub({ exams, tests }: { exams: ExamInfo[]; tests: Pu
                       <>
                         <p className="muted small">A previous-year paper is a full test in the real pattern. Try one:</p>
                         <div className="actions center">
-                          {papers.slice(0, 3).map((p) => (
+                          {(paperGroups[0]?.[1] ?? papers).slice(0, 3).map((p) => (
                             <Link key={p.slug} className="button small secondary" href={`/student/tests/${p.slug}`}>
-                              {p.pyq_year} {paperLabel(p) !== "Full paper" ? paperLabel(p) : "paper"}
+                              {paperButton(p)}
                             </Link>
                           ))}
                         </div>

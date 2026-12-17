@@ -28,7 +28,7 @@ export default function AdminTestsPage() {
   const [patterns, setPatterns] = useState<Pattern[]>([]);
   const [filter, setFilter] = useState({ exam: "", status: "" });
   const [form, setForm] = useState({ exam_code: "", kind: "full_length" as TestKind, pattern_id: "", subject_code: "",
-                                     topic_id: "", pyq_year: "", question_count: "20", duration_minutes: "", title: "",
+                                     topic_id: "", pyq_year: "", paper: "", question_count: "20", duration_minutes: "", title: "",
                                      whole_bank: true, avoid_series_id: "", mix: "pattern", numerical_percent: "20",
                                      use_weightage: true });
   const [allSeries, setAllSeries] = useState<AdminSeries[]>([]);
@@ -62,6 +62,7 @@ export default function AdminTestsPage() {
         subject_code: form.kind === "subject_wise" || form.kind === "topic_wise" ? form.subject_code || null : null,
         topic_id: form.kind === "topic_wise" ? n(form.topic_id) : null,
         pyq_year: form.kind === "previous_year" ? n(form.pyq_year) : null,
+        paper: form.kind === "previous_year" ? form.paper.trim() || null : null,
         question_count: form.kind === "subject_wise" || form.kind === "topic_wise" ? n(form.question_count) : null,
         duration_minutes: n(form.duration_minutes), title: form.title || null,
         whole_bank: form.whole_bank, avoid_series_id: n(form.avoid_series_id),
@@ -153,6 +154,13 @@ export default function AdminTestsPage() {
             <label>
               Year of the paper
               <input type="number" required min="1980" max="2100" value={form.pyq_year} onChange={(e) => setForm({ ...form, pyq_year: e.target.value })} />
+            </label>
+          )}
+          {form.kind === "previous_year" && (
+            <label>
+              Paper (optional)
+              <input maxLength={120} placeholder="e.g. Agronomy; blank for the exam's main paper" value={form.paper}
+                     onChange={(e) => setForm({ ...form, paper: e.target.value })} />
             </label>
           )}
           <label>

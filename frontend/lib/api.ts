@@ -59,6 +59,8 @@ export type PublicTest = {
   question_count: number;
   total_marks: string;
   pyq_year: number | null;
+  /** Which paper of the exam (previous-year tests), e.g. "Agronomy" for ICAR PG. */
+  paper?: string | null;
   subject: string | null;
   topic: string | null;
   demo: { slug: string; title: string; question_count: number; duration_minutes: number } | null;

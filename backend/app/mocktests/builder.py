@@ -122,6 +122,7 @@ def _apply_details(db: Session, test: MockTest, data: TestDetailsIn, exam: Exami
     test.subject_id = subject.id if subject else None
     test.topic_id = topic.id if topic else None
     test.pyq_year = data.pyq_year
+    test.paper = (data.paper or "").strip() or None
     test.duration_minutes = data.duration_minutes
     test.instructions = (data.instructions or "").strip() or None
     test.is_free = data.is_free
@@ -377,6 +378,21 @@ def _reference_number(q: Question) -> tuple[int, str]:
     return (int(numbers[-1]) if numbers else 10**6, q.code)
 
 
+def _paper_questions(pool: list[Question], paper: str | None) -> list[Question]:
+    """One paper's questions from an exam-year's previous-year questions.
+
+    Some exams set several papers a year (ICAR AIEEA PG: one per subject; BPSC: Paper I and II). Their
+    questions carry the paper in the reference ("ICAR PG Agronomy 2022, Q.5"; "Paper I, Q.5"). Named paper:
+    the questions whose reference names it. No paper: questions whose reference names no paper (the
+    exam's own, e.g. ICAR PG Agricultural Engineering) if there are any, else all (BPSC's two papers together).
+    """
+    if paper and paper.strip():
+        named = re.compile(rf"\b{re.escape(paper.strip())}\b", re.IGNORECASE)  # "Paper I" is not "Paper II"
+        return [q for q in pool if named.search(q.pyq_reference or "")]
+    plain = [q for q in pool if ", Q." not in (q.pyq_reference or "")]
+    return plain or pool
+
+
 def generate(db: Session, data: GenerateIn, user_id: str) -> tuple[MockTest, list[str]]:
     exam = exam_by_code(db, data.exam_code)
     pattern = pattern_for(db, exam, data.pattern_id)
@@ -466,16 +482,17 @@ def generate(db: Session, data: GenerateIn, user_id: str) -> tuple[MockTest, lis
     else:  # previous year
         if not data.pyq_year:
             raise bad("Choose the year of the paper.")
-        pool = list(db.scalars(select(Question).where(
+        pool = _paper_questions(list(db.scalars(select(Question).where(
             Question.status == QuestionStatus.PUBLISHED, Question.source == QuestionSource.PREVIOUS_YEAR,
-            Question.pyq_examination_id == exam.id, Question.pyq_year == data.pyq_year)))
+            Question.pyq_examination_id == exam.id, Question.pyq_year == data.pyq_year))), data.paper)
         chosen = sorted(pool, key=_reference_number)
         if pattern and pattern.total_questions and len(chosen) < pattern.total_questions:
             warnings.append(f"{len(chosen)} published questions from {exam.short_name} {data.pyq_year}; "
                             f"the paper has {pattern.total_questions}.")
-        sections.append((f"{exam.short_name} {data.pyq_year}", chosen))
+        label = f"{exam.short_name} {data.paper.strip()}" if data.paper and data.paper.strip() else exam.short_name
+        sections.append((f"{label} {data.pyq_year}", chosen))
         duration = data.duration_minutes or (pattern.duration_minutes if pattern else 60)
-        default_title = f"{exam.short_name} {data.pyq_year} previous-year paper"
+        default_title = f"{label} {data.pyq_year} previous-year paper"
 
     if not any(qs for _, qs in sections):
         raise bad("No published questions match. Publish questions for this exam's syllabus first."
@@ -492,6 +509,7 @@ def generate(db: Session, data: GenerateIn, user_id: str) -> tuple[MockTest, lis
         slug=_slug(data.title or default_title), title=(data.title or default_title).strip(),
         examination_id=exam.id, exam_pattern_id=pattern.id if pattern else None, kind=data.kind,
         subject_id=subject.id if subject else None, topic_id=topic.id if topic else None, pyq_year=data.pyq_year,
+        paper=(data.paper or "").strip() or None if data.kind == MockTestKind.PREVIOUS_YEAR else None,
         duration_minutes=duration, instructions=pattern.instructions if pattern else None,
         status=PublishStatus.DRAFT, created_by_id=uuid.UUID(user_id),
     )
@@ -623,7 +641,7 @@ def to_admin(db: Session, test: MockTest, warnings: list[str] | None = None) -> 
     subject_code = db.scalar(select(Subject.code).where(Subject.id == test.subject_id)) if test.subject_id else None
     return AdminTest(
         **base.model_dump(), pattern_id=test.exam_pattern_id, subject_code=subject_code, topic_id=test.topic_id,
-        pyq_year=test.pyq_year, instructions=test.instructions, published_at=test.published_at,
+        pyq_year=test.pyq_year, paper=test.paper, instructions=test.instructions, published_at=test.published_at,
         sections=sections, warnings=warnings or [],
     )
 

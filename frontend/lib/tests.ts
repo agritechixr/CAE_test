@@ -23,6 +23,7 @@ export type TestDetails = {
   subject_code: string | null;
   topic_id: number | null;
   pyq_year: number | null;
+  paper?: string | null;
   duration_minutes: number;
   instructions: string | null;
   is_free: boolean;
@@ -76,6 +77,7 @@ export type AdminTest = AdminTestSummary & {
   subject_code: string | null;
   topic_id: number | null;
   pyq_year: number | null;
+  paper?: string | null;
   instructions: string | null;
   published_at: string | null;
   sections: AdminSection[];
@@ -89,6 +91,8 @@ export type GenerateRequest = {
   subject_code?: string | null;
   topic_id?: number | null;
   pyq_year?: number | null;
+  /** Previous-year tests of an exam with several papers a year (ICAR PG: one per subject). */
+  paper?: string | null;
   question_count?: number | null;
   duration_minutes?: number | null;
   title?: string | null;
@@ -246,6 +250,7 @@ export type TestCard = {
   total_marks: string;
   sections: string[];
   pyq_year: number | null;
+  paper?: string | null;
   in_progress_attempt: string | null;
   attempts: number;
   best_score: string | null;

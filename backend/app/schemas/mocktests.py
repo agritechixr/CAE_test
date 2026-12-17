@@ -19,6 +19,8 @@ class TestDetailsIn(BaseModel):
     subject_code: str | None = Field(default=None, max_length=40)
     topic_id: int | None = None
     pyq_year: int | None = Field(default=None, ge=1980, le=2100)
+    paper: str | None = Field(default=None, max_length=120, description=(
+        "Previous-year tests: which paper of the exam, e.g. \"Agronomy\" for ICAR PG. Lists group by it."))
     duration_minutes: int = Field(ge=1, le=600)
     instructions: str | None = Field(default=None, max_length=20000)
     is_free: bool = False
@@ -39,6 +41,8 @@ class GenerateIn(BaseModel):
     subject_code: str | None = Field(default=None, max_length=40)
     topic_id: int | None = None
     pyq_year: int | None = Field(default=None, ge=1980, le=2100)
+    paper: str | None = Field(default=None, max_length=120, description=(
+        "Previous-year tests: which paper of the exam, e.g. \"Agronomy\" for ICAR PG. Lists group by it."))
     question_count: int | None = Field(default=None, ge=1, le=500, description="For subject/topic-wise tests")
     duration_minutes: int | None = Field(default=None, ge=1, le=600)
     title: str | None = Field(default=None, max_length=300)
@@ -134,6 +138,7 @@ class AdminTest(AdminTestSummary):
     subject_code: str | None
     topic_id: int | None
     pyq_year: int | None
+    paper: str | None = None
     instructions: str | None
     published_at: datetime | None
     sections: list[AdminSection]
@@ -187,6 +192,7 @@ class TestCard(BaseModel):
     total_marks: Decimal
     sections: list[str]
     pyq_year: int | None
+    paper: str | None = None
     in_progress_attempt: uuid.UUID | None
     attempts: int
     best_score: Decimal | None
@@ -208,6 +214,7 @@ class PublicTestCard(BaseModel):
     question_count: int
     total_marks: Decimal
     pyq_year: int | None
+    paper: str | None = None
     subject: str | None  # subject and topic tests
     topic: str | None
     demo: DemoInfo | None = None  # free demo of this test

@@ -79,7 +79,7 @@ export default function AdminTestPage() {
   function show(t: AdminTest) {
     setTest(t);
     setDetails({ title: t.title, exam_code: t.exam_code, kind: t.kind, pattern_id: t.pattern_id, subject_code: t.subject_code,
-                 topic_id: t.topic_id, pyq_year: t.pyq_year, duration_minutes: t.duration_minutes, instructions: t.instructions,
+                 topic_id: t.topic_id, pyq_year: t.pyq_year, paper: t.paper ?? null, duration_minutes: t.duration_minutes, instructions: t.instructions,
                  is_free: t.is_free, release_at: t.release_at, answer_key_release_at: t.answer_key_release_at });
     setSections(sectionsOf(t));
     setDirty(false);
@@ -174,6 +174,11 @@ export default function AdminTestPage() {
         <form className="form" onSubmit={(e) => { e.preventDefault(); run("Details saved.", () => adminTests.update(test.id, details)); }}>
           <div className="grid-3">
             <label>Title<input required minLength={3} maxLength={300} value={details.title} onChange={(e) => setDetails({ ...details, title: e.target.value })} /></label>
+            {details.kind === "previous_year" && (
+              <label>Paper <span className="hint">(groups the exam's past papers, e.g. Agronomy)</span>
+                <input maxLength={120} placeholder="The exam's main paper" value={details.paper ?? ""}
+                  onChange={(e) => setDetails({ ...details, paper: e.target.value || null })} /></label>
+            )}
             <label>Duration (minutes)<input type="number" min="1" max="600" required disabled={!draft} value={details.duration_minutes}
               onChange={(e) => setDetails({ ...details, duration_minutes: Number(e.target.value) })} /></label>
             <label>Opens at (optional)<input type="datetime-local" value={toLocal(details.release_at)}

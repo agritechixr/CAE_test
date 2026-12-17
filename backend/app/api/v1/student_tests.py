@@ -39,7 +39,7 @@ def _card(test: MockTest, exam: Examination, mine: list[Attempt], cls=TestCard, 
         slug=test.slug, title=test.title, exam_code=exam.code, exam_name=exam.short_name, kind=test.kind,
         is_free=test.is_free, duration_minutes=test.duration_minutes, question_count=len(items),
         total_marks=sum((mq.marks for _, _, mq in items), Decimal(0)), sections=[s.name for s in test.sections],
-        pyq_year=test.pyq_year, in_progress_attempt=running.id if running else None, attempts=len(finished),
+        pyq_year=test.pyq_year, paper=test.paper, in_progress_attempt=running.id if running else None, attempts=len(finished),
         best_score=best, last_attempt=last, **extra)
 
 

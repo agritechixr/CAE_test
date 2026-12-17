@@ -26,6 +26,9 @@ class MockTest(TimestampMixin, Base):
     subject_id: Mapped[int | None] = mapped_column(ForeignKey("subjects.id"))
     topic_id: Mapped[int | None] = mapped_column(ForeignKey("topics.id"))
     pyq_year: Mapped[int | None]
+    # Which paper of the exam a previous-year test is, e.g. "Agronomy" for ICAR AIEEA PG,
+    # which sets one paper per subject. Lists group previous-year tests by it.
+    paper: Mapped[str | None] = mapped_column(String(120))
 
     duration_minutes: Mapped[int]
     instructions: Mapped[str | None] = mapped_column(Text)

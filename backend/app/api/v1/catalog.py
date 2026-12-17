@@ -86,7 +86,7 @@ def public_tests(exam: str | None = Query(None, max_length=40), db: Session = De
         out.append(PublicTestCard(
             slug=t.slug, title=t.title, exam_code=exam_row.code, exam_name=exam_row.short_name, kind=t.kind,
             is_free=t.is_free, duration_minutes=t.duration_minutes, question_count=len(items),
-            total_marks=sum((mq.marks for _, _, mq in items), Decimal(0)), pyq_year=t.pyq_year,
+            total_marks=sum((mq.marks for _, _, mq in items), Decimal(0)), pyq_year=t.pyq_year, paper=t.paper,
             subject=subjects.get(t.subject_id), topic=topics.get(t.topic_id), demo=free_demos.get(t.id),
             unlock_with=[UnlockOption(slug=s.slug, title=s.title, price_paise=s.price_paise, is_free=s.is_free)
                          for s in packs.get(t.id, [])]))
