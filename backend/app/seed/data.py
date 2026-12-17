@@ -276,6 +276,10 @@ SUBJECTS = [
         ("Biomass and Biogas", []),
         ("Wind Energy", []),
         ("Electrical Machines and Rural Electrification", []),
+        ("Hydro, Tidal, Ocean and Hydrogen Energy", ["Small hydro power", "Tidal and wave energy",
+                                                     "Ocean thermal energy conversion",
+                                                     "Magnetohydrodynamic power generation",
+                                                     "Hydrogen energy and fuel cells"]),
     ]),
     ("SOM", "Engineering Mechanics and Strength of Materials", [
         ("Engineering Mechanics", []),
