@@ -73,6 +73,14 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-17 — 162 quantitative aptitude questions (GAQA) for GATE, CWC and the state exams; 16 practice tests
+
+- Catalogue: GA › Quantitative Aptitude now has subtopics (number series, approximation, profit/loss/discount, averages, ages, interest, time-speed-distance, time and work, mixtures, partnership, percentages and ratio, quadratic inequalities, mensuration, permutations and probability). CWC's "Data Analysis & Interpretation and Quantitative Aptitude" subject has two topics, Quantitative Aptitude and Data Analysis and Interpretation.
+- Crosswalk: CWC "Quantitative Aptitude" and the UPPSC/RPSC General Studies "Elementary Mathematics" topic link to GA/Quantitative Aptitude (all 162 fit GA, CWC and both GS papers). No separate "general" section was needed: every exam already had a matching topic.
+- The owner sent a bank-exam quant compilation from a PDF website (our own wording and solutions; site name and book/exam tags removed; the file stays private). 162 published as `GAQA-Q001`–`Q162`, tagged GATE AG, CWC MT, BPSC AE, UPPSC AE and RPSC AE.
+- Left out (27): the 20 data-interpretation questions (graphs and tables missing), one repeat, and six with a wrong or impossible key or missing data. Fixed keys or options in 16 others (e.g. alloy alligation is 2 : 3, not 3 : 2; an inequality key was x ≥ y but is x ≤ y; Khush's age 70 was not an option; series answer 108 was not an option).
+- Tests (published): Quantitative aptitude practice test 1–8 (GATE AG), GATE marking, 1.5 min a question, in the GATE AG pack; Quantitative aptitude practice test 1–8 (CWC MT), −¼, 17–18 min, in the CWC MT pack. Questions are dealt round-robin so each test mixes topics.
+
 ### 2026-12-17 — 68 more reasoning questions (GARS2) and 8 more practice tests
 
 - The owner sent four more SSC-style general intelligence shifts of 25 (same coaching copy: our own wording and solutions, no branding; the file stays private). 68 published as `GARS2-Q001`–`Q068` under GA › Analytical Aptitude subtopics, tagged GATE AG, CWC MT, BPSC AE, UPPSC AE and RPSC AE. All 68 fit GATE GA, CWC Reasoning and UPPSC/RPSC General Studies Logical Reasoning through the crosswalk. The bank now has 138 reasoning questions.

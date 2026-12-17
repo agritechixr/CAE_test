@@ -86,7 +86,11 @@ SUBJECTS = [
                              "Spelling", "Grammar and error spotting", "Sentence improvement",
                              "Active and passive voice", "Fill in the blanks and cloze",
                              "Sentence and paragraph arrangement"]),
-        ("Quantitative Aptitude", []),
+        ("Quantitative Aptitude", ["Number series", "Approximation and simplification", "Profit, loss and discount",
+                                   "Averages", "Ages", "Simple and compound interest", "Time, speed and distance",
+                                   "Time and work, pipes and cisterns", "Mixtures and alligation", "Partnership",
+                                   "Percentages and ratio", "Quadratic equations and inequalities", "Mensuration",
+                                   "Permutations and probability"]),
         ("Analytical Aptitude", ["Number and letter series", "Analogy", "Classification (odd one out)",
                                  "Coding-decoding", "Blood relations", "Syllogisms", "Mathematical operations",
                                  "Alphabet and word arrangement"]),
@@ -279,7 +283,8 @@ SUBJECTS = [
     ]),
     ("ENGLISH", "English Language", [("Verbal Ability", [])]),
     ("REASONING_COMPUTER", "Reasoning and Computer Aptitude", [("Reasoning", []), ("Computer Aptitude", [])]),
-    ("DATA_QUANT", "Data Analysis & Interpretation and Quantitative Aptitude", []),
+    ("DATA_QUANT", "Data Analysis & Interpretation and Quantitative Aptitude", [
+        ("Quantitative Aptitude", []), ("Data Analysis and Interpretation", [])]),
     # ---- Additional subjects for ICAR / BPSC / state exams (not in the GATE AG syllabus) ----
     ("RE", "Renewable Energy and Rural Electrification", [
         ("Solar Energy", []),
