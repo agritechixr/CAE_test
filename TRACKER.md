@@ -73,6 +73,10 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-17 — Local admin account
+
+- The owner asked for an admin login on this computer. A separate admin account was added to the local `backend/data/users.csv` (not in git) with a `.local` email, so it works only where login codes are shown on screen (development, `OTP_DELIVERY=console`) and is not removed with the `@example.com` test users. The owner's own account stays a student account. Login is by one-time code to an email or mobile number; the site has no username-and-password login.
+
 ### 2026-12-17 — ICAR PG papers of every subject moved from CWC MT to ICAR PG, listed by paper
 
 - The 41 ICAR AIEEA PG previous-year tests of other subjects (Agronomy, Dairy Science and Technology, Entomology and Nematology, Food Science and Technology, Plant Biotechnology, Plant Sciences, Water Science and Technology) moved from CWC MT (Technical) to ICAR PG, which now has 47 papers in 8 subjects. Attempts and results stay with their tests; the tests' questions are unchanged.
