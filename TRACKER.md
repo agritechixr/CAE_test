@@ -73,6 +73,12 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-17 — 195 more General English questions (GAEN3) and four practice tests
+
+- Third English file from the owner (200 questions). 195 published as `GAEN3-Q001`–`Q195`, GA › Verbal Aptitude, GATE AG only. Left out: three ordering questions whose sentences were missing or cut short, one antonym with two arguable answers ("forgive": requite / loathe), and a repeat of the "flour" homophone.
+- Fixed: one wrong key (the "world tour … seasick" ordering is D B C A, not B A D C); a cloze set where three questions showed "company", the answer to another; a passive-voice question now carries the full sentence its options use; context added to a cloze question whose passage was missing; "Greenbalt" → Greenblatt; underlined words in bold; solutions written for all. Options shuffled (key A 44, B 55, C 53, D 43). No repeats of questions already in the bank.
+- **General English practice test 12–15 (GATE AG)**: 49, 49, 49 and 48 questions, one minute each, 1 mark, −1/3, in the GATE AG pack.
+
 ### 2026-12-17 — 295 more General English questions (GAEN2) and six practice tests
 
 - The owner sent a second English file of 300 questions. 295 published as `GAEN2-Q001`–`Q295` under **GA › Verbal Aptitude** (its nine subtopics; homophones under vocabulary, phrasal verbs under idioms), GATE AG only, like the first set. Left out: one whose underlined part was lost and whose key is doubtful, one where no option keeps the meaning, two whose keys are wrong or unclear ("a jaundiced eye", the antonym of "jibes"), and one whose sentence was missing.
