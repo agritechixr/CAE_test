@@ -73,6 +73,13 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-17 — 68 more reasoning questions (GARS2) and 8 more practice tests
+
+- The owner sent four more SSC-style general intelligence shifts of 25 (same coaching copy: our own wording and solutions, no branding; the file stays private). 68 published as `GARS2-Q001`–`Q068` under GA › Analytical Aptitude subtopics, tagged GATE AG, CWC MT, BPSC AE, UPPSC AE and RPSC AE. All 68 fit GATE GA, CWC Reasoning and UPPSC/RPSC General Studies Logical Reasoning through the crosswalk. The bank now has 138 reasoning questions.
+- Every kept key was checked and all were right. Fixed one analogy ("Frivolous : Big" → "Frivolous : Serious", the intended opposites).
+- Left out (32): 27 that need a figure the file does not have (dice and cube nets, mirror images, paper folding, figure series and analogies, counting, embedded figures) and 5 with the equation or question text missing.
+- Tests (published): Reasoning practice test 5–8 (GATE AG) in the GATE AG pack and Reasoning practice test 5–8 (CWC MT) in the CWC MT pack, same settings as tests 1–4.
+
 ### 2026-12-17 — General English for CWC MT (bank link and 28 section tests)
 
 - CWC MT has a 25-question English Language section; the state AE exams (BPSC, UPPSC, RPSC) test General Hindi, not English, so only CWC needed the English bank.
