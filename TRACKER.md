@@ -73,6 +73,12 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-17 — 221 General English questions (GAEN) and five practice tests
+
+- Catalogue: **GA › Verbal Aptitude** gets nine subtopics (synonyms and antonyms; one-word substitution and vocabulary; idioms and phrases; spelling; grammar and error spotting; sentence improvement; active and passive voice; fill in the blanks and cloze; sentence and paragraph arrangement) in `app/seed/data.py`. The 38 verbal questions already there stay on the topic itself.
+- The owner sent 225 English questions in five files. 221 published as `GAEN-Q001`–`Q221` for GATE AG (General Aptitude). Not tagged ICAR PG: its papers have no English section. Left out: a question no option fits, one whose sentence parts were missing, one with two misspelt words, and one with two fitting answers. Fixed: "underlined" words now in bold (the underline did not survive); a spelling question whose options were just "A B C D"; an offensive distractor replaced; cloze questions reworded so one question's text does not give away another's answer; "Fill blank n" made "Fill in the blank" (the passage is not shown); options shuffled (key A 42, B 48, C 60, D 71).
+- **General English practice test 1–5 (GATE AG)**: 48, 49, 49, 50 and 25 questions, one minute each, 1 mark, −1/3, in the GATE AG pack. GATE full tests can draw on them for the General Aptitude section.
+
 ### 2026-12-17 — River Morphology topic; 49 Kosi and Brahmaputra questions (SWRM) and a practice test
 
 - New catalogue topic **SWCE › River Morphology** (subtopics *Kosi river*, *Brahmaputra river*) in `app/seed/data.py`, applied with `python -m app.seed.run`. It is a GATE/ICAR reference-subject topic, so whole-bank GATE AG and ICAR PG full tests can draw on it; the state exams' syllabi are not linked to it, so their full tests do not.

@@ -82,7 +82,10 @@ def general_studies(state_topic: tuple[str, list[str]]) -> list[tuple[str, list[
 # (code, name, topics, description); each topic is (name, [subtopics]).
 SUBJECTS = [
     ("GA", "General Aptitude", [
-        ("Verbal Aptitude", []),
+        ("Verbal Aptitude", ["Synonyms and antonyms", "One-word substitution and vocabulary", "Idioms and phrases",
+                             "Spelling", "Grammar and error spotting", "Sentence improvement",
+                             "Active and passive voice", "Fill in the blanks and cloze",
+                             "Sentence and paragraph arrangement"]),
         ("Quantitative Aptitude", []),
         ("Analytical Aptitude", []),
         ("Spatial Aptitude", []),
