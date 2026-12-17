@@ -73,6 +73,12 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-17 — River Morphology topic; 49 Kosi and Brahmaputra questions (SWRM) and a practice test
+
+- New catalogue topic **SWCE › River Morphology** (subtopics *Kosi river*, *Brahmaputra river*) in `app/seed/data.py`, applied with `python -m app.seed.run`. It is a GATE/ICAR reference-subject topic, so whole-bank GATE AG and ICAR PG full tests can draw on it; the state exams' syllabi are not linked to it, so their full tests do not.
+- The owner sent 50 questions on the morphology of the Kosi and the Brahmaputra, written from a textbook chapter. 49 published as `SWRM-Q001`–`Q049` (46 MCQ, 3 NAT) for GATE AG and ICAR PG. Left out: one made-up calculation (0.297 m³/s/km² × 510,450 km² gives twice the largest flood ever recorded). Fixed: one answer key was "1150" instead of a letter; the Bhutan-share calculation (areas were ten times too small, and the remainder is Bhutan plus Bangladesh: now 45,000 of 580,000 km² ≈ 7.8%); the Saptakosi explanation (seven Himalayan streams, not the plains rivers); Majuli's spelling; the geometric standard deviation turned into a calculation; options shuffled (the file's key was nearly always C).
+- **Kosi and Brahmaputra river morphology practice test (GATE AG)**: 49 questions, 136 min, GATE marking, in the GATE AG pack.
+
 ### 2026-12-17 — 48 soil erosion and sediment yield questions (SWES) and a topic-wise practice test
 
 - The owner sent 50 questions on soil erosion and sediment yield, written from a textbook chapter. 48 published as `SWES-Q001`–`Q048` (45 MCQ, 3 NAT), SWCE › Soil and Water Erosion (subtopics: erosion types and factors; mechanics of erosion; soil loss estimation), for GATE AG and ICAR PG.

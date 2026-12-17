@@ -175,6 +175,7 @@ SUBJECTS = [
         ("Watershed Management", [
             "Watershed characterization", "Land use capability classification", "Water budgeting in watershed",
             "Rainwater harvesting", "Check dams and farm ponds"]),
+        ("River Morphology", ["Kosi river", "Brahmaputra river"]),
     ]),
     ("IDE", "Irrigation and Drainage Engineering", [
         ("Soil-Water-Plant Relationship", [
