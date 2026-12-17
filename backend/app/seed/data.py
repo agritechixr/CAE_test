@@ -270,7 +270,11 @@ SUBJECTS = [
         ("Environmental Science", []), ("General Science", []),
     ]),
     # Aptitude tests of the CWC paper: the advertisement gives no topic list for these.
-    ("GEN_AWARENESS", "General Awareness", []),
+    ("GEN_AWARENESS", "General Awareness", [
+        ("History", []), ("Geography", []), ("Indian Polity", []), ("Economy and Government Schemes", []),
+        ("General Science", []), ("Art, Culture and Festivals", []), ("Sports", []),
+        ("Awards, Books and Personalities", []),
+    ]),
     ("ENGLISH", "English Language", []),
     ("REASONING_COMPUTER", "Reasoning and Computer Aptitude", []),
     ("DATA_QUANT", "Data Analysis & Interpretation and Quantitative Aptitude", []),

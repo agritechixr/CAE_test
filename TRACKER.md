@@ -73,6 +73,14 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-17 — 143 General Awareness questions (GAW) and six CWC practice tests
+
+- Catalogue: **General Awareness** (`GEN_AWARENESS`, the CWC MT section) gets topics: History, Geography, Indian Polity, Economy and Government Schemes, General Science, Art, Culture and Festivals, Sports, and Awards, Books and Personalities (`app/seed/data.py`).
+- The owner sent six sets of 25 SSC-style general awareness questions (a coaching institute's typed copy). Only the facts were used: questions reworded in our own words, no branding or links, and the file stays private (`paper/bank/`). 143 published as `GAW-Q001`–`Q143` for CWC MT (Technical).
+- Left out (7): one needs a missing figure; one repeats another question; one has three right answers (Jhelum, Indus and Ravi all flow from India into Pakistan); one where the textbook and measured salinity figures disagree (Dead Sea vs Lake Van); three whose facts could not be checked (an award year, a state unemployment ranking, an awarding state). Fixed: the "monoecious" question (the key described a bisexual flower; options rewritten); the first men's Asia Cup (1982) was won by Pakistan, so the question now asks about the first Asian Champions Trophy (2011, India). Solutions written for all; options shuffled (key A 43, B 34, C 37, D 29).
+- **General Awareness practice test 1–6 (CWC MT)**: 23–25 questions each, CWC timing (20 questions in 15 minutes), 1 mark, −1/4, in the CWC MT (Technical) pack. CWC full tests can draw on them for the General Awareness section.
+- Note: the state exams' GK papers (BPSC, UPPSC, RPSC) are separate subjects and do not draw on these questions.
+
 ### 2026-12-17 — 195 more General English questions (GAEN3) and four practice tests
 
 - Third English file from the owner (200 questions). 195 published as `GAEN3-Q001`–`Q195`, GA › Verbal Aptitude, GATE AG only. Left out: three ordering questions whose sentences were missing or cut short, one antonym with two arguable answers ("forgive": requite / loathe), and a repeat of the "flour" homophone.
