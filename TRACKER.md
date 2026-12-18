@@ -75,6 +75,14 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-18 — 10 full-length CWC Assistant Manager (Technical) mock tests
+
+- New published tests: **CWC Assistant Manager (Technical) full mock test 1–10**, on the current pattern: Professional/Subject Knowledge 60, General Awareness 40, English 40, Reasoning & Computer Aptitude 30, Data Analysis & Quantitative Aptitude 30. 200 questions, 200 marks, 150 min, −¼ marking.
+- Professional section: from the CWP topic-wise questions (item 52), 10 per syllabus part A–F in every test (6 theory and 4 calculations, so 36 theory and 24 calculations per test). No question appears in two tests (600 of the 2,003 used).
+- Other sections come from the whole bank through the crosswalk, spread over topics. General Awareness (515 available) and English (749) have no repeats across tests. Reasoning & Computer Aptitude (172 available for 300 places) and Quant (199 for 300) are short, so 128 reasoning and 101 quant questions appear in two of the ten tests, never twice in one test. Data interpretation has no questions yet (the DI set needed graphs), so that section is all quantitative aptitude.
+- Separate section timing (55/20/25/25/25 min) is not enforced; the test runs on one 150-minute timer.
+- Added to the CWC pack (now 117 tests; still not on sale). With the one-free-test-per-section rule (item 44), full mock test 1 is CWC's free full-length test.
+
 ### 2026-12-18 — 41 topic-wise practice tests for the CWC professional paper
 
 - New published topic-wise tests for CWC Assistant Manager (Technical), one series per syllabus part, titled "<part> practice test N (CWC AM)": A Agricultural Process Engineering & Storage Systems 1–8, B Food Engineering & Preservation 1–7, C Food Chemistry & Nutrition 1–6, D Food Microbiology & Pest Control 1–7, E General Biology & Biotechnology 1–6, F Grain Storage, Quality Control & Chemical Preservation 1–7.
