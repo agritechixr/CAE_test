@@ -81,7 +81,7 @@ class SectionQuestionIn(BaseModel):
 class SectionIn(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     marking_scheme_code: str = Field(max_length=60)
-    # Own timer for this section (sections then open one after another). Left out = keep what the section had.
+    # Own timer for this section (each section then has its own time bank). Left out = keep what the section had.
     duration_minutes: int | None = Field(default=None, ge=1, le=600)
     questions: list[SectionQuestionIn] = Field(default_factory=list, max_length=500)
 
@@ -277,11 +277,12 @@ class Paper(BaseModel):
     sections: list[str]
     questions: list[PaperQuestion]
     responses: list[SavedResponse]
-    # Separately timed tests: minutes per section, the open section and when it closes. Only the open
-    # section's questions are sent; earlier sections are closed and later ones not yet open.
+    # Separately timed tests: minutes per section, the open section, when its time runs out and the seconds
+    # left in every section. Only the open section's questions are sent; the student can switch sections.
     section_minutes: list[int] | None = None
     current_section: int | None = None
     section_deadline_at: datetime | None = None
+    section_left_seconds: list[int] | None = None
 
 
 class AnswerIn(BaseModel):
@@ -298,6 +299,10 @@ class AnswersIn(BaseModel):
     answers: list[AnswerIn] = Field(default_factory=list, max_length=500)
 
 
+class SwitchSectionIn(AnswersIn):
+    to: int = Field(ge=0, le=19)
+
+
 class SaveOut(BaseModel):
     saved: int
     ignored: int
@@ -306,6 +311,7 @@ class SaveOut(BaseModel):
     deadline_at: datetime
     current_section: int | None = None
     section_deadline_at: datetime | None = None
+    section_left_seconds: list[int] | None = None
 
 
 # ---------------- results ----------------

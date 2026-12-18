@@ -22,7 +22,7 @@ from app.mocktests import analytics, demo as demos, engine
 from app.questions import reports
 from app.schemas.reports import MyReport, ReportIn
 from app.schemas.mocktests import (
-    AnswersIn, MarkingNote, Paper, Performance, Result, SaveOut, TestCard, TestInfo, UnlockOption,
+    AnswersIn, MarkingNote, Paper, Performance, Result, SaveOut, SwitchSectionIn, TestCard, TestInfo, UnlockOption,
 )
 
 router = APIRouter(tags=["student: mock tests"])
@@ -152,12 +152,12 @@ def save_answers(attempt_id: uuid.UUID, body: AnswersIn, user: UserRecord = Depe
     return engine.save(db, attempt, body.answers)
 
 
-@router.post("/attempts/{attempt_id}/next-section", response_model=Paper)
-def next_section(attempt_id: uuid.UUID, body: AnswersIn, user: UserRecord = Depends(get_current_user),
-                 db: Session = Depends(get_db)):
-    """Separately timed tests: save the open section's answers, close it and open the next section."""
+@router.post("/attempts/{attempt_id}/section", response_model=Paper)
+def switch_section(attempt_id: uuid.UUID, body: SwitchSectionIn, user: UserRecord = Depends(get_current_user),
+                   db: Session = Depends(get_db)):
+    """Separately timed tests: save the open section's answers, pause its clock and open section `to`."""
     attempt = engine.get_attempt(db, attempt_id, user.id, lock=True)
-    engine.next_section(db, attempt, body.answers)
+    engine.switch_section(db, attempt, body.to, body.answers)
     return engine.paper(db, attempt)
 
 

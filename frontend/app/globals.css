@@ -173,6 +173,19 @@ input.narrow { width: 80px; font: inherit; padding: 4px 8px; border: 1px solid v
 .exam-sections .section-chip { padding: 8px 14px; border-bottom: 3px solid transparent; white-space: nowrap; }
 .exam-sections .section-chip.active { border-bottom-color: var(--accent); font-weight: 600; }
 .exam-sections .section-chip.done, .exam-sections .section-chip.locked { color: var(--muted, #666); }
+.exam-sections button.section-tab { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; white-space: nowrap; }
+.exam-sections .section-clock { font-variant-numeric: tabular-nums; font-size: 0.85em; color: var(--muted, #666); }
+.exam-sections button.active .section-clock { color: var(--accent); font-weight: 600; }
+.exam-sections button.section-tab:disabled { cursor: not-allowed; color: var(--muted, #666); }
+/* Exam rules: no text selection or long-press menu (the answer box stays usable) */
+body.exam-locked, body.exam-locked .exam-screen { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body.exam-locked input, body.exam-locked textarea { -webkit-user-select: text; user-select: text; }
+.exam-warning { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 90; max-width: calc(100% - 24px);
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; background: #fff4e5; color: #7a4100;
+  border: 1px solid #f0b46a; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); font-weight: 600; }
+.exam-warning button { border: 0; background: none; font: inherit; font-size: 1.2em; cursor: pointer; color: inherit; padding: 0 4px; }
+.exam-fullscreen-ask { z-index: 85; }
+@media print { body.exam-locked * { display: none !important; } }
 .exam-body { flex: 1; display: grid; grid-template-columns: 1fr 300px; min-height: 0; }
 .exam-question { overflow-y: auto; padding: 18px 24px 24px; }
 .exam-qhead { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 8px; flex-wrap: wrap; }

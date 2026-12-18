@@ -8,10 +8,12 @@ Rules:
     overwrites a newer one, so retries after a lost connection are safe.
   * Submitting twice is harmless: the second call returns the same submitted attempt.
   * Questions are served and marked from the snapshot frozen when the test was published.
-  * Separately timed tests (every section has its own minutes, e.g. CWC): sections open one after another.
-    Only the open section is served and saved; when its time is up the next one opens by itself, and the
-    student may also move on early (the unused minutes are lost). A closed section never reopens. Answers to
-    the section just closed are still accepted for GRACE_SECONDS after the next one opened.
+  * Separately timed tests (every section has its own minutes, e.g. CWC): each section has its own time bank.
+    Only the open section is served and saved, and only its clock runs. The student may switch to any section
+    that still has time: the clock of the section left stops and keeps what was not used. When the open
+    section's time runs out, the next section with time left opens by itself. The whole test ends when every
+    section's time is used, so deadline_at stays started_at + duration. Answers to the section just left are
+    still accepted for GRACE_SECONDS (saves still on their way).
 """
 import uuid
 from datetime import datetime, timedelta
@@ -83,34 +85,76 @@ def timed(test: MockTest) -> bool:
     return bool(test.sections) and all(s.duration_minutes for s in test.sections)
 
 
-def section_starts(attempt: Attempt, test: MockTest) -> list[datetime]:
-    """Start time of every section opened so far, including those opened by the clock since the last save."""
-    minutes = [s.duration_minutes for s in test.sections]
-    starts = [datetime.fromisoformat(x) for x in (attempt.section_progress or {}).get("starts", [])]
-    starts = [clock.aware(s) for s in starts] or [clock.aware(attempt.started_at)]
+class SectionClock:
+    """Where a separately timed attempt stands now: the open section, since when, and seconds used per section."""
+
+    def __init__(self, limits: list[int], current: int, since: datetime, used: list[float],
+                 prev: int | None, prev_at: datetime | None):
+        self.limits, self.current, self.since, self.used = limits, current, since, used
+        self.prev, self.prev_at = prev, prev_at
+
+    def left(self, i: int, now: datetime) -> float:
+        spent = self.used[i] + ((now - self.since).total_seconds() if i == self.current else 0)
+        return max(0.0, self.limits[i] - spent)
+
+    def closes_at(self) -> datetime:
+        return self.since + timedelta(seconds=self.limits[self.current] - self.used[self.current])
+
+    def next_with_time(self) -> int | None:
+        n = len(self.limits)
+        for k in list(range(self.current + 1, n)) + list(range(0, self.current)):
+            if self.used[k] < self.limits[k]:
+                return k
+        return None
+
+    def store(self) -> dict:
+        data = {"current": self.current, "since": self.since.isoformat(), "used": [round(u, 3) for u in self.used]}
+        if self.prev is not None and self.prev_at is not None:
+            data |= {"prev": self.prev, "prev_at": self.prev_at.isoformat()}
+        return data
+
+
+def section_clock(attempt: Attempt, test: MockTest) -> SectionClock:
+    """The section clocks now, including the switches the clock made by itself since the last request."""
+    limits = [s.duration_minutes * 60 for s in test.sections]
+    progress = attempt.section_progress or {}
+    if "current" in progress:
+        clk = SectionClock(limits, progress["current"], clock.aware(datetime.fromisoformat(progress["since"])),
+                           [float(u) for u in progress["used"]], progress.get("prev"),
+                           clock.aware(datetime.fromisoformat(progress["prev_at"])) if "prev_at" in progress else None)
+    else:  # attempts started before sections could be switched: {"starts": [...]}, earlier sections closed for good
+        starts = [clock.aware(datetime.fromisoformat(x)) for x in progress.get("starts", [])]
+        starts = starts or [clock.aware(attempt.started_at)]
+        cur = len(starts) - 1
+        clk = SectionClock(limits, cur, starts[-1], [float(limits[k]) if k < cur else 0.0 for k in range(len(limits))],
+                           cur - 1 if cur else None, starts[-1] if cur else None)
     now = clock.now()
-    while len(starts) < len(minutes) and starts[-1] + timedelta(minutes=minutes[len(starts) - 1]) <= now:
-        starts.append(starts[-1] + timedelta(minutes=minutes[len(starts) - 1]))
-    return starts
+    while clk.closes_at() <= now:  # the open section ran out: the next one with time opens by itself
+        ended = clk.closes_at()
+        clk.used[clk.current] = float(limits[clk.current])
+        nxt = clk.next_with_time()
+        if nxt is None:
+            break  # every section used: the test deadline has come
+        clk.prev, clk.prev_at, clk.current, clk.since = clk.current, ended, nxt, ended
+    return clk
 
 
-def open_section(attempt: Attempt, test: MockTest) -> tuple[int, datetime] | None:
-    """(index of the open section, when it closes) for a separately timed test, else None."""
+def open_section(attempt: Attempt, test: MockTest) -> tuple[int, datetime, list[int]] | None:
+    """(open section, when it closes, whole seconds left per section) for a separately timed test, else None."""
     if not timed(test):
         return None
-    starts = section_starts(attempt, test)
-    i = len(starts) - 1
-    return i, starts[i] + timedelta(minutes=test.sections[i].duration_minutes)
+    clk = section_clock(attempt, test)
+    now = clock.now()
+    return clk.current, clk.closes_at(), [int(clk.left(i, now)) for i in range(len(clk.limits))]
 
 
 def _writable_sections(attempt: Attempt, test: MockTest) -> set[int] | None:
     if not timed(test):
         return None
-    starts = section_starts(attempt, test)
-    i = len(starts) - 1
-    allowed = {i}
-    if i > 0 and clock.now() <= starts[i] + timedelta(seconds=GRACE_SECONDS):
-        allowed.add(i - 1)  # saves for the section just closed, still on their way
+    clk = section_clock(attempt, test)
+    allowed = {clk.current}
+    if clk.prev is not None and clk.prev_at is not None and clock.now() <= clk.prev_at + timedelta(seconds=GRACE_SECONDS):
+        allowed.add(clk.prev)  # saves for the section just left, still on their way
     return allowed
 
 
@@ -135,7 +179,7 @@ def start(db: Session, test: MockTest, user_id: str) -> Attempt:
                       deadline_at=started + timedelta(minutes=test.duration_minutes), last_activity_at=started,
                       attempt_number=previous + 1)
     if timed(test):
-        attempt.section_progress = {"starts": [started.isoformat()]}
+        attempt.section_progress = {"current": 0, "since": started.isoformat(), "used": [0] * len(test.sections)}
     db.add(attempt)
     try:
         db.commit()
@@ -207,7 +251,8 @@ def paper(db: Session, attempt: Attempt) -> Paper:
         deadline_at=clock.aware(attempt.deadline_at), sections=[s.name for s in test.sections],
         questions=questions, responses=responses,
         section_minutes=[s.duration_minutes for s in test.sections] if timed(test) else None,
-        current_section=now_open[0] if now_open else None, section_deadline_at=now_open[1] if now_open else None)
+        current_section=now_open[0] if now_open else None, section_deadline_at=now_open[1] if now_open else None,
+        section_left_seconds=now_open[2] if now_open else None)
 
 
 # ---------------- saving ----------------
@@ -288,11 +333,12 @@ def save(db: Session, attempt: Attempt, answers: list[AnswerIn]) -> SaveOut:
     now_open = open_section(attempt, test)
     return SaveOut(saved=stored, ignored=ignored, status=attempt.status, server_time=clock.now(),
                    deadline_at=clock.aware(attempt.deadline_at), current_section=now_open[0] if now_open else None,
-                   section_deadline_at=now_open[1] if now_open else None)
+                   section_deadline_at=now_open[1] if now_open else None,
+                   section_left_seconds=now_open[2] if now_open else None)
 
 
-def next_section(db: Session, attempt: Attempt, answers: list[AnswerIn]) -> Attempt:
-    """Close the open section early (after saving its answers) and open the next one."""
+def switch_section(db: Session, attempt: Attempt, to: int, answers: list[AnswerIn]) -> Attempt:
+    """Save the open section's answers, stop its clock and open section `to` (which must still have time)."""
     if attempt.status != AttemptStatus.IN_PROGRESS:
         raise HTTPException(409, detail="This test has already been submitted.")
     if expired(attempt):
@@ -302,16 +348,19 @@ def next_section(db: Session, attempt: Attempt, answers: list[AnswerIn]) -> Atte
     test = load_test(db, attempt.mock_test_id)
     if not timed(test):
         raise HTTPException(409, detail="This test has no separately timed sections.")
-    starts = section_starts(attempt, test)
-    i = len(starts) - 1
-    if i == len(test.sections) - 1:
-        raise HTTPException(409, detail="This is the last section: submit the test instead.")
+    if not 0 <= to < len(test.sections):
+        raise HTTPException(422, detail="There is no such section.")
     if answers:
         _apply_answers(db, attempt, test, answers)
+    clk = section_clock(attempt, test)
     now = clock.now()
-    starts.append(now)
-    attempt.section_progress = {"starts": [s.isoformat() for s in starts]}
-    attempt.deadline_at = now + timedelta(minutes=sum(s.duration_minutes for s in test.sections[i + 1:]))
+    if to != clk.current:
+        if clk.left(to, now) <= 0:
+            raise HTTPException(409, detail=f"The time for {test.sections[to].name} is used up.")
+        clk.used[clk.current] = min(float(clk.limits[clk.current]),
+                                    clk.used[clk.current] + (now - clk.since).total_seconds())
+        clk.prev, clk.prev_at, clk.current, clk.since = clk.current, now, to, now
+    attempt.section_progress = clk.store()
     attempt.last_activity_at = now
     db.commit()
     return attempt

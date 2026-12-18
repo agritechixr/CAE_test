@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { enterFullscreen } from "@/components/ExamGuard";
 import MathText from "@/components/MathText";
 import { ApiError } from "@/lib/auth";
 import { rupees } from "@/lib/series";
@@ -14,6 +15,7 @@ const GENERAL = [
   "Use the question palette to move between questions. Grey: not visited · Red: not answered · Green: answered · Purple: marked for review.",
   "A question that is answered and marked for review is evaluated. A question only marked for review, without an answer, is not.",
   "Numerical answer questions have no options: type the number (no negative marking unless stated).",
+  "The test opens in full screen. Copying, selecting text, right-click and printing are turned off; trying them, or leaving full screen, shows a warning.",
 ];
 
 export default function TestInstructions() {
@@ -31,6 +33,7 @@ export default function TestInstructions() {
   async function start() {
     setBusy(true);
     setError(null);
+    enterFullscreen(); // needs this click; the exam screen asks again if it was refused
     try {
       const paper = await tests.start(slug);
       router.push(`/student/test/${paper.attempt_id}`);
@@ -67,9 +70,9 @@ export default function TestInstructions() {
       {info.section_times && (
         <>
           <h2>Section timing</h2>
-          <p>Each section has its own time and the sections open one after another. When a section&apos;s time ends
-            the next one opens by itself; you may also move on early, but a closed section cannot be opened again and
-            its unused time is not carried forward.</p>
+          <p>Each section has its own time. You can switch between sections at any time: only the open section&apos;s
+            clock runs, and the section you leave keeps its unused time for when you come back. When a section&apos;s
+            time ends, the next section with time left opens by itself.</p>
           <ol>{info.section_times.map(([name, min]) => <li key={name}>{name}: <b>{min} minutes</b></li>)}</ol>
         </>
       )}
@@ -107,7 +110,7 @@ export default function TestInstructions() {
             </div>
           </>
         ) : info.in_progress_attempt ? (
-          <Link className="button" href={`/student/test/${info.in_progress_attempt}`}>Resume the test</Link>
+          <Link className="button" href={`/student/test/${info.in_progress_attempt}`} onClick={() => enterFullscreen()}>Resume the test</Link>
         ) : (
           <>
             <label className="check">

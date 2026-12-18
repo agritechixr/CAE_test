@@ -91,6 +91,20 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-18 — Exam screen in full screen without copying; switchable timed sections (CWC)
+
+- **Full screen and no copying** on the exam screen (new `components/ExamGuard.tsx`):
+  - Clicking "Start the test" (or "Resume the test") also puts the browser in full screen. If the browser refused, or the student leaves full screen (Esc), a box asks them to enter full screen again; the timer keeps running. Phones that have no full screen (iPhone Safari) skip the box.
+  - Text on the exam screen cannot be selected, and copy, cut, right-click, long-press, dragging text, Ctrl/Cmd + C, X, A, P, S, U, F12 and printing are blocked. Each attempt shows a warning at the top for five seconds ("Copying is not allowed during the test."). Leaving full screen, switching to another tab or window, and the Print Screen key also show a warning. The answer box for numerical questions still works normally.
+  - Nothing is recorded or penalised: a browser cannot fully stop copying (a phone camera or another device still works), so this discourages it. Full screen ends when the test is submitted.
+  - The test instructions page says so in "How the test works".
+- **Switchable timed sections** (CWC and any test whose sections have their own minutes):
+  - Each section keeps its own time bank. The section bar shows every section with its time left; clicking a section saves the open section's answers, stops its clock and opens the other one. Coming back later carries on from the time it had left.
+  - Only the open section's clock runs and only its questions are served and saved. When a section's time runs out, the next section with time left opens by itself. A section whose time is used up cannot be opened again. The whole test ends when every section's time is used, so the test deadline no longer changes.
+  - Replaces "Next section" (unused minutes lost, no going back). API: `POST /attempts/{id}/next-section` is replaced by `POST /attempts/{id}/section` with `{"to": <section index>, "answers": [...]}`; the paper and save replies carry `section_left_seconds`. `attempts.section_progress` now stores the open section, since when, the seconds used per section and the section just left (its late saves are still accepted for a minute). Attempts started under the old rule keep their closed sections closed.
+  - `tests/test_section_timing.py`: switching both ways, frozen clocks, automatic switch, used-up sections and old attempts (227 pass).
+- Checked in headless Chrome on a temporary 3-section test (since deleted): the copy, right-click and Ctrl+A warnings appear; switching from section 1 to 3 froze section 1 at 1:49 while section 3 counted down; going back kept the answer; when a section's time ran out the page opened the next section with time by itself and marked the used one "Time over"; the full-screen box shows when full screen is not on. Site rebuilt and restarted.
+
 ### 2026-12-18 — Only one dropdown open at a time
 
 - Opening a dropdown now closes the one opened before it, at the same level: exam rows on Syllabus, Previous papers and Mock tests close each other, and so do the sections inside one exam (subjects, paper groups, test groups). This also covers the student pages, such as the test groups and the solutions on the results page. Rows a page opens by itself stay as they were (the student's own exam, or every row while searching the syllabus). Admin pages keep the normal behaviour, since editors need several open at once. New `components/OneOpen.tsx`, added once in the root layout.
@@ -180,6 +194,7 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 - **Separately timed sections** (new): a test whose every section has its own minutes runs its sections one after another, as in the CWC Assistant Manager exam.
   - Only the open section is shown and can be answered. When its time ends the next section opens by itself.
   - A student may move on early with "Next section". The unused minutes are lost and a closed section never reopens.
+  - *Changed later the same day: sections can now be switched freely, each keeping its own time (see "Switchable timed sections").*
   - Timing is server-side, like the test timer. Saves for the section just closed are accepted for one minute.
   - The exam screen shows the section clock, the whole-test clock and a locked section bar. The test page lists the section times before starting.
 - Admin side:

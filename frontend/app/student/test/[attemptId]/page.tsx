@@ -2,6 +2,7 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import ExamGuard from "@/components/ExamGuard";
 import MathText from "@/components/MathText";
 import ReportQuestion from "@/components/ReportQuestion";
 import { ApiError } from "@/lib/auth";
@@ -60,7 +61,8 @@ export default function ExamScreen() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [reports, setReports] = useState<Record<number, MyReport>>({});
   const [sectionLeft, setSectionLeft] = useState<number | null>(null);
-  const [movingOn, setMovingOn] = useState(false);
+  const [banks, setBanks] = useState<number[] | null>(null); // separately timed tests: ms left per section
+  const [switching, setSwitching] = useState<number | null>(null);
 
   // Refs hold the latest values for timers and the save loop.
   const answersRef = useRef(answers);
@@ -72,7 +74,8 @@ export default function ExamScreen() {
   const currentId = useRef<number | null>(null);
   const saving = useRef(false);
   const finished = useRef(false);
-  const sectionDeadline = useRef<number | null>(null); // separately timed tests: when the open section closes
+  const sectionDeadline = useRef<number | null>(null); // separately timed tests: when the open section's time runs out
+  const bankLeft = useRef<number[] | null>(null); // seconds left per section, as the server last said
   const advancing = useRef(false);
 
   const persist = useCallback(() => {
@@ -122,6 +125,7 @@ export default function ExamScreen() {
       offset.current = new Date(res.server_time).getTime() - Date.now();
       deadline.current = new Date(res.deadline_at).getTime();
       if (res.section_deadline_at) sectionDeadline.current = new Date(res.section_deadline_at).getTime();
+      if (res.section_left_seconds) bankLeft.current = res.section_left_seconds;
       // Keep questions changed while this save was in flight.
       for (const [qid, version] of sentVersion) {
         if ((versions.current.get(qid) ?? 0) === version) dirty.current.delete(qid);
@@ -158,7 +162,7 @@ export default function ExamScreen() {
     }
   }, [attemptId, goToResult, outgoing]);
 
-  /** Show a paper from the server (first load, or the next section of a separately timed test) and restore
+  /** Show a paper from the server (first load, or another section of a separately timed test) and restore
    *  anything this browser saved but the server has not received. */
   const applyPaper = useCallback((p: Paper) => {
       if (p.status !== "in_progress") {
@@ -168,6 +172,7 @@ export default function ExamScreen() {
       offset.current = new Date(p.server_time).getTime() - Date.now();
       deadline.current = new Date(p.deadline_at).getTime();
       sectionDeadline.current = p.section_deadline_at ? new Date(p.section_deadline_at).getTime() : null;
+      bankLeft.current = p.section_left_seconds ?? null;
       advancing.current = false;
       const merged: Record<number, Answer> = {};
       let maxSeq = seq.current;
@@ -203,26 +208,43 @@ export default function ExamScreen() {
     }).catch((err) => setError(err instanceof ApiError ? err.message : "Could not load the test."));
   }, [attemptId, applyPaper]);
 
-  /** Separately timed tests: open the next section, early (the student asked) or because the time ran out. */
-  const nextSection = useCallback(async (early: boolean) => {
+  /** Separately timed tests: open section `to` (the student chose it; the open section's clock stops), or,
+   *  with `to` null, reload after the open section's time ran out (the server has opened the next one). */
+  const openSectionAt = useCallback(async (to: number | null) => {
     if (advancing.current || finished.current) return;
     advancing.current = true;
-    setMovingOn(false);
+    setSwitching(to);
     try {
-      // Early: send this section's answers with the request. On time: the server has already moved on, so
-      // save what is pending (still accepted for a minute) and fetch the new section.
-      const p = early ? await tests.nextSection(attemptId, outgoing())
-        : (await flush(), await tests.paper(attemptId));
+      let p: Paper;
+      if (to == null) {
+        await flush(); // late answers to the section just closed are still accepted for a minute
+        p = await tests.paper(attemptId);
+      } else {
+        const batch = outgoing();
+        const sentVersion = new Map(batch.map((b) => [b.question_id, versions.current.get(b.question_id) ?? 0]));
+        p = await tests.switchSection(attemptId, to, batch);
+        for (const [qid, version] of sentVersion) {
+          if ((versions.current.get(qid) ?? 0) === version) dirty.current.delete(qid);
+        }
+        persist();
+      }
+      setError(null);
       applyPaper(p);
     } catch (err) {
       advancing.current = false;
+      if (err instanceof ApiError && err.status === 409 && to != null && !/submitted|Time is up/.test(err.message)) {
+        setError(err.message); // that section's time is used up
+        return;
+      }
       if (err instanceof ApiError && err.status === 409) {
         goToResult();
         return;
       }
-      setError("Could not open the next section. Check your connection: it will be tried again.");
+      setError("Could not open the section. Check your connection and try again.");
+    } finally {
+      setSwitching(null);
     }
-  }, [applyPaper, attemptId, flush, goToResult, outgoing]);
+  }, [applyPaper, attemptId, flush, goToResult, outgoing, persist]);
 
   const question: PaperQuestion | undefined = paper?.questions[current];
 
@@ -243,8 +265,10 @@ export default function ExamScreen() {
       if (sectionDeadline.current != null) {
         const sLeft = sectionDeadline.current - now;
         setSectionLeft(sLeft);
-        const last = paper.current_section === paper.sections.length - 1;
-        if (sLeft <= 0 && !last && !finished.current) nextSection(false);
+        const open = paper.current_section ?? 0;
+        if (bankLeft.current) setBanks(bankLeft.current.map((s, i) => (i === open ? Math.max(0, sLeft) : s * 1000)));
+        // The open section's time ran out but the test goes on: the server has opened the next section with time.
+        if (sLeft <= 0 && left > 1500 && !finished.current) openSectionAt(null);
       }
       const qid = currentId.current;
       if (qid != null && document.visibilityState === "visible") {
@@ -267,7 +291,7 @@ export default function ExamScreen() {
       window.removeEventListener("online", online);
       window.removeEventListener("beforeunload", leave);
     };
-  }, [paper, flush, submit, persist, nextSection]);
+  }, [paper, flush, submit, persist, openSectionAt]);
 
   const counts = useMemo(() => {
     const c: Record<PaletteState, number> = { answered: 0, not_answered: 0, not_visited: 0, marked: 0, answered_marked: 0 };
@@ -291,12 +315,12 @@ export default function ExamScreen() {
   const sectionStart = (si: number) => paper.questions.findIndex((q) => q.section_index === si);
   const timed = paper.section_minutes != null && paper.current_section != null;
   const openSection = paper.current_section ?? 0;
-  const lastSection = !timed || openSection === paper.sections.length - 1;
   const shownLeft = timed ? sectionLeft : remaining;
   const low = shownLeft != null && shownLeft < (timed ? 2 : 5) * 60 * 1000;
 
   return (
     <div className="exam-screen">
+      <ExamGuard active />
       <header className="exam-top">
         <div>
           <b>{paper.test_title}</b>
@@ -314,13 +338,21 @@ export default function ExamScreen() {
 
       {timed ? (
         <nav className="exam-sections" aria-label="Sections (each has its own time)">
-          {paper.sections.map((name, si) => (
-            <span key={name} className={`section-chip${si === openSection ? " active" : si < openSection ? " done" : " locked"}`}
-              aria-current={si === openSection ? "step" : undefined}
-              title={si < openSection ? "Closed" : si > openSection ? "Opens after the current section" : "Open now"}>
-              {si < openSection ? "✓ " : si > openSection ? "🔒 " : ""}{name} ({paper.section_minutes![si]} min)
-            </span>
-          ))}
+          {paper.sections.map((name, si) => {
+            const left = banks?.[si] ?? (paper.section_left_seconds?.[si] ?? 0) * 1000;
+            const open = si === openSection;
+            const over = !open && left <= 0;
+            return (
+              <button key={name} type="button" className={`section-tab${open ? " active" : ""}`}
+                aria-current={open ? "step" : undefined} disabled={over || switching != null}
+                title={open ? "Open now: its clock is running" : over ? "This section's time is used up"
+                  : "Switch to this section: the open section's clock stops and keeps its time"}
+                onClick={() => { if (!open) openSectionAt(si); }}>
+                <span>{over ? "⏱ " : ""}{name}</span>
+                <span className="section-clock">{switching === si ? "Opening…" : over ? "Time over" : `${clockText(left)} left`}</span>
+              </button>
+            );
+          })}
         </nav>
       ) : paper.sections.length > 1 && (
         <nav className="exam-sections" aria-label="Sections">
@@ -388,7 +420,7 @@ export default function ExamScreen() {
               <li key={s}><span className={`pq ${s}`} aria-hidden="true">{counts[s]}</span> {STATE_LABEL[s]}</li>
             ))}
           </ul>
-          {paper.sections.map((name, si) => (
+          {paper.sections.map((name, si) => paper.questions.some((q) => q.section_index === si) && (
             <div key={name}>
               {paper.sections.length > 1 && <h3 className="small">{name}</h3>}
               <div className="palette-grid">
@@ -404,44 +436,18 @@ export default function ExamScreen() {
               </div>
             </div>
           ))}
-          {lastSection ? (
-            <button type="button" className="button submit-button" onClick={() => { flush(); setConfirming(true); }}>Submit test</button>
-          ) : (
-            <button type="button" className="button submit-button" onClick={() => { flush(); setMovingOn(true); }}>
-              Next section: {paper.sections[openSection + 1]}
-            </button>
-          )}
+          <button type="button" className="button submit-button" onClick={() => { flush(); setConfirming(true); }}>Submit test</button>
         </aside>
       </div>
       <button type="button" className="button secondary palette-toggle" onClick={() => setPaletteOpen(!paletteOpen)}>
         {paletteOpen ? "Close palette" : "Question palette"}
       </button>
 
-      {movingOn && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="next-title">
-          <div className="modal">
-            <h2 id="next-title">Close “{paper.sections[openSection]}” and move on?</h2>
-            <table>
-              <tbody>
-                <tr><th>Answered in this section</th><td>{counts.answered + counts.answered_marked}</td></tr>
-                <tr><th>Not answered</th><td>{counts.not_answered + counts.not_visited + counts.marked}</td></tr>
-                <tr><th>Section time left</th><td>{sectionLeft == null ? "—" : clockText(sectionLeft)}</td></tr>
-              </tbody>
-            </table>
-            <p className="muted">You cannot come back to this section, and its unused time is not carried forward.
-              The next section, {paper.sections[openSection + 1]}, gets its own {paper.section_minutes![openSection + 1]} minutes.</p>
-            <div className="actions">
-              <button className="button" onClick={() => nextSection(true)}>Yes, go to the next section</button>
-              <button className="button secondary" onClick={() => setMovingOn(false)}>Stay in this section</button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {confirming && (
         <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
           <div className="modal">
             <h2 id="confirm-title">Submit the test?</h2>
+            {timed && <p className="muted small">Counts are for the open section, {paper.sections[openSection]}.</p>}
             <table>
               <tbody>
                 <tr><th>Answered</th><td>{counts.answered + counts.answered_marked}</td></tr>
@@ -450,7 +456,7 @@ export default function ExamScreen() {
                 <tr><th>Time left</th><td>{remaining == null ? "—" : clockText(remaining)}</td></tr>
               </tbody>
             </table>
-            <p className="muted">You cannot change your answers after submitting.</p>
+            <p className="muted">You cannot change your answers after submitting{timed ? ", and unused time in every section ends" : ""}.</p>
             <div className="actions">
               <button className="button" disabled={submitting} onClick={() => submit(false)}>{submitting ? "Submitting…" : "Yes, submit"}</button>
               <button className="button secondary" disabled={submitting} onClick={() => setConfirming(false)}>Back to the test</button>
