@@ -90,6 +90,13 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-18 — This Mac runs the site permanently (until a rented server)
+
+- Installed with Homebrew: PostgreSQL 16, Node 22, Python 3.14 and cloudflared. The database moved to its own permanent folder, `~/agriengg-server/pgdata` (local only, port 55432); every row was copied and the counts checked (13,217 questions, 293 tests). The backend has its own environment, `backend/.venv` (git-ignored); 226 tests pass on it. The front end is rebuilt with the installed Node.
+- Six macOS services (LaunchAgents `com.agriengg.*`, started at login, restarted if they stop): **postgres**, **backend** (2 workers, local only), **frontend** (local only), **tunnel** (`agriengg-tests.in` through Cloudflare), **awake** (keeps the Mac from sleeping while on power) and **backup** (03:00 every night: database and the backend's data folder, kept 14 days, in `~/agriengg-server/backups`).
+- Control: `~/agriengg-server/site.sh status | start | stop | restart | logs`. Logs are in `~/agriengg-server/logs`.
+- Conditions: the Mac must stay logged in, on power and online. If it restarts, the site comes back after login (turn on automatic login, or log in after a restart). Copy a backup off the Mac now and then (item 29).
+
 ### 2026-12-18 — Domain agriengg-tests.in and a permanent link to this Mac
 
 - Domain **agriengg-tests.in** bought at GoDaddy (expires 2027-12-18; lock on; DNSSEC off). Its DNS is moving to a free Cloudflare account (nameservers `chip.ns.cloudflare.com` and `ollie.ns.cloudflare.com`, set at GoDaddy; the switch can take up to 24 hours).
