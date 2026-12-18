@@ -33,7 +33,7 @@ the **Change log**.
 | 11 | RPSC Assistant Agriculture Engineer: confirm the negative marking (the syllabus says only "There will be Negative Marking"; 1/3 assumed) and the year from the advertisement, then verify the pattern. The 2026 question paper's instructions agree (150 questions, 2 h 30 min, one-third deducted per wrong answer); the advertisement is still to be checked before marking the pattern verified. | Content | Open |
 | 12 | RPSC Assistant Agriculture Engineer: General Hindi and General Studies are not in RPSC's official syllabus for this post (Agriculture Engineering only); they follow the UPPSC syllabus. Replace them if RPSC publishes its own, and decide whether mock tests should include them. | Content | Open |
 | 13 | Write the real question bank: subject experts to author or import questions per exam and topic (starter file has 18). Keep paid questions out of this public repository (import them from files kept elsewhere). | Content | Open |
-| 14 | Upgrade Next.js 15 → 16: `npm audit` reports a PostCSS advisory in the PostCSS copy bundled with Next 15 (build-time only, our own CSS). | Dev | Open |
+| 14 | Upgrade Next.js 15 → 16 for the PostCSS advisory. Done in build v1.1.0: Next 16.5.3, `npm audit` reports 0 vulnerabilities, `middleware.ts` renamed `proxy.ts` (Next 16 convention). | Dev | Done 2026-12-18 |
 | 16 | Scanned (image-only) question papers: OCR is not set up, so "Extract questions" finds no text in them. Options: Tesseract (free, Hindi + English) or a paid OCR/AI service. Type or import those papers meanwhile. | Dev | Open |
 | 17 | Documents in production: stored in the backed-up app data volume (or Google Drive, item 25). Later, if the library grows: Cloudflare R2 or S3 with short-lived signed links (only `app/storage.py` needs a new class). | Dev | Open (later) |
 | 18 | Answer keys published separately (e.g. BPSC): match an uploaded answer key to the extracted questions automatically. Today the answers are ticked by hand on the review screen. | Dev | Open |
@@ -41,8 +41,8 @@ the **Change log**.
 | 15 | Orders and entitlements now use CSV user ids (migration 0010, 2026-12-16), like questions, tests and attempts. The unused PostgreSQL `users`/`audit_logs`/`auth_tokens` tables remain; consider moving accounts into PostgreSQL once there are many thousands of students. | Dev | Done 2026-12-16 |
 | 20 | Section-wise timers (e.g. CWC MT has a time limit per section): the pattern records them, but the engine uses one timer for the whole test. | Dev | Open |
 | 21 | Paid access: tests not marked Free open only through a valid test series (Week 7). | Dev | Done 2026-12-16 |
-| 22 | Starter questions: the correct answer is almost always option (A). Vary the answer positions when writing the real bank (or add option shuffling per student). | Content | Open |
-| 23 | Look over the exam screen and result charts in a browser on a phone and a laptop. Exam screen checked on a phone (375 px) and a laptop on 2026-12-18 and its phone buttons tidied; result charts still to look over on a phone. | Dev | Partly done 2026-12-18 |
+| 22 | Answer positions: checked 2026-12-18 on every published MCQ; the correct option is spread evenly over A–D in every source (about 25% each), so no option shuffling is needed. Past papers keep their original option order. | Content | Done 2026-12-18 |
+| 23 | Look over the exam screen and result charts on a phone and a laptop. Done 2026-12-18: exam screen, result page, My results and dashboard checked at 375 px; the exam buttons and the dashboard progress strip were fixed for phones. | Dev | Done 2026-12-18 |
 | 25 | Google Drive connected 2026-12-15 (folder "exam_storage"; `DOCUMENTS_STORAGE=gdrive` in `backend/.env`; upload/download/delete checked). Still to do: click **Publish app** in Google Auth Platform → Audience, otherwise Google ends the login after 7 days (then run `python -m app.gdrive_auth backend/data/google_client_secret.json` again). | Owner | Open (publish app) |
 | 26 | Razorpay: complete KYC, create test-mode keys and the webhook, run the test-mode checklist in docs/deployment.md §8, then switch to live keys. | Owner | Open |
 | 27 | Rent the VPS (2 vCPU / 4 GB, India region), buy the domain, point DNS, fill `deploy/stack.env` and `deploy/backend.env`, start the stack and pass `deploy/smoke_test.py`. | Owner/Dev | Open |
@@ -75,6 +75,7 @@ the **Change log**.
 | 53 | General-section practice questions (general awareness, quantitative aptitude, reasoning, computer aptitude, English) for CWC Assistant Manager and the state AE / GATE general-aptitude sections, written in our own words in the style of SSC CGL / CAT / bank-exam questions, using question types and facts from the SSC CGL 2024 and vocabulary material in `books/cwcbook/gk_quant_aptitude` (nothing copied; only facts and words the bank had not already used). Source **AI-generated**, each with a solution; numerical answers and every puzzle (seating, floors, inequalities, syllogisms, blood relations) are computed in the source scripts, with a brute-force check that each puzzle has exactly one answer. Every stem was checked against the whole bank and fact repeats dropped. Codes: `GAW3`, `GAW3B` general awareness (215); `GAQ2A`, `GAQ2B` quantitative aptitude (353) and `GAQ2C` data interpretation from invented tables (64); `GAR3A`, `GAR3B` reasoning (414); `GCA` computer aptitude, CWC only (210); `GAEN4` English (299). 1,555 published. An expert should review them (Admin → Questions, filter AI-generated). | Content | Open |
 | 54 | UPPSC AE now has tests (shared chapter tests) but its pack, **UPPSC AE complete pack**, is not on sale (like the CWC pack): set a price and switch it on in Admin → Sales when UPPSC is ready to sell. Its first shared test is free. | Owner | Open |
 | 55 | Sharing the site with testers on other networks. Until the server (item 27) exists: run the development site on this Mac with `OTP_SHOW_CODE_ONLY_FOR=<testing account email>,<testing mobile>` set for the backend, and open a temporary internet link to port 3000 (e.g. a Cloudflare quick tunnel). Only the listed testing account sees its login code on screen; every other account, admins included, cannot log in through the link. The link works only while this Mac is awake and both servers run, and changes each time the tunnel restarts. Long term: the server with OTP by email (item 9). | Owner/Dev | Open |
+| 56 | Results name the subject of each question's own exam: a GATE practice test built from the whole bank can list "Agricultural Engineering Paper 1 (BPSC)" under subjects to work on. Group result subjects under the test exam's own subjects (through the syllabus crosswalk) so students see only their exam's subject names. | Dev | Open (v1.2) |
 
 ## Builds
 
@@ -83,10 +84,20 @@ A build is a frozen, tested version of the site. Work after a build goes into th
 | Build | Date | Code (git tag) | Database copy | What it contains |
 |---|---|---|---|---|
 | v1.0.0 | 2026-12-18 | `v1.0.0` | `backups/build-v1.0.0-db.dump` on the development Mac (not in git: it holds the question bank) | 6 exams (GATE AG, ICAR PG, CWC AM (Technical), BPSC AE, RPSC AAE, UPPSC AE); 60 previous-year papers, 15 CWC full mocks with section timing, 193 subject and topic tests (45 shared across exams); student dashboard hub; separate Syllabus, Previous papers and Mock tests pages; test series and admin grants; testing-team account. Checks: 225 backend tests pass, front end type-checks and builds, all 18 main pages load, all 268 tests open for the testing account. |
+| v1.1.0 | 2026-12-18 | `v1.1.0` | `backups/build-v1.1.0-db.dump` on the development Mac (not in git) | First release build. Everything in v1.0.0, plus: Next.js 16 (0 known vulnerabilities); safe login for testers over a link (`OTP_SHOW_CODE_ONLY_FOR`); no mobile-verification warning (SMS not available yet); footer hides sample contact details; phone fixes for the dashboard progress strip. Checks: 226 backend tests pass, front end type-checks and builds with no warnings, a full test taken end to end through the site (log in, start, save, reload, submit, result), result and dashboard pages checked on a phone. |
 
 To restore a build's database on another machine: `pg_restore --clean --no-owner -d <database> backups/build-v1.0.0-db.dump`, then check out the tag (`git checkout v1.0.0`).
 
 ## Change log
+
+### 2026-12-18 — Build v1.1.0 (first release build)
+
+- **Next.js 16** (16.5.3): clears the PostCSS advisories (`npm audit`: 0 vulnerabilities). `middleware.ts` is now `proxy.ts`, as Next 16 names it; the login redirect for `/student` and `/admin` still works. Docker already uses Node 22.
+- **Dashboard:** the "not verified" notice asks only for the email. Mobile numbers cannot be verified until an SMS service exists, so the notice no longer nags about them. The progress strip fits phones (three numbers on one row, the weakest subject below).
+- **Footer:** sample contact details (example.com addresses, 00000 numbers, "Your office address") are never shown; until real ones are set in `deploy/stack.env` the footer says "Contact details will be added soon".
+- **Checked, no change needed:** correct answers are spread evenly over options A–D (item 22).
+- **End-to-end check** through the site as the testing account: log in with the testing mobile number, start a GATE practice test, save 10 answers, reload (all kept), submit, open the result (all 30 questions reviewed). The check's attempt was deleted afterwards. Result page, My results and dashboard checked on a phone.
+- Found and logged for v1.2: results can name another exam's subject (item 56).
 
 ### 2026-12-18 — Safe login for testers reaching the development site from outside
 

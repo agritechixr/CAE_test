@@ -3,7 +3,7 @@
 // this only saves a round trip and remembers where they were going.
 import { NextResponse, type NextRequest } from "next/server";
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   if (!req.cookies.get("session")) {
     const url = req.nextUrl.clone();
     url.pathname = "/login";

@@ -37,7 +37,8 @@ export default function StudentDashboard() {
   }
   const weak = (perf?.subjects ?? []).filter((s) => s.level === "weak" && s.accuracy != null)
     .sort((a, b) => (a.accuracy ?? 0) - (b.accuracy ?? 0))[0];
-  const unverified = [!user.email_verified && "email", !user.phone_verified && "mobile number"].filter(Boolean);
+  // Only the email can be verified for now (mobile verification needs an SMS service), so only it is asked for.
+  const unverified = [!user.email_verified && "email"].filter(Boolean);
   const running = (tests ?? []).filter((t) => t.in_progress_attempt);
   const taken = (tests ?? []).filter((t) => t.attempts > 0).length;
   const active = access.filter((a) => a.active);

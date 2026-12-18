@@ -8,11 +8,20 @@ import { connection } from "next/server";
  */
 export default async function SiteFooter() {
   await connection();
-  const email = process.env.CONTACT_EMAIL?.trim();
-  const phone = process.env.CONTACT_PHONE?.trim();
-  const whatsapp = process.env.CONTACT_WHATSAPP?.trim();
-  const address = process.env.CONTACT_ADDRESS?.trim();
-  const hours = process.env.CONTACT_HOURS?.trim();
+  // Sample values (example.com, 00000 numbers, "Your office address") are never shown: a detail is
+  // listed only once it is real, so placeholders cannot reach the live site.
+  const real = (v?: string) => {
+    const s = v?.trim();
+    if (!s || /example\.(com|in|org)|your office address/i.test(s)) return undefined;
+    const digits = s.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+    if (digits && /^0+$/.test(digits)) return undefined; // +91 00000 00000
+    return s;
+  };
+  const email = real(process.env.CONTACT_EMAIL);
+  const phone = real(process.env.CONTACT_PHONE);
+  const whatsapp = real(process.env.CONTACT_WHATSAPP);
+  const address = real(process.env.CONTACT_ADDRESS);
+  const hours = email || phone || whatsapp || address ? process.env.CONTACT_HOURS?.trim() : undefined;
   const digits = (v: string) => v.replace(/[^\d+]/g, "");
   const any = email || phone || whatsapp || address;
 

@@ -631,11 +631,11 @@ a.plain:hover { color: var(--accent); text-decoration: underline; }
 .progress-strip a.weak:hover { background: #fffaf3; }
 .progress-strip.empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); padding: 12px 16px; }
 @media (max-width: 760px) {
-  .progress-strip { grid-template-columns: 1fr 1fr 1fr; }
-  .progress-strip .weak { grid-column: 1 / -1; }
-  .progress-strip > * { padding: 10px 12px; }
+  .progress-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .progress-strip:not(.empty) > * { grid-template-columns: 1fr; padding: 10px 12px; }
   .progress-strip .icon { display: none; }
-  .progress-strip > * { grid-template-columns: 1fr; }
+  .progress-strip b { font-size: 1.1rem; }
+  .progress-strip .weak { grid-column: 1 / -1; }
 }
 
 /* Header: one line on desktop, also when logged in */
