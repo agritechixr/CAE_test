@@ -90,6 +90,12 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-18 — Domain agriengg-tests.in and a permanent link to this Mac
+
+- Domain **agriengg-tests.in** bought at GoDaddy (expires 2027-12-18; lock on; DNSSEC off). Its DNS is moving to a free Cloudflare account (nameservers `chip.ns.cloudflare.com` and `ollie.ns.cloudflare.com`, set at GoDaddy; the switch can take up to 24 hours).
+- A named Cloudflare Tunnel, `agriengg`, sends `agriengg-tests.in` and `www.agriengg-tests.in` to the site on this Mac (port 3000); nothing on the Mac is opened to the internet. Its config and credentials are in `~/.cloudflared/` on this Mac only (never in git). The site answers on the domain once the nameserver switch completes.
+- Until then, testers keep using the temporary trycloudflare.com link.
+
 ### 2026-12-18 — Build v1.1.0 (first release build)
 
 - **Next.js 16** (16.5.3): clears the PostCSS advisories (`npm audit`: 0 vulnerabilities). `middleware.ts` is now `proxy.ts`, as Next 16 names it; the login redirect for `/student` and `/admin` still works. Docker already uses Node 22.
