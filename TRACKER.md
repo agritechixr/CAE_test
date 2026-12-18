@@ -76,6 +76,32 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-18 — Sectional timing; 15 CWC full mock tests with section times
+
+- **Separately timed sections** (new): a test whose every section has its own minutes runs its sections one after another, as in the CWC Assistant Manager exam.
+  - Only the open section is shown and can be answered. When its time ends the next section opens by itself.
+  - A student may move on early with "Next section". The unused minutes are lost and a closed section never reopens.
+  - Timing is server-side, like the test timer. Saves for the section just closed are accepted for one minute.
+  - The exam screen shows the section clock, the whole-test clock and a locked section bar. The test page lists the section times before starting.
+- Admin side:
+  - Sections can carry `duration_minutes`. Publishing requires every section or none to have a time, and the section times must add up to the test duration.
+  - Saving sections from the editor keeps the times already set.
+  - Full-length tests generated from a pattern with `separately_timed` (CWC) get the pattern's section times.
+- Database migration 0018 adds `attempts.section_progress`. 4 new tests in `tests/test_section_timing.py` (224 pass).
+- **CWC Assistant Manager (Technical) full mock tests 1–15**, all on the pattern's sections and times:
+  - Professional/Subject Knowledge: 60 questions, 55 min.
+  - General Awareness: 40 questions, 20 min.
+  - English: 40 questions, 25 min.
+  - Reasoning & Computer Aptitude: 30 questions, 25 min.
+  - Data Analysis & Interpretation and Quantitative Aptitude: 30 questions, 25 min.
+  - 200 marks, 150 min, −¼ marking.
+- How the questions are spread:
+  - Professional: 10 per syllabus part A–F (6 theory + 4 calculations) in every test.
+  - Reasoning: about 7–9 computer-aptitude questions per test.
+  - Quant: 3–4 data-interpretation questions per test.
+  - No question appears in two of the 15 tests, in any section.
+- Tests 1–10 (no attempts yet) were rebuilt and 11–15 are new. Test 1 stays CWC's free full-length test. Tests 11–15 were added to the CWC pack (122 tests; still not on sale).
+
 ### 2026-12-18 — 1,555 general-section practice questions; CWC full mocks rebuilt without repeats
 
 - New published practice questions for the general sections (open item 53), all source AI-generated:

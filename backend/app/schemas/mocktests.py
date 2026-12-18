@@ -81,6 +81,8 @@ class SectionQuestionIn(BaseModel):
 class SectionIn(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     marking_scheme_code: str = Field(max_length=60)
+    # Own timer for this section (sections then open one after another). Left out = keep what the section had.
+    duration_minutes: int | None = Field(default=None, ge=1, le=600)
     questions: list[SectionQuestionIn] = Field(default_factory=list, max_length=500)
 
 
@@ -109,6 +111,7 @@ class AdminSection(BaseModel):
     name: str
     marking_scheme_code: str
     marking_scheme_name: str
+    duration_minutes: int | None = None
     questions: list[AdminTestQuestion]
     total_marks: Decimal
 
@@ -231,6 +234,8 @@ class TestInfo(TestCard):
     marking: list[MarkingNote]
     answer_key_release_at: datetime | None
     full_test: DemoInfo | None = None  # set on a demo: the full test, with unlock_with its packs
+    # Separately timed tests: (section name, minutes) in the order the sections open.
+    section_times: list[tuple[str, int]] | None = None
 
 
 class PaperOption(BaseModel):
@@ -272,6 +277,11 @@ class Paper(BaseModel):
     sections: list[str]
     questions: list[PaperQuestion]
     responses: list[SavedResponse]
+    # Separately timed tests: minutes per section, the open section and when it closes. Only the open
+    # section's questions are sent; earlier sections are closed and later ones not yet open.
+    section_minutes: list[int] | None = None
+    current_section: int | None = None
+    section_deadline_at: datetime | None = None
 
 
 class AnswerIn(BaseModel):
@@ -294,6 +304,8 @@ class SaveOut(BaseModel):
     status: AttemptStatus
     server_time: datetime
     deadline_at: datetime
+    current_section: int | None = None
+    section_deadline_at: datetime | None = None
 
 
 # ---------------- results ----------------

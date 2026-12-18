@@ -8,9 +8,13 @@ Rules:
     overwrites a newer one, so retries after a lost connection are safe.
   * Submitting twice is harmless: the second call returns the same submitted attempt.
   * Questions are served and marked from the snapshot frozen when the test was published.
+  * Separately timed tests (every section has its own minutes, e.g. CWC): sections open one after another.
+    Only the open section is served and saved; when its time is up the next one opens by itself, and the
+    student may also move on early (the unused minutes are lost). A closed section never reopens. Answers to
+    the section just closed are still accepted for GRACE_SECONDS after the next one opened.
 """
 import uuid
-from datetime import timedelta
+from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 
@@ -73,6 +77,43 @@ def _responses(db: Session, attempt: Attempt) -> dict[int, AttemptResponse]:
     return {r.mock_test_question_id: r for r in rows}
 
 
+# ---------------- section timing ----------------
+
+def timed(test: MockTest) -> bool:
+    return bool(test.sections) and all(s.duration_minutes for s in test.sections)
+
+
+def section_starts(attempt: Attempt, test: MockTest) -> list[datetime]:
+    """Start time of every section opened so far, including those opened by the clock since the last save."""
+    minutes = [s.duration_minutes for s in test.sections]
+    starts = [datetime.fromisoformat(x) for x in (attempt.section_progress or {}).get("starts", [])]
+    starts = [clock.aware(s) for s in starts] or [clock.aware(attempt.started_at)]
+    now = clock.now()
+    while len(starts) < len(minutes) and starts[-1] + timedelta(minutes=minutes[len(starts) - 1]) <= now:
+        starts.append(starts[-1] + timedelta(minutes=minutes[len(starts) - 1]))
+    return starts
+
+
+def open_section(attempt: Attempt, test: MockTest) -> tuple[int, datetime] | None:
+    """(index of the open section, when it closes) for a separately timed test, else None."""
+    if not timed(test):
+        return None
+    starts = section_starts(attempt, test)
+    i = len(starts) - 1
+    return i, starts[i] + timedelta(minutes=test.sections[i].duration_minutes)
+
+
+def _writable_sections(attempt: Attempt, test: MockTest) -> set[int] | None:
+    if not timed(test):
+        return None
+    starts = section_starts(attempt, test)
+    i = len(starts) - 1
+    allowed = {i}
+    if i > 0 and clock.now() <= starts[i] + timedelta(seconds=GRACE_SECONDS):
+        allowed.add(i - 1)  # saves for the section just closed, still on their way
+    return allowed
+
+
 # ---------------- starting ----------------
 
 def start(db: Session, test: MockTest, user_id: str) -> Attempt:
@@ -93,6 +134,8 @@ def start(db: Session, test: MockTest, user_id: str) -> Attempt:
     attempt = Attempt(user_id=uid, mock_test_id=test.id, status=AttemptStatus.IN_PROGRESS, started_at=started,
                       deadline_at=started + timedelta(minutes=test.duration_minutes), last_activity_at=started,
                       attempt_number=previous + 1)
+    if timed(test):
+        attempt.section_progress = {"starts": [started.isoformat()]}
     db.add(attempt)
     try:
         db.commit()
@@ -142,10 +185,13 @@ def paper(db: Session, attempt: Attempt) -> Paper:
     running = attempt.status == AttemptStatus.IN_PROGRESS
     questions: list[PaperQuestion] = []
     responses: list[SavedResponse] = []
+    now_open = open_section(attempt, test) if running else None
     if running:
         by_scheme = schemes(db, test)
         saved = _responses(db, attempt)
         for number, (si, section, mq) in enumerate(items(test), start=1):
+            if now_open is not None and si != now_open[0]:
+                continue  # closed or not yet open
             snap = mq.snapshot
             # Never send is_correct, the NAT answer or the solution while the test is running.
             questions.append(PaperQuestion(
@@ -159,7 +205,9 @@ def paper(db: Session, attempt: Attempt) -> Paper:
         attempt_id=attempt.id, test_slug=test.slug, test_title=test.title, exam_name=exam.short_name,
         status=attempt.status, server_time=clock.now(), started_at=clock.aware(attempt.started_at),
         deadline_at=clock.aware(attempt.deadline_at), sections=[s.name for s in test.sections],
-        questions=questions, responses=responses)
+        questions=questions, responses=responses,
+        section_minutes=[s.duration_minutes for s in test.sections] if timed(test) else None,
+        current_section=now_open[0] if now_open else None, section_deadline_at=now_open[1] if now_open else None)
 
 
 # ---------------- saving ----------------
@@ -178,6 +226,8 @@ def _parse_nat(value: str | None) -> Decimal | None:
 
 def _apply_answers(db: Session, attempt: Attempt, test: MockTest, answers: list[AnswerIn]) -> tuple[int, int]:
     by_id = {mq.id: mq for _, _, mq in all_items(test)}
+    section_of = {mq.id: si for si, _, mq in all_items(test)}
+    writable = _writable_sections(attempt, test)
     saved = _responses(db, attempt)
     elapsed = int((clock.now() - clock.aware(attempt.started_at)).total_seconds()) + GRACE_SECONDS
     stored = ignored = 0
@@ -187,6 +237,9 @@ def _apply_answers(db: Session, attempt: Attempt, test: MockTest, answers: list[
             raise HTTPException(422, detail="That question is not in this test.")
         if mq.removal == DROP:
             ignored += 1  # dropped while the student had the paper open
+            continue
+        if writable is not None and section_of[mq.id] not in writable:
+            ignored += 1  # that section is closed (or not open yet)
             continue
         snap = mq.snapshot
         qtype = QuestionType(snap["type"])
@@ -232,8 +285,36 @@ def save(db: Session, attempt: Attempt, answers: list[AnswerIn]) -> SaveOut:
     stored, ignored = _apply_answers(db, attempt, test, answers)
     attempt.last_activity_at = clock.now()
     db.commit()
+    now_open = open_section(attempt, test)
     return SaveOut(saved=stored, ignored=ignored, status=attempt.status, server_time=clock.now(),
-                   deadline_at=clock.aware(attempt.deadline_at))
+                   deadline_at=clock.aware(attempt.deadline_at), current_section=now_open[0] if now_open else None,
+                   section_deadline_at=now_open[1] if now_open else None)
+
+
+def next_section(db: Session, attempt: Attempt, answers: list[AnswerIn]) -> Attempt:
+    """Close the open section early (after saving its answers) and open the next one."""
+    if attempt.status != AttemptStatus.IN_PROGRESS:
+        raise HTTPException(409, detail="This test has already been submitted.")
+    if expired(attempt):
+        finish(db, attempt, auto=True)
+        db.commit()
+        raise HTTPException(409, detail="Time is up: your test was submitted with the answers saved so far.")
+    test = load_test(db, attempt.mock_test_id)
+    if not timed(test):
+        raise HTTPException(409, detail="This test has no separately timed sections.")
+    starts = section_starts(attempt, test)
+    i = len(starts) - 1
+    if i == len(test.sections) - 1:
+        raise HTTPException(409, detail="This is the last section: submit the test instead.")
+    if answers:
+        _apply_answers(db, attempt, test, answers)
+    now = clock.now()
+    starts.append(now)
+    attempt.section_progress = {"starts": [s.isoformat() for s in starts]}
+    attempt.deadline_at = now + timedelta(minutes=sum(s.duration_minutes for s in test.sections[i + 1:]))
+    attempt.last_activity_at = now
+    db.commit()
+    return attempt
 
 
 def submit(db: Session, attempt: Attempt, answers: list[AnswerIn]) -> Attempt:

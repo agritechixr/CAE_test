@@ -41,6 +41,9 @@ class Attempt(Base):
     deadline_at: Mapped[datetime]
     submitted_at: Mapped[datetime | None]
     last_activity_at: Mapped[datetime | None]
+    # Separately timed tests only: {"starts": [ISO time each section began, in order]}. The last entry is the
+    # section now open; earlier sections are closed for good.
+    section_progress: Mapped[dict[str, Any] | None]
 
     # Filled in by evaluation.
     evaluated_at: Mapped[datetime | None]

@@ -59,6 +59,8 @@ export default function ExamScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [reports, setReports] = useState<Record<number, MyReport>>({});
+  const [sectionLeft, setSectionLeft] = useState<number | null>(null);
+  const [movingOn, setMovingOn] = useState(false);
 
   // Refs hold the latest values for timers and the save loop.
   const answersRef = useRef(answers);
@@ -70,6 +72,8 @@ export default function ExamScreen() {
   const currentId = useRef<number | null>(null);
   const saving = useRef(false);
   const finished = useRef(false);
+  const sectionDeadline = useRef<number | null>(null); // separately timed tests: when the open section closes
+  const advancing = useRef(false);
 
   const persist = useCallback(() => {
     const data: Stored = { answers: answersRef.current, dirty: [...dirty.current], seq: seq.current };
@@ -117,6 +121,7 @@ export default function ExamScreen() {
       const res = await tests.save(attemptId, batch);
       offset.current = new Date(res.server_time).getTime() - Date.now();
       deadline.current = new Date(res.deadline_at).getTime();
+      if (res.section_deadline_at) sectionDeadline.current = new Date(res.section_deadline_at).getTime();
       // Keep questions changed while this save was in flight.
       for (const [qid, version] of sentVersion) {
         if ((versions.current.get(qid) ?? 0) === version) dirty.current.delete(qid);
@@ -153,17 +158,19 @@ export default function ExamScreen() {
     }
   }, [attemptId, goToResult, outgoing]);
 
-  // Load the paper, then restore anything this browser saved but the server has not received.
-  useEffect(() => {
-    tests.paper(attemptId).then((p) => {
+  /** Show a paper from the server (first load, or the next section of a separately timed test) and restore
+   *  anything this browser saved but the server has not received. */
+  const applyPaper = useCallback((p: Paper) => {
       if (p.status !== "in_progress") {
         goToResult();
         return;
       }
       offset.current = new Date(p.server_time).getTime() - Date.now();
       deadline.current = new Date(p.deadline_at).getTime();
+      sectionDeadline.current = p.section_deadline_at ? new Date(p.section_deadline_at).getTime() : null;
+      advancing.current = false;
       const merged: Record<number, Answer> = {};
-      let maxSeq = 0;
+      let maxSeq = seq.current;
       for (const r of p.responses) {
         merged[r.question_id] = { selected: r.selected, nat_value: r.nat_value, marked_for_review: r.marked_for_review,
                                   visited: r.visited, time_spent_seconds: r.time_spent_seconds, seq: r.seq };
@@ -187,9 +194,35 @@ export default function ExamScreen() {
       const firstUnvisited = p.questions.findIndex((q) => !merged[q.id]?.visited);
       setCurrent(firstUnvisited > 0 ? firstUnvisited : 0);
       setPaper(p);
+  }, [goToResult, storageKey]);
+
+  useEffect(() => {
+    tests.paper(attemptId).then((p) => {
+      applyPaper(p);
       tests.myReports(attemptId).then((rs) => setReports(Object.fromEntries(rs.map((r) => [r.question_id, r])))).catch(() => {});
     }).catch((err) => setError(err instanceof ApiError ? err.message : "Could not load the test."));
-  }, [attemptId, goToResult, storageKey]);
+  }, [attemptId, applyPaper]);
+
+  /** Separately timed tests: open the next section, early (the student asked) or because the time ran out. */
+  const nextSection = useCallback(async (early: boolean) => {
+    if (advancing.current || finished.current) return;
+    advancing.current = true;
+    setMovingOn(false);
+    try {
+      // Early: send this section's answers with the request. On time: the server has already moved on, so
+      // save what is pending (still accepted for a minute) and fetch the new section.
+      const p = early ? await tests.nextSection(attemptId, outgoing())
+        : (await flush(), await tests.paper(attemptId));
+      applyPaper(p);
+    } catch (err) {
+      advancing.current = false;
+      if (err instanceof ApiError && err.status === 409) {
+        goToResult();
+        return;
+      }
+      setError("Could not open the next section. Check your connection: it will be tried again.");
+    }
+  }, [applyPaper, attemptId, flush, goToResult, outgoing]);
 
   const question: PaperQuestion | undefined = paper?.questions[current];
 
@@ -204,8 +237,15 @@ export default function ExamScreen() {
   useEffect(() => {
     if (!paper) return;
     const timer = setInterval(() => {
-      const left = deadline.current - (Date.now() + offset.current);
+      const now = Date.now() + offset.current;
+      const left = deadline.current - now;
       setRemaining(left);
+      if (sectionDeadline.current != null) {
+        const sLeft = sectionDeadline.current - now;
+        setSectionLeft(sLeft);
+        const last = paper.current_section === paper.sections.length - 1;
+        if (sLeft <= 0 && !last && !finished.current) nextSection(false);
+      }
       const qid = currentId.current;
       if (qid != null && document.visibilityState === "visible") {
         const a = answersRef.current[qid] ?? blank();
@@ -227,7 +267,7 @@ export default function ExamScreen() {
       window.removeEventListener("online", online);
       window.removeEventListener("beforeunload", leave);
     };
-  }, [paper, flush, submit, persist]);
+  }, [paper, flush, submit, persist, nextSection]);
 
   const counts = useMemo(() => {
     const c: Record<PaletteState, number> = { answered: 0, not_answered: 0, not_visited: 0, marked: 0, answered_marked: 0 };
@@ -249,7 +289,11 @@ export default function ExamScreen() {
     else update(question.id, { selected: a.selected.includes(pos) ? a.selected.filter((p) => p !== pos) : [...a.selected, pos].sort() });
   };
   const sectionStart = (si: number) => paper.questions.findIndex((q) => q.section_index === si);
-  const low = remaining != null && remaining < 5 * 60 * 1000;
+  const timed = paper.section_minutes != null && paper.current_section != null;
+  const openSection = paper.current_section ?? 0;
+  const lastSection = !timed || openSection === paper.sections.length - 1;
+  const shownLeft = timed ? sectionLeft : remaining;
+  const low = shownLeft != null && shownLeft < (timed ? 2 : 5) * 60 * 1000;
 
   return (
     <div className="exam-screen">
@@ -259,14 +303,26 @@ export default function ExamScreen() {
           <div className="muted small">{paper.exam_name}</div>
         </div>
         <div className={`exam-timer${low ? " low" : ""}`} role="timer" aria-live={low ? "polite" : "off"}>
-          <span className="muted small">Time left</span> {remaining == null ? "--:--:--" : clockText(remaining)}
+          <span className="muted small">{timed ? "Section time left" : "Time left"}</span>{" "}
+          {shownLeft == null ? "--:--:--" : clockText(shownLeft)}
+          {timed && <div className="muted small">Whole test: {remaining == null ? "--:--:--" : clockText(remaining)}</div>}
         </div>
         <span className={`save-state ${saveState}`} role="status">
           {saveState === "saved" ? "All answers saved" : saveState === "saving" ? "Saving…" : "Offline: answers kept on this device"}
         </span>
       </header>
 
-      {paper.sections.length > 1 && (
+      {timed ? (
+        <nav className="exam-sections" aria-label="Sections (each has its own time)">
+          {paper.sections.map((name, si) => (
+            <span key={name} className={`section-chip${si === openSection ? " active" : si < openSection ? " done" : " locked"}`}
+              aria-current={si === openSection ? "step" : undefined}
+              title={si < openSection ? "Closed" : si > openSection ? "Opens after the current section" : "Open now"}>
+              {si < openSection ? "✓ " : si > openSection ? "🔒 " : ""}{name} ({paper.section_minutes![si]} min)
+            </span>
+          ))}
+        </nav>
+      ) : paper.sections.length > 1 && (
         <nav className="exam-sections" aria-label="Sections">
           {paper.sections.map((name, si) => (
             <button key={name} type="button" className={question.section_index === si ? "active" : undefined}
@@ -348,12 +404,39 @@ export default function ExamScreen() {
               </div>
             </div>
           ))}
-          <button type="button" className="button submit-button" onClick={() => { flush(); setConfirming(true); }}>Submit test</button>
+          {lastSection ? (
+            <button type="button" className="button submit-button" onClick={() => { flush(); setConfirming(true); }}>Submit test</button>
+          ) : (
+            <button type="button" className="button submit-button" onClick={() => { flush(); setMovingOn(true); }}>
+              Next section: {paper.sections[openSection + 1]}
+            </button>
+          )}
         </aside>
       </div>
       <button type="button" className="button secondary palette-toggle" onClick={() => setPaletteOpen(!paletteOpen)}>
         {paletteOpen ? "Close palette" : "Question palette"}
       </button>
+
+      {movingOn && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="next-title">
+          <div className="modal">
+            <h2 id="next-title">Close “{paper.sections[openSection]}” and move on?</h2>
+            <table>
+              <tbody>
+                <tr><th>Answered in this section</th><td>{counts.answered + counts.answered_marked}</td></tr>
+                <tr><th>Not answered</th><td>{counts.not_answered + counts.not_visited + counts.marked}</td></tr>
+                <tr><th>Section time left</th><td>{sectionLeft == null ? "—" : clockText(sectionLeft)}</td></tr>
+              </tbody>
+            </table>
+            <p className="muted">You cannot come back to this section, and its unused time is not carried forward.
+              The next section, {paper.sections[openSection + 1]}, gets its own {paper.section_minutes![openSection + 1]} minutes.</p>
+            <div className="actions">
+              <button className="button" onClick={() => nextSection(true)}>Yes, go to the next section</button>
+              <button className="button secondary" onClick={() => setMovingOn(false)}>Stay in this section</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {confirming && (
         <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title">

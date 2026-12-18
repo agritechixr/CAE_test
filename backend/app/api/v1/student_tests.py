@@ -119,6 +119,8 @@ def test_info(slug: str, user: UserRecord = Depends(get_current_user), db: Sessi
             extra["unlock_with"] = _lock_info(db, [full], user).get(full.id, {}).get("unlock_with", [])
     else:
         extra["demo"] = demos.open_demos(db, [test.id]).get(test.id)
+    if engine.timed(test):
+        extra["section_times"] = [(s.name, s.duration_minutes) for s in test.sections]
     return _card(test, exam, mine, TestInfo, instructions=test.instructions, marking=marking,
                  answer_key_release_at=test.answer_key_release_at, **extra)
 
@@ -148,6 +150,15 @@ def save_answers(attempt_id: uuid.UUID, body: AnswersIn, user: UserRecord = Depe
                  db: Session = Depends(get_db)):
     attempt = engine.get_attempt(db, attempt_id, user.id, lock=True)
     return engine.save(db, attempt, body.answers)
+
+
+@router.post("/attempts/{attempt_id}/next-section", response_model=Paper)
+def next_section(attempt_id: uuid.UUID, body: AnswersIn, user: UserRecord = Depends(get_current_user),
+                 db: Session = Depends(get_db)):
+    """Separately timed tests: save the open section's answers, close it and open the next section."""
+    attempt = engine.get_attempt(db, attempt_id, user.id, lock=True)
+    engine.next_section(db, attempt, body.answers)
+    return engine.paper(db, attempt)
 
 
 @router.post("/attempts/{attempt_id}/submit", response_model=Result)

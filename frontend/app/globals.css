@@ -170,6 +170,9 @@ input.narrow { width: 80px; font: inherit; padding: 4px 8px; border: 1px solid v
 .exam-sections { display: flex; gap: 4px; padding: 6px 20px 0; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
 .exam-sections button { font: inherit; border: 0; background: none; padding: 8px 14px; cursor: pointer; border-bottom: 3px solid transparent; }
 .exam-sections button.active { border-bottom-color: var(--accent); font-weight: 600; }
+.exam-sections .section-chip { padding: 8px 14px; border-bottom: 3px solid transparent; white-space: nowrap; }
+.exam-sections .section-chip.active { border-bottom-color: var(--accent); font-weight: 600; }
+.exam-sections .section-chip.done, .exam-sections .section-chip.locked { color: var(--muted, #666); }
 .exam-body { flex: 1; display: grid; grid-template-columns: 1fr 300px; min-height: 0; }
 .exam-question { overflow-y: auto; padding: 18px 24px 24px; }
 .exam-qhead { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 8px; flex-wrap: wrap; }

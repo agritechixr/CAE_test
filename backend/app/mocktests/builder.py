@@ -178,10 +178,14 @@ def set_sections(db: Session, test: MockTest, data: SectionsIn) -> list[str]:
         raise bad(f"Unknown question(s): {', '.join(missing[:5])}.")
     schemes = {s.marking_scheme_code: scheme_by_code(db, s.marking_scheme_code) for s in data.sections}
 
+    before = [s.duration_minutes for s in test.sections]
     test.sections.clear()
     db.flush()
     for pos, s in enumerate(data.sections):
-        section = MockTestSection(position=pos, name=s.name.strip(), marking_scheme_id=schemes[s.marking_scheme_code].id)
+        minutes = s.duration_minutes if "duration_minutes" in s.model_fields_set else (
+            before[pos] if pos < len(before) else None)
+        section = MockTestSection(position=pos, name=s.name.strip(), marking_scheme_id=schemes[s.marking_scheme_code].id,
+                                  duration_minutes=minutes)
         test.sections.append(section)
         for qpos, item in enumerate(s.questions):
             section.questions.append(MockTestQuestion(
@@ -504,6 +508,15 @@ def generate(db: Session, data: GenerateIn, user_id: str) -> tuple[MockTest, lis
     if skipped:
         warnings.append(f"Left out empty section(s): {', '.join(skipped)}.")
     sections = [(name, qs) for name, qs in sections if qs]
+    # Patterns with sectional timing (CWC) give each section its own clock, when the paper is complete and
+    # keeps the pattern's total time.
+    section_minutes: dict[str, int] = {}
+    blueprint = (pattern.blueprint or {}) if pattern else {}
+    if (data.kind == MockTestKind.FULL_LENGTH and blueprint.get("separately_timed") and not skipped
+            and duration == pattern.duration_minutes):
+        section_minutes = {p["name"]: p["duration_minutes"] for p in blueprint["sections"] if p.get("duration_minutes")}
+        if len(section_minutes) != len(sections) or sum(section_minutes.values()) != duration:
+            section_minutes = {}
 
     test = MockTest(
         slug=_slug(data.title or default_title), title=(data.title or default_title).strip(),
@@ -516,7 +529,8 @@ def generate(db: Session, data: GenerateIn, user_id: str) -> tuple[MockTest, lis
     db.add(test)
     db.flush()
     for pos, (name, chosen) in enumerate(sections):
-        section = MockTestSection(position=pos, name=name, marking_scheme_id=scheme.id)
+        section = MockTestSection(position=pos, name=name, marking_scheme_id=scheme.id,
+                                  duration_minutes=section_minutes.get(name))
         test.sections.append(section)
         for qpos, q in enumerate(chosen):
             section.questions.append(MockTestQuestion(mock_test_id=test.id, question_id=q.id, position=qpos,
@@ -555,6 +569,12 @@ def change_status(db: Session, test: MockTest, action: str) -> None:
         empty = [s.name for s in test.sections if not s.questions]
         if empty:
             raise bad(f"Remove the empty section(s): {', '.join(empty)}.")
+        timed = [s.duration_minutes for s in test.sections if s.duration_minutes]
+        if timed and len(timed) != len(test.sections):
+            raise bad("Give every section its own time, or none of them.")
+        if timed and sum(timed) != test.duration_minutes:
+            raise bad(f"The section times add up to {sum(timed)} minutes, but the test lasts "
+                      f"{test.duration_minutes} minutes.")
         questions = {q.id: q for q in db.scalars(select(Question).options(selectinload(Question.options))
                                                  .where(Question.id.in_([mq.question_id for mq in items])))}
         unpublished = [questions[mq.question_id].code for mq in items
@@ -637,7 +657,7 @@ def to_admin(db: Session, test: MockTest, warnings: list[str] | None = None) -> 
                 negative_marks_override=mq.negative_marks_override))
         scheme = schemes[s.marking_scheme_id]
         sections.append(AdminSection(name=s.name, marking_scheme_code=scheme.code, marking_scheme_name=scheme.name,
-                                     questions=rows, total_marks=sum((r.marks for r in rows), Decimal(0))))
+                                     duration_minutes=s.duration_minutes, questions=rows, total_marks=sum((r.marks for r in rows), Decimal(0))))
     subject_code = db.scalar(select(Subject.code).where(Subject.id == test.subject_id)) if test.subject_id else None
     return AdminTest(
         **base.model_dump(), pattern_id=test.exam_pattern_id, subject_code=subject_code, topic_id=test.topic_id,

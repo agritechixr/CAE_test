@@ -269,6 +269,7 @@ export type TestInfo = TestCard & {
   marking: { section: string; text: string }[];
   answer_key_release_at: string | null;
   full_test: DemoInfo | null;
+  section_times?: [string, number][] | null;
 };
 
 export type PaperQuestion = {
@@ -305,11 +306,18 @@ export type Paper = {
   sections: string[];
   questions: PaperQuestion[];
   responses: SavedResponse[];
+  /** Separately timed tests: minutes per section, the open section and when it closes. */
+  section_minutes?: number[] | null;
+  current_section?: number | null;
+  section_deadline_at?: string | null;
 };
 
 export type AnswerPayload = Omit<SavedResponse, "question_id"> & { question_id: number };
 
-export type SaveResult = { saved: number; ignored: number; status: AttemptStatus; server_time: string; deadline_at: string };
+export type SaveResult = {
+  saved: number; ignored: number; status: AttemptStatus; server_time: string; deadline_at: string;
+  current_section?: number | null; section_deadline_at?: string | null;
+};
 
 export type Breakdown = {
   name: string;
@@ -431,6 +439,8 @@ export const tests = {
     call<SaveResult>(`/attempts/${attemptId}/answers`, json("PUT", { answers })),
   submit: (attemptId: string, answers: AnswerPayload[]) =>
     call<Result>(`/attempts/${attemptId}/submit`, json("POST", { answers })),
+  nextSection: (attemptId: string, answers: AnswerPayload[]) =>
+    call<Paper>(`/attempts/${attemptId}/next-section`, json("POST", { answers })),
   result: (attemptId: string) => call<Result>(`/attempts/${attemptId}/result`),
   performance: () => call<Performance>("/me/performance"),
   report: (attemptId: string, questionId: number, body: { reason: ReportReason; comment: string | null }) =>

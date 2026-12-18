@@ -64,6 +64,16 @@ export default function TestInstructions() {
         <b>{info.duration_minutes} minutes</b>
       </p>
 
+      {info.section_times && (
+        <>
+          <h2>Section timing</h2>
+          <p>Each section has its own time and the sections open one after another. When a section&apos;s time ends
+            the next one opens by itself; you may also move on early, but a closed section cannot be opened again and
+            its unused time is not carried forward.</p>
+          <ol>{info.section_times.map(([name, min]) => <li key={name}>{name}: <b>{min} minutes</b></li>)}</ol>
+        </>
+      )}
+
       <h2>Marking</h2>
       <ul>{info.marking.map((m) => <li key={m.section}><b>{m.section}:</b> {m.text}</li>)}</ul>
       {info.answer_key_release_at && new Date(info.answer_key_release_at) > new Date() && (
