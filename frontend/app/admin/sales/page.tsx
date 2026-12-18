@@ -11,6 +11,8 @@ const NEW_COUPON = { code: "", kind: "percent" as CouponIn["kind"], value: "10",
                      series_slug: "", max_redemptions: "", valid_until: "", is_active: true };
 
 /** Sales: revenue, orders, discount coupons and students' access. */
+const ALL_PACKS = "__all__";
+
 export default function SalesPage() {
   const [sales, setSales] = useState<Sales | null>(null);
   const [orders, setOrders] = useState<AdminOrder[]>([]);
@@ -68,8 +70,16 @@ export default function SalesPage() {
     e.preventDefault();
     setError(null);
     try {
-      const row = await adminSeries.grant({ identifier: grant.identifier, series_slug: grant.series_slug, days: Number(grant.days), note: grant.note || null });
-      setNotice(`${row.user_name ?? "Student"} has access to ${row.series_title} until ${dateIN(row.valid_until)}.`);
+      const slugs = grant.series_slug === ALL_PACKS ? series.map((s) => s.slug) : [grant.series_slug];
+      let row = null;
+      for (const slug of slugs) {
+        row = await adminSeries.grant({ identifier: grant.identifier, series_slug: slug, days: Number(grant.days), note: grant.note || null });
+      }
+      if (row) {
+        setNotice(slugs.length > 1
+          ? `${row.user_name ?? "Student"} has access to all ${slugs.length} packs (every paid test) until ${dateIN(row.valid_until)} or later.`
+          : `${row.user_name ?? "Student"} has access to ${row.series_title} until ${dateIN(row.valid_until)}.`);
+      }
       setGrant({ ...grant, identifier: "", note: "" });
       loadAll();
     } catch (err) { fail(err); }
@@ -180,13 +190,14 @@ export default function SalesPage() {
           <label>Student's email or mobile<input required value={grant.identifier} onChange={(e) => setGrant({ ...grant, identifier: e.target.value })} /></label>
           <label>Series
             <select required value={grant.series_slug} onChange={(e) => setGrant({ ...grant, series_slug: e.target.value })}>
-              {series.map((s) => <option key={s.slug} value={s.slug}>{s.title}</option>)}
+              {series.map((s) => <option key={s.slug} value={s.slug}>{s.title}{s.is_active ? "" : " (not on sale)"}</option>)}
+              {series.length > 1 && <option value={ALL_PACKS}>All packs: every test (for testers)</option>}
             </select>
           </label>
           <label>Days<input type="number" min={1} max={1095} required value={grant.days} onChange={(e) => setGrant({ ...grant, days: e.target.value })} /></label>
         </div>
         <label>Reason (kept in the audit log)<input maxLength={300} value={grant.note} onChange={(e) => setGrant({ ...grant, note: e.target.value })} placeholder="e.g. paid by bank transfer, scholarship" /></label>
-        <p><button className="button small" disabled={series.length === 0}>Give access</button> <span className="muted small">If the student already has access, the days are added to it.</span></p>
+        <p><button className="button small" disabled={series.length === 0}>Give access</button> <span className="muted small">If the student already has access, the days are added to it. Access given here also works for packs not on sale.</span></p>
       </form>
       {access.length > 0 && (
         <div className="table-wrap">

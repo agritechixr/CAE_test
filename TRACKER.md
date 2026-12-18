@@ -76,6 +76,12 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-18 — Tester access to every test
+
+- Access an admin gives by hand (Admin → Sales → Student access) now also works for packs that are not on sale (such as the CWC pack). Purchases still stop working when a pack is taken off sale.
+- The grant form has a new choice, "All packs: every test (for testers)". It gives the student every pack in one go, so every paid test is unlocked; free tests are open anyway. Access ends after the days chosen and can be revoked from the same screen.
+- New test in `tests/test_commerce.py` (225 pass).
+
 ### 2026-12-18 — Sectional timing; 15 CWC full mock tests with section times
 
 - **Separately timed sections** (new): a test whose every section has its own minutes runs its sections one after another, as in the CWC Assistant Manager exam.

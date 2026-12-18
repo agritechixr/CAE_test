@@ -13,7 +13,7 @@ import uuid
 from datetime import datetime, timedelta
 
 from fastapi import HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -44,13 +44,17 @@ def active_entitlement(db: Session, user_id: str, series_id: int) -> Entitlement
 
 
 def accessible_test_ids(db: Session, user_id: str) -> set[int]:
-    """Tests unlocked for this student through a valid series purchase/enrolment."""
+    """Tests unlocked for this student through a valid series purchase/enrolment.
+
+    A pack taken off sale stops unlocking purchases, but access an admin gave by hand (e.g. to a tester, for a
+    pack not yet on sale) keeps working until it expires or is revoked."""
     now = clock.now()
     rows = db.execute(
         select(TestSeriesItem.mock_test_id, TestSeriesItem.available_from)
         .join(TestSeries, TestSeries.id == TestSeriesItem.series_id)
         .join(Entitlement, Entitlement.series_id == TestSeries.id)
-        .where(Entitlement.user_id == uuid.UUID(user_id), TestSeries.is_active,
+        .where(Entitlement.user_id == uuid.UUID(user_id),
+               or_(TestSeries.is_active, Entitlement.source == EntitlementSource.ADMIN_GRANT),
                Entitlement.valid_from <= now, Entitlement.valid_until > now)).all()
     return {tid for tid, available in rows if available is None or clock.aware(available) <= now}
 

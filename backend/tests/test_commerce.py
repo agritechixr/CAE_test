@@ -412,3 +412,21 @@ def test_production_refuses_the_fake_gateway():
     with pytest.raises(gateway.GatewayError):
         gateway.from_settings(Settings(**base, payments_provider="fake"))
     assert isinstance(gateway.from_settings(Settings(environment="development", payments_provider="fake")), FakeGateway)
+
+
+def test_admin_grant_works_for_a_pack_not_on_sale_but_purchases_do_not(shop):
+    """Testers can be given a pack that is not on sale yet; a pack taken off sale still stops purchases."""
+    a = shop["client"]
+    buyer = student(shop, STUDENTS[0])
+    pay(buyer, buy(buyer, shop["series"]["slug"]))
+    tester = student(shop, STUDENTS[1])
+    r = a.post("/api/v1/admin/access/grant", json={"identifier": STUDENTS[1]["email"],
+                                                    "series_slug": shop["series"]["slug"], "days": 30,
+                                                    "note": "tester"})
+    assert r.status_code == 200
+    body = {"title": "GATE AG full test series", "exam_code": "GATE_AG", "price_rupees": 499, "validity_days": 30,
+            "is_active": False, "items": [{"test_id": shop["paid"]}]}
+    assert a.put(f"/api/v1/admin/series/{shop['series']['id']}", json=body).status_code == 200
+    paid = slug_of(tester, "Full mock 1")
+    assert tester.post(f"/api/v1/tests/{paid['slug']}/start").status_code == 200
+    assert buyer.post(f"/api/v1/tests/{paid['slug']}/start").status_code == 403
