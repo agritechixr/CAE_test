@@ -23,7 +23,7 @@ the **Change log**.
 | 1 | Decide which UPSC exam to target (ESE has no Agricultural Engineering stream). `UPSC_IES` is seeded but inactive. | Product | Open |
 | 2 | Verify GATE AG and ICAR PG patterns against the latest official notifications, then set `is_verified`. | Content | Open |
 | 3 | BPSC Agricultural Engineering Papers 1 and 2 now have a pattern taken from the 2023 question booklets (100 MCQs, 200 marks, 2 each, 2 hours, no negative marking), marked unverified: confirm it against the current advertisement and tick it verified in Admin. Decide which other states to add. (UPPSC: item 10; RPSC: item 11.) | Content | Partly done |
-| 4 | Create a GitHub repository and push: https://github.com/agritechixr/CAE_test (public until 2026-12-18, now private). | Dev | Done 2026-12-15 |
+| 4 | Create a GitHub repository and push: https://github.com/agritechixr/CAE_test (public; private for part of 2026-12-18, public again the same day because private repositories need a paid GitHub plan for the build features). | Dev | Done 2026-12-15 |
 | 5 | Run `docker compose up --build` (dev) and `docker-compose.prod.yml` on a machine with Docker: not yet built (no Docker on the development Mac). Compose files and scripts are syntax-checked; backup/restore scripts tested against PostgreSQL directly. | Dev | Open |
 | 6 | Terms of service, privacy, refund policy, GST/business registration before launch. Razorpay requires the policy pages to be linked on the site before activating live payments. | Business | Open |
 | 7 | Add official syllabus PDFs for ICAR PG and UPPSC (BPSC and RPSC added 2026-12-15). | Content | Open |
@@ -90,6 +90,12 @@ A build is a frozen, tested version of the site. Work after a build goes into th
 To restore a build's database on another machine: `pg_restore --clean --no-owner -d <database> backups/build-v1.0.0-db.dump`, then check out the tag (`git checkout v1.0.0`).
 
 ## Change log
+
+### 2026-12-18 — GitHub repository public again, with protection
+
+- The owner asked to make `agritechixr/CAE_test` public again: private repositories need a paid GitHub plan for the build and protection features. Checked first that nothing private was committed while it was private (no question bank, `paper/`, `books/`, backups, `.env`, keys or account details).
+- Still protected: `LICENSE` stays "all rights reserved", so the code may be viewed but not used, copied or hosted without written permission. New ruleset **protect-main**: the main branch cannot be deleted or force-pushed (history cannot be rewritten). Private vulnerability reporting is on, so security problems are reported privately, not in public issues. Wiki stays off; Dependabot alerts stay on.
+- Unchanged rule: never commit `paper/`, `books/`, `private_documents/`, `backend/data/`, backups or `.env` files.
 
 ### 2026-12-18 — Testing account moved to a hard-to-guess login
 
