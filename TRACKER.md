@@ -76,6 +76,12 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-18 — Testing team account and guide
+
+- A shared **Testing Team** student account (placeholder `@example.com` address) on the local database, with every pack for one year. It can start every test, including the CWC tests not on sale, and gets 403 on every admin page.
+- The local admin guide (`private_documents/admin_guide`, HTML and PDF, not in the repository) has a new section 13 "Testing team". It covers the login details, how to share the site with testers, giving testers their own accounts with "All packs", what testers see, and instructions to send them (how to report mistakes).
+- Before the live launch: change the account's email to a real inbox, since login codes are emailed. Testers can only reach the site once it is deployed; it runs on `localhost` today.
+
 ### 2026-12-18 — Tester access to every test
 
 - Access an admin gives by hand (Admin → Sales → Student access) now also works for packs that are not on sale (such as the CWC pack). Purchases still stop working when a pack is taken off sale.
