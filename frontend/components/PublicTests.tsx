@@ -1,45 +1,88 @@
+"use client";
+
 import Link from "next/link";
 import type { PublicTest } from "@/lib/api";
+import { useMine } from "@/lib/mine";
 import { rupees } from "@/lib/series";
+import type { TestCard } from "@/lib/tests";
+import { paperLabel } from "@/lib/testnames";
 
-const num = (v: string) => Number(v).toString();
+const num = (v: string | number) => Number(v).toString();
 
-export function paperLabel(t: PublicTest) {
-  const part = t.title.match(/Paper\s+([IVX]+|\d+)\b/);
-  if (part) return `Paper ${part[1]}`;
-  const shift = t.title.match(/\(shift\s+(\d+)\)/i);
-  return shift ? `Shift ${shift[1]}` : "Full paper";
+type Status = "progress" | "done" | "open" | "free" | "locked";
+
+/** Where the visitor stands with a test: from their own list when logged in, else from the public data. */
+function statusOf(t: PublicTest, c: TestCard | undefined, loggedIn: boolean): Status {
+  if (c?.in_progress_attempt) return "progress";
+  if (c && c.attempts > 0) return "done";
+  if (t.is_free) return "free";
+  if (loggedIn && c && !c.locked) return "open";
+  return "locked";
 }
 
-/** "Free demo" and "full test" buttons for a test: the full test is free, or unlocked by its pack. */
+const LABEL: Record<Status, string> = { progress: "In progress", done: "✓ Taken", open: "Unlocked", free: "Free", locked: "Locked" };
+
+/** The small label on every public test: Free, Locked, Unlocked, In progress or Taken. */
+export function StatusLabel({ t }: { t: PublicTest }) {
+  const mine = useMine();
+  const c = mine?.cards.get(t.slug);
+  const s = statusOf(t, c, Boolean(mine?.loggedIn));
+  if (!mine && s === "locked") return null; // not known yet: say nothing rather than the wrong thing
+  return (
+    <span className={`chip ${s === "open" ? "done" : s}`}>
+      {s === "locked" && <>🔒 </>}{LABEL[s]}{s === "done" && c && c.attempts > 1 ? ` ×${c.attempts}` : ""}
+    </span>
+  );
+}
+
+/** The buttons for a test. Logged in, they follow the student's own access: Resume, Start, Take again or Unlock. */
 export function TestActions({ t }: { t: PublicTest }) {
+  const mine = useMine();
+  const c = mine?.cards.get(t.slug);
+  const s = statusOf(t, c, Boolean(mine?.loggedIn));
   const pack = t.unlock_with[0];
+  const test = `/student/tests/${t.slug}`;
+
+  if (s === "progress") {
+    return <div className="test-actions"><Link className="button small" href={`/student/test/${c!.in_progress_attempt}`}>Resume test</Link></div>;
+  }
+  if (s === "done" || s === "open") {
+    return (
+      <div className="test-actions">
+        <Link className="button small" href={test}>{s === "done" ? "Take again" : "Start test"}</Link>
+        {s === "done" && c?.last_attempt && <Link className="button small secondary" href={`/student/results/${c.last_attempt}`}>Result</Link>}
+      </div>
+    );
+  }
   return (
     <div className="test-actions">
       {t.demo && (
         <Link className="button small" href={`/student/tests/${t.demo.slug}`} title={`${t.demo.question_count} questions, ${t.demo.duration_minutes} min`}>
-          🎁 Free demo · {t.demo.question_count} Q
+          Free demo · {t.demo.question_count} Q
         </Link>
       )}
       {t.is_free ? (
-        <Link className="button small secondary" href={`/student/tests/${t.slug}`}>Start test</Link>
+        <Link className="button small secondary" href={test}>Start test</Link>
       ) : pack ? (
-        <Link className="button small secondary" href={`/series/${pack.slug}`}>🔒 Full test · {rupees(pack.price_paise)}</Link>
+        <Link className="button small secondary" href={`/series/${pack.slug}`}>Unlock · {rupees(pack.price_paise)}</Link>
       ) : (
-        <Link className="button small secondary" href={`/student/tests/${t.slug}`}>View test</Link>
+        <Link className="button small secondary" href={test}>View test</Link>
       )}
     </div>
   );
 }
 
+const facts = (t: PublicTest) => `${t.question_count} Q · ${num(t.total_marks)} marks · ${t.duration_minutes} min`;
+
+/** A previous-year paper: year, which paper, facts, status and buttons, in one row. */
 export function PaperRow({ t }: { t: PublicTest }) {
   return (
     <li>
       <div className="paper-row">
         <span className="paper-year">{t.pyq_year}</span>
         <span className="paper-info">
-          <b>{paperLabel(t)}</b>
-          <span className="muted small">{t.question_count} Q · {num(t.total_marks)} marks · {t.duration_minutes} min</span>
+          <b>{paperLabel(t)} <StatusLabel t={t} /></b>
+          <span className="muted small">{facts(t)}</span>
         </span>
         <TestActions t={t} />
       </div>
@@ -47,29 +90,17 @@ export function PaperRow({ t }: { t: PublicTest }) {
   );
 }
 
-export function TestTile({ t, label }: { t: PublicTest; label?: string }) {
+/** Any other test as one compact row: short name, facts, status and buttons. */
+export function TestRow({ t, label }: { t: PublicTest; label: string }) {
   return (
-    <div className="card test-tile lift">
-      <div className="row-between">
-        <h3><Link href={`/student/tests/${t.slug}`}>{label ?? t.title}</Link></h3>
-        {t.is_free ? <span className="badge free">Free</span> : t.demo && <span className="badge free">Free demo</span>}
+    <li>
+      <div className="paper-row">
+        <span className="paper-info">
+          <b><Link className="plain" href={`/student/tests/${t.slug}`}>{label}</Link> <StatusLabel t={t} /></b>
+          <span className="muted small">{facts(t)}</span>
+        </span>
+        <TestActions t={t} />
       </div>
-      <div className="tile-facts">
-        <span>❓ {t.question_count} Q</span>
-        <span>🏆 {num(t.total_marks)} marks</span>
-        <span>⏱ {t.duration_minutes} min</span>
-      </div>
-      <TestActions t={t} />
-    </div>
+    </li>
   );
-}
-
-/** Natural order: "mock test 2" before "mock test 10". */
-export const natural = (a: PublicTest, b: PublicTest) => a.title.localeCompare(b.title, undefined, { numeric: true });
-
-/** Group by a key, keeping first-seen order. */
-export function groupBy<T>(list: T[], key: (x: T) => string): [string, T[]][] {
-  const out = new Map<string, T[]>();
-  for (const x of list) out.set(key(x), [...(out.get(key(x)) ?? []), x]);
-  return [...out.entries()];
 }

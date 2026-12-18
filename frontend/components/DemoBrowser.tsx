@@ -5,13 +5,14 @@ import { useEffect, useState } from "react";
 import type { PublicPack, PublicTest } from "@/lib/api";
 import { ApiError, auth } from "@/lib/auth";
 import { rupees } from "@/lib/series";
+import Icon, { type IconName } from "@/components/Icon";
 
 type Section = "previous_year" | "full_length" | "topic";
 const STORE = "home-exam"; // the exam chosen on the home page
-const SECTIONS: { key: Section; icon: string; label: string; what: string }[] = [
-  { key: "previous_year", icon: "📝", label: "Previous-year paper", what: "a real past paper, timed like the exam" },
-  { key: "full_length", icon: "📄", label: "Full-length mock", what: "a complete paper in the current pattern" },
-  { key: "topic", icon: "🎯", label: "Topic-wise test", what: "one subject or topic, for focused practice" },
+const SECTIONS: { key: Section; icon: IconName; label: string; what: string }[] = [
+  { key: "previous_year", icon: "scroll", label: "Previous-year paper", what: "a real past paper, timed like the exam" },
+  { key: "full_length", icon: "file", label: "Full-length mock", what: "a complete paper in the current pattern" },
+  { key: "topic", icon: "target", label: "Topic-wise test", what: "one subject or topic, for focused practice" },
 ];
 const num = (v: string) => Number(v).toString();
 const sectionOf = (t: PublicTest): Section => (t.kind === "topic_wise" || t.kind === "subject_wise" ? "topic" : t.kind);
@@ -84,7 +85,7 @@ export default function DemoBrowser({ exams, tests, packs }: {
             const mine = free.filter((t) => sectionOf(t) === s.key);
             return (
               <div key={s.key} className="card demo-card lift">
-                <span className="badge free">{s.icon} {s.label}</span>
+                <span className="badge free"><Icon name={s.icon} size={14} /> {s.label}</span>
                 {mine.length === 0 ? (
                   <>
                     <h3 className="muted">Coming soon</h3>
@@ -96,7 +97,7 @@ export default function DemoBrowser({ exams, tests, packs }: {
                     <p className="muted small">{s.what}</p>
                     <div className="demo-row free">
                       <div>
-                        <b>🎁 Free full test</b>
+                        <b><Icon name="gift" size={16} /> Free full test</b>
                         <span>{t.question_count} questions · {num(t.total_marks)} marks · {t.duration_minutes} min</span>
                       </div>
                       <Link className="button small" href={`/student/tests/${t.slug}`}>Start</Link>

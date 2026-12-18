@@ -1,17 +1,18 @@
 // Mock tests: admin building, student taking, results and performance.
 import { call } from "@/lib/auth";
 import type { QuestionType } from "@/lib/questions";
+import type { IconName } from "@/components/Icon";
 
 export type TestKind = "full_length" | "subject_wise" | "topic_wise" | "previous_year";
 export type TestStatus = "draft" | "published" | "archived";
 export type AttemptStatus = "in_progress" | "submitted" | "auto_submitted";
 
 /** The test types, in the order of the tabs. */
-export const TEST_TYPES: { kind: TestKind; label: string; icon: string; blurb: string }[] = [
-  { kind: "full_length", label: "Full-length mocks", icon: "📝", blurb: "The whole paper, on the real pattern and time" },
-  { kind: "previous_year", label: "Previous-year papers", icon: "📜", blurb: "Actual papers of past years" },
-  { kind: "subject_wise", label: "Subject tests", icon: "📘", blurb: "One subject at a time" },
-  { kind: "topic_wise", label: "Topic tests", icon: "🎯", blurb: "Short practice on one topic" },
+export const TEST_TYPES: { kind: TestKind; label: string; icon: IconName; blurb: string }[] = [
+  { kind: "full_length", label: "Full-length mocks", icon: "file", blurb: "The whole paper, on the real pattern and time" },
+  { kind: "previous_year", label: "Previous-year papers", icon: "scroll", blurb: "Actual papers of past years" },
+  { kind: "subject_wise", label: "Subject tests", icon: "book", blurb: "One subject at a time" },
+  { kind: "topic_wise", label: "Topic tests", icon: "target", blurb: "Short practice on one topic" },
 ];
 
 export const KIND_LABEL: Record<TestKind, string> = {

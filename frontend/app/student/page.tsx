@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { auth, type MyExams } from "@/lib/auth";
 import { dateIN, daysLeft, series as seriesApi, type MyAccess } from "@/lib/series";
-import { TEST_TYPES, tests as testApi, type TestCard } from "@/lib/tests";
+import Skeleton from "@/components/Skeleton";
+import { TEST_TYPES, tests as testApi, type Performance, type TestCard } from "@/lib/tests";
 import { useRequireUser } from "@/lib/useUser";
+import Icon from "@/components/Icon";
 
 /** The student's home: one tile per part of the site, so each part has its own page. */
 export default function StudentDashboard() {
@@ -13,15 +15,28 @@ export default function StudentDashboard() {
   const [exams, setExams] = useState<MyExams | null>(null);
   const [tests, setTests] = useState<TestCard[] | null>(null);
   const [access, setAccess] = useState<MyAccess[]>([]);
+  const [perf, setPerf] = useState<Performance | null>(null);
 
   useEffect(() => {
     if (!user) return;
     auth.myExams().then(setExams).catch(() => setExams({ primary_exam: null, examinations: [] }));
     testApi.list().then(setTests).catch(() => setTests([]));
     seriesApi.myAccess().then(setAccess).catch(() => setAccess([]));
+    testApi.performance().then(setPerf).catch(() => setPerf(null));
   }, [user]);
 
-  if (!user || !exams) return <p className="muted">Loading…</p>;
+  if (!user || !exams) {
+    return (
+      <>
+        <div className="skeleton title" />
+        <Skeleton count={4} />
+        <div style={{ height: 24 }} />
+        <Skeleton count={4} />
+      </>
+    );
+  }
+  const weak = (perf?.subjects ?? []).filter((s) => s.level === "weak" && s.accuracy != null)
+    .sort((a, b) => (a.accuracy ?? 0) - (b.accuracy ?? 0))[0];
   const unverified = [!user.email_verified && "email", !user.phone_verified && "mobile number"].filter(Boolean);
   const running = (tests ?? []).filter((t) => t.in_progress_attempt);
   const taken = (tests ?? []).filter((t) => t.attempts > 0).length;
@@ -56,6 +71,27 @@ export default function StudentDashboard() {
         </div>
       )}
 
+      {perf && perf.tests_taken > 0 && (
+        <div className="progress-strip">
+          <div><Icon name="check" size={18} /><b>{perf.tests_taken}</b><span>test{perf.tests_taken === 1 ? "" : "s"} taken</span></div>
+          <div><Icon name="chart" size={18} /><b>{perf.average_percentage ?? "—"}{perf.average_percentage != null && "%"}</b><span>average score</span></div>
+          <div><Icon name="trend" size={18} /><b>{perf.best_percentage ?? "—"}{perf.best_percentage != null && "%"}</b><span>best score</span></div>
+          {weak ? (
+            <Link href="/student/performance" className="weak">
+              <Icon name="flame" size={18} /><b>{weak.name}</b><span>needs work · {weak.accuracy}% correct · see analysis →</span>
+            </Link>
+          ) : (
+            <Link href="/student/performance" className="weak ok"><Icon name="target" size={18} /><b>No weak subject yet</b><span>see full analysis →</span></Link>
+          )}
+        </div>
+      )}
+      {perf && perf.tests_taken === 0 && (
+        <div className="progress-strip empty">
+          <span>You have not taken a test yet. Start with a free one: every exam has a free test in each section.</span>
+          <Link className="button small" href="/student/tests?status=free">See free tests</Link>
+        </div>
+      )}
+
       <h2>Practice</h2>
       <div className="hub">
         {TEST_TYPES.map((x) => {
@@ -64,7 +100,7 @@ export default function StudentDashboard() {
           const done = list.filter((t) => t.attempts > 0).length;
           return (
             <Link key={x.kind} href={`/student/tests?type=${x.kind}`} className="hub-tile">
-              <span className="hub-icon" aria-hidden="true">{x.icon}</span>
+              <span className="hub-icon"><Icon name={x.icon} size={22} /></span>
               <span className="hub-title">{x.label}</span>
               <span className="hub-sub">{x.blurb}</span>
               <span className="hub-count">{tests === null ? "…" : `${list.length} test${list.length === 1 ? "" : "s"}${done ? ` · ${done} taken` : ""}`}</span>
@@ -76,13 +112,13 @@ export default function StudentDashboard() {
       <h2>Your progress and account</h2>
       <div className="hub">
         <Link href="/student/performance" className="hub-tile">
-          <span className="hub-icon" aria-hidden="true">📊</span>
+          <span className="hub-icon"><Icon name="chart" size={22} /></span>
           <span className="hub-title">Results and progress</span>
           <span className="hub-sub">Scores, ranks, solutions and weak topics</span>
           <span className="hub-count">{taken ? `${taken} test${taken === 1 ? "" : "s"} taken` : "No tests taken yet"}</span>
         </Link>
         <Link href={active.length ? "/student/purchases" : "/series"} className="hub-tile">
-          <span className="hub-icon" aria-hidden="true">🎟️</span>
+          <span className="hub-icon"><Icon name="ticket" size={22} /></span>
           <span className="hub-title">Test series</span>
           <span className="hub-sub">{active.length ? active.map((a) => a.series_title).join(", ") : "Unlock every test of your exam"}</span>
           <span className={`hub-count${soonest && daysLeft(soonest) <= 7 ? " warn" : ""}`}>
@@ -90,13 +126,13 @@ export default function StudentDashboard() {
           </span>
         </Link>
         <Link href="/student/exams" className="hub-tile">
-          <span className="hub-icon" aria-hidden="true">🏛️</span>
+          <span className="hub-icon"><Icon name="building" size={22} /></span>
           <span className="hub-title">My examinations</span>
           <span className="hub-sub">Pattern and syllabus of each exam</span>
           <span className="hub-count">{exams.examinations.length ? `${exams.examinations.length} chosen · change` : "Choose now →"}</span>
         </Link>
         <Link href="/student/profile" className="hub-tile">
-          <span className="hub-icon" aria-hidden="true">👤</span>
+          <span className="hub-icon"><Icon name="user" size={22} /></span>
           <span className="hub-title">Profile</span>
           <span className="hub-sub">{user.email}</span>
           <span className="hub-count">Name, password, email and mobile</span>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import BackToTop from "@/components/BackToTop";
 import DemoBrowser from "@/components/DemoBrowser";
 import { api, type PublicPack, type PublicTest } from "@/lib/api";
+import Icon from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Free tests · AgriEngg Mock Tests" };
@@ -23,7 +24,7 @@ export default async function DemoPage() {
   return (
     <>
       <section className="hero">
-        <h1>🎁 Free tests</h1>
+        <h1><Icon name="gift" size={28} className="accent" /> Free tests</h1>
         <p className="lead">
           Every exam has <b>one complete free test in each section</b>: a previous-year paper, a full-length mock and a
           topic-wise test, in the real pattern and time, with score, answers and solutions. Log in to take them.

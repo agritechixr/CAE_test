@@ -2,17 +2,18 @@ import Link from "next/link";
 import BackToTop from "@/components/BackToTop";
 import { type PublicTest } from "@/lib/api";
 import { byCategory, loadExams, type ExamInfo } from "@/lib/examinfo";
+import Icon from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
 
 const FEATURES = [
-  { icon: "📘", href: "/syllabus", title: "Syllabus and exam pattern",
+  { icon: "book" as const, href: "/syllabus", title: "Syllabus and exam pattern",
     text: "Every exam's official syllabus, topic by topic, with questions, marks, time and negative marking." },
-  { icon: "📜", href: "/papers", title: "Previous-year papers (PYQ)",
+  { icon: "scroll" as const, href: "/papers", title: "Previous-year papers (PYQ)",
     text: "Real past papers as timed tests in the exam's own pattern, with answers and worked solutions." },
-  { icon: "📝", href: "/mock-tests", title: "Mock tests",
+  { icon: "file" as const, href: "/mock-tests", title: "Mock tests",
     text: "Full-length tests in the exam pattern, and short topic-wise tests to practise one subject at a time." },
-  { icon: "📊", href: "/student/performance", title: "Result and analysis",
+  { icon: "chart" as const, href: "/student/performance", title: "Result and analysis",
     text: "Score, section-wise marks, strong and weak topics, progress over attempts, and a review of every question." },
 ];
 
@@ -35,7 +36,7 @@ export default async function Home() {
         </p>
         <div className="actions">
           <a className="button" href="#exams">Choose your exam ↓</a>
-          <Link className="button secondary" href="/demo">🎁 Free tests</Link>
+          <Link className="button secondary" href="/demo"><Icon name="gift" size={18} /> Free tests</Link>
         </div>
         {!failed && (
           <div className="hero-stats">
@@ -52,7 +53,7 @@ export default async function Home() {
         <div className="features">
           {FEATURES.map((f) => (
             <Link className="card feature lift" key={f.title} href={f.href}>
-              <span className="feature-icon" aria-hidden>{f.icon}</span>
+              <span className="feature-icon"><Icon name={f.icon} size={26} /></span>
               <h3>{f.title}</h3>
               <p className="muted small">{f.text}</p>
             </Link>

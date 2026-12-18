@@ -7,6 +7,8 @@ import { ApiError } from "@/lib/auth";
 import TestCardView from "@/components/TestCard";
 import { TEST_TYPES, tests, type TestCard, type TestKind } from "@/lib/tests";
 import { useRequireUser } from "@/lib/useUser";
+import Icon from "@/components/Icon";
+import Skeleton from "@/components/Skeleton";
 
 
 type Status = "all" | "new" | "progress" | "taken" | "free";
@@ -107,7 +109,7 @@ function TestsPageInner() {
     return list.sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
   }, [shown, kind]);
 
-  if (!user) return <p className="muted">Loading…</p>;
+  if (!user) return <Skeleton count={6} kind="row" />;
   const running = (items ?? []).filter((t) => t.in_progress_attempt);
   const collapsible = kind === "topic_wise" || kind === "subject_wise";
 
@@ -127,7 +129,7 @@ function TestsPageInner() {
       )}
 
       {error && <p className="error">{error}</p>}
-      {!items ? <p className="muted">Loading tests…</p> : items.length === 0 ? (
+      {!items ? <Skeleton count={6} kind="row" /> : items.length === 0 ? (
         <div className="card">
           <p>No tests are open for your examinations yet.</p>
           <Link href="/student/exams">Choose your examinations</Link>
@@ -138,7 +140,7 @@ function TestsPageInner() {
             {available.map((x) => (
               <button key={x.kind} type="button" className={x.kind === kind ? "active" : undefined}
                 aria-pressed={x.kind === kind} onClick={() => setParam("type", x.kind)}>
-                <span aria-hidden="true">{x.icon}</span> {x.label} <span className="count">{counts[x.kind]}</span>
+                <Icon name={x.icon} size={18} /> {x.label} <span className="count">{counts[x.kind]}</span>
               </button>
             ))}
           </nav>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import AuthNav from "@/components/AuthNav";
+import Icon from "@/components/Icon";
 
 /** Top bar. On phones the links fold into a menu button. */
 export default function SiteHeader() {
@@ -20,7 +21,7 @@ export default function SiteHeader() {
           {open ? "✕" : "☰"}<span className="sr-only">Menu</span>
         </button>
         <div className="nav-links" id="site-links" onClick={(e) => (e.target as HTMLElement).closest("a") && setOpen(false)}>
-          <Link href="/demo" className="nav-demo" aria-current={here("/demo")}>🎁 Free tests</Link>
+          <Link href="/demo" className="nav-demo" aria-current={here("/demo")}><Icon name="gift" size={18} /> Free tests</Link>
           <Link href="/syllabus" aria-current={here("/syllabus") ?? here("/exams")}>Syllabus</Link>
           <Link href="/papers" aria-current={here("/papers")}>Previous papers</Link>
           <Link href="/mock-tests" aria-current={here("/mock-tests")}>Mock tests</Link>
