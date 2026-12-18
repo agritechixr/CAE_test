@@ -76,6 +76,14 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-18 — Cleaner student dashboard and mock tests page
+
+- **Dashboard is now a hub.** Instead of every test on one page, it shows four practice tiles (Full-length mocks, Previous-year papers, Subject tests, Topic tests) with test counts, plus tiles for Results and progress, Test series, My examinations and Profile. A "Resume" bar appears when a test is in progress. On phones the tiles sit two to a row.
+- **Mock tests page has type tabs.** Choosing "Full-length mocks" shows only full tests, and so on. Each tab shows its count. Filters: Exam, Show (all / not taken / in progress / taken / free) and a search box. The filters are kept in the address (`/student/tests?type=full_length&exam=...`), so a link opens the same view. On phones the tabs become a Type dropdown.
+- Full-length and previous-year tests are grouped by exam and sorted in order (mock test 1, 2, 3 …; newest year first). Subject and topic tests are in collapsible groups by exam and topic.
+- New test cards: status chip (Free, Locked, In progress, Taken), questions / marks / minutes, best score, and one clear action button (Start, Resume, Take again, Unlock).
+- My examinations: each exam card links to its pattern and syllabus page.
+
 ### 2026-12-18 — Testing team account and guide
 
 - A shared **Testing Team** student account (placeholder `@example.com` address) on the local database, with every pack for one year. It can start every test, including the CWC tests not on sale, and gets 403 on every admin page.

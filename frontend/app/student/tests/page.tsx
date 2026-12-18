@@ -1,58 +1,207 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { ApiError, auth, type MyExams } from "@/lib/auth";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { ApiError } from "@/lib/auth";
 import TestCardView from "@/components/TestCard";
-import { KIND_LABEL, tests, type TestCard, type TestKind } from "@/lib/tests";
+import { TEST_TYPES, tests, type TestCard, type TestKind } from "@/lib/tests";
 import { useRequireUser } from "@/lib/useUser";
 
-const ORDER: TestKind[] = ["full_length", "previous_year", "subject_wise", "topic_wise"];
+
+type Status = "all" | "new" | "progress" | "taken" | "free";
+const STATUS_LABEL: Record<Status, string> = {
+  all: "All tests", new: "Not attempted yet", progress: "In progress", taken: "Already taken", free: "Free tests",
+};
+
+const byTitle = (a: TestCard, b: TestCard) => a.title.localeCompare(b.title, "en", { numeric: true });
+
+/** "C Food Chemistry & Nutrition practice test 3 (CWC AM)" -> "C Food Chemistry & Nutrition". */
+function groupName(t: TestCard): string {
+  const base = t.title.replace(/\s*\([^)]*\)\s*$/, "").replace(/\s*(practice\s+)?(test|set|quiz)?\s*\d+\s*$/i, "").trim();
+  return base || t.title;
+}
 
 export default function TestsPage() {
+  return (
+    <Suspense fallback={<p className="muted">Loading…</p>}>
+      <TestsPageInner />
+    </Suspense>
+  );
+}
+
+function TestsPageInner() {
   const { user } = useRequireUser();
-  const [mine, setMine] = useState<MyExams | null>(null);
-  const [exam, setExam] = useState("");
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
   const [items, setItems] = useState<TestCard[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (user) auth.myExams().then(setMine).catch(() => setMine({ primary_exam: null, examinations: [] }));
-  }, [user]);
+  const exam = params.get("exam")?.toUpperCase() ?? "";
+  const status = (params.get("status") as Status) || "all";
+  const q = params.get("q") ?? "";
+  const [search, setSearch] = useState(q);
+
+  /** Change one filter and keep the others, in the address bar (so the page can be bookmarked or shared). */
+  const setParam = (key: string, value: string) => {
+    const next = new URLSearchParams(params.toString());
+    if (value) next.set(key, value);
+    else next.delete(key);
+    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+  };
 
   useEffect(() => {
     if (!user) return;
-    setItems(null);
-    tests.list(exam || undefined).then(setItems).catch((err) => setError(err instanceof ApiError ? err.message : "Could not load tests."));
-  }, [user, exam]);
+    tests.list().then(setItems).catch((err) => setError(err instanceof ApiError ? err.message : "Could not load tests."));
+  }, [user]);
+
+  // Typing in the search box updates the address bar after a short pause.
+  useEffect(() => {
+    const id = setTimeout(() => { if (search !== q) setParam("q", search.trim()); }, 300);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search]);
+
+  const exams = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const t of items ?? []) seen.set(t.exam_code, t.exam_name);
+    return [...seen].map(([code, name]) => ({ code, name })).sort((a, b) => a.name.localeCompare(b.name));
+  }, [items]);
+
+  // Everything except the type: the tab counts follow the other filters.
+  const filtered = useMemo(() => {
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    return (items ?? []).filter((t) =>
+      (!exam || t.exam_code === exam)
+      && (status === "all" || (status === "new" && t.attempts === 0 && !t.in_progress_attempt)
+        || (status === "progress" && !!t.in_progress_attempt) || (status === "taken" && t.attempts > 0)
+        || (status === "free" && t.is_free))
+      && words.every((w) => `${t.title} ${t.exam_name}`.toLowerCase().includes(w)));
+  }, [items, exam, status, q]);
+
+  const counts = useMemo(() => {
+    const c = {} as Record<TestKind, number>;
+    for (const { kind } of TEST_TYPES) c[kind] = filtered.filter((t) => t.kind === kind).length;
+    return c;
+  }, [filtered]);
+
+  const available = TEST_TYPES.filter(({ kind }) => (items ?? []).some((t) => t.kind === kind));
+  const asked = params.get("type") as TestKind | null;
+  const kind: TestKind | undefined = available.find((x) => x.kind === asked)?.kind
+    ?? available.find((x) => counts[x.kind] > 0)?.kind ?? available[0]?.kind;
+  const shown = filtered.filter((t) => t.kind === kind);
+  const manyExams = new Set(shown.map((t) => t.exam_code)).size > 1;
+
+  // Groups: by exam for papers and mocks, by series name (exam + subject/part) for subject and topic tests.
+  const groups = useMemo(() => {
+    const map = new Map<string, TestCard[]>();
+    for (const t of shown) {
+      const key = kind === "topic_wise" || kind === "subject_wise" ? `${t.exam_name} · ${groupName(t)}` : t.exam_name;
+      map.set(key, [...(map.get(key) ?? []), t]);
+    }
+    const list = [...map].map(([name, ts]) => ({
+      name,
+      tests: kind === "previous_year" ? ts.sort((a, b) => (b.pyq_year ?? 0) - (a.pyq_year ?? 0) || byTitle(a, b)) : ts.sort(byTitle),
+    }));
+    return list.sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
+  }, [shown, kind]);
 
   if (!user) return <p className="muted">Loading…</p>;
+  const running = (items ?? []).filter((t) => t.in_progress_attempt);
+  const collapsible = kind === "topic_wise" || kind === "subject_wise";
 
   return (
     <>
       <p className="muted breadcrumb"><Link href="/student">Dashboard</Link> › Mock tests</p>
-      <h1>Mock tests</h1>
-      {mine && mine.examinations.length > 0 && (
-        <div className="filters">
-          <select aria-label="Examination" value={exam} onChange={(e) => setExam(e.target.value)}>
-            <option value="">All my examinations</option>
-            {mine.examinations.map((e) => <option key={e.code} value={e.code}>{e.short_name}</option>)}
-          </select>
+      <div className="page-head">
+        <h1>Mock tests</h1>
+        <Link href="/student/performance" className="muted">My results and progress →</Link>
+      </div>
+
+      {running.length > 0 && (
+        <div className="resume-bar">
+          <b>Continue where you left off:</b>
+          {running.map((t) => <Link key={t.slug} className="button small" href={`/student/test/${t.in_progress_attempt}`}>{t.title}</Link>)}
         </div>
       )}
+
       {error && <p className="error">{error}</p>}
-      {!items ? <p className="muted">Loading…</p> : items.length === 0 ? (
+      {!items ? <p className="muted">Loading tests…</p> : items.length === 0 ? (
         <div className="card">
-          <p>No tests are open for {exam ? "this examination" : "your examinations"} yet.</p>
-          {mine && mine.examinations.length === 0 && <Link href="/student/exams">Choose your examinations</Link>}
+          <p>No tests are open for your examinations yet.</p>
+          <Link href="/student/exams">Choose your examinations</Link>
         </div>
       ) : (
-        ORDER.filter((k) => items.some((t) => t.kind === k)).map((k) => (
-          <section key={k}>
-            <h2>{KIND_LABEL[k]}{k === "previous_year" ? "s" : k === "full_length" ? " mock tests" : "s"}</h2>
-            <div className="grid">{items.filter((t) => t.kind === k).map((t) => <TestCardView key={t.slug} t={t} />)}</div>
-          </section>
-        ))
+        <>
+          <nav className="type-tabs" aria-label="Type of test">
+            {available.map((x) => (
+              <button key={x.kind} type="button" className={x.kind === kind ? "active" : undefined}
+                aria-pressed={x.kind === kind} onClick={() => setParam("type", x.kind)}>
+                <span aria-hidden="true">{x.icon}</span> {x.label} <span className="count">{counts[x.kind]}</span>
+              </button>
+            ))}
+          </nav>
+
+          <div className="test-filters">
+            <label>
+              <span>Type</span>
+              <select value={kind} onChange={(e) => setParam("type", e.target.value)}>
+                {available.map((x) => <option key={x.kind} value={x.kind}>{x.label} ({counts[x.kind]})</option>)}
+              </select>
+            </label>
+            {exams.length > 1 && (
+              <label>
+                <span>Exam</span>
+                <select value={exam} onChange={(e) => setParam("exam", e.target.value)}>
+                  <option value="">All exams</option>
+                  {exams.map((e) => <option key={e.code} value={e.code}>{e.name}</option>)}
+                </select>
+              </label>
+            )}
+            <label>
+              <span>Show</span>
+              <select value={status} onChange={(e) => setParam("status", e.target.value === "all" ? "" : e.target.value)}>
+                {(Object.keys(STATUS_LABEL) as Status[]).map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+              </select>
+            </label>
+            <label className="grow">
+              <span>Search</span>
+              <input type="search" placeholder="Test name, e.g. mock test 3" value={search} onChange={(e) => setSearch(e.target.value)} />
+            </label>
+          </div>
+
+          <p className="muted small type-blurb">
+            {TEST_TYPES.find((x) => x.kind === kind)?.blurb} · {shown.length} test{shown.length === 1 ? "" : "s"}
+            {(exam || status !== "all" || q) && <> · <button type="button" className="link-button" onClick={() => {
+              setSearch(""); router.replace(`${pathname}${kind ? `?type=${kind}` : ""}`, { scroll: false });
+            }}>Clear filters</button></>}
+          </p>
+
+          {shown.length === 0 ? (
+            <div className="card empty"><p>No {TEST_TYPES.find((x) => x.kind === kind)?.label.toLowerCase()} match these filters.</p></div>
+          ) : collapsible ? (
+            groups.map((g, i) => {
+              const taken = g.tests.filter((t) => t.attempts > 0).length;
+              return (
+                <details key={g.name} className="test-group" open={i === 0 || !!q || groups.length <= 3}>
+                  <summary>
+                    <span className="test-group-name">{g.name}</span>
+                    <span className="muted small">{g.tests.length} test{g.tests.length === 1 ? "" : "s"}{taken > 0 && ` · ${taken} taken`}</span>
+                  </summary>
+                  <div className="tgrid">{g.tests.map((t) => <TestCardView key={t.slug} t={t} hideKind showExam={false} />)}</div>
+                </details>
+              );
+            })
+          ) : (
+            groups.map((g) => (
+              <section key={g.name} className="test-section">
+                {groups.length > 1 && <h2>{g.name} <span className="muted small">· {g.tests.length}</span></h2>}
+                <div className="tgrid">{g.tests.map((t) => <TestCardView key={t.slug} t={t} hideKind showExam={manyExams && groups.length <= 1} />)}</div>
+              </section>
+            ))
+          )}
+        </>
       )}
     </>
   );

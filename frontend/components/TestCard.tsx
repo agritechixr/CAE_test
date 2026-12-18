@@ -4,41 +4,53 @@ import Link from "next/link";
 import { rupees } from "@/lib/series";
 import { KIND_LABEL, num, type TestCard } from "@/lib/tests";
 
-/** A test in the student's list: start, resume, see the last result, or unlock it with a series. */
-export default function TestCardView({ t }: { t: TestCard }) {
+/** A test in the student's list: start, resume, see the last result, or unlock it with a series.
+ *  `hideKind` drops the type label where the list is already split by type; `showExam` adds the exam name. */
+export default function TestCardView({ t, hideKind = false, showExam = true }: { t: TestCard; hideKind?: boolean; showExam?: boolean }) {
+  const status = t.in_progress_attempt ? <span className="chip progress">In progress</span>
+    : t.attempts > 0 ? <span className="chip done">✓ Taken{t.attempts > 1 ? ` ×${t.attempts}` : ""}</span>
+    : t.is_free ? <span className="chip free">Free</span>
+    : t.locked ? <span className="chip locked">🔒 Locked</span> : null;
+
   return (
-    <div className="card test-card">
-      <div className="row-between">
-        <span className="badge">{KIND_LABEL[t.kind]}</span>
-        {t.is_free ? <span className="badge free">Free</span> : t.locked && <span className="badge">🔒 Locked</span>}
-      </div>
-      <h3>{t.title}</h3>
-      <div className="muted small">
-        {t.exam_name} · {t.question_count} questions · {num(t.total_marks)} marks · {t.duration_minutes} min
-      </div>
+    <article className="tcard">
+      {(!hideKind || showExam || status) && (
+        <div className="tcard-top">
+          {!hideKind ? <span className="tcard-kind">{KIND_LABEL[t.kind]}</span> : showExam ? <span className="tcard-kind">{t.exam_name}</span> : <span />}
+          {status}
+        </div>
+      )}
+      <h3 className="tcard-title">{t.title}</h3>
+      <ul className="tcard-meta" aria-label="Test details">
+        <li><b>{t.question_count}</b> questions</li>
+        <li><b>{num(t.total_marks)}</b> marks</li>
+        <li><b>{t.duration_minutes}</b> min</li>
+        {!hideKind && showExam && <li>{t.exam_name}</li>}
+      </ul>
       {t.attempts > 0 && (
-        <div className="small">
-          Taken {t.attempts} time{t.attempts > 1 ? "s" : ""}
-          {t.best_score != null && <> · best {num(t.best_score)} / {num(t.total_marks)}</>}
+        <div className="tcard-score small">
+          {t.best_score != null && <>Best <b>{num(t.best_score)}</b> / {num(t.total_marks)}</>}
           {t.last_attempt && <> · <Link href={`/student/results/${t.last_attempt}`}>Last result</Link></>}
         </div>
       )}
-      <p>
-        {t.locked && !t.in_progress_attempt && t.demo && (
-          <><Link className="button" href={`/student/tests/${t.demo.slug}`}>Free demo ({t.demo.question_count} Q)</Link>{" "}</>
-        )}
+      <div className="tcard-actions">
         {t.locked && !t.in_progress_attempt ? (
-          t.unlock_with.length > 0 ? (
-            <Link className="button secondary" href={`/series/${t.unlock_with[0].slug}`}>
-              Unlock with {t.unlock_with[0].title} ({t.unlock_with[0].is_free ? "free" : rupees(t.unlock_with[0].price_paise)})
-            </Link>
-          ) : <span className="muted small">Not available yet</span>
+          <>
+            {t.demo && <Link className="button small" href={`/student/tests/${t.demo.slug}`}>Free demo ({t.demo.question_count} Q)</Link>}
+            {t.unlock_with.length > 0 ? (
+              <Link className="button small secondary" href={`/series/${t.unlock_with[0].slug}`}>
+                Unlock · {t.unlock_with[0].is_free ? "free" : rupees(t.unlock_with[0].price_paise)}
+              </Link>
+            ) : <span className="muted small">Not available yet</span>}
+          </>
         ) : t.in_progress_attempt ? (
-          <Link className="button" href={`/student/test/${t.in_progress_attempt}`}>Resume test</Link>
+          <Link className="button small" href={`/student/test/${t.in_progress_attempt}`}>Resume test</Link>
         ) : (
-          <Link className="button secondary" href={`/student/tests/${t.slug}`}>{t.attempts ? "Take again" : "Start"}</Link>
+          <Link className={`button small${t.attempts ? " secondary" : ""}`} href={`/student/tests/${t.slug}`}>
+            {t.attempts ? "Take again" : "Start test"}
+          </Link>
         )}
-      </p>
-    </div>
+      </div>
+    </article>
   );
 }

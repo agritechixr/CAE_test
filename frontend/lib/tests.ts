@@ -6,6 +6,14 @@ export type TestKind = "full_length" | "subject_wise" | "topic_wise" | "previous
 export type TestStatus = "draft" | "published" | "archived";
 export type AttemptStatus = "in_progress" | "submitted" | "auto_submitted";
 
+/** The test types, in the order of the tabs. */
+export const TEST_TYPES: { kind: TestKind; label: string; icon: string; blurb: string }[] = [
+  { kind: "full_length", label: "Full-length mocks", icon: "📝", blurb: "The whole paper, on the real pattern and time" },
+  { kind: "previous_year", label: "Previous-year papers", icon: "📜", blurb: "Actual papers of past years" },
+  { kind: "subject_wise", label: "Subject tests", icon: "📘", blurb: "One subject at a time" },
+  { kind: "topic_wise", label: "Topic tests", icon: "🎯", blurb: "Short practice on one topic" },
+];
+
 export const KIND_LABEL: Record<TestKind, string> = {
   full_length: "Full-length",
   subject_wise: "Subject test",
