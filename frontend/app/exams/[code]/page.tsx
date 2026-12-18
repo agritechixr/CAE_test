@@ -47,11 +47,15 @@ export default async function ExamPage({ params }: { params: Promise<{ code: str
   return (
     <>
       <p className="muted breadcrumb">
-        <Link href="/exams">Examinations</Link>
+        <Link href="/syllabus">Syllabus</Link>
         {exam.category && <> › {exam.category.name}</>}
       </p>
       <h1>{exam.name}</h1>
       {exam.description && <p className="muted">{exam.description}</p>}
+      <div className="exam-drop-links top">
+        <Link href={`/papers?exam=${exam.code}`}>📜 Previous-year papers →</Link>
+        <Link href={`/mock-tests?exam=${exam.code}`}>📝 Mock tests →</Link>
+      </div>
 
       <h2>Examination pattern</h2>
       {exam.patterns.length === 0 && <p className="muted">Pattern not yet published.</p>}

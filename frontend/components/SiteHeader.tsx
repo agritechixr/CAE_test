@@ -10,6 +10,7 @@ export default function SiteHeader() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   useEffect(() => setOpen(false), [pathname]);
+  const here = (path: string) => (pathname === path || pathname.startsWith(path + "/") ? "page" as const : undefined);
 
   return (
     <header>
@@ -19,10 +20,11 @@ export default function SiteHeader() {
           {open ? "✕" : "☰"}<span className="sr-only">Menu</span>
         </button>
         <div className="nav-links" id="site-links" onClick={(e) => (e.target as HTMLElement).closest("a") && setOpen(false)}>
-          <Link href="/demo" className="nav-demo">🎁 Free tests</Link>
-          <Link href="/#syllabus">Syllabus &amp; PYQs</Link>
-          <Link href="/#mock-tests">Mock tests</Link>
-          <Link href="/series">Test series</Link>
+          <Link href="/demo" className="nav-demo" aria-current={here("/demo")}>🎁 Free tests</Link>
+          <Link href="/syllabus" aria-current={here("/syllabus") ?? here("/exams")}>Syllabus</Link>
+          <Link href="/papers" aria-current={here("/papers")}>Previous papers</Link>
+          <Link href="/mock-tests" aria-current={here("/mock-tests")}>Mock tests</Link>
+          <Link href="/series" aria-current={here("/series")}>Test series</Link>
           <AuthNav />
         </div>
       </nav>

@@ -1,50 +1,26 @@
 import Link from "next/link";
 import BackToTop from "@/components/BackToTop";
-import ExamHub, { type ExamInfo } from "@/components/ExamHub";
-import { api, type ExaminationDetail, type PublicTest } from "@/lib/api";
+import { type PublicTest } from "@/lib/api";
+import { byCategory, loadExams, type ExamInfo } from "@/lib/examinfo";
 
 export const dynamic = "force-dynamic";
 
 const FEATURES = [
-  { icon: "📘", href: "#syllabus", title: "Syllabus and exam pattern",
+  { icon: "📘", href: "/syllabus", title: "Syllabus and exam pattern",
     text: "Every exam's official syllabus, topic by topic, with questions, marks, time and negative marking." },
-  { icon: "📝", href: "#syllabus", title: "Previous-year papers (PYQ)",
+  { icon: "📜", href: "/papers", title: "Previous-year papers (PYQ)",
     text: "Real past papers as timed tests in the exam's own pattern, with answers and worked solutions." },
-  { icon: "⏱", href: "#mock-tests", title: "Mock tests",
+  { icon: "📝", href: "/mock-tests", title: "Mock tests",
     text: "Full-length tests in the exam pattern, and short topic-wise tests to practise one subject at a time." },
   { icon: "📊", href: "/student/performance", title: "Result and analysis",
     text: "Score, section-wise marks, strong and weak topics, progress over attempts, and a review of every question." },
 ];
 
-/** Only what the home page shows: pattern facts and subject/topic names. */
-function trim(e: ExaminationDetail, category: string): ExamInfo {
-  return {
-    code: e.code, short_name: e.short_name, name: e.name, conducting_body: e.conducting_body, category,
-    patterns: e.patterns.map((p) => ({
-      name: p.name, duration: p.duration_minutes, questions: p.total_questions,
-      marks: p.total_marks != null ? Number(p.total_marks) : null, marking: p.marking_scheme.name,
-    })),
-    subjects: e.subject_links.map((l) => ({
-      name: l.subject.name, general: l.is_general,
-      weightage: l.weightage_percent != null ? Number(l.weightage_percent) : null,
-      topics: l.subject.topics.map((t) => t.name),
-    })),
-  };
-}
-
 export default async function Home() {
-  let exams: ExamInfo[] = [];
-  let tests: PublicTest[] = [];
-  let failed = false;
-  try {
-    const [categories, all] = await Promise.all([api.categories(), api.tests()]);
-    tests = all;
-    const list = categories.flatMap((c) => c.examinations.map((e) => ({ code: e.code, category: c.name })));
-    const details = await Promise.all(list.map((e) => api.examination(e.code)));
-    exams = details.flatMap((d, i) => (d ? [trim(d, list[i].category)] : []));
-  } catch {
-    failed = true;
-  }
+  const data = await loadExams();
+  const failed = !data;
+  const exams: ExamInfo[] = data?.exams ?? [];
+  const tests: PublicTest[] = data?.tests ?? [];
   const papers = tests.filter((t) => t.kind === "previous_year");
   const mocks = tests.filter((t) => t.kind !== "previous_year");
   const pyqQuestions = papers.reduce((n, t) => n + t.question_count, 0);
@@ -58,7 +34,7 @@ export default async function Home() {
           previous-year papers and mock tests in the real exam pattern.
         </p>
         <div className="actions">
-          <a className="button" href="#choose-exam">Choose your exam ↓</a>
+          <a className="button" href="#exams">Choose your exam ↓</a>
           <Link className="button secondary" href="/demo">🎁 Free tests</Link>
         </div>
         {!failed && (
@@ -75,11 +51,11 @@ export default async function Home() {
         <h2>What we provide</h2>
         <div className="features">
           {FEATURES.map((f) => (
-            <a className="card feature lift" key={f.title} href={f.href}>
+            <Link className="card feature lift" key={f.title} href={f.href}>
               <span className="feature-icon" aria-hidden>{f.icon}</span>
               <h3>{f.title}</h3>
               <p className="muted small">{f.text}</p>
-            </a>
+            </Link>
           ))}
         </div>
       </section>
@@ -87,7 +63,31 @@ export default async function Home() {
       {failed ? (
         <div className="notice">Exams and tests could not be loaded just now. Please refresh the page in a minute.</div>
       ) : (
-        <ExamHub exams={exams} tests={tests} />
+        <section id="exams" className="home-section">
+          <h2>Choose your exam</h2>
+          {byCategory(exams).map(([category, list]) => (
+            <div key={category} className="exam-cards-group">
+              <h3 className="list-group-title">{category}</h3>
+              <div className="exam-cards">
+                {list.map((e) => {
+                  const mine = tests.filter((t) => t.exam_code === e.code);
+                  const pyq = mine.filter((t) => t.kind === "previous_year").length;
+                  return (
+                    <div key={e.code} className="card exam-card">
+                      <Link href={`/exams/${e.code}`} className="exam-card-name"><b>{e.short_name}</b></Link>
+                      <span className="muted small">{e.name}</span>
+                      <div className="exam-card-links">
+                        <Link href={`/syllabus?exam=${e.code}`}>Syllabus</Link>
+                        <Link href={`/papers?exam=${e.code}`}>Papers{pyq > 0 && ` (${pyq})`}</Link>
+                        <Link href={`/mock-tests?exam=${e.code}`}>Mock tests{mine.length - pyq > 0 && ` (${mine.length - pyq})`}</Link>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </section>
       )}
 
       <section className="home-section">

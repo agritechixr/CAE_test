@@ -1,0 +1,52 @@
+import { api, type ExaminationDetail, type PublicTest } from "@/lib/api";
+
+/** What the public pages need to know about one exam (trimmed on the server). */
+export type ExamInfo = {
+  code: string;
+  short_name: string;
+  name: string;
+  conducting_body: string | null;
+  category: string;
+  patterns: { name: string; duration: number; questions: number | null; marks: number | null; marking: string }[];
+  subjects: { name: string; general: boolean; weightage: number | null; topics: string[] }[];
+};
+
+function trim(e: ExaminationDetail, category: string): ExamInfo {
+  return {
+    code: e.code, short_name: e.short_name, name: e.name, conducting_body: e.conducting_body, category,
+    patterns: e.patterns.map((p) => ({
+      name: p.name, duration: p.duration_minutes, questions: p.total_questions,
+      marks: p.total_marks != null ? Number(p.total_marks) : null, marking: p.marking_scheme.name,
+    })),
+    subjects: e.subject_links.map((l) => ({
+      name: l.subject.name, general: l.is_general,
+      weightage: l.weightage_percent != null ? Number(l.weightage_percent) : null,
+      topics: l.subject.topics.map((t) => t.name),
+    })),
+  };
+}
+
+/** Every exam with its pattern and syllabus, and (when asked) every public test. Null when the API is down. */
+export async function loadExams(withTests = true): Promise<{ exams: ExamInfo[]; tests: PublicTest[] } | null> {
+  try {
+    const [categories, tests] = await Promise.all([api.categories(), withTests ? api.tests() : Promise.resolve([])]);
+    const list = categories.flatMap((c) => c.examinations.map((e) => ({ code: e.code, category: c.name })));
+    const details = await Promise.all(list.map((e) => api.examination(e.code)));
+    return { exams: details.flatMap((d, i) => (d ? [trim(d, list[i].category)] : [])), tests };
+  } catch {
+    return null;
+  }
+}
+
+/** Exams in their categories, in the order the API gives them. */
+export function byCategory(exams: ExamInfo[]): [string, ExamInfo[]][] {
+  const out = new Map<string, ExamInfo[]>();
+  for (const e of exams) out.set(e.category, [...(out.get(e.category) ?? []), e]);
+  return [...out.entries()];
+}
+
+/** The exam named in ?exam=, matched without regard to case. */
+export function pickExam(exams: ExamInfo[], code: string | string[] | undefined): string | null {
+  const c = (Array.isArray(code) ? code[0] : code)?.toUpperCase();
+  return exams.find((e) => e.code.toUpperCase() === c)?.code ?? null;
+}

@@ -262,7 +262,7 @@ input.narrow { width: 80px; font: inherit; padding: 4px 8px; border: 1px solid v
 
 /* Home page */
 html { scroll-behavior: smooth; }
-.home-section, #syllabus, #mock-tests { scroll-margin-top: 16px; }
+.home-section { scroll-margin-top: 16px; }
 .hero { background: linear-gradient(135deg, #eaf3e6 0%, #f7f8f5 70%); border: 1px solid var(--border); border-radius: 14px; padding: 32px 28px; }
 .hero h1 { font-size: 2rem; }
 .hero .lead { font-size: 1.08rem; max-width: 720px; margin: 0 0 18px; }
@@ -341,7 +341,6 @@ a.card { text-decoration: none; color: inherit; display: block; }
 
 .exam-picker { position: sticky; top: 0; z-index: 20; background: rgba(247, 248, 245, 0.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--border); margin: 40px -20px 0; padding: 12px 20px; scroll-margin-top: 0; }
 .exam-picker .step-label { margin-bottom: 8px; }
-#syllabus, #mock-tests { scroll-margin-top: 110px; }
 .hub-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; margin-top: 16px; align-items: start; }
 .hub-grid h3 { margin: 0 0 10px; }
 .glance { margin-bottom: 12px; }
@@ -552,4 +551,45 @@ kbd { font-family: inherit; font-size: 0.8rem; border: 1px solid var(--border); 
   .hub-tile { padding: 12px; }
   .hub-title { font-size: 0.95rem; }
   .hub-sub { display: none; }
+}
+
+/* Syllabus, previous papers and mock tests pages: one row per exam that opens like a dropdown */
+.nav-links a[aria-current="page"] { font-weight: 700; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.list-head { margin: 8px 0 18px; }
+.list-head h1 { margin-bottom: 4px; }
+.list-group { margin: 0 0 22px; }
+.list-group-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 8px; }
+.exam-drop { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; padding: 0; transition: border-color .15s, box-shadow .15s; }
+.exam-drop:hover, .exam-drop[open] { border-color: var(--accent); }
+.exam-drop[open] { box-shadow: 0 6px 18px rgba(47, 107, 58, .08); }
+.exam-drop > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 14px 18px; }
+.exam-drop > summary::-webkit-details-marker { display: none; }
+.exam-drop > summary::after { content: "▾"; color: var(--accent); font-size: 1.1rem; transition: transform .15s; }
+.exam-drop[open] > summary::after { transform: rotate(180deg); }
+.exam-drop-name { display: flex; flex-direction: column; gap: 2px; margin-right: auto; min-width: 0; }
+.exam-drop-name b { font-size: 1.08rem; }
+.exam-drop-count { font-size: 0.85rem; font-weight: 600; color: var(--accent); white-space: nowrap; }
+.exam-drop-count.none { color: var(--muted); font-weight: 500; }
+.exam-drop-body { border-top: 1px solid var(--border); padding: 14px 18px 16px; }
+.exam-drop-body .glance { margin-bottom: 12px; }
+.exam-drop-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; font-size: 0.9rem; }
+.exam-drop-links.top { margin: 0 0 18px; }
+.topic-none { padding: 0 12px 10px; margin: 0; }
+.paper-list.inner { padding: 0 12px 12px; }
+.grid.inner { padding: 0 12px 12px; }
+.sub-drop { margin-bottom: 10px; padding: 0; background: none; border: 0; }
+.sub-drop > summary { cursor: pointer; font-weight: 700; padding: 6px 0 10px; list-style: none; }
+.sub-drop > summary::-webkit-details-marker { display: none; }
+.sub-drop > summary::before { content: "▸ "; color: var(--accent); }
+.sub-drop[open] > summary::before { content: "▾ "; }
+.exam-cards-group { margin-bottom: 18px; }
+.exam-cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.exam-card { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; margin: 0; }
+.exam-card-name { text-decoration: none; color: var(--text); font-size: 1.08rem; }
+.exam-card-name:hover { color: var(--accent); }
+.exam-card-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: auto; padding-top: 8px; font-size: 0.88rem; }
+@media (max-width: 640px) {
+  .exam-drop > summary { padding: 12px 14px; gap: 10px; }
+  .exam-drop-name .small { display: none; }
+  .exam-drop-body { padding: 12px 12px 14px; }
 }

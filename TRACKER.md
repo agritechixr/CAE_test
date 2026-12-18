@@ -76,6 +76,13 @@ the **Change log**.
 
 ## Change log
 
+### 2026-12-18 — Separate pages for each menu item
+
+- The top menu is now **Free tests · Syllabus · Previous papers · Mock tests · Test series**. Each opens its own page with only that content (before, Syllabus and Mock tests scrolled to parts of the long home page). The current page is underlined in the menu.
+- **/syllabus**, **/papers** and **/mock-tests** list only the exam names, grouped by category, with a short count (subjects and topics, papers and years, or full-length and topic-wise tests). Clicking an exam opens it like a dropdown: its pattern and whole syllabus, its papers newest first (by subject for ICAR PG), or its full-length tests and topic tests by subject. A link such as `/papers?exam=GATE_AG` opens that exam directly.
+- The home page is shorter: introduction, what we provide, a "Choose your exam" card per exam (links to its syllabus, papers and mock tests), and how it works. The old all-in-one exam section on the home page is removed.
+- Tests whose pack is not on sale show a "View test" button instead of no button. The exam detail page links to the exam's papers and mock tests. Footer links updated.
+
 ### 2026-12-18 — Cleaner student dashboard and mock tests page
 
 - **Dashboard is now a hub.** Instead of every test on one page, it shows four practice tiles (Full-length mocks, Previous-year papers, Subject tests, Topic tests) with test counts, plus tiles for Results and progress, Test series, My examinations and Profile. A "Resume" bar appears when a test is in progress. On phones the tiles sit two to a row.
