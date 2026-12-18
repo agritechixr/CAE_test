@@ -91,6 +91,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-18 — Only one dropdown open at a time
+
+- Opening a dropdown now closes the one opened before it, at the same level: exam rows on Syllabus, Previous papers and Mock tests close each other, and so do the sections inside one exam (subjects, paper groups, test groups). This also covers the student pages, such as the test groups and the solutions on the results page. Rows a page opens by itself stay as they were (the student's own exam, or every row while searching the syllabus). Admin pages keep the normal behaviour, since editors need several open at once. New `components/OneOpen.tsx`, added once in the root layout.
+- Checked in headless Chrome on all three pages: after opening ICAR PG and then BPSC AE, only BPSC AE is open; inside an exam, opening a second subject closes the first. Site rebuilt and restarted.
+
 ### 2026-12-18 — 435 chapter-wise practice questions from books/f3 and 79 chapter tests across all exams
 
 - New practice sets written in our own words from the topics in `books/f3` (open item 57): ANGRAU papers and notes on food packaging (PFEN 423), dairy and food engineering (PFEN 324), remote sensing and GIS (SWCE 444), mechatronics (FMPE 417), agricultural structures (PFEN 321), soil mechanics, watershed planning and gully control (SWCE 341), sprinkler, micro and surface irrigation (IDEN 331, IDEN 232), drainage, I.C. engines and tractor systems (FMPE 211, FMPE 312), renewable energy (REEN 251) and post-harvest engineering (PFEN 221, 222, 322, 323). All read locally by text recognition (PDFs and phone photos); five PDFs were exact copies of others and were skipped. The entrepreneurship paper (AEAS 272) has no syllabus home in any exam and was not used.
