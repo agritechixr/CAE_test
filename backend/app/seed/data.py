@@ -186,7 +186,7 @@ SUBJECTS = [
             "Vegetative waterways", "Gully control structures - drop, drop inlet and chute spillways", "Earthen dams"]),
         ("Watershed Management", [
             "Watershed characterization", "Land use capability classification", "Water budgeting in watershed",
-            "Rainwater harvesting", "Check dams and farm ponds"]),
+            "Rainwater harvesting", "Check dams and farm ponds", "Remote sensing and GIS applications"]),
         ("River Morphology", ["Kosi river", "Brahmaputra river"]),
     ]),
     ("IDE", "Irrigation and Drainage Engineering", [
