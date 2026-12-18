@@ -39,7 +39,7 @@ the **Change log**.
 | 18 | Answer keys published separately (e.g. BPSC): match an uploaded answer key to the extracted questions automatically. Today the answers are ticked by hand on the review screen. | Dev | Open |
 | 19 | Copyright: previous-year papers are government/commission papers, but coaching-made copies (with their branding) and paid notes are not ours. Use only the questions, retype explanations in our own words, and keep the files private. | Business | Open |
 | 15 | Orders and entitlements now use CSV user ids (migration 0010, 2026-12-16), like questions, tests and attempts. The unused PostgreSQL `users`/`audit_logs`/`auth_tokens` tables remain; consider moving accounts into PostgreSQL once there are many thousands of students. | Dev | Done 2026-12-16 |
-| 20 | Section-wise timers (e.g. CWC MT has a time limit per section): the pattern records them, but the engine uses one timer for the whole test. | Dev | Open |
+| 20 | Section-wise timers (e.g. CWC MT has a time limit per section). | Dev | Done 2026-12-18 (own time bank per section, switchable) |
 | 21 | Paid access: tests not marked Free open only through a valid test series (Week 7). | Dev | Done 2026-12-16 |
 | 22 | Answer positions: checked 2026-12-18 on every published MCQ; the correct option is spread evenly over A–D in every source (about 25% each), so no option shuffling is needed. Past papers keep their original option order. | Content | Done 2026-12-18 |
 | 23 | Look over the exam screen and result charts on a phone and a laptop. Done 2026-12-18: exam screen, result page, My results and dashboard checked at 375 px; the exam buttons and the dashboard progress strip were fixed for phones. | Dev | Done 2026-12-18 |
