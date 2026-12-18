@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 /** Exam screen rules: full screen, and no copying, text selection, right-click or printing.
  *  Trying one of them (or leaving full screen or the page) shows a warning at the top. Nothing is recorded:
- *  a browser cannot really prevent copying, so this only discourages it. */
+ *  a browser cannot really prevent copying, so this only discourages it.
+ *  With exam={false} (results and solutions) only the copy rules apply: no full screen, no leaving warnings. */
 
 type WebkitDoc = Document & { webkitFullscreenElement?: Element | null; webkitFullscreenEnabled?: boolean; webkitExitFullscreen?: () => void };
 type WebkitEl = HTMLElement & { webkitRequestFullscreen?: () => void };
@@ -38,16 +39,17 @@ function leaveFullscreen() {
 }
 
 const typing = (t: EventTarget | null) => t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement;
-const BLOCKED_KEYS: Record<string, string> = {
-  c: "Copying is not allowed during the test.",
-  x: "Copying is not allowed during the test.",
-  a: "Selecting text is not allowed during the test.",
-  p: "Printing is not allowed during the test.",
-  s: "Saving the page is not allowed during the test.",
-  u: "Viewing the page source is not allowed during the test.",
-};
+let WHERE = " during the test.";
+const blockedKeys = (): Record<string, string> => ({
+  c: `Copying is not allowed${WHERE}`,
+  x: `Copying is not allowed${WHERE}`,
+  a: `Selecting text is not allowed${WHERE}`,
+  p: `Printing is not allowed${WHERE}`,
+  s: `Saving the page is not allowed${WHERE}`,
+  u: `Viewing the page source is not allowed${WHERE}`,
+});
 
-export default function ExamGuard({ active }: { active: boolean }) {
+export default function ExamGuard({ active, exam = true }: { active: boolean; exam?: boolean }) {
   const [warning, setWarning] = useState<string | null>(null);
   const [needFull, setNeedFull] = useState(false);
   const hide = useRef<number | undefined>(undefined);
@@ -60,24 +62,26 @@ export default function ExamGuard({ active }: { active: boolean }) {
 
   useEffect(() => {
     if (!active) return;
+    WHERE = exam ? " during the test." : " on this page.";
     document.body.classList.add("exam-locked");
 
-    const copy = (e: ClipboardEvent) => { e.preventDefault(); warn("Copying is not allowed during the test."); };
-    const menu = (e: MouseEvent) => { e.preventDefault(); warn("Right-click is turned off during the test."); };
-    const drag = (e: DragEvent) => { if (!typing(e.target)) { e.preventDefault(); warn("Dragging text is not allowed during the test."); } };
+    const copy = (e: ClipboardEvent) => { e.preventDefault(); warn(`Copying is not allowed${WHERE}`); };
+    const menu = (e: MouseEvent) => { e.preventDefault(); warn(`Right-click is turned off${WHERE}`); };
+    const drag = (e: DragEvent) => { if (!typing(e.target)) { e.preventDefault(); warn(`Dragging text is not allowed${WHERE}`); } };
     const selectStart = (e: Event) => { if (!typing(e.target)) e.preventDefault(); };
     const keys = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase();
-      if ((e.ctrlKey || e.metaKey) && BLOCKED_KEYS[k]) {
+      const blocked = blockedKeys();
+      if ((e.ctrlKey || e.metaKey) && blocked[k]) {
         if (k === "a" && typing(e.target)) return; // select all inside the answer box is harmless
         e.preventDefault();
-        warn(BLOCKED_KEYS[k]);
+        warn(blocked[k]);
       } else if (e.key === "F12" || ((e.ctrlKey || e.metaKey) && e.shiftKey && ["i", "j", "c"].includes(k))) {
         e.preventDefault();
-        warn("Developer tools are not allowed during the test.");
+        warn(`Developer tools are not allowed${WHERE}`);
       }
     };
-    const printKey = (e: KeyboardEvent) => { if (e.key === "PrintScreen") warn("Screenshots are not allowed during the test."); };
+    const printKey = (e: KeyboardEvent) => { if (e.key === "PrintScreen") warn(`Screenshots are not allowed${WHERE}`); };
     // Pressing and dragging over the paper is an attempt to select text (the selection itself is turned off).
     let down: { x: number; y: number; warned: boolean } | null = null;
     const mouseDown = (e: MouseEvent) => {
@@ -90,7 +94,7 @@ export default function ExamGuard({ active }: { active: boolean }) {
       if (!down || down.warned || !(e.buttons & 1)) return;
       if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 24) {
         down.warned = true;
-        warn("Selecting text is not allowed during the test.");
+        warn(`Selecting text is not allowed${WHERE}`);
       }
     };
     const mouseUp = () => { down = null; };
@@ -106,7 +110,7 @@ export default function ExamGuard({ active }: { active: boolean }) {
     const visibility = () => {
       if (document.visibilityState === "visible") warn("You left the test screen. Stay on this page until you submit.");
     };
-    const beforePrint = () => warn("Printing is not allowed during the test.");
+    const beforePrint = () => warn(`Printing is not allowed${WHERE}`);
 
     document.addEventListener("copy", copy);
     document.addEventListener("cut", copy);
@@ -119,11 +123,13 @@ export default function ExamGuard({ active }: { active: boolean }) {
     document.addEventListener("mousemove", mouseMove);
     document.addEventListener("mouseup", mouseUp);
     document.addEventListener("selectionchange", selection);
-    document.addEventListener("fullscreenchange", fullChange);
-    document.addEventListener("webkitfullscreenchange", fullChange);
-    document.addEventListener("visibilitychange", visibility);
     window.addEventListener("beforeprint", beforePrint);
-    if (fullscreenSupported() && !inFullscreen()) setNeedFull(true);
+    if (exam) {
+      document.addEventListener("fullscreenchange", fullChange);
+      document.addEventListener("webkitfullscreenchange", fullChange);
+      document.addEventListener("visibilitychange", visibility);
+      if (fullscreenSupported() && !inFullscreen()) setNeedFull(true);
+    }
 
     return () => {
       document.body.classList.remove("exam-locked");
@@ -143,9 +149,9 @@ export default function ExamGuard({ active }: { active: boolean }) {
       document.removeEventListener("visibilitychange", visibility);
       window.removeEventListener("beforeprint", beforePrint);
       window.clearTimeout(hide.current);
-      leaveFullscreen(); // the test is over (or the page was left)
+      if (exam) leaveFullscreen(); // the test is over (or the page was left)
     };
-  }, [active, warn]);
+  }, [active, exam, warn]);
 
   if (!active) return null;
   return (

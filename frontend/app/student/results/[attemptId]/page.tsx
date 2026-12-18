@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import ExamGuard from "@/components/ExamGuard";
 import { DistributionChart, PercentBars, TrendChart } from "@/components/Charts";
 import MathText from "@/components/MathText";
 import ReportQuestion from "@/components/ReportQuestion";
@@ -138,6 +139,7 @@ export default function ResultPage() {
 
   return (
     <>
+      <ExamGuard active exam={false} />
       {head}
       <div className="stats">
         <div className="stat"><span>Score</span><b>{num(r.score)} <small>/ {num(r.max_score)}</small></b><span>{r.percentage}%</span></div>

@@ -23,7 +23,7 @@ the **Change log**.
 | 1 | Decide which UPSC exam to target (ESE has no Agricultural Engineering stream). `UPSC_IES` is seeded but inactive. | Product | Open |
 | 2 | Verify GATE AG and ICAR PG patterns against the latest official notifications, then set `is_verified`. | Content | Open |
 | 3 | BPSC Agricultural Engineering Papers 1 and 2 now have a pattern taken from the 2023 question booklets (100 MCQs, 200 marks, 2 each, 2 hours, no negative marking), marked unverified: confirm it against the current advertisement and tick it verified in Admin. Decide which other states to add. (UPPSC: item 10; RPSC: item 11.) | Content | Partly done |
-| 4 | Create a GitHub repository and push: https://github.com/agritechixr/CAE_test (public). | Dev | Done 2026-12-15 |
+| 4 | Create a GitHub repository and push: https://github.com/agritechixr/CAE_test (public until 2026-12-18, now private). | Dev | Done 2026-12-15 |
 | 5 | Run `docker compose up --build` (dev) and `docker-compose.prod.yml` on a machine with Docker: not yet built (no Docker on the development Mac). Compose files and scripts are syntax-checked; backup/restore scripts tested against PostgreSQL directly. | Dev | Open |
 | 6 | Terms of service, privacy, refund policy, GST/business registration before launch. Razorpay requires the policy pages to be linked on the site before activating live payments. | Business | Open |
 | 7 | Add official syllabus PDFs for ICAR PG and UPPSC (BPSC and RPSC added 2026-12-15). | Content | Open |
@@ -90,6 +90,14 @@ A build is a frozen, tested version of the site. Work after a build goes into th
 To restore a build's database on another machine: `pg_restore --clean --no-owner -d <database> backups/build-v1.0.0-db.dump`, then check out the tag (`git checkout v1.0.0`).
 
 ## Change log
+
+### 2026-12-18 — Security: private GitHub repository, copy protection on results, locked-down private folders
+
+- **GitHub:** the repository `agritechixr/CAE_test` is now **private** (only the owner can see or clone it; nobody else had been added, and it had no forks or stars). Wiki and Projects are off and Dependabot security alerts are on. Branch protection for a private repository needs GitHub Pro, so it is not set; with no other collaborators it is not needed yet. New `LICENSE`: all rights reserved, no use without written permission, including by anyone who saw the repository while it was public.
+- **What was ever in the repository** (checked over the whole history): source code, documentation, the official syllabus PDFs and the 18-question starter file. The question bank (13,000+ questions), the question JSON sets in `paper/bank/json`, `books/`, `private_documents/`, backups, `.env` files and keys were never committed. Copies cloned while the repository was public cannot be recalled, but they hold none of that.
+- **This Mac:** `paper/`, `books/`, `private_documents/`, `backend/data/`, the database folder and the backups folder are now readable by the owner's macOS account only (`chmod 700`; `backend/.env` 600). FileVault disk encryption is on.
+- **Website:** the results and solutions page now has the same copy protection as the exam screen (no text selection, copy, right-click or printing, with a warning at the top), without full screen. `ExamGuard` takes `exam={false}` for this.
+- Already in place and checked: API docs (`/docs`, `/openapi.json`) are not served; security headers (CSP, no framing, nosniff); questions are served only inside a running attempt, one section at a time for timed tests, and answers and solutions only after submitting; per-IP limits on login, payments and test starts. Site rebuilt and restarted.
 
 ### 2026-12-18 — Exam screen in full screen without copying; switchable timed sections (CWC)
 
@@ -834,7 +842,7 @@ agreed on.
 ### 2026-12-15 — GitHub repository
 
 **Added**
-- Remote `origin` = https://github.com/agritechixr/CAE_test.git (public); `main` pushed and tracking `origin/main`.
+- Remote `origin` = https://github.com/agritechixr/CAE_test.git (public then; private since 2026-12-18); `main` pushed and tracking `origin/main`.
 
 **Decisions**
 - The repository is public: keep paid question-bank content (`question_bank/`, imports) out of it, or make the repository private before adding questions.
