@@ -63,7 +63,8 @@ CROSSWALK: dict[str, dict[str, list[str]]] = {
     "UP_GS": STATE_GS,
     "REASONING_COMPUTER": {"Reasoning": ["GA/Analytical Aptitude"]},
     "ENGLISH": {"Verbal Ability": ["GA/Verbal Aptitude"]},
-    "DATA_QUANT": {"Quantitative Aptitude": ["GA/Quantitative Aptitude"]},
+    "DATA_QUANT": {"Quantitative Aptitude": ["GA/Quantitative Aptitude"],
+                   "Data Analysis and Interpretation": ["GA/Quantitative Aptitude/Data interpretation"]},
     # ---- CWC Assistant Manager (Technical): Professional/Subject Knowledge ----
     "CWC_PROF": {
         "Agricultural Process Engineering & Storage Systems/Engineering properties of agricultural produce": [

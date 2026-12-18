@@ -90,10 +90,13 @@ SUBJECTS = [
                                    "Averages", "Ages", "Simple and compound interest", "Time, speed and distance",
                                    "Time and work, pipes and cisterns", "Mixtures and alligation", "Partnership",
                                    "Percentages and ratio", "Quadratic equations and inequalities", "Mensuration",
-                                   "Permutations and probability"]),
+                                   "Permutations and probability", "Number system, HCF and LCM", "Algebra",
+                                   "Geometry", "Trigonometry", "Statistics", "Data interpretation"]),
         ("Analytical Aptitude", ["Number and letter series", "Analogy", "Classification (odd one out)",
                                  "Coding-decoding", "Blood relations", "Syllogisms", "Mathematical operations",
-                                 "Alphabet and word arrangement"]),
+                                 "Alphabet and word arrangement", "Direction sense", "Order and ranking",
+                                 "Clocks and calendars", "Seating arrangement and puzzles", "Coded inequalities",
+                                 "Statements and conclusions", "Venn diagrams and counting"]),
         ("Spatial Aptitude", []),
     ]),
     # ---- Sections 1-7: official GATE 2026 AG syllabus (syllabus/AG_2026_Syllabus.pdf) ----
@@ -309,7 +312,9 @@ SUBJECTS = [
         ("Awards, Books and Personalities", []),
     ]),
     ("ENGLISH", "English Language", [("Verbal Ability", [])]),
-    ("REASONING_COMPUTER", "Reasoning and Computer Aptitude", [("Reasoning", []), ("Computer Aptitude", [])]),
+    ("REASONING_COMPUTER", "Reasoning and Computer Aptitude", [("Reasoning", []), ("Computer Aptitude", [
+        "Computer fundamentals and hardware", "Software and operating systems", "MS Office",
+        "Internet, networking and security", "Number systems and logic", "Databases and programming basics"])]),
     ("DATA_QUANT", "Data Analysis & Interpretation and Quantitative Aptitude", [
         ("Quantitative Aptitude", []), ("Data Analysis and Interpretation", [])]),
     # ---- Additional subjects for ICAR / BPSC / state exams (not in the GATE AG syllabus) ----
