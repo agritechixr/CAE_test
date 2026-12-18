@@ -163,6 +163,20 @@ def test_otp_never_returned_outside_development(env):
     assert env["sender"].sent  # still delivered through the sender
 
 
+def test_code_shown_only_to_listed_testing_accounts(env):
+    signup(env["client"])
+    signup(env["client"], name="Ravi Kumar", email="ravi@example.com", phone="9876500001")
+    env["settings"].otp_show_code_only_for = " ASHA@example.com "
+    c = env["client"]
+    assert c.post("/api/v1/auth/otp/request", json={"identifier": "asha@example.com"}).json()["dev_otp"]
+    other = c.post("/api/v1/auth/otp/request", json={"identifier": "ravi@example.com"}).json()
+    assert other["dev_otp"] is None and env["sender"].sent  # sent to the server log only
+    # a listed mobile number matches however it is written
+    env["clock"].now += 61  # past the resend wait
+    env["settings"].otp_show_code_only_for = "+91 98765-00001"
+    assert c.post("/api/v1/auth/otp/request", json={"identifier": "9876500001"}).json()["dev_otp"]
+
+
 def test_disabled_account_cannot_log_in(env):
     user = signup(env["client"]).json()["user"]
     env["store"].update(user["id"], is_active=False)

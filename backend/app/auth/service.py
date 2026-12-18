@@ -43,8 +43,19 @@ def send_otp(
         destination=masked,
         expires_in_seconds=otp.ttl,
         resend_after_seconds=otp.resend,
-        dev_otp=code if settings.is_development and settings.otp_delivery == "console" else None,
+        dev_otp=code if _may_show_code(user, settings) else None,
     )
+
+
+def _may_show_code(user: UserRecord, settings: Settings) -> bool:
+    """Development only: show the OTP on screen, to everyone or (when a list is set) to the listed testing accounts."""
+    if not (settings.is_development and settings.otp_delivery == "console"):
+        return False
+    allowed = {x.strip().lower() for x in settings.otp_show_code_only_for.split(",") if x.strip()}
+    if not allowed:
+        return True
+    digits = lambda s: "".join(ch for ch in s if ch.isdigit())[-10:]
+    return user.email.lower() in allowed or any(digits(user.phone) and digits(user.phone) == digits(a) for a in allowed)
 
 
 def check_otp(*, purpose: str, user: UserRecord, code: str, otp: OtpService) -> OtpResult:

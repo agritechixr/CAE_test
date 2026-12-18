@@ -40,6 +40,11 @@ class Settings(BaseSettings):
     otp_state_path: str = "data/otp_state.json"
     # "console" prints OTPs to the server log (development only); "email" sends them over SMTP.
     otp_delivery: str = "console"
+    # Development only: with OTP_DELIVERY=console the login page shows the code. When the development site is
+    # opened to testers over the internet, list the testing accounts here (emails or mobile numbers, comma
+    # separated): only they see their code on screen; every other account (admins included) cannot log in
+    # from outside, as its code goes to the server log only.
+    otp_show_code_only_for: str = ""
     smtp_host: str = ""
     smtp_port: int = 587  # 587 = STARTTLS; 465 with SMTP_SSL=true
     smtp_ssl: bool = False
