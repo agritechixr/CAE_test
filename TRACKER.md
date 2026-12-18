@@ -91,6 +91,10 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-18 — Testing account moved to a hard-to-guess login
+
+- The testing-team account (the one whose login code shows on screen and that holds every pack) had an easy-to-guess email and mobile, and the site is now on the public domain. It now has a random email and mobile, and everyone signed in as it was signed out. The new login is kept only in `private_documents/testing_account_login.txt` on this Mac (git-ignored, owner-only); it is never written in this repository. The backend service's `OTP_SHOW_CODE_ONLY_FOR` was updated to match and the backend restarted. Checked: the old email and mobile no longer log in; the new email shows its code on screen. Same account, same packs; `backend/data/users.csv` was backed up first.
+
 ### 2026-12-18 — Security: private GitHub repository, copy protection on results, locked-down private folders
 
 - **GitHub:** the repository `agritechixr/CAE_test` is now **private** (only the owner can see or clone it; nobody else had been added, and it had no forks or stars). Wiki and Projects are off and Dependabot security alerts are on. Branch protection for a private repository needs GitHub Pro, so it is not set; with no other collaborators it is not needed yet. New `LICENSE`: all rights reserved, no use without written permission, including by anyone who saw the repository while it was public.
