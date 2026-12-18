@@ -1,0 +1,72 @@
+import type { Metadata } from "next";
+import { ContactBlock, DOMAIN, PolicyPage, SITE, siteDetails } from "@/components/Policy";
+
+export const metadata: Metadata = { title: `Privacy policy · ${SITE}` };
+
+export default async function Privacy() {
+  const d = await siteDetails();
+  return (
+    <PolicyPage title="Privacy policy">
+      <p>This policy explains what personal data {d.business ?? SITE} collects on {DOMAIN}, why, and your rights. It
+        is written to follow India’s Digital Personal Data Protection Act, 2023 and the Information Technology Act,
+        2000.</p>
+
+      <h2>1. What we collect</h2>
+      <ul>
+        <li><b>Account details:</b> your name, email address and/or mobile number, the exams you are preparing for,
+          and your password (stored only as a secure one-way hash, never in readable form).</li>
+        <li><b>Test activity:</b> the tests you start, your answers, time spent per question, scores, ranks and
+          questions you report.</li>
+        <li><b>Purchases:</b> the pack bought, the amount, date and the payment reference from Razorpay. Card, UPI
+          and bank details are entered on Razorpay’s secure page and are never seen or stored by us.</li>
+        <li><b>Technical data:</b> a login cookie that keeps you signed in, and basic server logs (such as the time of
+          a request and the IP address) used for security and to limit abuse.</li>
+      </ul>
+      <p>We do not use advertising or tracking cookies, and we do not sell or rent your data to anyone.</p>
+
+      <h2>2. Why we use it</h2>
+      <ul>
+        <li>To create your account, let you log in (including sending login codes) and keep the account secure.</li>
+        <li>To run your tests, mark them and show results, ranks, percentiles and progress over time. Ranks compare
+          scores only; other students never see your name or contact details.</li>
+        <li>To give access to packs you buy, keep payment records required by law, and handle refunds.</li>
+        <li>To answer your messages and question reports, and to improve the questions and the site.</li>
+      </ul>
+
+      <h2>3. Who we share it with</h2>
+      <ul>
+        <li><b>Razorpay</b>, to process payments.</li>
+        <li>Service providers that host the site or keep encrypted backups and send emails or SMS for us, only as
+          needed to provide the service.</li>
+        <li>Government or law-enforcement authorities when the law requires it.</li>
+      </ul>
+
+      <h2>4. How long we keep it</h2>
+      <p>We keep your account and results while your account is open. Payment records are kept as long as tax law
+        requires (usually 8 years). If you ask us to delete your account, we delete or anonymise your personal data
+        within 30 days, except what the law requires us to keep. Encrypted backups are kept for 14 days and then
+        removed.</p>
+
+      <h2>5. Security</h2>
+      <p>Passwords are hashed, the site is served only over HTTPS, access to data is limited to the people who run
+        the site, and backups are encrypted. No system is perfectly secure; if a breach affecting you happens we will
+        inform you and the authorities as the law requires.</p>
+
+      <h2>6. Your rights</h2>
+      <p>You can ask to see the personal data we hold about you, correct it, or delete your account, and you can
+        withdraw consent at any time (we may then be unable to provide the service). To do this, or to raise a
+        complaint, contact us below; we reply within 30 days. If you are not satisfied, you may complain to the Data
+        Protection Board of India.</p>
+
+      <h2>7. Children</h2>
+      <p>The site is meant for students preparing for graduate-level examinations. A user under 18 should use it with
+        the consent of a parent or guardian.</p>
+
+      <h2>8. Changes</h2>
+      <p>We may update this policy; the date at the top shows the latest version.</p>
+
+      <h2>9. Contact and grievance officer</h2>
+      <ContactBlock />
+    </PolicyPage>
+  );
+}

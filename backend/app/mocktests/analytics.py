@@ -16,9 +16,10 @@ from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from app.core import clock
-from app.models import Attempt, AttemptResponse, Examination, MockTest
+from app.models import Attempt, AttemptResponse, Examination, ExaminationSubject, MockTest, Subject, Topic
 from app.models.enums import AttemptStatus, QuestionType
 from app.mocktests import engine
+from app.mocktests.syllabus import Syllabus
 from app.schemas.mocktests import (
     AttemptHistoryItem, Breakdown, Comparison, HistoryPoint, PaperOption, Performance, QuestionReview, Result,
     SubjectTrend,
@@ -56,15 +57,63 @@ def _outcome(r: AttemptResponse | None) -> str:
     return "partial" if (r.marks_awarded or 0) > 0 else "incorrect"
 
 
-def rows(db: Session, attempt: Attempt, test: MockTest) -> list[Row]:
+class ExamLabels:
+    """Subject and topic names for results, in the words of the test's own exam.
+
+    A test can hold questions from another exam's bank (matched through the syllabus crosswalk). Their
+    snapshot names the other exam's subject (e.g. "Agricultural Engineering Paper 1 (BPSC)" in a GATE
+    test); they are shown under the test exam's subject and topic that cover them instead. A question
+    with no match keeps its own names."""
+
+    def __init__(self, db: Session):
+        self.db = db
+        self._syllabus: Syllabus | None = None
+        self._targets: dict[int, tuple[set[int], object]] = {}
+        self._subjects: dict[int, str] | None = None
+        self._topics: dict[int, tuple[str, int]] | None = None
+        self._cache: dict[tuple[int, int | None, int | None], tuple[str | None, str | None] | None] = {}
+
+    def _for_exam(self, exam_id: int):
+        if exam_id not in self._targets:
+            ids = set(self.db.scalars(select(ExaminationSubject.subject_id)
+                                      .where(ExaminationSubject.examination_id == exam_id)))
+            if self._syllabus is None:
+                self._syllabus = Syllabus(self.db)
+                self._subjects = dict(self.db.execute(select(Subject.id, Subject.name)).all())
+                self._topics = {t: (n, s) for t, n, s in self.db.execute(select(Topic.id, Topic.name, Topic.subject_id))}
+            self._targets[exam_id] = (ids, self._syllabus.subject_target(sorted(ids)))
+        return self._targets[exam_id]
+
+    def names(self, exam_id: int, snap: dict) -> tuple[str, str | None]:
+        own = (snap.get("subject_name") or "—", snap.get("topic_name"))
+        subject_id, topic_id = snap.get("subject_id"), snap.get("topic_id")
+        if subject_id is None:
+            return own
+        key = (exam_id, subject_id, topic_id)
+        if key not in self._cache:
+            ids, target = self._for_exam(exam_id)
+            found = None
+            if subject_id not in ids:
+                group = target.group(topic_id, subject_id)
+                if group is not None and group > 0 and group in self._topics:
+                    topic_name, topic_subject = self._topics[group]
+                    found = (self._subjects.get(topic_subject), topic_name)
+            self._cache[key] = found
+        found = self._cache[key]
+        return (found[0] or own[0], found[1] or own[1]) if found else own
+
+
+def rows(db: Session, attempt: Attempt, test: MockTest, labels: ExamLabels | None = None) -> list[Row]:
+    labels = labels or ExamLabels(db)
     saved = {r.mock_test_question_id: r for r in
              db.scalars(select(AttemptResponse).where(AttemptResponse.attempt_id == attempt.id))}
     out = []
     for number, (_, section, mq) in enumerate(engine.items(test), start=1):
         r = saved.get(mq.id)
         bonus = mq.removal == engine.BONUS  # full marks to everyone
-        out.append(Row(number=number, section=section.name, subject=mq.snapshot.get("subject_name") or "—",
-                       topic=mq.snapshot.get("topic_name"), snap=mq.snapshot, marks=mq.marks, response=r,
+        subject, topic = labels.names(test.examination_id, mq.snapshot)
+        out.append(Row(number=number, section=section.name, subject=subject,
+                       topic=topic, snap=mq.snapshot, marks=mq.marks, response=r,
                        outcome="correct" if bonus else _outcome(r),
                        awarded=mq.marks if bonus else (r.marks_awarded if r and r.marks_awarded is not None else Decimal(0)),
                        time=r.time_spent_seconds if r else 0, bonus=bonus))
@@ -255,6 +304,7 @@ def performance(db: Session, user_id: str) -> Performance:
     ranked_cache: dict[int, list[Attempt]] = {}
     history: list[AttemptHistoryItem] = []
     subject_rows: list[Row] = []
+    labels = ExamLabels(db)
     for a in attempts:
         test = tests.get(a.mock_test_id) or engine.load_test(db, a.mock_test_id)
         tests[test.id] = test
@@ -266,7 +316,7 @@ def performance(db: Session, user_id: str) -> Performance:
         if released:
             ranked = ranked_cache.setdefault(test.id, ranked_attempts(db, test.id))
             rank, percentile, candidates, _ = rank_of(a, ranked)
-            subject_rows.extend(rows(db, a, test))
+            subject_rows.extend(rows(db, a, test, labels))
         history.append(AttemptHistoryItem(
             attempt_id=a.id, test_slug=test.slug, test_title=test.title, exam_code=exam.code, kind=test.kind,
             status=a.status, attempt_number=a.attempt_number, started_at=clock.aware(a.started_at),

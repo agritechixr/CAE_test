@@ -65,7 +65,11 @@ export default async function SiteFooter() {
           )}
         </div>
       </div>
-      <div className="footer-bottom muted small">© {new Date().getFullYear()} AgriEngg Mock Tests</div>
+      <div className="footer-bottom muted small">
+        © {new Date().getFullYear()} AgriEngg Mock Tests ·{" "}
+        <Link href="/terms">Terms of use</Link> · <Link href="/privacy">Privacy policy</Link> ·{" "}
+        <Link href="/refund-policy">Refund and cancellation</Link> · <Link href="/contact">Contact us</Link>
+      </div>
     </footer>
   );
 }

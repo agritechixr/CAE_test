@@ -673,3 +673,9 @@ header .nav-links > * { white-space: nowrap; }
   .exam-actions .button { width: 100%; padding-left: 8px; padding-right: 8px; font-size: 0.9rem; }
   .exam-actions .button:nth-of-type(3), .exam-actions .button:nth-of-type(4) { order: -1; }
 }
+
+/* Policy pages */
+.policy { max-width: 760px; }
+.policy h2 { margin-top: 1.6em; font-size: 1.15rem; }
+.policy li { margin: 0.35em 0; }
+.footer-bottom a { color: inherit; }
