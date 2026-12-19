@@ -1,0 +1,114 @@
+"""The owner's tracking pages: who may open them, visitor counting, and the numbers they show."""
+import time
+import uuid
+
+from app.models import Examination, Order, PageView, TestSeries
+from app.models.enums import OrderStatus
+from tests.conftest import ALICE
+from tests.test_student_portal import make_admin, signup_and_login
+
+OWNER = {"name": "Site Owner", "email": "owner@example.com", "phone": "+91 91234 56780", "password": "secret123"}
+BOB = {"name": "Bob Singh", "email": "bob@example.com", "phone": "+91 98765 00001", "password": "secret123"}
+UA_PHONE = {"user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Mobile/15E148"}
+
+
+def login_owner(env, identifier=None):
+    """Owner's code is never shown on screen: take it from what was 'emailed'."""
+    c = env["client"]
+    c.post("/api/v1/auth/logout")
+    ident = identifier or OWNER["email"]
+    r = c.post("/api/v1/auth/otp/request", json={"identifier": ident})
+    assert r.status_code == 200 and r.json()["dev_otp"] is None
+    code = env["sender"].sent[-1][2]
+    env["clock"].now += 61
+    assert c.post("/api/v1/auth/otp/verify", json={"identifier": ident, "otp": code}).status_code == 200
+
+
+def setup(env):
+    env["settings"].owner_emails = "owner@example.com"
+    c = env["client"]
+    assert c.post("/api/v1/auth/signup", json=OWNER).status_code == 201
+    make_admin(env, "owner@example.com")
+    signup_and_login(env, ALICE)  # an ordinary admin
+    make_admin(env, "asha@example.com")
+    return c
+
+
+def test_only_the_owner_logged_in_by_email_code_opens_the_pages(env):
+    c = setup(env)
+    r = c.get("/api/v1/admin/owner/overview")
+    assert r.status_code == 403 and "owner" in r.json()["detail"]  # another admin
+    login_owner(env, OWNER["phone"])  # mobile number: not enough
+    assert c.get("/api/v1/admin/owner/overview").status_code == 403
+    login_owner(env)
+    assert c.get("/api/v1/admin/owner/overview").status_code == 200
+    assert c.get("/api/v1/admin/owner/people").status_code == 200
+    assert "owner.login" in env["audit"].path.read_text()
+
+    real = time.time
+    time.time = lambda: real() + 13 * 3600  # the owner session lasts 12 hours
+    try:
+        assert c.get("/api/v1/admin/owner/overview").status_code == 403
+    finally:
+        time.time = real
+    c.post("/api/v1/auth/logout")
+    assert c.get("/api/v1/admin/owner/overview").status_code == 401
+
+
+def test_tracking_skips_bots_and_admin_pages(env, db):
+    c = env["client"]
+    body = {"visitor_id": "v-1234567890", "path": "/exams?x=1", "referrer": "https://www.google.com/search?q=gate"}
+    assert c.post("/api/v1/track", json=body, headers=UA_PHONE).status_code == 204
+    c.post("/api/v1/track", json={**body, "path": "/admin/users"}, headers=UA_PHONE)
+    c.post("/api/v1/track", json=body, headers={"user-agent": "Googlebot/2.1"})
+    assert c.post("/api/v1/track", json={**body, "visitor_id": "bad id!"}, headers=UA_PHONE).status_code == 422
+    rows = db.query(PageView).all()
+    assert len(rows) == 1
+    assert (rows[0].path, rows[0].referrer, rows[0].device, rows[0].user_id) == ("/exams", "google.com", "phone", None)
+
+
+def test_overview_counts_visitors_signups_sales_and_finds_leads(env, db):
+    c = setup(env)
+    c.post("/api/v1/auth/logout")
+    bob = signup_and_login(env, BOB)
+    for path in ("/", "/series/gate", "/series/gate"):
+        c.post("/api/v1/track", json={"visitor_id": "bob-visitor-1", "path": path}, headers=UA_PHONE)
+    c.post("/api/v1/auth/logout")
+    c.post("/api/v1/track", json={"visitor_id": "anon-visitor-2", "path": "/"}, headers=UA_PHONE)
+    exam = db.query(Examination).first()
+    pack = TestSeries(slug="gate-pack", title="GATE pack", examination_id=exam.id, price_paise=49900, validity_days=365)
+    db.add(pack)
+    db.flush()
+    db.add(Order(user_id=uuid.UUID(bob["id"]), series_id=pack.id, list_price_paise=49900, amount_paise=49900,
+                 status=OrderStatus.CREATED, idempotency_key="k1", series_title="GATE pack", provider="fake"))
+    db.commit()
+
+    login_owner(env)
+    c.post("/api/v1/track", json={"visitor_id": "owner-visitor", "path": "/"}, headers=UA_PHONE)  # not counted
+    o = c.get("/api/v1/admin/owner/overview?days=7").json()
+    k = o["kpis"]
+    assert k["visitors_period"] == 2 and k["page_views_period"] == 4
+    assert k["signups_period"] == 1 and k["students_total"] == 1  # staff are not students
+    assert k["unpaid_checkouts"] == 1 and k["revenue_total_paise"] == 0
+    assert o["funnel"] == {"visitors": 2, "signed_up": 1, "took_a_test": 0, "started_checkout": 1, "paid": 0}
+    assert o["leads"][0]["email"] == "bob@example.com"
+    assert any("did not pay" in r for r in o["leads"][0]["lead_reasons"])
+    assert {p["path"] for p in o["top_pages"]} == {"/", "/series/gate"}
+    assert len(o["daily"]) == 7 and o["daily"][-1]["visitors"] == 2
+
+    p = c.get("/api/v1/admin/owner/people?show=checkout").json()
+    assert p["total"] == 1 and p["items"][0]["unpaid_checkouts"] == ["GATE pack"]
+    d = c.get(f"/api/v1/admin/owner/people/{bob['id']}").json()
+    assert d["orders"][0]["status"] == "created" and len(d["visits"]) == 3
+    csv_text = c.get("/api/v1/admin/owner/people.csv?show=leads").text
+    assert "bob@example.com" in csv_text and "asha@example.com" not in csv_text
+
+    # Once Bob pays he is a customer, not a lead.
+    order = db.query(Order).one()
+    order.status, order.paid_at = OrderStatus.PAID, order.created_at
+    db.commit()
+    o = c.get("/api/v1/admin/owner/overview?days=7").json()
+    assert o["kpis"]["revenue_total_paise"] == 49900 and o["kpis"]["customers_total"] == 1
+    assert o["kpis"]["unpaid_checkouts"] == 0 and o["leads"] == []
+    assert o["sales_by_pack"] == [{"pack": "GATE pack", "orders": 1, "revenue_paise": 49900}]
+    assert o["activity"][0]["kind"] in ("purchase", "login", "signup")

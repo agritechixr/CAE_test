@@ -66,6 +66,15 @@ class Settings(BaseSettings):
     # Where contact-form messages are emailed (blank = SMTP_USERNAME). Needs SMTP settings; without them
     # messages are only saved and shown under Admin > Messages.
     contact_inbox: str = ""
+    # The site owner's email(s), comma-separated (set in backend/.env, never in the repo). Only they open the
+    # Admin > Overview and People pages, and only after logging in with that email and the code sent to it,
+    # within the last OWNER_SESSION_HOURS hours.
+    owner_emails: str = ""
+    owner_session_hours: int = 12
+
+    def is_owner(self, email: str) -> bool:
+        owners = {e.strip().lower() for e in self.owner_emails.split(",") if e.strip()}
+        return bool(email) and email.strip().lower() in owners
 
     @property
     def is_development(self) -> bool:

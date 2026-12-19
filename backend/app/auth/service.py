@@ -52,8 +52,8 @@ def send_otp(
 def _may_show_code(user: UserRecord, settings: Settings) -> bool:
     """Development only: show the OTP on screen. With a list set, only to the listed testing accounts (whatever
     the delivery: they are not emailed); with no list, to everyone, and only with console delivery."""
-    if not settings.is_development:
-        return False
+    if not settings.is_development or settings.is_owner(user.email):
+        return False  # the owner's code always goes to their inbox, never on screen
     allowed = {x.strip().lower() for x in settings.otp_show_code_only_for.split(",") if x.strip()}
     if not allowed:
         return settings.otp_delivery == "console"
@@ -68,9 +68,10 @@ def check_otp(*, purpose: str, user: UserRecord, code: str, otp: OtpService) -> 
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, e.message) from None
 
 
-def set_session_cookie(response: Response, user: UserRecord, settings: Settings, signer: SessionSigner) -> None:
+def set_session_cookie(response: Response, user: UserRecord, settings: Settings, signer: SessionSigner,
+                       via: str | None = None) -> None:
     response.set_cookie(
-        SESSION_COOKIE, signer.dumps(user.id, user.session_version),
+        SESSION_COOKIE, signer.dumps(user.id, user.session_version, via),
         max_age=settings.session_days * 86400, httponly=True, secure=settings.cookie_secure,
         samesite="lax", path="/",
     )

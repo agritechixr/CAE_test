@@ -69,8 +69,9 @@ def verify_login_otp(
     otp: OtpService = Depends(get_otp_service),
     signer: SessionSigner = Depends(get_session_signer),
     settings: Settings = Depends(get_settings),
+    audit: CsvAuditLog = Depends(get_audit_log),
 ):
-    _, user = find_by_identifier(body.identifier, store)
+    kind, user = find_by_identifier(body.identifier, store)
     result = check_otp(purpose="login", user=user, code=body.otp, otp=otp)
     now = now_iso()
     changes: dict[str, str] = {"last_login_at": now}
@@ -78,7 +79,10 @@ def verify_login_otp(
     if not getattr(user, f"{result.channel}_verified_at"):
         changes[f"{result.channel}_verified_at"] = now
     user = store.update(user.id, **changes)
-    set_session_cookie(response, user, settings, signer)
+    # "email" only when the code went to the email address typed in: the owner pages need that.
+    set_session_cookie(response, user, settings, signer, via="email" if kind == "email" else "phone")
+    if settings.is_owner(user.email):
+        audit.record(user.id, "owner.login", user.id, {"via": kind})
     return to_out(user)
 
 

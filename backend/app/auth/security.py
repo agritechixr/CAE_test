@@ -23,8 +23,22 @@ class SessionSigner:
     def __init__(self, secret: str):
         self._serializer = URLSafeTimedSerializer(secret, salt="session")
 
-    def dumps(self, user_id: str, session_version: int = 0) -> str:
-        return self._serializer.dumps({"uid": user_id, "sv": session_version})
+    def dumps(self, user_id: str, session_version: int = 0, via: str | None = None) -> str:
+        """`via` records how this login was proved ("email" when the code went to the email the person typed)."""
+        data: dict[str, object] = {"uid": user_id, "sv": session_version}
+        if via:
+            data["via"] = via
+        return self._serializer.dumps(data)
+
+    def claims(self, token: str, max_age_seconds: int) -> dict | None:
+        """All of a session's details, with `issued` = when it was created (UTC datetime)."""
+        try:
+            data, issued = self._serializer.loads(token, max_age=max_age_seconds, return_timestamp=True)
+        except BadSignature:
+            return None
+        if not isinstance(data, dict) or not isinstance(data.get("uid"), str):
+            return None
+        return {**data, "issued": issued}
 
     def loads(self, token: str, max_age_seconds: int) -> tuple[str, int] | None:
         try:

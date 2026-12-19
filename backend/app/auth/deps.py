@@ -60,6 +60,25 @@ def require_admin(user: UserRecord = Depends(get_current_user)) -> UserRecord:
     return user
 
 
+OWNER_ONLY = "Only the site owner can open this page."
+OWNER_RELOGIN = "For your security, log out and log in again with your owner email and the code sent to it."
+
+
+def require_owner(
+    session: str | None = Cookie(default=None, alias=SESSION_COOKIE),
+    settings: Settings = Depends(get_settings),
+    signer: SessionSigner = Depends(get_session_signer),
+    user: UserRecord = Depends(require_admin),
+) -> UserRecord:
+    """The tracking pages: an admin whose email is in OWNER_EMAILS, logged in with that email's code recently."""
+    if not settings.is_owner(user.email):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, OWNER_ONLY)
+    claims = signer.claims(session, settings.owner_session_hours * 3600) if session else None
+    if not claims or claims.get("via") != "email":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, OWNER_RELOGIN)
+    return user
+
+
 def get_optional_user(
     session: str | None = Cookie(default=None, alias=SESSION_COOKIE),
     settings: Settings = Depends(get_settings),

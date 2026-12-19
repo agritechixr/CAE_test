@@ -5,7 +5,7 @@ import type { NextRequest } from "next/server";
 const API_URL =
   process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-const FORWARD_REQUEST = ["content-type", "cookie", "accept", "user-agent"];
+const FORWARD_REQUEST = ["content-type", "cookie", "accept", "user-agent", "cf-ipcountry"];
 const FORWARD_RESPONSE = [
   "content-type", "retry-after", "cache-control", "content-disposition",
   "x-content-type-options", "content-security-policy",
@@ -20,6 +20,8 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ path: string[] }
     const value = req.headers.get(name);
     if (value) headers.set(name, value);
   }
+  const host = req.headers.get("host");
+  if (host) headers.set("x-forwarded-host", host); // so the API knows which visits came from this site itself
   const forwardedFor = req.headers.get("x-forwarded-for");
   if (forwardedFor) headers.set("x-forwarded-for", forwardedFor);
 

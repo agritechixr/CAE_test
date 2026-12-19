@@ -16,6 +16,7 @@ PUBLIC = {
     ("GET", "/health"), ("GET", "/api/health"), ("GET", "/api/v1/subjects"),
     ("GET", "/api/v1/catalog/tests"),  # test names and sizes for the home page; no questions
     ("GET", "/api/v1/media/{key}"),  # question images: random unguessable names
+    ("POST", "/api/v1/track"),  # page-view counter: anonymous visitors too
     ("POST", "/api/v1/contact"),  # the contact form: visitors need no account (rate-limited)
 }
 

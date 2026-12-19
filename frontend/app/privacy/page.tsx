@@ -21,6 +21,11 @@ export default async function Privacy() {
           and bank details are entered on Razorpay’s secure page and are never seen or stored by us.</li>
         <li><b>Technical data:</b> a login cookie that keeps you signed in, and basic server logs (such as the time of
           a request and the IP address) used for security and to limit abuse.</li>
+        <li><b>Visit statistics:</b> the pages you open on this site, the website that sent you here (site name
+          only), whether you use a phone, tablet or computer, and your country, linked to a random number kept in
+          your browser and, when you are logged in, to your account. We use it to count visitors, to see which
+          pages and tests help students, and to contact students about offers they may want. We do not record your
+          IP address for this, and browsers set to “Do Not Track” are not counted.</li>
       </ul>
       <p>We do not use advertising or tracking cookies, and we do not sell or rent your data to anyone.</p>
 
@@ -31,6 +36,7 @@ export default async function Privacy() {
           scores only; other students never see your name or contact details.</li>
         <li>To give access to packs you buy, keep payment records required by law, and handle refunds.</li>
         <li>To answer your messages and question reports, and to improve the questions and the site.</li>
+        <li>To tell you about packs and offers by email, phone or WhatsApp. You can ask us to stop at any time.</li>
       </ul>
 
       <h2>3. Who we share it with</h2>
@@ -45,7 +51,7 @@ export default async function Privacy() {
       <p>We keep your account and results while your account is open. Payment records are kept as long as tax law
         requires (usually 8 years). If you ask us to delete your account, we delete or anonymise your personal data
         within 30 days, except what the law requires us to keep. Encrypted backups are kept for 14 days and then
-        removed.</p>
+        removed. Visit statistics are kept for up to 13 months.</p>
 
       <h2>5. Security</h2>
       <p>Passwords are hashed, the site is served only over HTTPS, access to data is limited to the people who run
