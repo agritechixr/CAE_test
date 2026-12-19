@@ -39,7 +39,7 @@ export default function SeriesPage() {
   // The launch offer applies by itself for logged-in students (they can still type another code).
   const tried = useRef(false);
   useEffect(() => {
-    if (!s?.offer_code || !user || quote || tried.current) return;
+    if (!s?.offer_code || s.admin_view || !user || quote || tried.current) return;
     tried.current = true;
     setCoupon(s.offer_code);
     api.quote(slug, s.offer_code).then(setQuote).catch(() => setCoupon(""));
@@ -49,6 +49,7 @@ export default function SeriesPage() {
 
   const loginHref = `/login?next=${encodeURIComponent(pathname)}`;
   const active = s.access?.active;
+  const admin = !!s.admin_view;
   const amount = quote ? quote.amount_paise : s.price_paise;
   const c = s.contents ?? {};
 
@@ -129,7 +130,10 @@ export default function SeriesPage() {
       {s.description && <div className="card"><MathText text={s.description} /></div>}
 
       <div className="card buy-box">
-        {active ? (
+        {admin && !active ? (
+          <p><span className="badge ok">Admin</span> Every test in this pack is open to you without buying, so you
+            can check it as students see it.</p>
+        ) : active ? (
           <>
             <p>
               <span className="badge ok">Active</span> {SOURCE_LABEL[s.access!.source]} · valid until{" "}
@@ -141,7 +145,7 @@ export default function SeriesPage() {
           <p><span className="badge warn">Expired</span> Your access ended on {dateIN(s.access.valid_until)}.</p>
         ) : null}
 
-        {s.is_free ? (
+        {admin ? null : s.is_free ? (
           !active && (user ? (
             <button className="button" disabled={busy} onClick={enroll}>{busy ? "Enrolling…" : "Enrol free"}</button>
           ) : <Link className="button" href={loginHref}>Log in to enrol free</Link>)
@@ -199,7 +203,7 @@ export default function SeriesPage() {
             <tbody>
               {s.tests.map((t) => {
                 const later = t.available_from && new Date(t.available_from) > new Date();
-                const open = (t.is_free || active) && !later;
+                const open = (t.is_free || active || admin) && !later;
                 return (
                   <tr key={t.slug}>
                     <td>{t.title} {t.is_free && <span className="badge free">Free</span>}</td>

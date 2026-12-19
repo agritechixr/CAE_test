@@ -73,6 +73,20 @@ def test_catalogue_is_public_and_paid_tests_are_locked(shop):
     assert s.post(f"/api/v1/tests/{demo['slug']}/start").status_code == 200  # free demo mock
 
 
+def test_admin_sees_every_test_open_without_buying(shop):
+    s = student(shop, STUDENTS[1])
+    a = shop["client"]  # an admin
+    slug = shop["series"]["slug"]
+    assert a.get(f"/api/v1/series/{slug}").json()["admin_view"] is True
+    assert a.get("/api/v1/series").json()[0]["admin_view"] is True
+    assert s.get(f"/api/v1/series/{slug}").json()["admin_view"] is False
+    paid = slug_of(a, "Full mock 1")
+    assert not paid["locked"]
+    r = a.post(f"/api/v1/tests/{paid['slug']}/start")
+    assert r.status_code == 200, r.text
+    assert slug_of(s, "Full mock 1")["locked"]  # students still need the pack
+
+
 def test_buy_with_fake_gateway_unlocks_the_series(shop):
     s = student(shop, STUDENTS[0])
     checkout = buy(s, shop["series"]["slug"])

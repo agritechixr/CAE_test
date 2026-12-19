@@ -62,7 +62,7 @@ def _card(db: Session, series: TestSeries, exam: Examination, user: UserRecord |
                is_free=series.is_free, test_count=len(items), free_tests=sum(1 for _, t in items if t.is_free),
                access=_access(db, user, series), contents=_contents(items),
                offer_code=offer.code if off else None, offer_price_paise=series.price_paise - off if off else None,
-               **extra)
+               admin_view=bool(user and user.role == "admin"), **extra)
 
 
 @router.get("/offer", response_model=LaunchOffer | None)

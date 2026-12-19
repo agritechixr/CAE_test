@@ -43,6 +43,7 @@ class SeriesCard(BaseModel):
     # The launch offer, when it applies to this pack: its code and the price with it.
     offer_code: str | None = None
     offer_price_paise: int | None = None
+    admin_view: bool = False  # the viewer is an admin: every test is open without buying
 
 
 class LaunchOffer(BaseModel):

@@ -47,6 +47,7 @@ export type SeriesCard = {
   contents: { previous_year?: number; full_length?: number; chapter?: number };
   offer_code: string | null;
   offer_price_paise: number | null;
+  admin_view?: boolean; // an admin is viewing: every test is open without buying
 };
 
 export type SeriesTest = {

@@ -54,7 +54,8 @@ function SeriesTile({ s }: { s: SeriesCard }) {
     <div className="card series-card">
       <div className="row-between">
         <span className="badge">{s.exam_name}</span>
-        {s.access?.active && <span className="badge ok">Active · {daysLeft(s.access.valid_until)} days left</span>}
+        {s.access?.active ? <span className="badge ok">Active · {daysLeft(s.access.valid_until)} days left</span>
+          : s.admin_view && <span className="badge ok">Admin: all open</span>}
       </div>
       <h3><Link href={`/series/${s.slug}`}>{s.title}</Link></h3>
       <div className="muted small">
@@ -66,7 +67,7 @@ function SeriesTile({ s }: { s: SeriesCard }) {
           ? <><s>{rupees(s.price_paise)}</s>{rupees(s.offer_price_paise)} <span className="badge free">Launch offer</span></>
           : rupees(s.price_paise)}
       </p>
-      <Link className="button secondary small" href={`/series/${s.slug}`}>{s.access?.active ? "Open" : "View tests"}</Link>
+      <Link className="button secondary small" href={`/series/${s.slug}`}>{s.access?.active || s.admin_view ? "Open" : "View tests"}</Link>
     </div>
   );
 }
