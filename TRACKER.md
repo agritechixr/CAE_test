@@ -91,6 +91,12 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-19 — Domain live on Cloudflare; backup upload retries; Mac kept awake on battery
+
+- **agriengg-tests.in is live.** The owner switched the nameservers at GoDaddy to Cloudflare's (`chip` and `ollie`); the .in registry shows them and `https://agriengg-tests.in` answers through the tunnel on this Mac. `www.` follows once resolvers drop GoDaddy's old parking address (up to a day).
+- **Off-site backup failed on its first night** (03:01–03:28): this Mac had no internet then, and a lost connection was not retried (only errors from Google were). `app/offsite_backup.py` now retries the folder lookup and the upload on any connection error, 7 tries 5 minutes apart (about 30 minutes), and a failure to remove old copies no longer marks a finished upload as failed. Ran it again: uploaded, three copies now in Drive.
+- **Why there was no internet: the Mac went to sleep.** The power log shows it on battery and the lid closed overnight; the keep-awake service (`caffeinate -s`) only works on the charger. It now runs `caffeinate -ims` (also stops idle sleep on battery). A closed lid still forces sleep unless the owner runs `sudo pmset -a disablesleep 1` once (needs the Mac password). For the site to stay up: keep the Mac plugged in and the lid open (or run that command), and do not shut it down.
+
 ### 2026-12-18 — 128 General Hindi questions; UPPSC AE Prelims full-length mocks
 
 - New set **GHI-** (128 MCQs, source AI-generated, our own questions with explanations in Hindi) for the General Hindi subject used by UPPSC AE and RPSC AAE: about 10 per syllabus topic: स्वर-व्यंजन-रस, प्रत्यय, समास, मुहावरे-लोकोक्तियाँ, अनेक शब्दों के लिए एक शब्द, रिक्त स्थान (including gender and परसर्ग agreement), पर्यायवाची-शब्द युग्म-लिंग-वचन, वर्तनी और उच्चारण, वाक्य-क्रम, उपसर्ग, विलोम, संधि, अनेकार्थक शब्द. The bank had no General Hindi questions before. Each was checked for a single correct option (e.g. word-order items list no second valid order). An expert should review them with the other AI-generated questions.
