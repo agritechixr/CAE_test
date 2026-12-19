@@ -91,6 +91,8 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+- **2026-12-19 — Contact form at the bottom of every page.** "Send us a message" in the footer (`components/ContactForm.tsx`): name, mobile number, email and message, all required and checked on the server (same name/mobile/email rules as signup). Messages are saved in the new `contact_messages` table (migration 0019), emailed to the site inbox with Reply-To set to the visitor (`app/contact.py`; inbox = `CONTACT_INBOX`, else `SMTP_USERNAME`; a failed email is only logged) and listed under **Admin → Messages** with New/Done tabs. Public `POST /api/v1/contact`, limited to 5 per 10 minutes per IP, with a hidden bot trap field. Tests: `tests/test_contact.py` (4); 235 pass. Checked live: message saved, email sent, test row removed.
+
 - **2026-12-19 — Home page graphics and footer email.** New original illustration on the home page (`frontend/components/HeroArt.tsx`: field, tractor, sprinkler, answer sheet and score chart, with gentle animations that switch off for reduced-motion users). Hero now has a badge and exam chips; feature cards have coloured top borders and icons; "How it works" steps use numbered circles. The footer shows the contact email (set via `CONTACT_EMAIL` / `CONTACT_HOURS` in the server's `frontend/.env.local`, not in the repo). Checked on desktop and phone widths.
 
 ### 2026-12-19 — Login codes by email (Gmail)

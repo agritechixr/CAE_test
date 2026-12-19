@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import ContactForm from "@/components/ContactForm";
 
 /**
  * Site footer with contact details. They come from the server's environment
@@ -65,6 +66,11 @@ export default async function SiteFooter() {
           )}
         </div>
       </div>
+      <section className="footer-form" aria-labelledby="footer-form-title">
+        <h4 id="footer-form-title">Send us a message</h4>
+        <p className="muted small">Questions about tests, packs or your account? Fill in all the fields and we will contact you.</p>
+        <ContactForm dark />
+      </section>
       <div className="footer-bottom muted small">
         © {new Date().getFullYear()} AgriEngg Mock Tests ·{" "}
         <Link href="/terms">Terms of use</Link> · <Link href="/privacy">Privacy policy</Link> ·{" "}

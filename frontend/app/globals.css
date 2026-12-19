@@ -709,3 +709,20 @@ header .nav-links > * { white-space: nowrap; }
 .feature .feature-icon { color: var(--tone, var(--accent)); background: color-mix(in srgb, var(--tone, var(--accent)) 12%, #ffffff); }
 .steps li::before { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
   background: var(--accent); color: #ffffff; font-size: 0.95rem; margin-bottom: 4px; }
+
+/* Contact form (footer and admin messages) */
+.site-footer .footer-form { max-width: 1040px; margin: 0 auto; padding: 4px 20px 24px; }
+.site-footer .footer-form > p { margin: 0 0 4px; }
+.contact-form { margin: 8px 0 0; }
+.contact-row { display: grid; gap: 10px; grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 760px) { .contact-row { grid-template-columns: 1fr; } }
+.contact-form.dark label { color: #fff; font-size: 0.9rem; }
+.contact-form.dark input, .contact-form.dark textarea { background: #fff; color: #1d2a1f; border-color: rgba(255, 255, 255, 0.3); }
+.contact-form.dark .error { color: #ffc9c0; }
+.contact-form.dark .button.secondary { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.5); }
+.contact-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.contact-done { font-weight: 600; margin: 0 0 10px; }
+.contact-form.dark .contact-done { color: #c8f0c0; }
+.message-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.message-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.message-body { white-space: pre-wrap; margin: 10px 0; }

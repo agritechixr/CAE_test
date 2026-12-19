@@ -63,6 +63,9 @@ class Settings(BaseSettings):
     razorpay_key_secret: str = ""
     razorpay_webhook_secret: str = ""
     business_name: str = "AgriEngg Mock Tests"
+    # Where contact-form messages are emailed (blank = SMTP_USERNAME). Needs SMTP settings; without them
+    # messages are only saved and shown under Admin > Messages.
+    contact_inbox: str = ""
 
     @property
     def is_development(self) -> bool:
