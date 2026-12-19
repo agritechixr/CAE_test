@@ -18,10 +18,12 @@ left out: their questions stay with their own exam. Edit this file and run the s
 # knowledge papers, so their tests can use the general awareness question bank. GA/Analytical Aptitude
 # (reasoning) is the reference for the CWC and state reasoning topics, GA/Verbal Aptitude for CWC's English, and
 # GA/Quantitative Aptitude for CWC's quantitative aptitude and the state papers' elementary mathematics.
+# BR_HINDI (the BPSC General Hindi paper) is the reference for the UPPSC/RPSC General Hindi topics it shares
+# (idioms, one-word substitution, spelling, word meaning), so those tests can use the BPSC Hindi questions.
 # FOOD_SCI, ENTOMOLOGY, BIOTECH and BASIC_AGRI are reference subjects for the CWC Assistant Manager (Technical)
 # professional paper, so its tests can also use the food science, storage pest, biotech and grain protection questions.
 REFERENCE_SUBJECTS = ["GA", "ENGG_MATH", "FARM_MACHINERY", "FARM_POWER", "SWCE", "IDE", "APE", "DFE", "RE", "SOM",
-                      "GEN_AWARENESS", "FOOD_SCI", "ENTOMOLOGY", "BIOTECH", "BASIC_AGRI"]
+                      "GEN_AWARENESS", "FOOD_SCI", "ENTOMOLOGY", "BIOTECH", "BASIC_AGRI", "BR_HINDI"]
 
 PUMPS = ["IDE/Wells and Pumps/Classification of pumps", "IDE/Wells and Pumps/Pump characteristics",
          "IDE/Wells and Pumps/Pump selection and installation"]
@@ -49,6 +51,13 @@ STATE_GS = {  # general_studies() topics shared by the UPPSC and RPSC General St
 }
 
 CROSSWALK: dict[str, dict[str, list[str]]] = {
+    # ---- General Hindi (UPPSC, RPSC) -> the BPSC General Hindi question types ----
+    "GEN_HINDI": {
+        "मुहावरे और लोकोक्तियाँ": ["BR_HINDI/मुहावरे"],
+        "अनेक शब्दों के लिए एक शब्द": ["BR_HINDI/वाक्यांश के लिए एक शब्द"],
+        "वर्ण, वर्तनी और उच्चारण": ["BR_HINDI/शुद्ध वर्तनी"],
+        "पर्यायवाची शब्द, विलोम शब्द, शब्द युग्म, लिंग परिवर्तन, वचन परिवर्तन आदि": ["BR_HINDI/शब्दार्थ (रेखांकित शब्द का अर्थ)"],
+    },
     # ---- General knowledge papers of the state exams -> General Awareness ----
     "BR_GK": {
         "Current events (सामयिक घटनाएँ)": [*GK_EVENTS, *GK_POLITY, *GK_SCI],
