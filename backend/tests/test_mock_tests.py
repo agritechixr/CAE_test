@@ -343,6 +343,20 @@ def test_result_analysis_rank_and_percentile(bank, tick):
     assert q1["outcome"] == "correct" and q1["correct_positions"] == [0] and q1["time_spent_seconds"] == 30
     assert q1["correct_rate"] == pytest.approx(66.7) and q1["average_time_seconds"] == 30
 
+    # Leaderboard: top students by score, first name and initial only; the student's own row is marked.
+    board = mid["leaderboard"]
+    assert [(r["rank"], r["name"]) for r in board] == [(1, "Ravi K."), (2, "Meena D."), (3, "Arjun S.")]
+    assert [r["me"] for r in board] == [False, True, False] and Decimal(board[0]["score"]) == 5
+    # Weak topics: the low scorer is pointed to the exam's chapter tests on that topic.
+    chapter = publish(bank, build_test(bank, title="Chapter practice", kind="topic_wise",
+                                       subject_code=bank["subject"].code, topic_id=bank["topic"].id))
+    low = arjun.get(f"/api/v1/attempts/{low['attempt_id']}/result").json()
+    assert top["practice"] == []  # nothing below 50 %
+    weak = low["practice"][0]
+    assert weak["missed"] == 3 and weak["score_percent"] < 50
+    assert weak["tests"] == [{"slug": chapter["slug"], "title": "Chapter practice", "questions_on_topic": 3,
+                              "done": False}]
+
     # A second attempt is practice: shown with its would-be rank, not counted.
     again = take(arjun, t["slug"], mcq=[0], msq=[0, 2], nat="2.5")
     assert again["attempt_number"] == 2 and again["comparison"]["counted_in_ranking"] is False

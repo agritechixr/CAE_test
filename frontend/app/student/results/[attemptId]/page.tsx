@@ -156,6 +156,32 @@ export default function ResultPage() {
         </div>
       )}
 
+      {(r.practice?.length ?? 0) > 0 && (
+        <>
+          <h2>Practise your weak topics</h2>
+          <div className="grid two practice-list">
+            {r.practice!.map((p) => (
+              <div className="card" key={p.topic + p.subject}>
+                <h3>{p.topic}</h3>
+                <p className="muted small">{p.subject} · {p.score_percent}% of the marks · {p.missed} missed</p>
+                {p.tests.length > 0 ? (
+                  <ul>
+                    {p.tests.map((t) => (
+                      <li key={t.slug}>
+                        <Link href={`/student/tests/${t.slug}`}>{t.title}</Link>{" "}
+                        <span className="muted small">({t.questions_on_topic} question{t.questions_on_topic === 1 ? "" : "s"} on this topic{t.done ? ", taken before" : ""})</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="small">No chapter test on this topic yet: revise it from the solutions below.</p>
+                )}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
       <h2>Compared with other students</h2>
       <div className="grid two">
         <div className="card">
@@ -174,6 +200,28 @@ export default function ResultPage() {
           <DistributionChart buckets={c.score_distribution} />
         </div>
       </div>
+
+      {(r.leaderboard?.length ?? 0) > 0 && (
+        <>
+          <h2>Leaderboard</h2>
+          <div className="card leaderboard">
+            <table>
+              <thead><tr><th>Rank</th><th>Student</th><th>Score</th><th>Time</th></tr></thead>
+              <tbody>
+                {r.leaderboard!.map((row, i) => (
+                  <tr key={i} className={row.me ? "me" : undefined}>
+                    <td>{row.rank <= 3 ? ["🥇", "🥈", "🥉"][row.rank - 1] : row.rank}</td>
+                    <td>{row.name}{row.me ? " (you)" : ""}</td>
+                    <td>{num(row.score)} / {num(r.max_score)}</td>
+                    <td>{duration(row.time_seconds)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="hint">Top 10 first attempts; ties go to the faster student. Names are shortened for privacy.</p>
+          </div>
+        </>
+      )}
 
       {r.sections.length > 1 && (<><h2>Sections</h2><BreakdownTable rows={r.sections} /></>)}
 

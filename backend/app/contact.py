@@ -22,6 +22,23 @@ def notice(settings: Settings, name: str, phone: str, email: str, message: str, 
     return msg
 
 
+def report_notice(settings: Settings, *, student: str, test: str, number: int | None, code: str | None,
+                  reason: str, comment: str | None) -> EmailMessage | None:
+    """A student reported a mistake in a question: tell the site's inbox so the question can be fixed quickly."""
+    inbox = settings.contact_inbox or settings.smtp_username
+    if not (settings.smtp_host and settings.smtp_from and inbox):
+        return None
+    site = (settings.cors_origin_list() or [""])[0].rstrip("/")
+    msg = EmailMessage()
+    msg["Subject"] = f"Question reported: {test}" + (f", Q.{number}" if number else "")
+    msg["From"] = settings.smtp_from
+    msg["To"] = inbox
+    msg.set_content(f"Student: {student}\nTest: {test}\nQuestion: {number or '-'} ({code or 'no code'})\n"
+                    f"Reason: {reason}\nComment: {comment or '-'}\n\nOpen the reports to check it and reply: "
+                    f"{site}/admin/reports\n\n— {settings.business_name}")
+    return msg
+
+
 def send_notice(settings: Settings, msg: EmailMessage) -> None:
     try:
         cls = smtplib.SMTP_SSL if settings.smtp_ssl else smtplib.SMTP

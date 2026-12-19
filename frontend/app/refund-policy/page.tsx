@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ContactBlock, PolicyPage, SITE } from "@/components/Policy";
 
-export const metadata: Metadata = { title: `Refund and cancellation policy · ${SITE}` };
+export const metadata: Metadata = { title: "Refund and cancellation policy" };
 
 export default function Refunds() {
   return (

@@ -854,3 +854,13 @@ header .nav-links > * { white-space: nowrap; }
   .calculator { top: 60px; right: 8px; }
   .calc-keys { grid-template-columns: 1fr; }
 }
+
+/* Results: leaderboard and weak-topic practice */
+.leaderboard tr.me td { background: color-mix(in srgb, var(--accent, #2f7d32) 12%, transparent); font-weight: 600; }
+.leaderboard td:first-child { width: 4rem; }
+.practice-list ul { margin: 0.4rem 0 0; padding-left: 1.1rem; }
+.practice-list li { margin: 0.25rem 0; }
+
+/* "Install app" (phones and Chrome): bottom-left, out of the way of the back-to-top button */
+.install-app { position: fixed; left: 1rem; bottom: 1rem; z-index: 40; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.exam-screen ~ .install-app, body:has(.exam-screen) .install-app { display: none; }

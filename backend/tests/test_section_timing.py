@@ -129,12 +129,13 @@ def test_pause_stops_the_clock_and_resume_moves_the_deadline(bank, tick):
     s = student(bank, STUDENTS[1])
     paper = s.post(f"/api/v1/tests/{t['slug']}/start").json()
     aid, deadline = paper["attempt_id"], datetime.fromisoformat(paper["deadline_at"])
-    assert paper["paused"] is False and paper["exam_code"] == "GATE_AG"
+    assert paper["paused"] is False and paper["exam_code"] == "GATE_AG" and paper["pauses_left"] == 2
     mcq = paper["questions"][0]["id"]
 
     tick.advance(minutes=2)
     paper = s.post(f"/api/v1/attempts/{aid}/pause", json=ans(mcq, 1, selected=[0])).json()
     assert paper["paused"] is True and paper["responses"][0]["selected"] == [0]  # answers sent with the pause kept
+    assert paper["pauses_left"] == 1
     assert paper["section_left_seconds"] == [480, 600, 600]
     # A whole day later: nothing ran out, nothing can be saved until resumed.
     tick.advance(hours=24)
@@ -144,7 +145,7 @@ def test_pause_stops_the_clock_and_resume_moves_the_deadline(bank, tick):
     assert stopped == timedelta(minutes=28)  # what the paused screen shows, a day later
     assert s.put(f"/api/v1/attempts/{aid}/answers", json=ans(mcq, 2, selected=[1])).status_code == 423
     assert s.post(f"/api/v1/attempts/{aid}/section", json={"to": 1, "answers": []}).status_code == 423
-    assert s.post(f"/api/v1/attempts/{aid}/pause", json={"answers": []}).status_code == 200  # twice is harmless
+    assert s.post(f"/api/v1/attempts/{aid}/pause", json={"answers": []}).json()["pauses_left"] == 1  # harmless
 
     paper = s.post(f"/api/v1/attempts/{aid}/resume").json()
     assert paper["paused"] is False and paper["section_left_seconds"] == [480, 600, 600]
@@ -170,3 +171,17 @@ def test_a_paused_test_is_not_submitted_when_its_time_would_have_run_out(bank, t
     assert db.get(Attempt, uuid.UUID(aid)).status.value == "in_progress"
     # Submitting from the paused screen works and ends the pause.
     assert s.post(f"/api/v1/attempts/{aid}/submit", json={"answers": []}).json()["status"] == "submitted"
+
+
+def test_a_test_can_be_paused_only_twice(bank, tick):
+    t = publish(bank, timed_test(bank))
+    s = student(bank, STUDENTS[0])
+    aid = s.post(f"/api/v1/tests/{t['slug']}/start").json()["attempt_id"]
+    for left in (1, 0):
+        tick.advance(minutes=1)
+        assert s.post(f"/api/v1/attempts/{aid}/pause", json={"answers": []}).json()["pauses_left"] == left
+        tick.advance(minutes=5)
+        s.post(f"/api/v1/attempts/{aid}/resume")
+    r = s.post(f"/api/v1/attempts/{aid}/pause", json={"answers": []})
+    assert r.status_code == 409 and "pauses" in r.json()["detail"]
+    assert s.get(f"/api/v1/attempts/{aid}").json()["paused"] is False  # the test keeps running

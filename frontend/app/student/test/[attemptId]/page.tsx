@@ -265,6 +265,11 @@ export default function ExamScreen() {
       setError(null);
       applyPaper(p);
     } catch (err) {
+      if (err instanceof ApiError && err.status === 409 && /pauses/.test(err.message)) {
+        setError(err.message + " The timer is still running.");
+        setPaper((p) => (p ? { ...p, pauses_left: 0 } : p));
+        return;
+      }
       if (err instanceof ApiError && err.status === 409) { goToResult(); return; }
       setError("Could not pause the test. Check your connection and try again: the timer is still running.");
     } finally {
@@ -353,6 +358,7 @@ export default function ExamScreen() {
         <table>
           <tbody>
             <tr><th>Time left</th><td>{clockText(leftMs)}</td></tr>
+            <tr><th>Pauses left</th><td>{paper.pauses_left ?? 0}</td></tr>
             {sectionsLeft && paper.sections.map((name, i) => (
               <tr key={name}><th>{name}</th><td>{clockText(sectionsLeft[i] * 1000)}</td></tr>
             ))}
@@ -386,10 +392,11 @@ export default function ExamScreen() {
   const shownLeft = timed ? sectionLeft : remaining;
   const low = shownLeft != null && shownLeft < (timed ? 2 : 5) * 60 * 1000;
   const gate = paper.exam_code === "GATE_AG";
+  const pausesLeft = paper.pauses_left ?? 0;
 
   return (
     <div className="exam-screen">
-      <ExamGuard active onPause={pauseTest} />
+      <ExamGuard active onPause={pausesLeft > 0 ? pauseTest : undefined} />
       {calcOpen && <Calculator onClose={() => setCalcOpen(false)} />}
       <header className="exam-top">
         <div>
@@ -406,9 +413,12 @@ export default function ExamScreen() {
             <button type="button" className={`button secondary small${calcOpen ? " active" : ""}`} aria-pressed={calcOpen}
                     onClick={() => setCalcOpen(!calcOpen)} title="Scientific calculator, as in the GATE exam">🧮 Calculator</button>
           )}
-          <button type="button" className="button secondary small" disabled={pausing != null} onClick={pauseTest}
-                  title="Stop the timer and save your answers; resume later from My tests">
-            {pausing === "pausing" ? "Pausing…" : "⏸ Pause"}
+          <button type="button" className="button secondary small" disabled={pausing != null || pausesLeft === 0}
+                  onClick={pauseTest}
+                  title={pausesLeft > 0
+                    ? `Stop the timer and save your answers; resume later from My tests (${pausesLeft} pause${pausesLeft === 1 ? "" : "s"} left)`
+                    : "You have used all the pauses for this test"}>
+            {pausing === "pausing" ? "Pausing…" : `⏸ Pause (${pausesLeft} left)`}
           </button>
         </div>
         <span className={`save-state ${saveState}`} role="status">

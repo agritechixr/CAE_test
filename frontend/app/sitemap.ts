@@ -1,0 +1,23 @@
+import type { MetadataRoute } from "next";
+import { api } from "@/lib/api";
+import { SITE_URL } from "@/lib/site";
+
+export const dynamic = "force-dynamic";
+
+/** Public pages for search engines: the main pages, one page per exam and one per pack. */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const now = new Date();
+  const page = (path: string, priority: number, changeFrequency: "daily" | "weekly" | "monthly" = "weekly") =>
+    ({ url: `${SITE_URL}${path}`, lastModified: now, changeFrequency, priority });
+  const pages = [
+    page("/", 1, "daily"), page("/mock-tests", 0.9, "daily"), page("/series", 0.9, "daily"), page("/demo", 0.9),
+    page("/papers", 0.8), page("/syllabus", 0.8), page("/contact", 0.3, "monthly"),
+    page("/terms", 0.1, "monthly"), page("/privacy", 0.1, "monthly"), page("/refund-policy", 0.1, "monthly"),
+  ];
+  const [exams, packs] = await Promise.all([api.examinations().catch(() => []), api.packs().catch(() => [])]);
+  return [
+    ...pages,
+    ...exams.map((e) => page(`/exams/${encodeURIComponent(e.code)}`, 0.8)),
+    ...packs.map((p) => page(`/series/${encodeURIComponent(p.slug)}`, 0.7)),
+  ];
+}

@@ -1,6 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { TestRow } from "@/components/PublicTests";
 import { api, type ExaminationDetail, type Topic } from "@/lib/api";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { rupees } from "@/lib/series";
 
 export const dynamic = "force-dynamic";
 
@@ -39,10 +43,37 @@ function SubjectList({ links }: { links: ExaminationDetail["subject_links"] }) {
   );
 }
 
+export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
+  const { code } = await params;
+  const exam = await api.examination(code).catch(() => null);
+  if (!exam) return { title: "Exam not found" };
+  const title = `${exam.short_name} syllabus, exam pattern and mock tests`;
+  const description = `${exam.name}: official syllabus, exam pattern, previous-year papers, full-length mock tests `
+    + `and chapter-wise tests with answers, explanations, rank and percentile. Start with a free test.`;
+  const url = `${SITE_URL}/exams/${encodeURIComponent(exam.code)}`;
+  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: "website" } };
+}
+
 export default async function ExamPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   const exam = await api.examination(code);
   if (!exam) notFound();
+  const [allTests, allPacks] = await Promise.all([api.tests().catch(() => []), api.packs().catch(() => [])]);
+  const free = allTests.filter((t) => t.exam_code === exam.code && t.is_free).slice(0, 6);
+  const packs = allPacks.filter((p) => p.exam_code === exam.code);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name: `${exam.name}: mock tests and previous-year papers`,
+    description: `Online mock tests, previous-year papers and chapter tests for ${exam.name}.`,
+    url: `${SITE_URL}/exams/${encodeURIComponent(exam.code)}`,
+    provider: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+    inLanguage: "en-IN",
+    ...(packs[0] ? { offers: { "@type": "Offer", category: "Paid", priceCurrency: "INR",
+                                price: ((packs[0].offer_price_paise ?? packs[0].price_paise) / 100).toFixed(0) } } : {}),
+    hasCourseInstance: { "@type": "CourseInstance", courseMode: "online",
+                         courseWorkload: "PT2H" },
+  };
 
   return (
     <>
@@ -52,10 +83,30 @@ export default async function ExamPage({ params }: { params: Promise<{ code: str
       </p>
       <h1>{exam.name}</h1>
       {exam.description && <p className="muted">{exam.description}</p>}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <div className="exam-drop-links top">
         <Link href={`/papers?exam=${exam.code}`}>Previous-year papers →</Link>
         <Link href={`/mock-tests?exam=${exam.code}`}>Mock tests →</Link>
       </div>
+
+      {(free.length > 0 || packs.length > 0) && (
+        <section className="exam-start card">
+          <h2>Start practising</h2>
+          {free.length > 0 && (
+            <>
+              <p className="muted">Free tests for {exam.short_name}: no payment needed, just sign in.</p>
+              <ul className="paper-list">{free.map((t) => <TestRow key={t.slug} t={t} label={t.title} />)}</ul>
+            </>
+          )}
+          {packs.map((p) => (
+            <p key={p.slug}>
+              <Link className="button" href={`/series/${p.slug}`}>
+                {p.title}: {p.test_count} tests · {rupees(p.offer_price_paise ?? p.price_paise)}
+              </Link>
+            </p>
+          ))}
+        </section>
+      )}
 
       <h2>Examination pattern</h2>
       {exam.patterns.length === 0 && <p className="muted">Pattern not yet published.</p>}

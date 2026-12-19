@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ContactBlock, PolicyPage, SITE } from "@/components/Policy";
 
-export const metadata: Metadata = { title: `Contact us · ${SITE}` };
+export const metadata: Metadata = { title: "Contact us" };
 
 export default function Contact() {
   return (

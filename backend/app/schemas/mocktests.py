@@ -273,6 +273,7 @@ class Paper(BaseModel):
     exam_code: str = ""
     paused: bool = False  # paused by the student: nothing runs until it is resumed
     paused_at: datetime | None = None  # the time left is deadline_at - paused_at while paused
+    pauses_left: int = 0  # how many more times the student may pause this attempt
     status: AttemptStatus
     server_time: datetime
     started_at: datetime
@@ -370,6 +371,29 @@ class Comparison(BaseModel):
     score_distribution: list[dict]
 
 
+class LeaderRow(BaseModel):
+    rank: int
+    name: str  # first name and initial only
+    score: Decimal
+    time_seconds: int | None
+    me: bool = False
+
+
+class PracticeTest(BaseModel):
+    slug: str
+    title: str
+    questions_on_topic: int
+    done: bool  # the student has already finished it
+
+
+class PracticeTopic(BaseModel):
+    topic: str
+    subject: str
+    score_percent: float
+    missed: int  # wrong or unanswered in this test
+    tests: list[PracticeTest] = []
+
+
 class HistoryPoint(BaseModel):
     attempt_id: uuid.UUID
     submitted_at: datetime | None
@@ -405,6 +429,8 @@ class Result(BaseModel):
     strong_subjects: list[str] = []
     weak_subjects: list[str] = []
     comparison: Comparison | None = None
+    leaderboard: list[LeaderRow] = []  # top students of this test (first attempts)
+    practice: list[PracticeTopic] = []  # the weakest topics of this attempt, with chapter tests to practise them
     previous_attempts: list[HistoryPoint] = []
     questions: list[QuestionReview] = []
 

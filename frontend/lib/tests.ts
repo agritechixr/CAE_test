@@ -312,6 +312,7 @@ export type Paper = {
   /** Paused by the student: the clock stands still until it is resumed. */
   paused?: boolean;
   paused_at?: string | null;
+  pauses_left?: number;
   status: AttemptStatus;
   server_time: string;
   started_at: string;
@@ -413,9 +414,15 @@ export type Result = {
   strong_subjects: string[];
   weak_subjects: string[];
   comparison: Comparison | null;
+  leaderboard?: LeaderRow[];
+  practice?: PracticeTopic[];
   previous_attempts: HistoryPoint[];
   questions: QuestionReview[];
 };
+
+export type LeaderRow = { rank: number; name: string; score: string; time_seconds: number | null; me: boolean };
+export type PracticeTest = { slug: string; title: string; questions_on_topic: number; done: boolean };
+export type PracticeTopic = { topic: string; subject: string; score_percent: number; missed: number; tests: PracticeTest[] };
 
 export type HistoryItem = {
   attempt_id: string;

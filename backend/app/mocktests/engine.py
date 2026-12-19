@@ -16,7 +16,7 @@ Rules:
     still accepted for GRACE_SECONDS (saves still on their way).
   * Pausing: the student may pause a running test and resume it later. While paused nothing can be saved, the
     clocks stand still (they are read at paused_at) and the attempt never expires; resuming moves deadline_at and
-    the section clock on by the time paused.
+    the section clock on by the time paused. An attempt can be paused MAX_PAUSES times.
 """
 import uuid
 from datetime import datetime, timedelta
@@ -257,6 +257,7 @@ def paper(db: Session, attempt: Attempt) -> Paper:
         attempt_id=attempt.id, test_slug=test.slug, test_title=test.title, exam_name=exam.short_name,
         exam_code=exam.code, paused=attempt.paused_at is not None,
         paused_at=clock.aware(attempt.paused_at) if attempt.paused_at is not None else None,
+        pauses_left=pauses_left(attempt),
         status=attempt.status, server_time=clock.now(), started_at=clock.aware(attempt.started_at),
         deadline_at=clock.aware(attempt.deadline_at), sections=[s.name for s in test.sections],
         questions=questions, responses=responses,
@@ -336,8 +337,15 @@ def _not_paused(attempt: Attempt) -> None:
         raise HTTPException(423, detail="The test is paused: resume it to continue.")
 
 
+MAX_PAUSES = 2  # pauses allowed per attempt: enough for a real break, too few to look answers up after each question
+
+
+def pauses_left(attempt: Attempt) -> int:
+    return max(0, MAX_PAUSES - (attempt.pause_count or 0))
+
+
 def pause(db: Session, attempt: Attempt, answers: list[AnswerIn]) -> Attempt:
-    """Save the answers sent and stop the clock. Pausing twice is harmless."""
+    """Save the answers sent and stop the clock. Pausing an already paused test is harmless."""
     if attempt.status != AttemptStatus.IN_PROGRESS:
         raise HTTPException(409, detail="This test has already been submitted.")
     if attempt.paused_at is not None:
@@ -346,6 +354,8 @@ def pause(db: Session, attempt: Attempt, answers: list[AnswerIn]) -> Attempt:
         finish(db, attempt, auto=True)
         db.commit()
         raise HTTPException(409, detail="Time is up: your test was submitted with the answers saved so far.")
+    if not pauses_left(attempt):
+        raise HTTPException(409, detail=f"You have used all {MAX_PAUSES} pauses for this test.")
     test = load_test(db, attempt.mock_test_id)
     if answers:
         _apply_answers(db, attempt, test, answers)
@@ -353,6 +363,7 @@ def pause(db: Session, attempt: Attempt, answers: list[AnswerIn]) -> Attempt:
     if timed(test):
         attempt.section_progress = section_clock(attempt, test).store()  # keep any switch the clock made itself
     attempt.paused_at = now
+    attempt.pause_count = (attempt.pause_count or 0) + 1
     attempt.last_activity_at = now
     db.commit()
     return attempt

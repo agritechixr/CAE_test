@@ -5,7 +5,7 @@ import { api, type PublicPack, type PublicTest } from "@/lib/api";
 import Icon from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Free tests · AgriEngg Mock Tests" };
+export const metadata: Metadata = { title: "Free tests", description: "Free Agricultural Engineering mock tests and sample papers for GATE AG, ICAR PG, BPSC, UPPSC, RPSC and CWC: no payment needed." };
 
 export default async function DemoPage() {
   let exams: { code: string; short_name: string }[] = [];

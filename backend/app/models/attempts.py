@@ -48,6 +48,7 @@ class Attempt(Base):
     # moves the deadlines on by the time paused. paused_seconds is the total paused time, left out of time taken.
     paused_at: Mapped[datetime | None]
     paused_seconds: Mapped[int] = mapped_column(default=0, server_default="0")
+    pause_count: Mapped[int] = mapped_column(default=0, server_default="0")  # pauses used (engine.MAX_PAUSES)
 
     # Filled in by evaluation.
     evaluated_at: Mapped[datetime | None]

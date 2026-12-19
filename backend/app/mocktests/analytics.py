@@ -16,18 +16,24 @@ from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from app.core import clock
-from app.models import Attempt, AttemptResponse, Examination, ExaminationSubject, MockTest, Subject, Topic
-from app.models.enums import AttemptStatus, QuestionType
+from app.models import (
+    Attempt, AttemptResponse, Examination, ExaminationSubject, MockTest, MockTestQuestion, Question, Subject, Topic,
+)
+from app.models.enums import AttemptStatus, MockTestKind, PublishStatus, QuestionType
 from app.mocktests import engine
 from app.mocktests.syllabus import Syllabus
 from app.schemas.mocktests import (
-    AttemptHistoryItem, Breakdown, Comparison, HistoryPoint, PaperOption, Performance, QuestionReview, Result,
-    SubjectTrend,
+    AttemptHistoryItem, Breakdown, Comparison, HistoryPoint, LeaderRow, PaperOption, Performance, PracticeTest,
+    PracticeTopic, QuestionReview, Result, SubjectTrend,
 )
 
 STRONG_AT = 70.0  # % of the marks in a subject
 WEAK_BELOW = 40.0
 MIN_QUESTIONS_FOR_LEVEL = 2
+LEADERBOARD_SIZE = 10
+PRACTICE_BELOW = 50.0  # % of a topic's marks: below this the topic is offered for practice
+PRACTICE_TOPICS = 3
+PRACTICE_TESTS = 3  # chapter tests suggested per topic
 
 
 @dataclass
@@ -159,6 +165,7 @@ class Ranked:
     started_at: datetime
     submitted_at: datetime | None
     paused_seconds: int = 0
+    user_id: uuid.UUID | None = None
 
 
 def _ranked_filter(test_id: int):
@@ -167,7 +174,7 @@ def _ranked_filter(test_id: int):
 
 def ranked_attempts(db: Session, test_id: int) -> list[Ranked]:
     rows = db.execute(select(Attempt.id, Attempt.score, Attempt.started_at, Attempt.submitted_at,
-                             Attempt.paused_seconds).where(*_ranked_filter(test_id))).all()
+                             Attempt.paused_seconds, Attempt.user_id).where(*_ranked_filter(test_id))).all()
     return [Ranked(*r) for r in rows]
 
 
@@ -216,6 +223,69 @@ def comparison(db: Session, attempt: Attempt, test: MockTest, ranked: list[Ranke
         average_time_seconds=round(sum(times) / len(times)) if times else None, score_distribution=buckets)
 
 
+def short_name(name: str | None) -> str:
+    """'Ravi Kumar' -> 'Ravi K.': enough to recognise yourself, not enough to identify others."""
+    parts = (name or "").split()
+    if not parts:
+        return "Student"
+    return parts[0][:20] + (f" {parts[-1][0]}." if len(parts) > 1 else "")
+
+
+def leaderboard(attempt: Attempt, ranked: list[Ranked], name_of) -> list[LeaderRow]:
+    """The top first attempts by score (ties: less time first). The student's own row is added if not in the top."""
+    scored = sorted((a for a in ranked if a.score is not None),
+                    key=lambda a: (-a.score, _duration(a) if _duration(a) is not None else 10 ** 9))
+    out, rank, prev = [], 0, None
+    for i, a in enumerate(scored, start=1):
+        if a.score != prev:
+            rank, prev = i, a.score
+        mine = a.id == attempt.id
+        if i <= LEADERBOARD_SIZE or mine:
+            out.append(LeaderRow(rank=rank, name=short_name(name_of(a.user_id) if a.user_id else None),
+                                 score=a.score.normalize(), time_seconds=_duration(a), me=mine))
+    return out
+
+
+def practice(db: Session, attempt: Attempt, test: MockTest, items: list[Row]) -> list[PracticeTopic]:
+    """The attempt's weakest topics, each with the exam's chapter tests that ask most about it."""
+    groups: dict[int, list[Row]] = defaultdict(list)
+    for r in items:
+        if r.snap.get("topic_id"):
+            groups[r.snap["topic_id"]].append(r)
+    weak = []
+    for topic_id, g in groups.items():
+        missed = sum(1 for r in g if r.outcome != "correct")
+        maximum = sum((r.marks for r in g), Decimal(0))
+        if not missed or not maximum:
+            continue
+        pct = float(sum((r.awarded for r in g), Decimal(0))) * 100 / float(maximum)
+        if pct < PRACTICE_BELOW:
+            weak.append((pct, -missed, topic_id, g))
+    weak.sort(key=lambda w: (w[0], w[1]))
+    if not weak:
+        return []
+    done = set(db.scalars(select(Attempt.mock_test_id).where(
+        Attempt.user_id == attempt.user_id, Attempt.status.in_(engine.FINISHED))))
+    out = []
+    for pct, minus_missed, topic_id, g in weak[:PRACTICE_TOPICS]:
+        topic_ids = {topic_id, *db.scalars(select(Topic.id).where(Topic.parent_id == topic_id))}
+        n = func.count(MockTestQuestion.id)
+        found = db.execute(
+            select(MockTest.id, MockTest.slug, MockTest.title, n)
+            .join(MockTestQuestion, MockTestQuestion.mock_test_id == MockTest.id)
+            .join(Question, Question.id == MockTestQuestion.question_id)
+            .where(Question.topic_id.in_(topic_ids), MockTest.examination_id == test.examination_id,
+                   MockTest.status == PublishStatus.PUBLISHED, MockTest.demo_of_id.is_(None), MockTest.id != test.id,
+                   MockTest.kind.in_([MockTestKind.TOPIC_WISE, MockTestKind.SUBJECT_WISE]))
+            .group_by(MockTest.id).order_by(n.desc(), MockTest.title).limit(PRACTICE_TESTS)).all()
+        out.append(PracticeTopic(
+            topic=g[0].topic or g[0].snap.get("topic_name") or "", subject=g[0].subject, score_percent=round(pct, 1),
+            missed=-minus_missed,
+            tests=[PracticeTest(slug=slug, title=title, questions_on_topic=count, done=tid in done)
+                   for tid, slug, title, count in found]))
+    return out
+
+
 def _question_stats(db: Session, test_id: int, n: int) -> dict[int, tuple[int, float]]:
     """Per question: (average seconds spent, % of ranked students correct), added up by the database."""
     if not n:
@@ -232,7 +302,8 @@ def _fmt(value: Decimal | None) -> str | None:
     return format(value.normalize(), "f") if value is not None else None
 
 
-def result(db: Session, attempt: Attempt) -> Result:
+def result(db: Session, attempt: Attempt, name_of=lambda user_id: None) -> Result:
+    """name_of(user_id) gives a student's name, for the leaderboard."""
     if engine.finish_if_expired(db, attempt):
         db.commit()
     if attempt.status == AttemptStatus.IN_PROGRESS:
@@ -275,6 +346,8 @@ def result(db: Session, attempt: Attempt) -> Result:
     base.strong_subjects = [s.name for s in subjects if s.level == "strong"]
     base.weak_subjects = [s.name for s in subjects if s.level == "weak"]
     base.comparison = comparison(db, attempt, test, ranked)
+    base.leaderboard = leaderboard(attempt, ranked, name_of)
+    base.practice = practice(db, attempt, test, items)
     base.previous_attempts = [HistoryPoint(attempt_id=a.id, submitted_at=clock.aware(a.submitted_at),
                                            score=a.score or 0, max_score=a.max_score or 0,
                                            percentage=_pct(a.score or 0, a.max_score) or 0.0) for a in mine]

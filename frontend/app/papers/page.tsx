@@ -7,7 +7,7 @@ import { loadExams, pickExam } from "@/lib/examinfo";
 import { groupBy } from "@/lib/testnames";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Previous-year papers · AgriEngg Mock Tests" };
+export const metadata: Metadata = { title: "Previous-year papers", description: "Previous-year question papers of GATE AG, ICAR PG, BPSC AE, UPPSC AE, RPSC AAE and CWC as online tests, with answers and explanations." };
 
 const span = (years: number[]) => {
   const lo = Math.min(...years), hi = Math.max(...years);

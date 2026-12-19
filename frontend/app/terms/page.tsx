@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactBlock, DOMAIN, PolicyPage, SITE, siteDetails } from "@/components/Policy";
 
-export const metadata: Metadata = { title: `Terms of use · ${SITE}` };
+export const metadata: Metadata = { title: "Terms of use" };
 
 export default async function Terms() {
   const d = await siteDetails();

@@ -7,16 +7,18 @@ import uuid
 from collections import defaultdict
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.auth.audit import CsvAuditLog
-from app.auth.csv_store import UserRecord
-from app.auth.deps import get_audit_log, get_current_user
+from app.auth.csv_store import CsvUserStore, UserRecord
+from app.auth.deps import get_audit_log, get_current_user, get_user_store
 from app.commerce import service as commerce
+from app.contact import report_notice, send_notice
+from app.core.config import Settings, get_settings
 from app.core.db import get_db
-from app.models import Attempt, Examination, MarkingScheme, MockTest, MockTestSection
+from app.models import Attempt, Examination, MarkingScheme, MockTest, MockTestSection, Question
 from app.models.enums import AttemptStatus, PublishStatus
 from app.mocktests import analytics, demo as demos, engine
 from app.questions import reports
@@ -178,21 +180,30 @@ def resume_attempt(attempt_id: uuid.UUID, user: UserRecord = Depends(get_current
     return engine.paper(db, attempt)
 
 
+def _names(users: CsvUserStore):
+    def name_of(user_id) -> str | None:
+        record = users.get(str(user_id))
+        return record.name if record else None
+    return name_of
+
+
 @router.post("/attempts/{attempt_id}/submit", response_model=Result)
 def submit(attempt_id: uuid.UUID, body: AnswersIn, user: UserRecord = Depends(get_current_user),
-           db: Session = Depends(get_db), audit: CsvAuditLog = Depends(get_audit_log)):
+           db: Session = Depends(get_db), audit: CsvAuditLog = Depends(get_audit_log),
+           users: CsvUserStore = Depends(get_user_store)):
     attempt = engine.get_attempt(db, attempt_id, user.id, lock=True)
     was_running = attempt.status == AttemptStatus.IN_PROGRESS
     engine.submit(db, attempt, body.answers)
     if was_running:
         audit.record(user.id, f"test.{attempt.status.value}", str(attempt.id),
                      {"test": attempt.mock_test_id, "score": str(attempt.score)})
-    return analytics.result(db, attempt)
+    return analytics.result(db, attempt, _names(users))
 
 
 @router.get("/attempts/{attempt_id}/result", response_model=Result)
-def get_result(attempt_id: uuid.UUID, user: UserRecord = Depends(get_current_user), db: Session = Depends(get_db)):
-    return analytics.result(db, engine.get_attempt(db, attempt_id, user.id))
+def get_result(attempt_id: uuid.UUID, user: UserRecord = Depends(get_current_user), db: Session = Depends(get_db),
+               users: CsvUserStore = Depends(get_user_store)):
+    return analytics.result(db, engine.get_attempt(db, attempt_id, user.id), _names(users))
 
 
 @router.get("/me/performance", response_model=Performance)
@@ -208,14 +219,20 @@ def _mine(r, mq_id: int) -> MyReport:
 
 
 @router.post("/attempts/{attempt_id}/questions/{question_id}/report", response_model=MyReport)
-def report_question(attempt_id: uuid.UUID, question_id: int, body: ReportIn,
+def report_question(attempt_id: uuid.UUID, question_id: int, body: ReportIn, tasks: BackgroundTasks,
                     user: UserRecord = Depends(get_current_user), db: Session = Depends(get_db),
-                    audit: CsvAuditLog = Depends(get_audit_log)):
+                    audit: CsvAuditLog = Depends(get_audit_log), settings: Settings = Depends(get_settings)):
     """Report a problem with a question of the student's own attempt (during the test or after)."""
     attempt = engine.get_attempt(db, attempt_id, user.id)
     row, mq = reports.report(db, user_id=user.id, attempt=attempt, mq_id=question_id,
                              reason=body.reason, comment=body.comment)
     audit.record(user.id, "question.report", str(row.id), {"reason": body.reason.value})
+    test = db.get(MockTest, attempt.mock_test_id)
+    question = db.get(Question, mq.question_id)
+    msg = report_notice(settings, student=user.name, test=test.title if test else "-", number=row.question_number,
+                        code=question.code if question else None, reason=body.reason.value, comment=row.comment)
+    if msg is not None:
+        tasks.add_task(send_notice, settings, msg)  # best effort: the report is already saved
     return _mine(row, mq.id)
 
 

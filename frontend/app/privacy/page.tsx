@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ContactBlock, DOMAIN, PolicyPage, SITE, siteDetails } from "@/components/Policy";
 
-export const metadata: Metadata = { title: `Privacy policy · ${SITE}` };
+export const metadata: Metadata = { title: "Privacy policy" };
 
 export default async function Privacy() {
   const d = await siteDetails();

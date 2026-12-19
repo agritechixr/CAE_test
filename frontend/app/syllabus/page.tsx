@@ -4,7 +4,7 @@ import SyllabusBrowser from "@/components/SyllabusBrowser";
 import { loadExams, pickExam } from "@/lib/examinfo";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Syllabus · AgriEngg Mock Tests" };
+export const metadata: Metadata = { title: "Syllabus", description: "Official syllabus and exam pattern of every Agricultural Engineering exam: GATE AG, ICAR PG, BPSC AE, UPPSC AE, RPSC AAE and CWC Assistant Manager." };
 
 /** Syllabus only: one row per exam; open a row to see that exam's pattern and whole syllabus. */
 export default async function SyllabusPage({ searchParams }: { searchParams: Promise<{ exam?: string }> }) {
