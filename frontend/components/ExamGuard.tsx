@@ -5,7 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 /** Exam screen rules: full screen, and no copying, text selection, right-click or printing.
  *  Trying one of them (or leaving full screen or the page) shows a warning at the top. Nothing is recorded:
  *  a browser cannot really prevent copying, so this only discourages it.
- *  With exam={false} (results and solutions) only the copy rules apply: no full screen, no leaving warnings. */
+ *  With exam={false} (results and solutions) only the copy rules apply: no full screen, no leaving warnings.
+ *  With onPause, pressing Esc (or leaving full screen, which Esc does) warns and offers to pause the test. */
 
 type WebkitDoc = Document & { webkitFullscreenElement?: Element | null; webkitFullscreenEnabled?: boolean; webkitExitFullscreen?: () => void };
 type WebkitEl = HTMLElement & { webkitRequestFullscreen?: () => void };
@@ -49,9 +50,12 @@ const blockedKeys = (): Record<string, string> => ({
   u: `Viewing the page source is not allowed${WHERE}`,
 });
 
-export default function ExamGuard({ active, exam = true }: { active: boolean; exam?: boolean }) {
+export default function ExamGuard({ active, exam = true, onPause }: { active: boolean; exam?: boolean; onPause?: () => void }) {
   const [warning, setWarning] = useState<string | null>(null);
   const [needFull, setNeedFull] = useState(false);
+  const [escaped, setEscaped] = useState(false); // Esc pressed (or full screen left): warn and offer a pause
+  const pausable = useRef(onPause);
+  pausable.current = onPause;
   const hide = useRef<number | undefined>(undefined);
 
   const warn = useCallback((text: string) => {
@@ -76,6 +80,11 @@ export default function ExamGuard({ active, exam = true }: { active: boolean; ex
         if (k === "a" && typing(e.target)) return; // select all inside the answer box is harmless
         e.preventDefault();
         warn(blocked[k]);
+      } else if (e.key === "Escape" && exam && pausable.current && !e.defaultPrevented) {
+        // Outside full screen Esc reaches the page (inside it, the browser leaves full screen: see fullChange).
+        if (document.querySelector(".modal-backdrop:not(.exam-fullscreen-ask)")) return; // closing another dialog
+        setEscaped(true);
+        warn("You pressed Esc. Stay on the test, or pause it and resume later.");
       } else if (e.key === "F12" || ((e.ctrlKey || e.metaKey) && e.shiftKey && ["i", "j", "c"].includes(k))) {
         e.preventDefault();
         warn(`Developer tools are not allowed${WHERE}`);
@@ -103,9 +112,11 @@ export default function ExamGuard({ active, exam = true }: { active: boolean; ex
       if (sel && !sel.isCollapsed && !typing(document.activeElement)) sel.removeAllRanges();
     };
     const fullChange = () => {
-      if (inFullscreen()) { setNeedFull(false); return; }
+      if (inFullscreen()) { setNeedFull(false); setEscaped(false); return; }
       setNeedFull(true);
-      warn("You left full screen. Go back to full screen to continue the test.");
+      if (pausable.current) setEscaped(true);
+      warn(pausable.current ? "You left full screen (Esc). Go back to full screen, or pause the test and resume later."
+                            : "You left full screen. Go back to full screen to continue the test.");
     };
     const visibility = () => {
       if (document.visibilityState === "visible") warn("You left the test screen. Stay on this page until you submit.");
@@ -162,13 +173,32 @@ export default function ExamGuard({ active, exam = true }: { active: boolean; ex
           <button type="button" aria-label="Close the warning" onClick={() => setWarning(null)}>×</button>
         </div>
       )}
-      {needFull && (
+      {(needFull || (escaped && onPause)) && (
         <div className="modal-backdrop exam-fullscreen-ask" role="dialog" aria-modal="true" aria-labelledby="full-title">
           <div className="modal">
-            <h2 id="full-title">This test runs in full screen</h2>
-            <p>Enter full screen to continue. Your timer keeps running and your answers are kept.</p>
+            {escaped && onPause ? (
+              <>
+                <h2 id="full-title">⚠️ You pressed Esc</h2>
+                <p>Leaving the test screen is not allowed while the test is running. <b>Your timer is still running.</b></p>
+                <p>Go back to the test, or pause it: the timer stops, your answers are saved, and you can resume later from
+                  My tests.</p>
+              </>
+            ) : (
+              <>
+                <h2 id="full-title">This test runs in full screen</h2>
+                <p>Enter full screen to continue. Your timer keeps running and your answers are kept.</p>
+              </>
+            )}
             <div className="actions">
-              <button type="button" className="button" autoFocus onClick={() => enterFullscreen()}>Enter full screen</button>
+              <button type="button" className="button" autoFocus
+                      onClick={() => { setEscaped(false); if (fullscreenSupported()) enterFullscreen(); }}>
+                {needFull ? "Back to the test (full screen)" : "Back to the test"}
+              </button>
+              {onPause && (
+                <button type="button" className="button secondary" onClick={() => { setEscaped(false); onPause(); }}>
+                  ⏸ Pause the test
+                </button>
+              )}
             </div>
           </div>
         </div>

@@ -270,6 +270,9 @@ class Paper(BaseModel):
     test_slug: str
     test_title: str
     exam_name: str
+    exam_code: str = ""
+    paused: bool = False  # paused by the student: nothing runs until it is resumed
+    paused_at: datetime | None = None  # the time left is deadline_at - paused_at while paused
     status: AttemptStatus
     server_time: datetime
     started_at: datetime

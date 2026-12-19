@@ -44,6 +44,10 @@ class Attempt(Base):
     # Separately timed tests only: {"starts": [ISO time each section began, in order]}. The last entry is the
     # section now open; earlier sections are closed for good.
     section_progress: Mapped[dict[str, Any] | None]
+    # Paused by the student: the clock (deadline_at and the section clocks) stands still from paused_at; resuming
+    # moves the deadlines on by the time paused. paused_seconds is the total paused time, left out of time taken.
+    paused_at: Mapped[datetime | None]
+    paused_seconds: Mapped[int] = mapped_column(default=0, server_default="0")
 
     # Filled in by evaluation.
     evaluated_at: Mapped[datetime | None]

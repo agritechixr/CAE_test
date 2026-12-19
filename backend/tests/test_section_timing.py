@@ -119,3 +119,54 @@ def test_unanswered_sections_run_out_and_the_test_submits(bank, tick):
     r = s.put(f"/api/v1/attempts/{aid}/answers", json={"answers": []})
     assert r.status_code == 409
     assert s.get(f"/api/v1/attempts/{aid}/result").json()["status"] == "auto_submitted"
+
+
+# ---------------- pausing ----------------
+
+def test_pause_stops_the_clock_and_resume_moves_the_deadline(bank, tick):
+    from datetime import datetime, timedelta
+    t = publish(bank, timed_test(bank))
+    s = student(bank, STUDENTS[1])
+    paper = s.post(f"/api/v1/tests/{t['slug']}/start").json()
+    aid, deadline = paper["attempt_id"], datetime.fromisoformat(paper["deadline_at"])
+    assert paper["paused"] is False and paper["exam_code"] == "GATE_AG"
+    mcq = paper["questions"][0]["id"]
+
+    tick.advance(minutes=2)
+    paper = s.post(f"/api/v1/attempts/{aid}/pause", json=ans(mcq, 1, selected=[0])).json()
+    assert paper["paused"] is True and paper["responses"][0]["selected"] == [0]  # answers sent with the pause kept
+    assert paper["section_left_seconds"] == [480, 600, 600]
+    # A whole day later: nothing ran out, nothing can be saved until resumed.
+    tick.advance(hours=24)
+    paper = s.get(f"/api/v1/attempts/{aid}").json()
+    assert paper["status"] == "in_progress" and paper["section_left_seconds"] == [480, 600, 600]
+    stopped = datetime.fromisoformat(paper["deadline_at"]) - datetime.fromisoformat(paper["paused_at"])
+    assert stopped == timedelta(minutes=28)  # what the paused screen shows, a day later
+    assert s.put(f"/api/v1/attempts/{aid}/answers", json=ans(mcq, 2, selected=[1])).status_code == 423
+    assert s.post(f"/api/v1/attempts/{aid}/section", json={"to": 1, "answers": []}).status_code == 423
+    assert s.post(f"/api/v1/attempts/{aid}/pause", json={"answers": []}).status_code == 200  # twice is harmless
+
+    paper = s.post(f"/api/v1/attempts/{aid}/resume").json()
+    assert paper["paused"] is False and paper["section_left_seconds"] == [480, 600, 600]
+    assert datetime.fromisoformat(paper["deadline_at"]) == deadline + timedelta(hours=24)
+    tick.advance(minutes=1)
+    assert s.put(f"/api/v1/attempts/{aid}/answers", json=ans(mcq, 3, selected=[1])).json()["saved"] == 1
+    assert s.get(f"/api/v1/attempts/{aid}").json()["section_left_seconds"] == [420, 600, 600]
+
+    result = s.post(f"/api/v1/attempts/{aid}/submit", json={"answers": []}).json()
+    assert result["status"] == "submitted"
+    assert result["time_taken_seconds"] == 180  # 3 minutes of work; the paused day is not counted
+
+
+def test_a_paused_test_is_not_submitted_when_its_time_would_have_run_out(bank, tick):
+    from app.mocktests import engine
+    t = publish(bank, timed_test(bank))
+    s = student(bank, STUDENTS[2])
+    aid = s.post(f"/api/v1/tests/{t['slug']}/start").json()["attempt_id"]
+    s.post(f"/api/v1/attempts/{aid}/pause", json={"answers": []})
+    tick.advance(hours=3)
+    db = bank["db"]
+    assert engine.finalize_expired(db) == 0
+    assert db.get(Attempt, uuid.UUID(aid)).status.value == "in_progress"
+    # Submitting from the paused screen works and ends the pause.
+    assert s.post(f"/api/v1/attempts/{aid}/submit", json={"answers": []}).json()["status"] == "submitted"

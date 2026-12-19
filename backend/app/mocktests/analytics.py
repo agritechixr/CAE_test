@@ -158,6 +158,7 @@ class Ranked:
     score: Decimal | None
     started_at: datetime
     submitted_at: datetime | None
+    paused_seconds: int = 0
 
 
 def _ranked_filter(test_id: int):
@@ -165,15 +166,16 @@ def _ranked_filter(test_id: int):
 
 
 def ranked_attempts(db: Session, test_id: int) -> list[Ranked]:
-    rows = db.execute(select(Attempt.id, Attempt.score, Attempt.started_at, Attempt.submitted_at)
-                      .where(*_ranked_filter(test_id))).all()
+    rows = db.execute(select(Attempt.id, Attempt.score, Attempt.started_at, Attempt.submitted_at,
+                             Attempt.paused_seconds).where(*_ranked_filter(test_id))).all()
     return [Ranked(*r) for r in rows]
 
 
 def _duration(a: Attempt) -> int | None:
     if a.submitted_at is None:
         return None
-    return max(0, int((clock.aware(a.submitted_at) - clock.aware(a.started_at)).total_seconds()))
+    spent = (clock.aware(a.submitted_at) - clock.aware(a.started_at)).total_seconds() - (a.paused_seconds or 0)
+    return max(0, int(spent))  # time paused is not time taken
 
 
 def rank_of(attempt: Attempt, ranked: list[Attempt]) -> tuple[int | None, float | None, int, bool]:

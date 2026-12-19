@@ -161,6 +161,23 @@ def switch_section(attempt_id: uuid.UUID, body: SwitchSectionIn, user: UserRecor
     return engine.paper(db, attempt)
 
 
+@router.post("/attempts/{attempt_id}/pause", response_model=Paper)
+def pause_attempt(attempt_id: uuid.UUID, body: AnswersIn, user: UserRecord = Depends(get_current_user),
+                  db: Session = Depends(get_db)):
+    """Save the answers sent and stop the clock; the student can resume later (from My tests)."""
+    attempt = engine.get_attempt(db, attempt_id, user.id, lock=True)
+    engine.pause(db, attempt, body.answers)
+    return engine.paper(db, attempt)
+
+
+@router.post("/attempts/{attempt_id}/resume", response_model=Paper)
+def resume_attempt(attempt_id: uuid.UUID, user: UserRecord = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Start the clock again where it stopped."""
+    attempt = engine.get_attempt(db, attempt_id, user.id, lock=True)
+    engine.resume(db, attempt)
+    return engine.paper(db, attempt)
+
+
 @router.post("/attempts/{attempt_id}/submit", response_model=Result)
 def submit(attempt_id: uuid.UUID, body: AnswersIn, user: UserRecord = Depends(get_current_user),
            db: Session = Depends(get_db), audit: CsvAuditLog = Depends(get_audit_log)):

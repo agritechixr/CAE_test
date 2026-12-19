@@ -2,7 +2,8 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import ExamGuard from "@/components/ExamGuard";
+import Calculator from "@/components/Calculator";
+import ExamGuard, { enterFullscreen } from "@/components/ExamGuard";
 import MathText from "@/components/MathText";
 import ReportQuestion from "@/components/ReportQuestion";
 import { ApiError } from "@/lib/auth";
@@ -63,6 +64,8 @@ export default function ExamScreen() {
   const [sectionLeft, setSectionLeft] = useState<number | null>(null);
   const [banks, setBanks] = useState<number[] | null>(null); // separately timed tests: ms left per section
   const [switching, setSwitching] = useState<number | null>(null);
+  const [pausing, setPausing] = useState<"pausing" | "resuming" | null>(null);
+  const [calcOpen, setCalcOpen] = useState(false);
 
   // Refs hold the latest values for timers and the save loop.
   const answersRef = useRef(answers);
@@ -114,7 +117,7 @@ export default function ExamScreen() {
   }, []);
 
   const flush = useCallback(async () => {
-    if (saving.current || finished.current || !paper) return;
+    if (saving.current || finished.current || !paper || paper.paused) return;
     const batch = outgoing();
     if (batch.length === 0) return;
     saving.current = true;
@@ -246,6 +249,44 @@ export default function ExamScreen() {
     }
   }, [applyPaper, attemptId, flush, goToResult, outgoing, persist]);
 
+  /** Pause: send everything not yet saved, then the server stops the clock. Resume starts it again. */
+  const pauseTest = useCallback(async () => {
+    if (finished.current || pausing) return;
+    setPausing("pausing");
+    setCalcOpen(false);
+    try {
+      const batch = outgoing();
+      const sentVersion = new Map(batch.map((b) => [b.question_id, versions.current.get(b.question_id) ?? 0]));
+      const p = await tests.pause(attemptId, batch);
+      for (const [qid, version] of sentVersion) {
+        if ((versions.current.get(qid) ?? 0) === version) dirty.current.delete(qid);
+      }
+      persist();
+      setError(null);
+      applyPaper(p);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) { goToResult(); return; }
+      setError("Could not pause the test. Check your connection and try again: the timer is still running.");
+    } finally {
+      setPausing(null);
+    }
+  }, [applyPaper, attemptId, goToResult, outgoing, pausing, persist]);
+
+  const resumeTest = useCallback(async () => {
+    setPausing("resuming");
+    enterFullscreen(); // only allowed inside the click
+    try {
+      const p = await tests.resume(attemptId);
+      setError(null);
+      applyPaper(p);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) { goToResult(); return; }
+      setError("Could not resume the test. Check your connection and try again.");
+    } finally {
+      setPausing(null);
+    }
+  }, [applyPaper, attemptId, goToResult]);
+
   const question: PaperQuestion | undefined = paper?.questions[current];
 
   // Mark the shown question as visited.
@@ -257,7 +298,7 @@ export default function ExamScreen() {
 
   // One-second tick: timer, time on the current question, automatic submission.
   useEffect(() => {
-    if (!paper) return;
+    if (!paper || paper.paused) return; // the clock stands still while paused
     const timer = setInterval(() => {
       const now = Date.now() + offset.current;
       const left = deadline.current - now;
@@ -300,6 +341,33 @@ export default function ExamScreen() {
   }, [answers, paper]);
 
   if (error && !paper) return <p className="error">{error}</p>;
+  if (paper?.paused) {
+    const leftMs = new Date(paper.deadline_at).getTime() - new Date(paper.paused_at ?? paper.server_time).getTime();
+    const sectionsLeft = paper.section_left_seconds;
+    return (
+      <div className="exam-paused card" role="region" aria-labelledby="paused-title">
+        <h1 id="paused-title">⏸ Test paused</h1>
+        <p><b>{paper.test_title}</b> · {paper.exam_name}</p>
+        <p>The timer is stopped and your answers are saved. Resume now, or come back later from <b>My tests</b>:
+          the test continues where you left it.</p>
+        <table>
+          <tbody>
+            <tr><th>Time left</th><td>{clockText(leftMs)}</td></tr>
+            {sectionsLeft && paper.sections.map((name, i) => (
+              <tr key={name}><th>{name}</th><td>{clockText(sectionsLeft[i] * 1000)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="actions">
+          <button type="button" className="button" disabled={pausing != null} onClick={resumeTest}>
+            {pausing === "resuming" ? "Resuming…" : "▶ Resume test"}
+          </button>
+          <button type="button" className="button secondary" onClick={() => router.push("/student/tests")}>Go to My tests</button>
+        </div>
+        {error && <p className="error" role="alert">{error}</p>}
+      </div>
+    );
+  }
   if (!paper || !question) return <p className="muted">Loading the test…</p>;
 
   const a = answers[question.id] ?? blank();
@@ -317,10 +385,12 @@ export default function ExamScreen() {
   const openSection = paper.current_section ?? 0;
   const shownLeft = timed ? sectionLeft : remaining;
   const low = shownLeft != null && shownLeft < (timed ? 2 : 5) * 60 * 1000;
+  const gate = paper.exam_code === "GATE_AG";
 
   return (
     <div className="exam-screen">
-      <ExamGuard active />
+      <ExamGuard active onPause={pauseTest} />
+      {calcOpen && <Calculator onClose={() => setCalcOpen(false)} />}
       <header className="exam-top">
         <div>
           <b>{paper.test_title}</b>
@@ -330,6 +400,16 @@ export default function ExamScreen() {
           <span className="muted small">{timed ? "Section time left" : "Time left"}</span>{" "}
           {shownLeft == null ? "--:--:--" : clockText(shownLeft)}
           {timed && <div className="muted small">Whole test: {remaining == null ? "--:--:--" : clockText(remaining)}</div>}
+        </div>
+        <div className="exam-tools">
+          {gate && (
+            <button type="button" className={`button secondary small${calcOpen ? " active" : ""}`} aria-pressed={calcOpen}
+                    onClick={() => setCalcOpen(!calcOpen)} title="Scientific calculator, as in the GATE exam">🧮 Calculator</button>
+          )}
+          <button type="button" className="button secondary small" disabled={pausing != null} onClick={pauseTest}
+                  title="Stop the timer and save your answers; resume later from My tests">
+            {pausing === "pausing" ? "Pausing…" : "⏸ Pause"}
+          </button>
         </div>
         <span className={`save-state ${saveState}`} role="status">
           {saveState === "saved" ? "All answers saved" : saveState === "saving" ? "Saving…" : "Offline: answers kept on this device"}

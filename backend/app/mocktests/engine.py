@@ -14,6 +14,9 @@ Rules:
     section's time runs out, the next section with time left opens by itself. The whole test ends when every
     section's time is used, so deadline_at stays started_at + duration. Answers to the section just left are
     still accepted for GRACE_SECONDS (saves still on their way).
+  * Pausing: the student may pause a running test and resume it later. While paused nothing can be saved, the
+    clocks stand still (they are read at paused_at) and the attempt never expires; resuming moves deadline_at and
+    the section clock on by the time paused.
 """
 import uuid
 from datetime import datetime, timedelta
@@ -114,6 +117,11 @@ class SectionClock:
         return data
 
 
+def _now(attempt: Attempt) -> datetime:
+    """The attempt's own clock: it stands still while the test is paused."""
+    return clock.aware(attempt.paused_at) if attempt.paused_at is not None else clock.now()
+
+
 def section_clock(attempt: Attempt, test: MockTest) -> SectionClock:
     """The section clocks now, including the switches the clock made by itself since the last request."""
     limits = [s.duration_minutes * 60 for s in test.sections]
@@ -128,7 +136,7 @@ def section_clock(attempt: Attempt, test: MockTest) -> SectionClock:
         cur = len(starts) - 1
         clk = SectionClock(limits, cur, starts[-1], [float(limits[k]) if k < cur else 0.0 for k in range(len(limits))],
                            cur - 1 if cur else None, starts[-1] if cur else None)
-    now = clock.now()
+    now = _now(attempt)
     while clk.closes_at() <= now:  # the open section ran out: the next one with time opens by itself
         ended = clk.closes_at()
         clk.used[clk.current] = float(limits[clk.current])
@@ -144,7 +152,7 @@ def open_section(attempt: Attempt, test: MockTest) -> tuple[int, datetime, list[
     if not timed(test):
         return None
     clk = section_clock(attempt, test)
-    now = clock.now()
+    now = _now(attempt)
     return clk.current, clk.closes_at(), [int(clk.left(i, now)) for i in range(len(clk.limits))]
 
 
@@ -247,6 +255,8 @@ def paper(db: Session, attempt: Attempt) -> Paper:
                 responses.append(_saved(mq.id, saved[mq.id]))
     return Paper(
         attempt_id=attempt.id, test_slug=test.slug, test_title=test.title, exam_name=exam.short_name,
+        exam_code=exam.code, paused=attempt.paused_at is not None,
+        paused_at=clock.aware(attempt.paused_at) if attempt.paused_at is not None else None,
         status=attempt.status, server_time=clock.now(), started_at=clock.aware(attempt.started_at),
         deadline_at=clock.aware(attempt.deadline_at), sections=[s.name for s in test.sections],
         questions=questions, responses=responses,
@@ -316,7 +326,59 @@ def _apply_answers(db: Session, attempt: Attempt, test: MockTest, answers: list[
 
 
 def expired(attempt: Attempt) -> bool:
+    if attempt.paused_at is not None:
+        return False  # the clock stands still while paused
     return clock.now() > clock.aware(attempt.deadline_at) + timedelta(seconds=GRACE_SECONDS)
+
+
+def _not_paused(attempt: Attempt) -> None:
+    if attempt.paused_at is not None:
+        raise HTTPException(423, detail="The test is paused: resume it to continue.")
+
+
+def pause(db: Session, attempt: Attempt, answers: list[AnswerIn]) -> Attempt:
+    """Save the answers sent and stop the clock. Pausing twice is harmless."""
+    if attempt.status != AttemptStatus.IN_PROGRESS:
+        raise HTTPException(409, detail="This test has already been submitted.")
+    if attempt.paused_at is not None:
+        return attempt
+    if expired(attempt):
+        finish(db, attempt, auto=True)
+        db.commit()
+        raise HTTPException(409, detail="Time is up: your test was submitted with the answers saved so far.")
+    test = load_test(db, attempt.mock_test_id)
+    if answers:
+        _apply_answers(db, attempt, test, answers)
+    now = clock.now()
+    if timed(test):
+        attempt.section_progress = section_clock(attempt, test).store()  # keep any switch the clock made itself
+    attempt.paused_at = now
+    attempt.last_activity_at = now
+    db.commit()
+    return attempt
+
+
+def resume(db: Session, attempt: Attempt) -> Attempt:
+    """Start the clock again: every deadline moves on by the time paused."""
+    if attempt.status != AttemptStatus.IN_PROGRESS:
+        raise HTTPException(409, detail="This test has already been submitted.")
+    if attempt.paused_at is None:
+        return attempt
+    test = load_test(db, attempt.mock_test_id)
+    now = clock.now()
+    shift = now - clock.aware(attempt.paused_at)
+    if timed(test):
+        clk = section_clock(attempt, test)  # read at paused_at
+        clk.since += shift
+        if clk.prev_at is not None:
+            clk.prev_at += shift
+        attempt.section_progress = clk.store()
+    attempt.deadline_at = clock.aware(attempt.deadline_at) + shift
+    attempt.paused_seconds = (attempt.paused_seconds or 0) + int(shift.total_seconds())
+    attempt.paused_at = None
+    attempt.last_activity_at = now
+    db.commit()
+    return attempt
 
 
 def save(db: Session, attempt: Attempt, answers: list[AnswerIn]) -> SaveOut:
@@ -326,6 +388,7 @@ def save(db: Session, attempt: Attempt, answers: list[AnswerIn]) -> SaveOut:
         finish(db, attempt, auto=True)
         db.commit()
         raise HTTPException(409, detail="Time is up: your test was submitted with the answers saved so far.")
+    _not_paused(attempt)
     test = load_test(db, attempt.mock_test_id)
     stored, ignored = _apply_answers(db, attempt, test, answers)
     attempt.last_activity_at = clock.now()
@@ -345,6 +408,7 @@ def switch_section(db: Session, attempt: Attempt, to: int, answers: list[AnswerI
         finish(db, attempt, auto=True)
         db.commit()
         raise HTTPException(409, detail="Time is up: your test was submitted with the answers saved so far.")
+    _not_paused(attempt)
     test = load_test(db, attempt.mock_test_id)
     if not timed(test):
         raise HTTPException(409, detail="This test has no separately timed sections.")
@@ -371,8 +435,12 @@ def submit(db: Session, attempt: Attempt, answers: list[AnswerIn]) -> Attempt:
         return attempt  # already submitted (double click, retry after a lost response)
     test = load_test(db, attempt.mock_test_id)
     late = expired(attempt)
-    if answers and not late:
+    if answers and not late and attempt.paused_at is None:
         _apply_answers(db, attempt, test, answers)
+    if attempt.paused_at is not None:  # submitted from the paused screen: the pause ends here
+        attempt.paused_seconds = (attempt.paused_seconds or 0) + int(
+            (clock.now() - clock.aware(attempt.paused_at)).total_seconds())
+        attempt.paused_at = None
     finish(db, attempt, auto=late)
     db.commit()
     return attempt
@@ -450,7 +518,8 @@ def finish_if_expired(db: Session, attempt: Attempt) -> bool:
 def finalize_expired(db: Session, *, mock_test_id: int | None = None, user_id: str | None = None) -> int:
     """Submit every running attempt whose time ran out (the student closed the browser, lost power...)."""
     cutoff = clock.now() - timedelta(seconds=GRACE_SECONDS)
-    query = select(Attempt).where(Attempt.status == AttemptStatus.IN_PROGRESS, Attempt.deadline_at < cutoff)
+    query = select(Attempt).where(Attempt.status == AttemptStatus.IN_PROGRESS, Attempt.deadline_at < cutoff,
+                                  Attempt.paused_at.is_(None))
     if mock_test_id is not None:
         query = query.where(Attempt.mock_test_id == mock_test_id)
     if user_id is not None:

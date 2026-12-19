@@ -308,6 +308,10 @@ export type Paper = {
   test_slug: string;
   test_title: string;
   exam_name: string;
+  exam_code?: string;
+  /** Paused by the student: the clock stands still until it is resumed. */
+  paused?: boolean;
+  paused_at?: string | null;
   status: AttemptStatus;
   server_time: string;
   started_at: string;
@@ -449,6 +453,9 @@ export const tests = {
     call<SaveResult>(`/attempts/${attemptId}/answers`, json("PUT", { answers })),
   submit: (attemptId: string, answers: AnswerPayload[]) =>
     call<Result>(`/attempts/${attemptId}/submit`, json("POST", { answers })),
+  pause: (attemptId: string, answers: AnswerPayload[]) =>
+    call<Paper>(`/attempts/${attemptId}/pause`, json("POST", { answers })),
+  resume: (attemptId: string) => call<Paper>(`/attempts/${attemptId}/resume`, { method: "POST" }),
   switchSection: (attemptId: string, to: number, answers: AnswerPayload[]) =>
     call<Paper>(`/attempts/${attemptId}/section`, json("POST", { to, answers })),
   result: (attemptId: string) => call<Result>(`/attempts/${attemptId}/result`),
