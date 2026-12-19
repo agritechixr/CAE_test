@@ -294,3 +294,43 @@ def test_otp_issued_by_one_worker_is_checked_by_another(tmp_path):
     assert code not in path.read_text()  # only hashes are stored
     with pytest.raises(Exception):
         worker_a.verify("login:u1", code)  # used once only
+
+
+def test_with_email_delivery_listed_testers_see_the_code_and_are_not_emailed(env):
+    signup(env["client"])
+    signup(env["client"], name="Ravi Kumar", email="ravi@example.com", phone="9876500001")
+    env["settings"].otp_delivery = "gmail"
+    env["settings"].otp_show_code_only_for = "asha@example.com"
+    c = env["client"]
+    tester = c.post("/api/v1/auth/otp/request", json={"identifier": "asha@example.com"}).json()
+    assert tester["dev_otp"] and not env["sender"].sent  # on screen only
+    student = c.post("/api/v1/auth/otp/request", json={"identifier": "ravi@example.com"}).json()
+    assert student["dev_otp"] is None and len(env["sender"].sent) == 1  # emailed, never shown
+
+
+def test_gmail_sender_sends_the_code_through_the_gmail_api(tmp_path):
+    import base64
+    import json
+
+    import httpx
+
+    from app.auth.delivery import GmailOtpSender
+
+    token = tmp_path / "gmail_token.json"
+    token.write_text(json.dumps({"client_id": "id", "client_secret": "secret", "refresh_token": "refresh"}))
+    calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        if request.url.host == "oauth2.googleapis.com":
+            return httpx.Response(200, json={"access_token": "access", "expires_in": 3600})
+        return httpx.Response(200, json={"id": "1"})
+
+    sender = GmailOtpSender(str(token), "AgriEngg Tests <site@gmail.com>", "AgriEngg Mock Tests",
+                            client=httpx.Client(transport=httpx.MockTransport(handler)))
+    sender.send("email", "student@example.com", "123456")
+    sender.send("email", "student@example.com", "654321")
+    assert [c.url.host for c in calls] == ["oauth2.googleapis.com", "gmail.googleapis.com", "gmail.googleapis.com"]
+    assert calls[1].headers["authorization"] == "Bearer access"  # the token is reused
+    raw = base64.urlsafe_b64decode(json.loads(calls[1].content)["raw"]).decode()
+    assert "To: student@example.com" in raw and "123456 is your AgriEngg Mock Tests code" in raw

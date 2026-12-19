@@ -91,6 +91,13 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-19 — Login codes by email (Gmail)
+
+- **Students now get login codes by email**, from **AgriEngg Tests <agrienggtest@gmail.com>** (a Gmail account made for the site), sent with a Gmail app password named "AgriEngg site". Settings are in `backend/.env` only (git-ignored, owner-only): `OTP_DELIVERY=email`, `SMTP_HOST=smtp.gmail.com`, port 587, the account and its app password. To cut access: that Google account → Security → App passwords → delete "AgriEngg site". Checked: a test code email was accepted by Gmail.
+- The testing accounts listed in `OTP_SHOW_CODE_ONLY_FOR` keep seeing their code on screen and are not emailed (their address is not a real inbox); before, the on-screen code worked only with console delivery. `app/auth/service.py`.
+- Also added, as a fallback if app passwords become unavailable: `OTP_DELIVERY=gmail` sends through the Gmail API with "Sign in with Google" (send-only permission, no password stored), connected once with `python -m app.gmail_auth`. Not in use. 2 new tests (231 pass).
+- Gmail's free limit is about 500 emails a day; move to a sending service (Brevo, Amazon SES, ZeptoMail) before that many students log in daily (item 9).
+
 ### 2026-12-19 — Domain live on Cloudflare; backup upload retries; Mac kept awake on battery
 
 - **agriengg-tests.in is live.** The owner switched the nameservers at GoDaddy to Cloudflare's (`chip` and `ollie`); the .in registry shows them and `https://agriengg-tests.in` answers through the tunnel on this Mac. `www.` follows once resolvers drop GoDaddy's old parking address (up to a day).

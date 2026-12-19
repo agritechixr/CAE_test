@@ -32,8 +32,10 @@ def send_otp(
     except OtpCooldownError as e:
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, e.message,
                             headers={"Retry-After": str(e.retry_after)}) from None
+    show = _may_show_code(user, settings)
     try:
-        sender.send(channel, destination, code)
+        if not (show and settings.otp_delivery != "console"):  # a listed testing account is not emailed
+            sender.send(channel, destination, code)
     except OtpDeliveryError as e:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(e)) from None
     masked = mask_destination(channel, destination)
@@ -43,17 +45,18 @@ def send_otp(
         destination=masked,
         expires_in_seconds=otp.ttl,
         resend_after_seconds=otp.resend,
-        dev_otp=code if _may_show_code(user, settings) else None,
+        dev_otp=code if show else None,
     )
 
 
 def _may_show_code(user: UserRecord, settings: Settings) -> bool:
-    """Development only: show the OTP on screen, to everyone or (when a list is set) to the listed testing accounts."""
-    if not (settings.is_development and settings.otp_delivery == "console"):
+    """Development only: show the OTP on screen. With a list set, only to the listed testing accounts (whatever
+    the delivery: they are not emailed); with no list, to everyone, and only with console delivery."""
+    if not settings.is_development:
         return False
     allowed = {x.strip().lower() for x in settings.otp_show_code_only_for.split(",") if x.strip()}
     if not allowed:
-        return True
+        return settings.otp_delivery == "console"
     digits = lambda s: "".join(ch for ch in s if ch.isdigit())[-10:]
     return user.email.lower() in allowed or any(digits(user.phone) and digits(user.phone) == digits(a) for a in allowed)
 

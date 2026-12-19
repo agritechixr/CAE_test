@@ -51,6 +51,10 @@ class Settings(BaseSettings):
     smtp_username: str = ""
     smtp_password: str = ""
     smtp_from: str = ""  # e.g. "AgriEngg Mock Tests <no-reply@yourdomain.in>"
+    # OTP_DELIVERY=gmail: send through the Gmail API as one Gmail account ("Sign in with Google", no password
+    # stored). Connect it once with `python -m app.gmail_auth <client_secret.json> "Name <address@gmail.com>"`.
+    gmail_token_file: str = "data/gmail_token.json"
+    gmail_from: str = ""
 
     # --- Payments (Week 7) ---
     # "razorpay" for real payments; "fake" (development only) simulates a successful payment.
@@ -77,6 +81,8 @@ class Settings(BaseSettings):
             raise RuntimeError("OTP_DELIVERY=console is for development only; configure an SMS/email provider.")
         if self.otp_delivery == "email" and not (self.smtp_host and self.smtp_from):
             raise RuntimeError("OTP_DELIVERY=email needs SMTP_HOST and SMTP_FROM.")
+        if self.otp_delivery == "gmail" and not self.gmail_from:
+            raise RuntimeError("OTP_DELIVERY=gmail needs GMAIL_FROM.")
         if self.payments_provider != "razorpay":
             raise RuntimeError("PAYMENTS_PROVIDER must be razorpay outside development.")
         if not (self.razorpay_key_id and self.razorpay_key_secret and self.razorpay_webhook_secret):
