@@ -19,6 +19,7 @@ PUBLIC = {
     ("GET", "/api/v1/offer"),  # the launch offer banner on the home page
     ("POST", "/api/v1/track"),  # page-view counter: anonymous visitors too
     ("POST", "/api/v1/contact"),  # the contact form: visitors need no account (rate-limited)
+    ("GET", "/api/v1/notices"),  # approved exam notifications for the home page
 }
 
 

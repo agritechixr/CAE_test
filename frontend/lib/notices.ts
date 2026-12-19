@@ -1,0 +1,36 @@
+// Exam notifications read from official websites. Shown on the home page only after an admin approves them.
+import { call } from "@/lib/auth";
+
+export type NoticeStatus = "pending" | "approved" | "hidden";
+
+export type AdminNotice = {
+  id: number; title: string; url: string; exam_code: string | null; source: string;
+  published_on: string | null; status: NoticeStatus; relevant: boolean; show_until: string | null;
+  found_at: string; decided_at: string | null;
+};
+export type SourceHealth = {
+  code: string; name: string; url: string; last_run_at: string | null; last_ok_at: string | null;
+  last_found: number; last_new: number; last_error: string | null; warning: string | null;
+};
+export type NoticePage = {
+  items: AdminNotice[]; total: number; counts: Record<string, number>; sources: SourceHealth[];
+};
+export type NoticeIn = {
+  title: string; url: string; exam_code: string | null; published_on: string | null; show_until: string | null;
+};
+export type NoticeChange = Partial<Pick<AdminNotice, "status" | "title" | "exam_code" | "published_on" | "show_until">>;
+
+export const EXAM_LABELS: Record<string, string> = {
+  BPSC_AE: "BPSC AE", BPSC_CCE: "BPSC CCE", CWC_MT_TECH: "CWC AM", GATE_AG: "GATE AG", ICAR_PG: "ICAR PG",
+  RPSC_AE: "RPSC AAE", STATE_AE: "State AE", UPPSC_AE: "UPPSC AE", UPSC_IES: "UPSC",
+};
+
+export const adminNotices = {
+  list: (status: NoticeStatus, relevantOnly: boolean, page = 1) =>
+    call<NoticePage>(`/admin/notices?status=${status}&relevant_only=${relevantOnly}&page=${page}`),
+  change: (id: number, change: NoticeChange) =>
+    call<AdminNotice>(`/admin/notices/${id}`, { method: "PATCH", body: JSON.stringify(change) }),
+  add: (notice: NoticeIn) =>
+    call<AdminNotice>("/admin/notices", { method: "POST", body: JSON.stringify(notice) }),
+  readNow: () => call<Record<string, unknown>[]>("/admin/notices/read", { method: "POST" }),
+};

@@ -88,6 +88,10 @@ export type LaunchOffer = {
   left: number | null; total: number | null; valid_until: string | null;
 };
 
+export type PublicNotice = {
+  id: number; title: string; url: string; exam_code: string | null; source: string; published_on: string | null;
+};
+
 async function get<T>(path: string): Promise<T | null> {
   const res = await fetch(`${API_URL}/api/v1${path}`, { cache: "no-store" });
   if (res.status === 404) return null;
@@ -102,4 +106,5 @@ export const api = {
   tests: () => get<PublicTest[]>("/catalog/tests").then((r) => r ?? []),
   packs: () => get<PublicPack[]>("/series").then((r) => r ?? []),
   offer: () => get<LaunchOffer | null>("/offer"),
+  notices: () => get<PublicNotice[]>("/notices").then((r) => r ?? []),
 };
