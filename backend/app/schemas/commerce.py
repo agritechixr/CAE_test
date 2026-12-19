@@ -38,6 +38,20 @@ class SeriesCard(BaseModel):
     test_count: int
     free_tests: int
     access: Access | None = None
+    # Published tests by type: previous_year, full_length, chapter (topic and subject tests).
+    contents: dict[str, int] = {}
+    # The launch offer, when it applies to this pack: its code and the price with it.
+    offer_code: str | None = None
+    offer_price_paise: int | None = None
+
+
+class LaunchOffer(BaseModel):
+    code: str
+    percent: int | None  # for a percentage coupon
+    discount_paise: int | None  # for a flat one
+    left: int | None  # uses left (None = no limit)
+    total: int | None
+    valid_until: datetime | None
 
 
 class SeriesDetail(SeriesCard):

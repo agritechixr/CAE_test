@@ -16,7 +16,7 @@ Set up every test from the command line:
     python -m app.mocktests.demo --retire-demos     # archive every short demo (attempts and results stay)
     python -m app.mocktests.demo --all              # make (or refresh) a demo for every published test
     python -m app.mocktests.demo --all --paid       # ... and make the full tests paid
-    python -m app.mocktests.demo --packs 499        # one pack (test series) per exam with all its full tests
+    python -m app.mocktests.demo --packs 1999       # one pack (test series) per exam with all its full tests
     add --dry-run to see what would change.
 """
 import argparse

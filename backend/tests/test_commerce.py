@@ -430,3 +430,20 @@ def test_admin_grant_works_for_a_pack_not_on_sale_but_purchases_do_not(shop):
     paid = slug_of(tester, "Full mock 1")
     assert tester.post(f"/api/v1/tests/{paid['slug']}/start").status_code == 200
     assert buyer.post(f"/api/v1/tests/{paid['slug']}/start").status_code == 403
+
+
+def test_launch_offer_for_the_first_buyers(shop):
+    c, slug = shop["client"], shop["series"]["slug"]
+    assert c.get("/api/v1/offer").json() is None  # no launch coupon yet
+    coupon(shop, code="LAUNCH50", value=50, max_redemptions=1)
+    offer = c.get("/api/v1/offer").json()
+    assert (offer["code"], offer["percent"], offer["left"], offer["total"]) == ("LAUNCH50", 50, 1, 1)
+    card = next(s for s in c.get("/api/v1/series").json() if s["slug"] == slug)
+    assert card["offer_code"] == "LAUNCH50" and card["offer_price_paise"] == 24950
+    assert card["contents"]["full_length"] == 2
+    s = student(shop, STUDENTS[0])
+    assert pay(s, buy(s, slug, coupon="LAUNCH50"))["amount_paise"] == 24950
+    # All places taken: the banner goes and the pack shows its normal price.
+    assert c.get("/api/v1/offer").json() is None
+    card = next(x for x in c.get("/api/v1/series").json() if x["slug"] == slug)
+    assert card["offer_code"] is None and card["offer_price_paise"] is None

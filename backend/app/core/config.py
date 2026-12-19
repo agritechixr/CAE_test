@@ -70,6 +70,9 @@ class Settings(BaseSettings):
     # Admin > Overview and People pages, and only after logging in with that email and the code sent to it,
     # within the last OWNER_SESSION_HOURS hours.
     owner_emails: str = ""
+    # The coupon shown as the launch offer on the home page and applied by itself on the pack pages (while it is
+    # active and has uses left). Create or change it in Admin > Sales > Coupons.
+    launch_offer_code: str = "LAUNCH50"
     owner_session_hours: int = 12
 
     def is_owner(self, email: str) -> bool:

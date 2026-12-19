@@ -1,9 +1,10 @@
 import Link from "next/link";
 import BackToTop from "@/components/BackToTop";
-import { type PublicTest } from "@/lib/api";
+import { api, type LaunchOffer, type PublicPack, type PublicTest } from "@/lib/api";
 import { byCategory, loadExams, type ExamInfo } from "@/lib/examinfo";
 import HeroArt from "@/components/HeroArt";
 import Icon from "@/components/Icon";
+import OfferBanner from "@/components/OfferBanner";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,10 @@ export default async function Home() {
   const papers = tests.filter((t) => t.kind === "previous_year");
   const mocks = tests.filter((t) => t.kind !== "previous_year");
   const pyqQuestions = papers.reduce((n, t) => n + t.question_count, 0);
+  const [packs, offer] = await Promise.all([
+    api.packs().catch((): PublicPack[] => []),
+    api.offer().catch((): LaunchOffer | null => null),
+  ]);
 
   return (
     <>
@@ -57,6 +62,8 @@ export default async function Home() {
           </div>
         )}
       </section>
+
+      <OfferBanner offer={offer} packs={packs} />
 
       <section>
         <h2>What we provide</h2>

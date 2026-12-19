@@ -137,6 +137,34 @@ def check_coupon(db: Session, code: str, series: TestSeries, user_id: str | None
     return coupon
 
 
+def launch_offer(db: Session, code: str) -> Coupon | None:
+    """The launch-offer coupon while anyone can still use it (active, in its dates, uses left)."""
+    if not code:
+        return None
+    coupon = db.scalar(select(Coupon).where(Coupon.code == code.strip().upper()))
+    now = clock.now()
+    if coupon is None or not coupon.is_active:
+        return None
+    if (coupon.valid_from and clock.aware(coupon.valid_from) > now) or (
+            coupon.valid_until and clock.aware(coupon.valid_until) <= now):
+        return None
+    if coupon.max_redemptions is not None and coupon.redemptions >= coupon.max_redemptions:
+        return None
+    return coupon
+
+
+def offer_discount(coupon: Coupon, series: TestSeries) -> int:
+    """What the coupon takes off this pack's price (0 if it does not apply to it)."""
+    if series.is_free or not series.price_paise or (coupon.series_id and coupon.series_id != series.id):
+        return 0
+    if coupon.min_order_paise and series.price_paise < coupon.min_order_paise:
+        return 0
+    discount = series.price_paise * coupon.value // 100 if coupon.kind == CouponKind.PERCENT else coupon.value
+    if coupon.max_discount_paise is not None:
+        discount = min(discount, coupon.max_discount_paise)
+    return min(discount, series.price_paise)
+
+
 def price(db: Session, series: TestSeries, coupon_code: str | None, user_id: str | None) -> tuple[int, int, Coupon | None]:
     """(list price, discount, coupon), all in paise."""
     if not coupon_code or not coupon_code.strip():

@@ -15,9 +15,10 @@ from app.core import clock
 from app.core.config import Settings, get_settings
 from app.core.db import get_db
 from app.models import Coupon, Entitlement, Examination, Order, Payment, TestSeries
-from app.models.enums import EntitlementSource, OrderStatus
+from app.models.enums import CouponKind, EntitlementSource, OrderStatus
 from app.mocktests import engine
 from app.schemas.commerce import (
+    LaunchOffer,
     Access, Checkout, MyAccess, OrderIn, OrderOut, Quote, QuoteIn, SeriesCard, SeriesDetail, SeriesTest, VerifyIn,
 )
 
@@ -43,12 +44,37 @@ def _access(db: Session, user: UserRecord | None, series: TestSeries) -> Access 
                   active=clock.aware(e.valid_from) <= now < clock.aware(e.valid_until))
 
 
+def _contents(items) -> dict[str, int]:
+    out = {"previous_year": 0, "full_length": 0, "chapter": 0}
+    for _, t in items:
+        kind = getattr(t.kind, "value", str(t.kind))
+        key = "chapter" if kind in ("topic_wise", "subject_wise") else kind
+        out[key] = out.get(key, 0) + 1
+    return out
+
+
 def _card(db: Session, series: TestSeries, exam: Examination, user: UserRecord | None, cls=SeriesCard, **extra):
     items = service.published_items(db, series)
+    offer = service.launch_offer(db, get_settings().launch_offer_code)
+    off = service.offer_discount(offer, series) if offer else 0
     return cls(slug=series.slug, title=series.title, exam_code=exam.code, exam_name=exam.short_name,
                description=series.description, price_paise=series.price_paise, validity_days=series.validity_days,
                is_free=series.is_free, test_count=len(items), free_tests=sum(1 for _, t in items if t.is_free),
-               access=_access(db, user, series), **extra)
+               access=_access(db, user, series), contents=_contents(items),
+               offer_code=offer.code if off else None, offer_price_paise=series.price_paise - off if off else None,
+               **extra)
+
+
+@router.get("/offer", response_model=LaunchOffer | None)
+def current_offer(db: Session = Depends(get_db), settings: Settings = Depends(get_settings)):
+    """The launch offer for the home page banner, or null when there is none (ended or used up)."""
+    c = service.launch_offer(db, settings.launch_offer_code)
+    if c is None:
+        return None
+    return LaunchOffer(code=c.code, percent=c.value if c.kind == CouponKind.PERCENT else None,
+                       discount_paise=c.value if c.kind != CouponKind.PERCENT else None,
+                       left=None if c.max_redemptions is None else c.max_redemptions - c.redemptions,
+                       total=c.max_redemptions, valid_until=c.valid_until)
 
 
 @router.get("/series", response_model=list[SeriesCard])

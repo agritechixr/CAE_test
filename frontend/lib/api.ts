@@ -78,6 +78,14 @@ export type PublicPack = {
   validity_days: number;
   is_free: boolean;
   test_count: number;
+  contents?: { previous_year?: number; full_length?: number; chapter?: number };
+  offer_code?: string | null;
+  offer_price_paise?: number | null;
+};
+
+export type LaunchOffer = {
+  code: string; percent: number | null; discount_paise: number | null;
+  left: number | null; total: number | null; valid_until: string | null;
 };
 
 async function get<T>(path: string): Promise<T | null> {
@@ -93,4 +101,5 @@ export const api = {
   examination: (code: string) => get<ExaminationDetail>(`/examinations/${encodeURIComponent(code)}`),
   tests: () => get<PublicTest[]>("/catalog/tests").then((r) => r ?? []),
   packs: () => get<PublicPack[]>("/series").then((r) => r ?? []),
+  offer: () => get<LaunchOffer | null>("/offer"),
 };

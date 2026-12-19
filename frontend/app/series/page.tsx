@@ -28,7 +28,8 @@ export default function SeriesCatalogue() {
   return (
     <>
       <h1>Test series</h1>
-      <p className="muted">Full-length mocks, subject tests and previous-year papers, by examination. Each exam also has one free test per section.</p>
+      <p className="muted">One pack per exam for 1 year: every previous-year paper, full-length mock tests and chapter-wise
+        tests, with new tests added during the year. Each exam also has one free test per section.</p>
       {exams.length > 1 && (
         <div className="status-tabs" role="group" aria-label="Filter by examination">
           <button className={exam === "" ? "active" : undefined} onClick={() => setExam("")}>All</button>
@@ -46,6 +47,8 @@ export default function SeriesCatalogue() {
   );
 }
 
+const plural = (x: number | undefined, word: string) => `${x ?? 0} ${word}${(x ?? 0) === 1 ? "" : "s"}`;
+
 function SeriesTile({ s }: { s: SeriesCard }) {
   return (
     <div className="card series-card">
@@ -55,10 +58,14 @@ function SeriesTile({ s }: { s: SeriesCard }) {
       </div>
       <h3><Link href={`/series/${s.slug}`}>{s.title}</Link></h3>
       <div className="muted small">
-        {s.test_count} test{s.test_count === 1 ? "" : "s"}
-        {s.free_tests > 0 && <> · {s.free_tests} free</>} · valid {s.validity_days} days
+        {plural(s.contents?.previous_year, "PYQ paper")} · {plural(s.contents?.full_length, "full mock")} · {plural(s.contents?.chapter, "chapter test")}
+        {s.free_tests > 0 && <> · {s.free_tests} free</>} · valid {s.validity_days >= 365 ? "1 year" : `${s.validity_days} days`}
       </div>
-      <p className="price">{s.is_free ? "Free" : rupees(s.price_paise)}</p>
+      <p className="price">
+        {s.is_free ? "Free" : s.offer_price_paise != null
+          ? <><s>{rupees(s.price_paise)}</s>{rupees(s.offer_price_paise)} <span className="badge free">Launch offer</span></>
+          : rupees(s.price_paise)}
+      </p>
       <Link className="button secondary small" href={`/series/${s.slug}`}>{s.access?.active ? "Open" : "View tests"}</Link>
     </div>
   );

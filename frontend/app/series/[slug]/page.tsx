@@ -36,11 +36,21 @@ export default function SeriesPage() {
     auth.me().then(setUser).catch(() => setUser(null));
   }, [load]);
 
+  // The launch offer applies by itself for logged-in students (they can still type another code).
+  const tried = useRef(false);
+  useEffect(() => {
+    if (!s?.offer_code || !user || quote || tried.current) return;
+    tried.current = true;
+    setCoupon(s.offer_code);
+    api.quote(slug, s.offer_code).then(setQuote).catch(() => setCoupon(""));
+  }, [s, user, quote, slug]);
+
   if (!s) return error ? <p className="error">{error}</p> : <p className="muted">Loading…</p>;
 
   const loginHref = `/login?next=${encodeURIComponent(pathname)}`;
   const active = s.access?.active;
   const amount = quote ? quote.amount_paise : s.price_paise;
+  const c = s.contents ?? {};
 
   async function applyCoupon() {
     setError(null);
@@ -110,6 +120,12 @@ export default function SeriesPage() {
       <p className="muted">
         {s.exam_name} · {s.test_count} test{s.test_count === 1 ? "" : "s"} · access for {s.validity_days} days
       </p>
+      <ul className="pack-contents">
+        <li><b>{c.previous_year ?? 0}</b> previous-year paper{c.previous_year === 1 ? "" : "s"}</li>
+        <li><b>{c.full_length ?? 0}</b> full-length mock test{c.full_length === 1 ? "" : "s"}</li>
+        <li><b>{c.chapter ?? 0}</b> chapter-wise test{c.chapter === 1 ? "" : "s"}</li>
+        <li><b>{Math.round(s.validity_days / 30.4) >= 12 ? "1 year" : `${s.validity_days} days`}</b> access, new tests included</li>
+      </ul>
       {s.description && <div className="card"><MathText text={s.description} /></div>}
 
       <div className="card buy-box">
@@ -131,9 +147,22 @@ export default function SeriesPage() {
           ) : <Link className="button" href={loginHref}>Log in to enrol free</Link>)
         ) : (
           <>
+            {s.offer_price_paise != null && !(quote && quote.discount_paise > 0) && (
+              <p className="offer-note">🎉 <b>Launch offer:</b> {rupees(s.offer_price_paise)} instead of {rupees(s.price_paise)} for
+                the first students. {user ? "Applying it…" : "Log in to get it: it is applied automatically."}</p>
+            )}
+            {quote?.coupon_code && quote.coupon_code === s.offer_code && (
+              <p className="offer-note">🎉 <b>Launch offer applied:</b> you save {rupees(quote.discount_paise)}.</p>
+            )}
             <p className="price">
-              {quote && quote.discount_paise > 0 && <s className="muted">{rupees(quote.list_price_paise)}</s>} {rupees(amount)}
-              {quote?.coupon_code && <span className="badge free">{quote.coupon_code}: −{rupees(quote.discount_paise)}</span>}
+              {!quote && s.offer_price_paise != null ? (
+                <><s className="muted">{rupees(s.price_paise)}</s> {rupees(s.offer_price_paise)} <span className="muted small">with the launch offer</span></>
+              ) : (
+                <>
+                  {quote && quote.discount_paise > 0 && <s className="muted">{rupees(quote.list_price_paise)}</s>} {rupees(amount)}
+                  {quote?.coupon_code && <span className="badge free">{quote.coupon_code}: −{rupees(quote.discount_paise)}</span>}
+                </>
+              )}
             </p>
             {user ? (
               <>

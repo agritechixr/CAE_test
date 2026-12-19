@@ -44,6 +44,9 @@ export type SeriesCard = {
   test_count: number;
   free_tests: number;
   access: Access | null;
+  contents: { previous_year?: number; full_length?: number; chapter?: number };
+  offer_code: string | null;
+  offer_price_paise: number | null;
 };
 
 export type SeriesTest = {
