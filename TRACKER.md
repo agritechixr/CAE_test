@@ -94,6 +94,8 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+- **2026-12-19 — Less noise for students.** (1) "Provisional: being checked against the official notification" on exam patterns is now shown to admins only (new `components/AdminOnly.tsx`, also used by the home-page counts). (2) Results page: rank, percentile, the "Compared with other students" box, the score chart, the leaderboard and the per-question "average time / % got it right" appear only once at least 10 students have taken the test; before that the rank card says it will be shown then. (3) Wording: "(estimated)" and "first to take it" removed from the percentile.
+
 - **2026-12-19 — Home page counts for admins only.** The four counts under the home page hero (exams covered, previous-year papers, solved PYQs, mock and practice tests) are now shown only to a signed-in admin (`components/AdminStats.tsx`), with a note "Visible to admins only". Visitors and students no longer see them.
 
 - **2026-12-19 — Pause limit, leaderboard, weak-topic practice, report emails, install as an app, search-engine pages.**

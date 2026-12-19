@@ -38,8 +38,11 @@ function BreakdownTable({ rows, levels }: { rows: Breakdown[]; levels?: boolean 
   );
 }
 
-function Review({ q, attemptId, report, onReported }: {
-  q: QuestionReview; attemptId: string; report?: MyReport; onReported: (r: MyReport) => void;
+/** Comparisons with other students (leaderboard, score chart, "% got it right") need enough students to mean anything. */
+const MIN_FOR_COMPARISON = 10;
+
+function Review({ q, attemptId, report, onReported, compare }: {
+  q: QuestionReview; attemptId: string; report?: MyReport; onReported: (r: MyReport) => void; compare: boolean;
 }) {
   return (
     <div className={`card review ${q.outcome}`} id={`q${q.number}`}>
@@ -77,8 +80,8 @@ function Review({ q, attemptId, report, onReported }: {
       )}
       <p className="muted small">
         Your time {duration(q.time_spent_seconds)}
-        {q.average_time_seconds != null && <> · average {duration(q.average_time_seconds)}</>}
-        {q.correct_rate != null && <> · {q.correct_rate}% of students got it right</>}
+        {compare && q.average_time_seconds != null && <> · average {duration(q.average_time_seconds)}</>}
+        {compare && q.correct_rate != null && <> · {q.correct_rate}% of students got it right</>}
       </p>
       {q.solution ? (
         <details>
@@ -135,6 +138,7 @@ export default function ResultPage() {
   }
 
   const c = r.comparison!;
+  const compare = c.candidates >= MIN_FOR_COMPARISON;
   const shown = r.questions.filter((q) => filter === "all" || (filter === "marked" ? q.marked_for_review : q.outcome === filter));
 
   return (
@@ -143,11 +147,15 @@ export default function ResultPage() {
       {head}
       <div className="stats">
         <div className="stat"><span>Score</span><b>{num(r.score)} <small>/ {num(r.max_score)}</small></b><span>{r.percentage}%</span></div>
-        <div className="stat"><span>Rank{c.counted_in_ranking ? "" : " (if ranked)"}</span><b>{c.rank ?? "—"} <small>/ {c.candidates}</small></b><span>{c.percentile == null ? "first to take it" : `${c.percentile} percentile (estimated)`}</span></div>
+        {compare ? (
+          <div className="stat"><span>Rank{c.counted_in_ranking ? "" : " (if ranked)"}</span><b>{c.rank ?? "—"} <small>/ {c.candidates}</small></b><span>{c.percentile == null ? "" : `${c.percentile} percentile`}</span></div>
+        ) : (
+          <div className="stat"><span>Rank</span><b>—</b><span>shown once {MIN_FOR_COMPARISON} students have taken this test</span></div>
+        )}
         <div className="stat"><span>Accuracy</span><b>{r.accuracy == null ? "—" : `${r.accuracy}%`}</b><span>{r.correct} right · {r.incorrect} wrong{r.partial ? ` · ${r.partial} partly` : ""} · {r.unanswered} skipped</span></div>
-        <div className="stat"><span>Time taken</span><b>{duration(r.time_taken_seconds)}</b><span>average {duration(c.average_time_seconds)}</span></div>
+        <div className="stat"><span>Time taken</span><b>{duration(r.time_taken_seconds)}</b><span>{compare ? `average ${duration(c.average_time_seconds)}` : ""}</span></div>
       </div>
-      {!c.counted_in_ranking && <p className="hint">This is a repeat attempt: only each student's first attempt is ranked. The rank shows where this score would place.</p>}
+      {compare && !c.counted_in_ranking && <p className="hint">This is a repeat attempt: only each student's first attempt is ranked. The rank shows where this score would place.</p>}
 
       {(r.strong_subjects.length > 0 || r.weak_subjects.length > 0) && (
         <div className="grid two">
@@ -182,6 +190,7 @@ export default function ResultPage() {
         </>
       )}
 
+      {compare && (<>
       <h2>Compared with other students</h2>
       <div className="grid two">
         <div className="card">
@@ -193,15 +202,16 @@ export default function ResultPage() {
               <tr><th>Students ranked</th><td>{c.candidates}</td></tr>
             </tbody>
           </table>
-          <p className="hint">Percentile and rank are estimates from the students who have taken this test on this site.</p>
+          <p className="hint">Rank and percentile are among the students who have taken this test on this site.</p>
         </div>
         <div className="card">
           <h3 className="small">Students by score (% of maximum marks)</h3>
           <DistributionChart buckets={c.score_distribution} />
         </div>
       </div>
+      </>)}
 
-      {(r.leaderboard?.length ?? 0) > 0 && (
+      {compare && (r.leaderboard?.length ?? 0) > 0 && (
         <>
           <h2>Leaderboard</h2>
           <div className="card leaderboard">
@@ -255,7 +265,7 @@ export default function ResultPage() {
         })}
       </div>
       {shown.map((q) => (
-        <Review key={q.number} q={q} attemptId={attemptId} report={reports[q.id]}
+        <Review key={q.number} q={q} attemptId={attemptId} report={reports[q.id]} compare={compare}
           onReported={(x) => setReports((all) => ({ ...all, [x.question_id]: x }))} />
       ))}
 

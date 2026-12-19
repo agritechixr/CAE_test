@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import AdminOnly from "@/components/AdminOnly";
 import { TestRow } from "@/components/PublicTests";
 import { api, type ExaminationDetail, type Topic } from "@/lib/api";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -114,7 +115,9 @@ export default async function ExamPage({ params }: { params: Promise<{ code: str
         <div key={`${p.effective_from_year}-${p.name}`} className="card">
           <h3>{p.name} (from {p.effective_from_year})</h3>
           {!p.is_verified && (
-            <div className="notice">Provisional: being checked against the official notification.</div>
+            <AdminOnly>
+              <div className="notice">Admin only: provisional pattern, still to be checked against the official notification.</div>
+            </AdminOnly>
           )}
           {p.blueprint.qualifying && (
             <p className="muted">Qualifying only: marks are used to shortlist candidates and do not count in the final merit.</p>
