@@ -94,6 +94,8 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+- **2026-12-19 — Home page counts for admins only.** The four counts under the home page hero (exams covered, previous-year papers, solved PYQs, mock and practice tests) are now shown only to a signed-in admin (`components/AdminStats.tsx`), with a note "Visible to admins only". Visitors and students no longer see them.
+
 - **2026-12-19 — Pause limit, leaderboard, weak-topic practice, report emails, install as an app, search-engine pages.**
   - **Pause limit:** a test can be paused 2 times (migration 0022, `attempts.pause_count`). The Pause button shows the pauses left and is disabled when none are left; the Esc warning then offers only "Back to the test". The paused screen shows the pauses left. Test: `test_a_test_can_be_paused_only_twice`.
   - **Leaderboard** on the results page: the top 10 first attempts (ties: less time first), names shortened to first name and initial ("Ravi K."), the student's own row marked (and added if outside the top 10). Rank and percentile were already there.

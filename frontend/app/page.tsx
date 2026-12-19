@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AdminStats from "@/components/AdminStats";
 import BackToTop from "@/components/BackToTop";
 import { api, type LaunchOffer, type PublicPack, type PublicTest } from "@/lib/api";
 import { byCategory, loadExams, type ExamInfo } from "@/lib/examinfo";
@@ -54,12 +55,12 @@ export default async function Home() {
           <HeroArt />
         </div>
         {!failed && (
-          <div className="hero-stats">
-            <div><b>{exams.length}</b><span>exams covered</span></div>
-            <div><b>{papers.length}</b><span>previous-year papers</span></div>
-            <div><b>{pyqQuestions.toLocaleString("en-IN")}</b><span>solved PYQs</span></div>
-            <div><b>{mocks.length}</b><span>mock &amp; practice tests</span></div>
-          </div>
+          <AdminStats stats={[
+            { value: exams.length, label: "exams covered" },
+            { value: papers.length, label: "previous-year papers" },
+            { value: pyqQuestions, label: "solved PYQs" },
+            { value: mocks.length, label: "mock & practice tests" },
+          ]} />
         )}
       </section>
 
