@@ -21,6 +21,7 @@ RULES = [
     ("report", "POST", re.compile(r"^/api/v1/attempts/[^/]+/questions/[^/]+/report$"), 20, 60),
     ("track", "POST", re.compile(r"^/api/v1/track$"), 120, 60),
     ("contact", "POST", re.compile(r"^/api/v1/contact$"), 5, 600),
+    ("quiz", "POST", re.compile(r"^/api/v1/daily-quiz/answers$"), 20, 60),
     ("upload", "POST", re.compile(r"^/api/v1/admin/(documents|media|questions-import)"), 30, 60),
 ]
 

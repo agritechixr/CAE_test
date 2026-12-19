@@ -26,18 +26,21 @@ function TopicList({ topics }: { topics: Topic[] }) {
 function SubjectList({ links }: { links: ExaminationDetail["subject_links"] }) {
   return (
     <>
-      {links.map(({ subject, weightage_percent }) => (
+      {links.map(({ subject, weightage_percent }) => subject.topics.length === 0 ? (
+        // No official topic list: show the subject alone, without an empty drop-down.
+        <div key={subject.id} className="subject-plain">
+          {subject.name}
+          {weightage_percent && <span className="muted"> · ~{Number(weightage_percent)}% weightage</span>}
+          {subject.description && <p className="subject-note">{subject.description}</p>}
+        </div>
+      ) : (
         <details key={subject.id}>
           <summary>
             {subject.name}
             {weightage_percent && <span className="muted"> · ~{Number(weightage_percent)}% weightage</span>}
           </summary>
           {subject.description && <p className="subject-note">{subject.description}</p>}
-          {subject.topics.length > 0 ? (
-            <TopicList topics={subject.topics} />
-          ) : (
-            <p className="muted">No topic list in the official syllabus.</p>
-          )}
+          <TopicList topics={subject.topics} />
         </details>
       ))}
     </>

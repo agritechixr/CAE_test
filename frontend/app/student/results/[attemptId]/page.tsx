@@ -8,6 +8,8 @@ import { DistributionChart, PercentBars, TrendChart } from "@/components/Charts"
 import MathText from "@/components/MathText";
 import ReportQuestion from "@/components/ReportQuestion";
 import { ApiError } from "@/lib/auth";
+import { saved as savedApi } from "@/lib/practice";
+import Icon from "@/components/Icon";
 import { duration, num, tests, type Breakdown, type MyReport, type QuestionReview, type Result } from "@/lib/tests";
 
 const LETTERS = "ABCDEFGH";
@@ -41,13 +43,34 @@ function BreakdownTable({ rows, levels }: { rows: Breakdown[]; levels?: boolean 
 /** Comparisons with other students (leaderboard, score chart, "% got it right") need enough students to mean anything. */
 const MIN_FOR_COMPARISON = 10;
 
-function Review({ q, attemptId, report, onReported, compare }: {
+function SaveButton({ attemptId, questionId, isSaved, onChange }: {
+  attemptId: string; questionId: number; isSaved: boolean; onChange: (saved: boolean) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const toggle = () => {
+    setBusy(true);
+    (isSaved ? savedApi.unsave(attemptId, questionId) : savedApi.save(attemptId, questionId))
+      .then(() => onChange(!isSaved)).catch(() => { /* keep the old state */ }).finally(() => setBusy(false));
+  };
+  return (
+    <button type="button" className={`save-question${isSaved ? " saved" : ""}`} onClick={toggle} disabled={busy}
+      aria-pressed={isSaved} title={isSaved ? "Remove from My saved questions" : "Save to revise later"}>
+      <Icon name="star" size={16} /> {isSaved ? "Saved" : "Save"}
+    </button>
+  );
+}
+
+function Review({ q, attemptId, report, onReported, compare, isSaved, onSaved }: {
   q: QuestionReview; attemptId: string; report?: MyReport; onReported: (r: MyReport) => void; compare: boolean;
+  isSaved: boolean; onSaved: (saved: boolean) => void;
 }) {
   return (
     <div className={`card review ${q.outcome}`} id={`q${q.number}`}>
       <div className="row-between">
-        <b>Question {q.number}</b>
+        <span className="row-gap">
+          <b>Question {q.number}</b>
+          <SaveButton attemptId={attemptId} questionId={q.id} isSaved={isSaved} onChange={onSaved} />
+        </span>
         <span className="small">
           <span className={`outcome ${q.outcome}`}>{OUTCOME[q.outcome]}</span> · {Number(q.marks_awarded) > 0 ? "+" : ""}{num(q.marks_awarded)} / {num(q.marks)}
           {q.marked_for_review && " · marked for review"}
@@ -97,11 +120,13 @@ export default function ResultPage() {
   const { attemptId } = useParams<{ attemptId: string }>();
   const [r, setR] = useState<Result | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [filter, setFilter] = useState<"all" | QuestionReview["outcome"] | "marked">("all");
+  const [filter, setFilter] = useState<"all" | QuestionReview["outcome"] | "marked" | "saved">("all");
   const [reports, setReports] = useState<Record<number, MyReport>>({});
+  const [savedIds, setSavedIds] = useState<Set<number>>(new Set());
 
   useEffect(() => {
     tests.result(attemptId).then(setR).catch((err) => setError(err instanceof ApiError ? err.message : "Could not load the result."));
+    savedApi.inAttempt(attemptId).then((ids) => setSavedIds(new Set(ids))).catch(() => {});
     tests.myReports(attemptId).then((rs) => setReports(Object.fromEntries(rs.map((x) => [x.question_id, x])))).catch(() => {});
   }, [attemptId]);
 
@@ -139,7 +164,8 @@ export default function ResultPage() {
 
   const c = r.comparison!;
   const compare = c.candidates >= MIN_FOR_COMPARISON;
-  const shown = r.questions.filter((q) => filter === "all" || (filter === "marked" ? q.marked_for_review : q.outcome === filter));
+  const shown = r.questions.filter((q) => filter === "all" || (filter === "saved" ? savedIds.has(q.id)
+    : filter === "marked" ? q.marked_for_review : q.outcome === filter));
 
   return (
     <>
@@ -253,20 +279,25 @@ export default function ResultPage() {
       )}
 
       <h2>Questions and solutions</h2>
+      <p className="muted small">Press <b>☆ Save</b> on any question to revise it later in{" "}
+        <Link href="/student/saved">My saved questions</Link>.</p>
       <div className="filters">
-        {(["all", "correct", "incorrect", "partial", "unanswered", "marked"] as const).map((f) => {
-          const n = f === "all" ? r.questions.length : f === "marked" ? r.questions.filter((q) => q.marked_for_review).length : r.questions.filter((q) => q.outcome === f).length;
-          if (f === "partial" && n === 0) return null;
+        {(["all", "correct", "incorrect", "partial", "unanswered", "marked", "saved"] as const).map((f) => {
+          const n = f === "all" ? r.questions.length : f === "saved" ? r.questions.filter((q) => savedIds.has(q.id)).length
+            : f === "marked" ? r.questions.filter((q) => q.marked_for_review).length : r.questions.filter((q) => q.outcome === f).length;
+          if ((f === "partial" || f === "saved") && n === 0) return null;
           return (
             <button key={f} type="button" className={`chip${filter === f ? " active" : ""}`} onClick={() => setFilter(f)}>
-              {f === "all" ? "All" : f === "marked" ? "Marked for review" : OUTCOME[f].slice(2)} ({n})
+              {f === "all" ? "All" : f === "marked" ? "Marked for review" : f === "saved" ? "★ Saved" : OUTCOME[f].slice(2)} ({n})
             </button>
           );
         })}
       </div>
       {shown.map((q) => (
         <Review key={q.number} q={q} attemptId={attemptId} report={reports[q.id]} compare={compare}
-          onReported={(x) => setReports((all) => ({ ...all, [x.question_id]: x }))} />
+          onReported={(x) => setReports((all) => ({ ...all, [x.question_id]: x }))}
+          isSaved={savedIds.has(q.id)}
+          onSaved={(on) => setSavedIds((all) => { const next = new Set(all); if (on) next.add(q.id); else next.delete(q.id); return next; })} />
       ))}
 
       <p><Link className="button secondary" href={`/student/tests/${r.test_slug}`}>Take this test again</Link></p>

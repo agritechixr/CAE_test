@@ -18,6 +18,7 @@ const PATHS = {
   check: <path d="m5 12 5 5 9-10" />,
   play: <path d="M7 4v16l13-8z" />,
   flame: <path d="M12 3s5 4.5 5 9.5a5 5 0 0 1-10 0c0-2.5 1.5-4 1.5-4S9 11 11 11c0-3 1-6 1-8z" />,
+  star: <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z" />,
   trend: <><path d="m3 17 6-6 4 4 8-8" /><path d="M15 7h6v6" /></>,
 } as const;
 

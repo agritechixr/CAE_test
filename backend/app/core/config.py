@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     rate_limits: bool = True  # per-IP limits on login, payments and test starts
     # Comma-separated list of allowed browser origins.
     cors_origins: str = "http://localhost:3000"
+    site_url: str = "https://agriengg-tests.in"  # the public website, for links in emails
 
     # --- Authentication ---
     # Signs login cookies and OTP hashes. MUST be set to a long random value in production.

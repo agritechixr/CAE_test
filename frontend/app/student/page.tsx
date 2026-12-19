@@ -118,6 +118,12 @@ export default function StudentDashboard() {
           <span className="hub-sub">Scores, ranks, solutions and weak topics</span>
           <span className="hub-count">{taken ? `${taken} test${taken === 1 ? "" : "s"} taken` : "No tests taken yet"}</span>
         </Link>
+        <Link href="/student/saved" className="hub-tile">
+          <span className="hub-icon"><Icon name="star" size={22} /></span>
+          <span className="hub-title">Saved questions</span>
+          <span className="hub-sub">Questions you saved from results, to revise</span>
+          <span className="hub-count">Open →</span>
+        </Link>
         <Link href={active.length ? "/student/purchases" : "/series"} className="hub-tile">
           <span className="hub-icon"><Icon name="ticket" size={22} /></span>
           <span className="hub-title">Test series</span>

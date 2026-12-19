@@ -5,6 +5,7 @@ import { api, type LaunchOffer, type PublicNotice, type PublicPack, type PublicT
 import { byCategory, loadExams, type ExamInfo } from "@/lib/examinfo";
 import HeroArt from "@/components/HeroArt";
 import Icon from "@/components/Icon";
+import DailyQuiz from "@/components/DailyQuiz";
 import ExamNotices from "@/components/ExamNotices";
 import OfferBanner from "@/components/OfferBanner";
 
@@ -50,9 +51,6 @@ export default async function Home() {
               <a className="button" href="#exams">Choose your exam ↓</a>
               <Link className="button secondary" href="/demo"><Icon name="gift" size={18} /> Free tests</Link>
             </div>
-            <ul className="hero-exams" aria-label="Exams covered">
-              {["GATE AG", "ICAR PG", "BPSC AE", "RPSC AAE", "UPPSC AE", "CWC AM"].map((x) => <li key={x}>{x}</li>)}
-            </ul>
           </div>
           <HeroArt />
         </div>
@@ -69,6 +67,8 @@ export default async function Home() {
       <OfferBanner offer={offer} packs={packs} />
 
       <ExamNotices notices={notices} />
+
+      <DailyQuiz />
 
       <section>
         <h2>What we provide</h2>
@@ -93,16 +93,14 @@ export default async function Home() {
               <h3 className="list-group-title">{category}</h3>
               <div className="exam-cards">
                 {list.map((e) => {
-                  const mine = tests.filter((t) => t.exam_code === e.code);
-                  const pyq = mine.filter((t) => t.kind === "previous_year").length;
                   return (
                     <div key={e.code} className="card exam-card">
                       <Link href={`/exams/${e.code}`} className="exam-card-name"><b>{e.short_name}</b></Link>
                       <span className="muted small">{e.name}</span>
                       <div className="exam-card-links">
                         <Link href={`/syllabus?exam=${e.code}`}>Syllabus</Link>
-                        <Link href={`/papers?exam=${e.code}`}>Papers{pyq > 0 && ` (${pyq})`}</Link>
-                        <Link href={`/mock-tests?exam=${e.code}`}>Mock tests{mine.length - pyq > 0 && ` (${mine.length - pyq})`}</Link>
+                        <Link href={`/papers?exam=${e.code}`}>Papers</Link>
+                        <Link href={`/mock-tests?exam=${e.code}`}>Mock tests</Link>
                       </div>
                     </div>
                   );

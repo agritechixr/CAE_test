@@ -28,7 +28,7 @@ def report_notice(settings: Settings, *, student: str, test: str, number: int | 
     inbox = settings.contact_inbox or settings.smtp_username
     if not (settings.smtp_host and settings.smtp_from and inbox):
         return None
-    site = (settings.cors_origin_list() or [""])[0].rstrip("/")
+    site = settings.site_url.rstrip("/")
     msg = EmailMessage()
     msg["Subject"] = f"Question reported: {test}" + (f", Q.{number}" if number else "")
     msg["From"] = settings.smtp_from
@@ -39,7 +39,8 @@ def report_notice(settings: Settings, *, student: str, test: str, number: int | 
     return msg
 
 
-def send_notice(settings: Settings, msg: EmailMessage) -> None:
+def send_notice(settings: Settings, msg: EmailMessage) -> bool:
+    """True when the email was handed to the mail server."""
     try:
         cls = smtplib.SMTP_SSL if settings.smtp_ssl else smtplib.SMTP
         with cls(settings.smtp_host, settings.smtp_port, timeout=20) as smtp:
@@ -49,4 +50,6 @@ def send_notice(settings: Settings, msg: EmailMessage) -> None:
                 smtp.login(settings.smtp_username, settings.smtp_password)
             smtp.send_message(msg)
     except (OSError, smtplib.SMTPException) as exc:
-        logger.error("Contact-form email failed (message is saved): %s", exc)
+        logger.error("Email to the site inbox failed: %s", exc)
+        return False
+    return True
