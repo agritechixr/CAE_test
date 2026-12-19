@@ -334,3 +334,29 @@ def test_gmail_sender_sends_the_code_through_the_gmail_api(tmp_path):
     assert calls[1].headers["authorization"] == "Bearer access"  # the token is reused
     raw = base64.urlsafe_b64decode(json.loads(calls[1].content)["raw"]).decode()
     assert "To: student@example.com" in raw and "123456 is your AgriEngg Mock Tests code" in raw
+
+
+def test_a_login_is_renewed_after_a_day_so_regular_visitors_stay_logged_in(env, monkeypatch):
+    import itsdangerous.timed as timed
+    c = env["client"]
+    signup(c)
+    real = timed.time.time
+    monkeypatch.setattr(timed.time, "time", lambda: real() - 2 * 86400)  # logged in two days ago
+    assert login(c, "asha@example.com").headers["set-cookie"].count("Max-Age=2592000") == 1
+    monkeypatch.setattr(timed.time, "time", real)
+    renewed = c.get("/api/v1/me")
+    assert renewed.status_code == 200 and "Max-Age=2592000" in renewed.headers["set-cookie"]
+    again = c.get("/api/v1/me")  # the new cookie is fresh: no second renewal
+    assert again.status_code == 200 and "set-cookie" not in again.headers
+
+
+def test_otp_email_is_complete_so_it_is_less_likely_to_land_in_spam():
+    from app.auth.delivery import otp_message
+    msg = otp_message("AgriEngg Mock Tests <no-reply@example.in>", "AgriEngg Mock Tests", "asha@example.com", "123456")
+    assert msg["Date"] and msg["Message-ID"].endswith("@example.in>")
+    assert msg["Subject"] == "123456 is your AgriEngg Mock Tests code"
+    parts = {p.get_content_type(): p.get_content() for p in msg.iter_parts()}
+    assert "123456" in parts["text/plain"] and "123456" in parts["text/html"]
+    assert "http" not in parts["text/plain"] and "<a " not in parts["text/html"]
+    plain = otp_message("no-reply@example.in", "AgriEngg Mock Tests", "asha@example.com", "123456")
+    assert plain["From"] == "AgriEngg Mock Tests <no-reply@example.in>"

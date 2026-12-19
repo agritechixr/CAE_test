@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import OtpForm from "@/components/OtpForm";
 import { ApiError, announceAuthChange, auth, safeNext, type OtpSent } from "@/lib/auth";
 
@@ -18,6 +18,11 @@ function LoginPageInner() {
   const router = useRouter();
   const next = safeNext(useSearchParams().get("next"));
   const [identifier, setIdentifier] = useState("");
+
+  // Already logged in (the login lasts 30 days): go straight on instead of asking for a new code.
+  useEffect(() => {
+    auth.me().then(() => router.replace(next)).catch(() => { /* not logged in: show the form */ });
+  }, [router, next]);
   const [sent, setSent] = useState<OtpSent | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

@@ -31,7 +31,7 @@ class Settings(BaseSettings):
     documents_storage: str = "local"
     gdrive_folder_id: str = ""  # keep it in .env, not in the public repo
     gdrive_token_file: str = "data/gdrive_token.json"  # written by `python -m app.gdrive_auth`
-    session_days: int = 7
+    session_days: int = 30  # a login lasts this long after the last visit (renewed by GET /me once a day)
     otp_ttl_seconds: int = 300  # an OTP is valid for 5 minutes
     otp_resend_seconds: int = 60  # wait before another OTP can be requested
     otp_max_attempts: int = 5  # wrong entries before the OTP is cancelled

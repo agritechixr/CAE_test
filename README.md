@@ -1,11 +1,26 @@
 # Agricultural Engineering Mock Test Platform
 
-Mock tests for Agricultural Engineering competitive examinations in India:
-general exams (GATE AG, ICAR PG, and UPSC once the target exam is confirmed)
-and State AE exams (BPSC, RPSC, UPPSC, with more states added as data). One configurable platform: exam patterns,
-marking schemes and syllabus are data, not code.
+**Live site: [agriengg-tests.in](https://agriengg-tests.in)**
 
-**Stack:** Next.js 15 (TypeScript) · FastAPI · SQLAlchemy 2 · Alembic · PostgreSQL 16 · Docker
+Mock tests for Agricultural Engineering competitive examinations in India: GATE AG, ICAR PG, BPSC AE,
+RPSC AAE, UPPSC AE and CWC AM, with the syllabus, previous-year papers and mock tests in each exam's own
+pattern. One configurable platform: exam patterns, marking schemes and syllabus are data, not code.
+
+| Page | Link |
+|---|---|
+| Home and latest exam notifications | https://agriengg-tests.in |
+| Exams | https://agriengg-tests.in/exams |
+| Syllabus and exam pattern | https://agriengg-tests.in/syllabus |
+| Previous-year papers | https://agriengg-tests.in/papers |
+| Mock tests | https://agriengg-tests.in/mock-tests |
+| Free tests | https://agriengg-tests.in/demo |
+| Test series (buy) | https://agriengg-tests.in/series |
+| Sign up / Log in | https://agriengg-tests.in/signup · https://agriengg-tests.in/login |
+
+This code is published for reference only; see [LICENSE](LICENSE). The question bank and papers are not
+in this repository.
+
+**Stack:** Next.js 16 (TypeScript) · FastAPI · SQLAlchemy 2 · Alembic · PostgreSQL 16 · Docker
 
 ## Quick start (Docker)
 
@@ -14,8 +29,7 @@ docker compose up --build
 docker compose exec backend python -m app.seed.run   # load exams, marking schemes, syllabus
 ```
 
-- Web: http://localhost:3000/exams
-- API docs: http://localhost:8000/docs
+The website then runs on your own computer at port 3000 and the API (with its `/docs` page) at port 8000.
 
 ## Local development without Docker
 
@@ -46,6 +60,8 @@ npm run dev
   `python -m app.auth.manage make-admin you@example.com` (also `make-student`, `list`).
 - Accounts are stored in `backend/data/users.csv` (password hashes only); admin and security actions go to
   `backend/data/audit_log.csv`. Both files are git-ignored: back them up separately.
+- A login lasts 30 days and is renewed once a day while the student keeps visiting, so closing the tab
+  does not log anyone out. The owner's tracking pages still need a fresh email code every 12 hours.
 - In development the OTP is printed in the backend log and shown on the login page. Production needs
   `ENVIRONMENT=production`, a random `SECRET_KEY` and OTP email over SMTP (`OTP_DELIVERY=email`; mobile
   logins get the code by email until an SMS provider is added).
@@ -81,13 +97,14 @@ backend/
     schemas/       Pydantic request/response models
     evaluation/    scoring engine for MCQ / MSQ / NAT, driven by marking-scheme rules
     seed/          examinations, patterns, marking schemes, syllabus (idempotent)
+    notices/       daily reader of official exam websites (notices wait for admin approval)
   migrations/      Alembic migrations
   tests/
 frontend/
   app/             Next.js App Router pages
   lib/api.ts       typed API client (server side)
   lib/auth.ts      auth calls from the browser
-  middleware.ts    sends logged-out visitors from /student and /admin to /login
+  proxy.ts         sends logged-out visitors from /student and /admin to /login
   app/api/         proxy from the website to the API
 question_bank/     question files to import (starter: gate_ag/starter_questions.csv)
 deploy/            production: Caddyfile, backup/restore scripts, env examples, smoke test
@@ -140,6 +157,13 @@ docs/              database design, wireframes, deployment, Google Drive storage
 - Development uses a simulated gateway (`PAYMENTS_PROVIDER=fake`, a "Simulate payment" button).
   Production needs Razorpay keys and the webhook: see [docs/deployment.md](docs/deployment.md).
 
+## Exam notifications
+
+- Every morning at 7:30 `python -m app.notices.fetch` reads the BPSC website and the GATE website's news
+  (one request each). New notices wait in **Admin → Notifications** (`/admin/notices`) and appear on the
+  home page only after an admin approves them. Sites that cannot be read automatically (UPPSC, RPSC, CWC,
+  ICAR) are added there by hand.
+
 ## Deployment
 
 One VPS with Docker: `docker compose -f docker-compose.prod.yml --env-file deploy/stack.env up -d --build`
@@ -149,8 +173,6 @@ backups and restore, security measures, load-test results and the beta-launch ch
 
 ## Before selling tests
 
-The seeded exam patterns are marked **unverified**. Check each one against the
-latest official notification, correct it and set `is_verified`.
-Patterns for the State AE exams (BPSC, RPSC, UPPSC) still need to be added. The UPSC entry is
-inactive because UPSC Engineering Services has no Agricultural Engineering
-stream; decide which UPSC exam (if any) to target.
+Exam patterns marked **unverified** must be checked against the latest official notification, corrected
+and set `is_verified`. The UPSC entry is inactive because UPSC Engineering Services has no Agricultural
+Engineering stream.

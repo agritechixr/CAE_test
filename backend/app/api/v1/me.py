@@ -1,5 +1,7 @@
 """The logged-in student's own profile, contacts, password and exam selection."""
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from datetime import datetime, timezone
+
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
@@ -15,7 +17,7 @@ from app.auth.deps import (
     get_user_store,
 )
 from app.auth.otp import OtpService
-from app.auth.security import SessionSigner, hash_password, verify_password
+from app.auth.security import SESSION_COOKIE, SessionSigner, hash_password, verify_password
 from app.auth.service import check_otp, send_otp, set_session_cookie, to_out
 from app.core.config import Settings, get_settings
 from app.core.db import get_db
@@ -41,8 +43,24 @@ def _require_password(user: UserRecord, password: str) -> None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Current password is incorrect.")
 
 
+RENEW_AFTER_SECONDS = 86400
+
+
 @router.get("", response_model=UserOut)
-def me(user: UserRecord = Depends(get_current_user)):
+def me(
+    response: Response,
+    session: str | None = Cookie(default=None, alias=SESSION_COOKIE),
+    user: UserRecord = Depends(get_current_user),
+    signer: SessionSigner = Depends(get_session_signer),
+    settings: Settings = Depends(get_settings),
+):
+    """The logged-in user. A login older than a day is renewed, so regular visitors stay logged in.
+
+    The renewed cookie does not carry `via`: the owner's tracking pages still need a fresh login by email code.
+    """
+    claims = signer.claims(session, settings.session_days * 86400) if session else None
+    if claims and (datetime.now(timezone.utc) - claims["issued"]).total_seconds() > RENEW_AFTER_SECONDS:
+        set_session_cookie(response, user, settings, signer)
     return to_out(user)
 
 

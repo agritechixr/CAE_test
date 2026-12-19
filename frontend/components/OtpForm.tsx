@@ -52,6 +52,13 @@ export default function OtpForm({ identifier, sent, onResent, onVerified, onChan
   return (
     <form onSubmit={verify} className="form">
       <p>{sent.message} It is valid for {Math.round(sent.expires_in_seconds / 60)} minutes.</p>
+      {sent.channel === "email" && !sent.dev_otp && (
+        <div className="notice small">
+          Can&apos;t see it within a minute? Look in your <b>Spam</b> or <b>Promotions</b> folder. If it is there,
+          open it and choose <b>&ldquo;Report not spam&rdquo;</b> (or move it to the Inbox) so the next code arrives
+          in your Inbox.
+        </div>
+      )}
       {sent.dev_otp && (
         <div className="notice">Development mode: no SMS/email service yet. Your OTP is <b>{sent.dev_otp}</b></div>
       )}

@@ -8,6 +8,7 @@
            `python -m app.gmail_auth` (permission to send only; no password is stored).
 """
 import base64
+import html
 import json
 import logging
 import smtplib
@@ -15,6 +16,7 @@ import threading
 import time
 from pathlib import Path
 from email.message import EmailMessage
+from email.utils import formataddr, formatdate, make_msgid, parseaddr
 from typing import Protocol
 
 import httpx
@@ -42,13 +44,35 @@ class OtpDeliveryError(Exception):
 
 
 def otp_message(sender: str, app_name: str, destination: str, code: str) -> EmailMessage:
+    """A plain, complete email: mail providers send half-built or link-heavy messages to spam.
+
+    It has a Date and Message-ID, a text and an HTML part that say the same thing, no links and no images.
+    """
+    _, address = parseaddr(sender)
+    domain = address.rpartition("@")[2] or None
     msg = EmailMessage()
     msg["Subject"] = f"{code} is your {app_name} code"
-    msg["From"] = sender
+    msg["From"] = sender if "<" in sender else formataddr((app_name, sender))
     msg["To"] = destination
-    msg.set_content(f"Your one-time code is {code}.\n\nIt is valid for 5 minutes. "
-                    "If you did not ask for it, ignore this email: nobody can sign in without the code.\n\n"
-                    f"— {app_name}")
+    msg["Date"] = formatdate(localtime=True)
+    msg["Message-ID"] = make_msgid(domain=domain)
+    msg["Auto-Submitted"] = "auto-generated"
+    text = (f"Hello,\n\nYour {app_name} sign-in code is {code}.\n\n"
+            "It is valid for 5 minutes. If you did not ask for it, you can ignore this email: "
+            "nobody can sign in without the code.\n\n"
+            f"Thank you,\n{app_name}")
+    msg.set_content(text)
+    name = html.escape(app_name)
+    msg.add_alternative(
+        f"""<!DOCTYPE html><html><body style="font-family:Arial,sans-serif;color:#1f2a1f;line-height:1.5">
+<p>Hello,</p>
+<p>Your {name} sign-in code is:</p>
+<p style="font-size:28px;font-weight:bold;letter-spacing:6px;margin:16px 0">{html.escape(code)}</p>
+<p>It is valid for 5 minutes. If you did not ask for it, you can ignore this email: nobody can sign in without the code.</p>
+<p>Thank you,<br>{name}</p>
+</body></html>""",
+        subtype="html",
+    )
     return msg
 
 
