@@ -17,6 +17,11 @@ from app.auth.deps import get_audit_log, get_otp_sender, get_otp_service, get_se
 from app.auth.otp import OtpService
 from app.auth.security import SessionSigner
 from app.core.config import Settings, get_settings
+
+# Tests never read the server's backend/.env (live email, keys, testing-account lists): only defaults and
+# what each test passes.
+Settings.model_config["env_file"] = None
+get_settings.cache_clear()
 from app.core.db import get_db
 from app.main import app
 from app.models import Base
@@ -68,7 +73,9 @@ def env(tmp_path, db):
     clock = FakeClock()
     otp = OtpService(SECRET, ttl_seconds=300, resend_seconds=60, max_attempts=3, max_sends_per_window=5, clock=clock)
     sender = RecordingSender()
+    # Delivery settings are pinned so tests never depend on (or send through) the server's backend/.env.
     settings = Settings(secret_key=SECRET, environment="development", media_dir=str(tmp_path / "media"),
+                        otp_delivery="console", otp_show_code_only_for="", smtp_password="",
                         documents_dir=str(tmp_path / "documents"))
     audit = CsvAuditLog(tmp_path / "audit_log.csv")
     app.dependency_overrides.update({
