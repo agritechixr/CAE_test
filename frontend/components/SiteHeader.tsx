@@ -25,6 +25,7 @@ export default function SiteHeader() {
           <Link href="/syllabus" aria-current={here("/syllabus") ?? here("/exams")}>Syllabus</Link>
           <Link href="/papers" aria-current={here("/papers")}>Previous papers</Link>
           <Link href="/mock-tests" aria-current={here("/mock-tests")}>Mock tests</Link>
+          <Link href="/daily-quiz" aria-current={here("/daily-quiz")}>Daily quiz</Link>
           <Link href="/series" aria-current={here("/series")}>Test series</Link>
           <AuthNav />
         </div>

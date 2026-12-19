@@ -10,7 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const page = (path: string, priority: number, changeFrequency: "daily" | "weekly" | "monthly" = "weekly") =>
     ({ url: `${SITE_URL}${path}`, lastModified: now, changeFrequency, priority });
   const pages = [
-    page("/", 1, "daily"), page("/mock-tests", 0.9, "daily"), page("/series", 0.9, "daily"), page("/demo", 0.9),
+    page("/", 1, "daily"), page("/mock-tests", 0.9, "daily"), page("/series", 0.9, "daily"), page("/demo", 0.9), page("/daily-quiz", 0.8, "daily"),
     page("/papers", 0.8), page("/syllabus", 0.8), page("/contact", 0.3, "monthly"),
     page("/terms", 0.1, "monthly"), page("/privacy", 0.1, "monthly"), page("/refund-policy", 0.1, "monthly"),
   ];

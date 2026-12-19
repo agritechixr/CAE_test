@@ -1,5 +1,6 @@
 """Saved questions (bookmarks from a finished test's review) and the free daily quiz."""
 import uuid
+from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import func, select
@@ -114,9 +115,26 @@ def my_saved(subject: str | None = None, page: int = Query(1, ge=1),
 
 # ---------------- daily quiz (public) ----------------
 
+def _quiz_day(day: date | None) -> date:
+    """Today, or one of the last few days (the quiz page keeps them to try again)."""
+    today = practice.today()
+    if day is None:
+        return today
+    if not today - timedelta(days=practice.KEEP_DAYS) <= day <= today:
+        raise HTTPException(404, f"Only the quizzes of the last {practice.KEEP_DAYS} days are kept.")
+    return day
+
+
+@router.get("/daily-quiz/days", response_model=list[date])
+def quiz_days():
+    """Today first, then the earlier days that are kept."""
+    today = practice.today()
+    return [today - timedelta(days=n) for n in range(practice.KEEP_DAYS + 1)]
+
+
 @router.get("/daily-quiz", response_model=DailyQuiz)
-def daily_quiz(db: Session = Depends(get_db)):
-    day = practice.today()
+def daily_quiz(day: date | None = Query(None, alias="date"), db: Session = Depends(get_db)):
+    day = _quiz_day(day)
     return DailyQuiz(date=day, questions=[
         QuizQuestion(id=q.public_id, exam=practice.exam_label(db, q), stem=q.stem,
                      options=[PaperOption(position=o.position, content=o.content) for o in q.options])
@@ -125,10 +143,11 @@ def daily_quiz(db: Session = Depends(get_db)):
 
 @router.post("/daily-quiz/answers", response_model=QuizResult)
 def check_daily_quiz(body: QuizAnswerIn, db: Session = Depends(get_db)):
-    """Answers and solutions for today's quiz (or yesterday's, for someone who started before midnight)."""
-    day = practice.today()
-    if body.date not in (day, day.fromordinal(day.toordinal() - 1)):
-        raise HTTPException(409, "This quiz has ended. Refresh the page for today's questions.")
+    """Answers and solutions for today's quiz or one of the kept earlier days."""
+    try:
+        _quiz_day(body.date)
+    except HTTPException:
+        raise HTTPException(409, "This quiz is no longer kept. Refresh the page for today's questions.") from None
     out: list[QuizAnswer] = []
     for q in practice.questions_for(db, body.date):
         correct = next((o.position for o in q.options if o.is_correct), 0)

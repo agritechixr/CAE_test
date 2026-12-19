@@ -893,3 +893,6 @@ header .nav-links > * { white-space: nowrap; }
 .save-question:hover { border-color: var(--accent); color: var(--accent); }
 .save-question.saved { border-color: #c98a00; color: #8a5d00; background: #fff6e0; }
 .save-question.saved .icon { fill: currentColor; }
+.quiz-card { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; text-decoration: none; color: inherit; border-left: 4px solid var(--accent); }
+.quiz-card-icon { font-size: 1.8rem; }
+.quiz-card-text { display: flex; flex-direction: column; flex: 1; min-width: 200px; }

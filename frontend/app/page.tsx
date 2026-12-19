@@ -5,7 +5,7 @@ import { api, type LaunchOffer, type PublicNotice, type PublicPack, type PublicT
 import { byCategory, loadExams, type ExamInfo } from "@/lib/examinfo";
 import HeroArt from "@/components/HeroArt";
 import Icon from "@/components/Icon";
-import DailyQuiz from "@/components/DailyQuiz";
+import DailyQuizCard from "@/components/DailyQuizCard";
 import ExamNotices from "@/components/ExamNotices";
 import OfferBanner from "@/components/OfferBanner";
 
@@ -68,7 +68,7 @@ export default async function Home() {
 
       <ExamNotices notices={notices} />
 
-      <DailyQuiz />
+      <DailyQuizCard />
 
       <section>
         <h2>What we provide</h2>

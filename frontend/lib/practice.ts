@@ -28,7 +28,8 @@ export const saved = {
 };
 
 export const quiz = {
-  today: () => call<DailyQuiz>("/daily-quiz"),
+  day: (date: string | null) => call<DailyQuiz>(`/daily-quiz${date ? `?date=${date}` : ""}`),
+  days: () => call<string[]>("/daily-quiz/days"),
   check: (date: string, answers: Record<string, number | null>) =>
     call<QuizResult>("/daily-quiz/answers", { method: "POST", body: JSON.stringify({ date, answers }) }),
 };

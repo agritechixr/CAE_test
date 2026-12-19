@@ -15,6 +15,7 @@ from app.models import Examination, Question
 from app.models.enums import QuestionSource, QuestionStatus, QuestionType
 
 QUIZ_SIZE = 5
+KEEP_DAYS = 7  # earlier days' quizzes stay on the quiz page this long
 QUIZ_EXAMS = ("GATE_AG", "ICAR_PG", "BPSC_AE", "RPSC_AE", "UPPSC_AE", "CWC_MT_TECH")
 IST = timezone(timedelta(hours=5, minutes=30))
 

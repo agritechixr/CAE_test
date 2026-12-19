@@ -72,7 +72,14 @@ def test_daily_quiz_is_the_same_all_day_hides_answers_and_checks_them(admin, tic
     assert res["answers"][0]["correct"] and not res["answers"][1]["correct"] and res["answers"][2]["chosen"] is None
     assert res["answers"][0]["solution"] == "Because of the reason."
 
+    # Earlier days are kept on the quiz page for a week, then dropped.
     tick.advance(days=3)
+    days = visitor.get("/api/v1/daily-quiz/days").json()
+    assert len(days) == 8 and days[3] == quiz["date"]
+    assert visitor.get("/api/v1/daily-quiz", params={"date": quiz["date"]}).json() == quiz
+    assert visitor.post("/api/v1/daily-quiz/answers", json={"date": quiz["date"], "answers": {}}).status_code == 200
+    tick.advance(days=5)
+    assert visitor.get("/api/v1/daily-quiz", params={"date": quiz["date"]}).status_code == 404
     assert visitor.post("/api/v1/daily-quiz/answers", json={"date": quiz["date"], "answers": {}}).status_code == 409
 
 
