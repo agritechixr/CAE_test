@@ -13,7 +13,9 @@ for example. The file (keep it out of git):
          "unit": "mm",                        # NAT only, optional
          "solution": "...", "difficulty": "moderate",
          "kind": "theory",                    # optional: theory or numerical; blank: detected
-         "exams": ["BPSC_AE"]}]}              # optional: added to the set's exams
+         "exams": ["BPSC_AE"],                # optional: added to the set's exams
+         "source": {"type": "PYQ", "exam": "BPSC_CCE", "year": 2018,
+                    "reference": "Q.12"}}]}   # optional: this question's own source (a previous-year paper)
 
 "source" is original or ai_generated (AI-generated questions need a worked solution to be
 published, and show an "AI-generated" badge for reviewers). Codes are <code_prefix>-Q001 ...,
@@ -41,7 +43,7 @@ def exchange_item(qset: dict, q: dict) -> dict:
         "exam": exams, "subject": q["subject"], "topic": q.get("topic", ""), "subtopic": q.get("subtopic", ""),
         "type": q["type"], "marks": q["marks"], "question": q["question"], "options": q.get("options", []),
         "explanation": q.get("solution", ""), "difficulty": q.get("difficulty", "moderate"), "kind": q.get("kind", ""),
-        "question_id": f"{qset['code_prefix']}-Q{q['no']:03d}", "source": {"type": qset.get("source", "original")},
+        "question_id": f"{qset['code_prefix']}-Q{q['no']:03d}", "source": q.get("source") or {"type": qset.get("source", "original")},
     }
     if q["type"] == "NAT":
         lo, hi = q["answer"]

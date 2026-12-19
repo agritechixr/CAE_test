@@ -494,6 +494,7 @@ SUBJECTS = [
         ("Current events (सामयिक घटनाएँ)", []),
         ("Indian history and culture", []),
         ("Geography", []),
+        ("Bihar General Knowledge", []),
     ], "General knowledge including current events, with questions on Indian history, culture and geography that "
        "a candidate can answer without special study."),
     # ---- RPSC: Assistant Agriculture Engineer (Agriculture Department), official syllabus ----
@@ -740,6 +741,22 @@ EXAMINATIONS = [
                        "Agricultural Engineering stream.",
         "is_active": False,
         "subjects": TECHNICAL,
+        "weightage": {},
+        "patterns": [],
+    },
+    {
+        # Only a label for previous-year questions: General Studies questions of the BPSC Combined Competitive
+        # (civil services) Prelims are reused, with our own answers and explanations, in the GS sections of
+        # the engineering exams. No tests are made for this exam itself.
+        "code": "BPSC_CCE",
+        "category": "GENERAL",
+        "name": "BPSC Combined Competitive Examination (Prelims) - General Studies",
+        "short_name": "BPSC CCE",
+        "conducting_body": "Bihar Public Service Commission",
+        "description": "Source of previous-year General Studies questions used in the GS sections of the "
+                       "engineering exams.",
+        "is_active": False,
+        "subjects": ["GEN_AWARENESS", "BR_GK"],
         "weightage": {},
         "patterns": [],
     },
