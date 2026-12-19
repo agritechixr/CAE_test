@@ -2,6 +2,7 @@ import Link from "next/link";
 import BackToTop from "@/components/BackToTop";
 import { type PublicTest } from "@/lib/api";
 import { byCategory, loadExams, type ExamInfo } from "@/lib/examinfo";
+import HeroArt from "@/components/HeroArt";
 import Icon from "@/components/Icon";
 
 export const dynamic = "force-dynamic";
@@ -29,14 +30,23 @@ export default async function Home() {
   return (
     <>
       <section className="hero">
-        <h1>Prepare for Agricultural Engineering exams</h1>
-        <p className="lead">
-          GATE AG, ICAR PG, BPSC, RPSC, UPPSC and other Agricultural Engineering exams in one place: the syllabus,
-          previous-year papers and mock tests in the real exam pattern.
-        </p>
-        <div className="actions">
-          <a className="button" href="#exams">Choose your exam ↓</a>
-          <Link className="button secondary" href="/demo"><Icon name="gift" size={18} /> Free tests</Link>
+        <div className="hero-main">
+          <div className="hero-text">
+            <span className="hero-badge">🌾 For Agricultural Engineering aspirants</span>
+            <h1>Prepare for Agricultural Engineering exams</h1>
+            <p className="lead">
+              GATE AG, ICAR PG, BPSC, RPSC, UPPSC and other Agricultural Engineering exams in one place: the syllabus,
+              previous-year papers and mock tests in the real exam pattern.
+            </p>
+            <div className="actions">
+              <a className="button" href="#exams">Choose your exam ↓</a>
+              <Link className="button secondary" href="/demo"><Icon name="gift" size={18} /> Free tests</Link>
+            </div>
+            <ul className="hero-exams" aria-label="Exams covered">
+              {["GATE AG", "ICAR PG", "BPSC AE", "RPSC AAE", "UPPSC AE", "CWC AM"].map((x) => <li key={x}>{x}</li>)}
+            </ul>
+          </div>
+          <HeroArt />
         </div>
         {!failed && (
           <div className="hero-stats">
@@ -51,8 +61,8 @@ export default async function Home() {
       <section>
         <h2>What we provide</h2>
         <div className="features">
-          {FEATURES.map((f) => (
-            <Link className="card feature lift" key={f.title} href={f.href}>
+          {FEATURES.map((f, i) => (
+            <Link className={`card feature lift tone-${i}`} key={f.title} href={f.href}>
               <span className="feature-icon"><Icon name={f.icon} size={26} /></span>
               <h3>{f.title}</h3>
               <p className="muted small">{f.text}</p>

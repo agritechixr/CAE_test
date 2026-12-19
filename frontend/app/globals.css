@@ -679,3 +679,33 @@ header .nav-links > * { white-space: nowrap; }
 .policy h2 { margin-top: 1.6em; font-size: 1.15rem; }
 .policy li { margin: 0.35em 0; }
 .footer-bottom a { color: inherit; }
+
+/* Home page look (2026-12-19): illustration, exam chips, coloured feature cards and step numbers */
+.hero { position: relative; overflow: hidden; background:
+  radial-gradient(circle at 92% 8%, rgba(246, 196, 69, 0.22), transparent 38%),
+  radial-gradient(circle at 0% 100%, rgba(74, 144, 200, 0.12), transparent 42%),
+  linear-gradient(135deg, #e6f2e1 0%, #f7f8f5 72%); }
+.hero-main { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+.hero-art { width: 100%; height: auto; max-width: 480px; justify-self: end; }
+.hero-badge { display: inline-block; background: #ffffff; border: 1px solid var(--border); color: var(--accent);
+  font-weight: 600; font-size: 0.85rem; padding: 4px 12px; border-radius: 999px; margin-bottom: 10px; }
+.hero-exams { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.hero-exams li { background: rgba(47, 107, 58, 0.09); color: var(--accent); font-weight: 600; font-size: 0.82rem;
+  padding: 4px 10px; border-radius: 8px; }
+.ha-sun { animation: ha-spin 40s linear infinite; transform-origin: 0 0; }
+.ha-drops { animation: ha-drip 2.4s ease-in-out infinite; }
+.ha-tractor { animation: ha-bob 3s ease-in-out infinite; }
+@keyframes ha-spin { to { transform: rotate(360deg); } }
+@keyframes ha-drip { 0%, 100% { opacity: 0.35; translate: 0 -2px; } 50% { opacity: 1; translate: 0 3px; } }
+@keyframes ha-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2px; } }
+@media (prefers-reduced-motion: reduce) { .ha-sun, .ha-drops, .ha-tractor { animation: none; } }
+@media (max-width: 760px) {
+  .hero-main { grid-template-columns: 1fr; gap: 14px; }
+  .hero-art { order: -1; max-width: 340px; justify-self: center; }
+}
+.feature { border-top: 4px solid var(--tone, var(--accent)); }
+.feature.tone-0 { --tone: #2f6b3a; } .feature.tone-1 { --tone: #d9822b; }
+.feature.tone-2 { --tone: #3d7fb8; } .feature.tone-3 { --tone: #8a5cb8; }
+.feature .feature-icon { color: var(--tone, var(--accent)); background: color-mix(in srgb, var(--tone, var(--accent)) 12%, #ffffff); }
+.steps li::before { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent); color: #ffffff; font-size: 0.95rem; margin-bottom: 4px; }

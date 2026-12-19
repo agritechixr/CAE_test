@@ -91,6 +91,8 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+- **2026-12-19 — Home page graphics and footer email.** New original illustration on the home page (`frontend/components/HeroArt.tsx`: field, tractor, sprinkler, answer sheet and score chart, with gentle animations that switch off for reduced-motion users). Hero now has a badge and exam chips; feature cards have coloured top borders and icons; "How it works" steps use numbered circles. The footer shows the contact email (set via `CONTACT_EMAIL` / `CONTACT_HOURS` in the server's `frontend/.env.local`, not in the repo). Checked on desktop and phone widths.
+
 ### 2026-12-19 — Login codes by email (Gmail)
 
 - **Students now get login codes by email**, from **AgriEngg Tests <agrienggtest@gmail.com>** (a Gmail account made for the site), sent with a Gmail app password named "AgriEngg site". Settings are in `backend/.env` only (git-ignored, owner-only): `OTP_DELIVERY=email`, `SMTP_HOST=smtp.gmail.com`, port 587, the account and its app password. To cut access: that Google account → Security → App passwords → delete "AgriEngg site". Checked: a test code email was accepted by Gmail.
