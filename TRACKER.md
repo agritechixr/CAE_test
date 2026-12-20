@@ -110,6 +110,14 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-20: Home page and top bar refresh
+
+- Top bar: a slim green launch-offer strip above the menu (price, places left, "Get it" link). It shows only while offer places are left, and is hidden on test, admin and pack pages. The menu links have small icons (on wide screens), rounded hover highlights and a highlighted current page. On the home page the bar stays at the top while scrolling, with a soft shadow.
+- Hero: soft green dotted background, and a row of exam badges (GATE AG, ICAR PG, CWC, ICAR T-3/T-4, BPSC, RPSC, UPPSC) linking to each exam.
+- Exams listed once: the pack list inside the offer box is removed. Each card under "Choose your exam" now shows its category tag, what the pack contains (only counts above zero, so no more "0 PYQ papers"), the price, and a "View pack" link.
+- Less empty space above the footer.
+- Files: frontend/components/OfferStrip.tsx (new), SiteHeader.tsx, OfferBanner.tsx, frontend/app/layout.tsx, page.tsx, globals.css.
+
 ### 2026-12-20: Smaller footer
 
 - The footer no longer fills the screen at the bottom of a page. The contact form is folded behind a "Send us a message" button (it opens in place), the Explore links sit in two columns, and the padding and text size are smaller.

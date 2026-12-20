@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import InstallApp from "@/components/InstallApp";
 import OneOpen from "@/components/OneOpen";
+import OfferStrip from "@/components/OfferStrip";
+import { api } from "@/lib/api";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import Tracker from "@/components/Tracker";
@@ -30,10 +32,17 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#2f6b3a" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // The launch offer strip shows only while places are left; a slow or failed answer just hides it.
+  const offer = await api.offer().catch(() => null);
+  const packs = offer?.left ? await api.packs().catch(() => []) : [];
+  const prices = packs.flatMap((p) => (!p.is_free && p.offer_price_paise != null ? [p.offer_price_paise] : []));
+  const strip = offer && offer.left && offer.total && prices.length
+    ? { price: `₹${(Math.min(...prices) / 100).toLocaleString("en-IN")}`, left: offer.left, total: offer.total } : null;
   return (
     <html lang="en">
       <body>
+        {strip && <OfferStrip {...strip} />}
         <SiteHeader />
         <main>{children}</main>
         <SiteFooter />

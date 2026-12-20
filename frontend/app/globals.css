@@ -1047,3 +1047,67 @@ a.quiz-card { display: flex; }
 .star-pick button { font-size: 1.6rem; line-height: 1; background: none; border: 0; color: #c9c9c9; cursor: pointer; padding: 2px; }
 .star-pick button.on { color: #d99a00; }
 .success { color: #1f6b3a; }
+
+/* Home page refresh (2026-12-20): offer strip, sticky top bar with icons, hero exam badges, one exam list */
+.offer-strip { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+  background: linear-gradient(90deg, #1f4f29, #2f6b3a 55%, #3c7d47); color: #eaf5e6; font-size: 0.86rem;
+  padding: 7px 16px; text-align: center; }
+.offer-strip b { color: #fff; }
+.offer-strip a { color: #ffd98a; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.offer-strip a:hover { text-decoration: underline; }
+.offer-strip-dot { width: 8px; height: 8px; border-radius: 50%; background: #ffd98a; box-shadow: 0 0 0 3px rgba(255, 217, 138, 0.3);
+  animation: strip-pulse 2s ease-in-out infinite; flex-shrink: 0; }
+@keyframes strip-pulse { 50% { box-shadow: 0 0 0 6px rgba(255, 217, 138, 0); } }
+@media (prefers-reduced-motion: reduce) { .offer-strip-dot { animation: none; } }
+
+header { background: rgba(255, 255, 255, 0.92); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  transition: box-shadow 0.2s ease; }
+header.sticky { position: sticky; top: 0; }
+header.scrolled { box-shadow: 0 4px 18px rgba(29, 42, 31, 0.08); border-bottom-color: transparent; }
+header nav { padding-top: 11px; padding-bottom: 11px; }
+header .nav-links > a:not(.button) { color: var(--text); display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 10px; border-radius: 999px; transition: background 0.15s ease, color 0.15s ease; }
+header .nav-links > a:not(.button) .icon { color: var(--accent); opacity: 0.85; }
+header .nav-links > a:not(.button):hover { background: var(--accent-soft); color: var(--accent-ink); text-decoration: none; }
+header .nav-links > a[aria-current="page"] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; text-decoration: none; }
+header .nav-links > a.nav-demo { color: #b45309; }
+header .nav-links > a.nav-demo .icon { color: #d9822b; }
+header .nav-links > a.nav-demo:hover, header .nav-links > a.nav-demo[aria-current="page"] { background: #fff3e2; color: #9a4a06; }
+@media (min-width: 761px) { header .nav-links { gap: 4px; } }
+@media (min-width: 761px) and (max-width: 1240px) { header .nav-links > a:not(.nav-demo) .icon { display: none; } }
+@media (min-width: 761px) and (max-width: 980px) { header .nav-links > a:not(.button) { padding: 6px 7px; } }
+@media (max-width: 760px) {
+  header .nav-links > a:not(.button) { border-radius: 8px; padding: 10px 8px; }
+  header .nav-links > a:not(.button) .icon { display: inline; }
+}
+
+.hero { background:
+  radial-gradient(circle at 100% 0%, rgba(246, 196, 69, 0.16), transparent 40%),
+  radial-gradient(circle at 0% 100%, rgba(47, 107, 58, 0.10), transparent 45%),
+  radial-gradient(rgba(47, 107, 58, 0.07) 1px, transparent 1.2px) 0 0 / 18px 18px,
+  linear-gradient(160deg, #f1f8ee 0%, #ffffff 60%); }
+.hero-exams { margin-top: 18px; }
+.hero-exams li { padding: 0; background: none; }
+.hero-exams a { display: inline-block; padding: 4px 11px; border-radius: 999px; background: #fff; border: 1px solid var(--border);
+  color: var(--accent-ink); font-weight: 600; font-size: 0.8rem; text-decoration: none; }
+.hero-exams a:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+.exam-cards-lead { margin: -6px 0 12px; }
+.exam-cards { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.exam-card { position: relative; transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease; }
+.exam-card:hover { border-color: var(--accent); box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+.exam-card-tag { align-self: flex-start; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--muted); background: var(--bg); border-radius: 6px; padding: 2px 7px; margin-bottom: 2px; }
+.exam-card-what { color: var(--text); margin-top: 4px; }
+.exam-card-price { display: flex; align-items: baseline; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+  text-decoration: none; color: var(--muted); font-size: 0.88rem; }
+.exam-card-price b { color: #c2410c; font-size: 1.05rem; }
+.exam-card-price span { margin-left: auto; color: var(--accent); font-weight: 600; }
+.exam-card-price:hover span { text-decoration: underline; }
+
+main { padding-bottom: 32px; }
+.site-footer { margin-top: 16px; }
+@media (max-width: 600px) {
+  .offer-strip { flex-wrap: nowrap; gap: 8px; font-size: 0.8rem; padding: 6px 12px; }
+  .offer-strip-long { display: none; }
+}

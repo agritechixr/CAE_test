@@ -3,11 +3,18 @@ import AdminStats from "@/components/AdminStats";
 import BackToTop from "@/components/BackToTop";
 import { api, type LaunchOffer, type PublicNotice, type PublicPack, type PublicTest } from "@/lib/api";
 import { byCategory, loadExams, type ExamInfo } from "@/lib/examinfo";
+
+/** "3 PYQ papers · 11 full mocks": only the parts an exam actually has. */
+function contents(c: PublicPack["contents"]): string {
+  const part = (x: number | undefined, one: string, many: string) => (x ? `${x} ${x === 1 ? one : many}` : null);
+  return [part(c?.previous_year, "PYQ paper", "PYQ papers"), part(c?.full_length, "full mock", "full mocks"),
+    part(c?.chapter, "chapter test", "chapter tests")].filter(Boolean).join(" · ");
+}
 import HeroArt from "@/components/HeroArt";
 import Icon from "@/components/Icon";
 import DailyQuizCard from "@/components/DailyQuizCard";
 import ExamNotices from "@/components/ExamNotices";
-import OfferBanner from "@/components/OfferBanner";
+import OfferBanner, { rupees } from "@/components/OfferBanner";
 import NotifyButton from "@/components/NotifyButton";
 import StudentReviews from "@/components/StudentReviews";
 import type { PublicReview } from "@/lib/insights";
@@ -55,6 +62,11 @@ export default async function Home() {
               <a className="button" href="#exams">Choose your exam <Icon name="arrowRight" size={18} /></a>
               <Link className="button secondary" href="/demo"><Icon name="gift" size={18} /> Free tests</Link>
             </div>
+            {exams.length > 0 && (
+              <ul className="hero-exams" aria-label="Exams covered">
+                {exams.map((e) => <li key={e.code}><Link href={`/exams/${e.code}`}>{e.short_name}</Link></li>)}
+              </ul>
+            )}
           </div>
           <HeroArt />
         </div>
@@ -93,26 +105,34 @@ export default async function Home() {
       ) : (
         <section id="exams" className="home-section">
           <h2>Choose your exam</h2>
-          {byCategory(exams).map(([category, list]) => (
-            <div key={category} className="exam-cards-group">
-              <h3 className="list-group-title">{category}</h3>
-              <div className="exam-cards">
-                {list.map((e) => {
-                  return (
-                    <div key={e.code} className="card exam-card">
-                      <Link href={`/exams/${e.code}`} className="exam-card-name"><b>{e.short_name}</b></Link>
-                      <span className="muted small">{e.name}</span>
-                      <div className="exam-card-links">
-                        <Link href={`/syllabus?exam=${e.code}`}>Syllabus</Link>
-                        <Link href={`/papers?exam=${e.code}`}>Papers</Link>
-                        <Link href={`/mock-tests?exam=${e.code}`}>Mock tests</Link>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+          <p className="muted small exam-cards-lead">One pack per exam: every test of that exam for 12 months.</p>
+          <div className="exam-cards">
+            {byCategory(exams).flatMap(([category, list]) => list.map((e) => {
+              const pack = packs.find((p) => p.exam_code === e.code && !p.is_free && p.price_paise > 0);
+              const what = pack ? contents(pack.contents) : "";
+              return (
+                <div key={e.code} className="card exam-card">
+                  <span className="exam-card-tag">{category.replace(/ examinations?$/i, "")}</span>
+                  <Link href={`/exams/${e.code}`} className="exam-card-name"><b>{e.short_name}</b></Link>
+                  <span className="muted small">{e.name}</span>
+                  {what && <span className="exam-card-what small">{what}</span>}
+                  <div className="exam-card-links">
+                    <Link href={`/syllabus?exam=${e.code}`}>Syllabus</Link>
+                    <Link href={`/papers?exam=${e.code}`}>Papers</Link>
+                    <Link href={`/mock-tests?exam=${e.code}`}>Mock tests</Link>
+                  </div>
+                  {pack && (
+                    <Link className="exam-card-price" href={`/series/${pack.slug}`}>
+                      {pack.offer_price_paise != null
+                        ? <><s>{rupees(pack.price_paise)}</s> <b>{rupees(pack.offer_price_paise)}</b></>
+                        : <b>{rupees(pack.price_paise)}</b>}
+                      <span>View pack →</span>
+                    </Link>
+                  )}
+                </div>
+              );
+            }))}
+          </div>
         </section>
       )}
 
