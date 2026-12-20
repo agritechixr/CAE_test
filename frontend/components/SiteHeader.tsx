@@ -26,7 +26,7 @@ export default function SiteHeader() {
   return (
     <header className={`${sticky ? "sticky" : ""}${scrolled ? " scrolled" : ""}`}>
       <nav className={open ? "open" : ""}>
-        <Link href="/" className="brand"><Logo size={30} /><span>AgriEngg <span className="brand-sub">Mock Tests</span></span></Link>
+        <Link href="/" className="brand"><Logo size={30} /><span>AgriEngg</span></Link>
         <button className="menu-toggle" aria-expanded={open} aria-controls="site-links" onClick={() => setOpen(!open)}>
           <Icon name={open ? "close" : "menu"} size={20} /><span className="sr-only">Menu</span>
         </button>

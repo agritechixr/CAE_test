@@ -32,7 +32,7 @@ export default async function SiteFooter() {
     <footer className="site-footer">
       <div className="footer-inner">
         <div>
-          <div className="brand"><Logo size={26} /> AgriEngg Mock Tests</div>
+          <div className="brand"><Logo size={26} /> AgriEngg</div>
           <p className="muted small">
             Syllabus, previous-year papers and mock tests for GATE AG, ICAR PG, BPSC, RPSC, UPPSC and other
             Agricultural Engineering examinations.

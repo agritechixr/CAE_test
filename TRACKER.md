@@ -110,6 +110,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-20: Brand name shortened to "AgriEngg"
+
+- The logo text in the top bar and footer now reads "AgriEngg" (was "AgriEngg Mock Tests"). Page titles, the copyright line and search-engine text are unchanged.
+- Files: frontend/components/SiteHeader.tsx, SiteFooter.tsx.
+
 ### 2026-12-20: Home page and top bar refresh
 
 - Top bar: a slim green launch-offer strip above the menu (price, places left, "Get it" link). It shows only while offer places are left, and is hidden on test, admin and pack pages. The menu links have small icons (on wide screens), rounded hover highlights and a highlighted current page. On the home page the bar stays at the top while scrolling, with a soft shadow.
