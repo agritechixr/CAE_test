@@ -89,6 +89,7 @@ the **Change log**.
 | 67 | New exam **ICAR Technical Assistant (T-3) / Senior Technical Assistant (T-4), Workshop Staff (Agricultural Engineering)** (code ICAR_TA_AE), ASRB Centralized Combined Examination 2026 (notification dated 11.11.2026; CBT Prelims February 2027, Mains date to be announced). Prelims (qualifying): 100 questions in 1 hour, GK/English/Quant/General Agriculture 25 each, −0.25. Mains: 100 questions of 3 marks in 2 hours, −1. Tests draw from the whole bank through the crosswalk. 32 tests: 5 Prelims and 5 Mains full mocks (mock 1 of each free), 14 Mains unit tests, 8 Prelims section tests, in a ₹1999 pack. **To do:** (a) the Mains unit "Soil Mechanics, Engineering Mechanics and Strength of Materials" has few questions (second unit test has 25); (b) no questions on fundamentals of computers, farmstead planning, waste management or plant layout and feasibility reports yet; (c) General Agriculture has almost nothing on animal science, fisheries and agricultural acts; (d) RPSC "Rural Housing" questions are excluded from these tests by the build script only; (e) consider adding asrb.gov.in to the notice reader (its certificate chain failed for one fetch tool). | Content | Open |
 | 68 | **Trust and notifications, owner to do:** (a) the About page (/about) says how questions are made and checked but has no owner bio: add your name, qualification and a photo yourself if you want them shown (never invent credentials); (b) approve real student reviews in Admin › Reviews; none are shown until you do; (c) phone notifications send every 15 minutes from a LaunchAgent (com.agriengg.push, outside the repo, log in ~/agriengg-server/logs/push.log); the VAPID private key is in backend/data/ and must be backed up with it (a new key cancels every subscription); (d) question difficulty is measured once 8 students have answered a question; until then the writer's estimate is used. | Site | Open |
 | 69 | Questions from a soil and water conservation field-manual source book in `books/f5` (read locally, not committed): **500 published**, codes SB01 watershed concepts (56), SB02 maps, toposheets and delineation (27), SB03 soil properties and erosion (48), SB04 groundwater, rainfall and runoff (62), SB05 land capability (33), SB06 levelling, compass and minor instruments (76), SB07 conservation structures (153), SB08 estimating and costing (32), SB09 measurement book and labour (15), all in our own words and numbers. Tagged for GATE AG, ICAR PG, BPSC AE, RPSC AAE and ICAR TA (AE). 85 chapter practice sets. **To do:** expert review of the SB questions, especially the numerical answers (Admin → Questions, search the codes). | Content | Open |
+| 70 | Questions from an on-farm irrigation and drainage course material in `books/f5` (read locally, not committed): **421 published**, codes OF01 irrigation basics, projects and groundwater resources (42), OF02 duty, delta and base period (23), OF03 measurement of irrigation water (22), OF04 evapotranspiration (35), OF05 crop water requirement and scheduling (26), OF06 irrigation efficiencies (23), OF07 border, check basin and furrow irrigation (76), OF08 waterlogging and salinity (34), OF09 surface drainage and drainage coefficient (41), OF10 hydraulic conductivity tests (18), OF11 subsurface (tile) drainage (81), all in our own words and numbers. 76 chapter practice sets. **To do:** expert review of the OF questions, especially the numerical answers (Admin → Questions, search the codes). | Content | Open |
 
 ## Builds
 
@@ -102,6 +103,28 @@ A build is a frozen, tested version of the site. Work after a build goes into th
 To restore a build's database on another machine: `pg_restore --clean --no-owner -d <database> backups/build-v1.0.0-db.dump`, then check out the tag (`git checkout v1.0.0`).
 
 ## Change log
+
+### 2026-12-20: 421 on-farm irrigation and drainage questions and 76 chapter practice sets
+
+- Source: an on-farm irrigation and drainage course material in `books/f5` (118 pages, 16 lectures; read locally,
+  not committed). Every question is in our own words, with our own numbers; numerical answers are computed in the
+  (private) source scripts, not copied from the material's worked examples.
+- Codes and counts: OF01 irrigation basics, project classes and groundwater resources 42, OF02 duty, delta and base
+  period 23, OF03 measurement of irrigation water 22, OF04 evapotranspiration (Blaney-Criddle, Thornthwaite, Penman,
+  Penman-Monteith, pan) 35, OF05 crop water requirement and scheduling 26, OF06 irrigation efficiencies 23, OF07 border,
+  check basin and furrow irrigation (incl. Israelsen's equation) 76, OF08 waterlogging and salinity 34, OF09 surface
+  drainage, Manning's formula, drainage coefficient and Cypress Creek formula 41, OF10 auger-hole and inverse
+  auger-hole tests 18, OF11 subsurface (tile) drainage, Hooghoudt spacing, pipes, loads and envelopes 81:
+  **421 published**.
+- Filed under Irrigation and Drainage Engineering (drainage, conveyance and application, soil-water-plant,
+  groundwater) and Soil and Water Conservation Engineering (stream-flow measurement, open-channel flow). Tagged for
+  GATE AG, ICAR PG, BPSC AE, RPSC AAE and ICAR TA (AE).
+- Repeat check against the bank (19,129 questions): 45 written questions were left out because the bank already
+  tests the same fact or the same kind of numerical; the loader flagged no further repeats.
+- 76 chapter practice sets in each exam's pack: GATE AG 17, ICAR PG 17, BPSC AE 15, ICAR TA 14 (3 marks each, −1),
+  RPSC AAE 13 (29 questions fit no RPSC chapter set).
+- DB backup before loading: `before_ofi_book_20261220.dump`.
+- Open item 70: expert review.
 
 ### 2026-12-20: 500 soil and water conservation questions and 85 chapter practice sets
 
