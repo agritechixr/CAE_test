@@ -110,6 +110,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-20: Smaller footer
+
+- The footer no longer fills the screen at the bottom of a page. The contact form is folded behind a "Send us a message" button (it opens in place), the Explore links sit in two columns, and the padding and text size are smaller.
+- Files: frontend/components/SiteFooter.tsx, frontend/app/globals.css.
+
 ### 2026-12-20: Long-answer clean-up finished (1,239 questions)
 
 - All 1,239 of our own MCQs whose correct option was much longer than the wrong ones now have four options of similar

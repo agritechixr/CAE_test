@@ -324,14 +324,16 @@ html { scroll-behavior: smooth; }
 /* Footer */
 body { min-height: 100vh; display: flex; flex-direction: column; }
 body > main { flex: 1 0 auto; width: 100%; }
-.site-footer { background: #1f3a25; color: #dfe9dc; margin-top: 40px; }
-.site-footer .footer-inner { max-width: 1040px; margin: 0 auto; padding: 32px 20px 20px; display: grid; gap: 24px; grid-template-columns: 1.4fr 1fr 1.2fr; }
+.site-footer { background: #1f3a25; color: #dfe9dc; margin-top: 32px; font-size: 0.92rem; }
+.site-footer .footer-inner { max-width: 1040px; margin: 0 auto; padding: 20px 20px 10px; display: grid; gap: 20px; grid-template-columns: 1.3fr 1.3fr 1.1fr; }
 .site-footer .brand { font-weight: 700; color: #fff; margin-bottom: 6px; }
 .site-footer h4 { margin: 0 0 8px; color: #fff; font-size: 0.95rem; }
-.site-footer ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.site-footer ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.site-footer ul.footer-links { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; }
+.site-footer .footer-inner p { margin: 0; }
 .site-footer a { color: #cfe6c8; }
 .site-footer .muted { color: #b6c7b2; }
-.site-footer .footer-bottom { max-width: 1040px; margin: 0 auto; padding: 12px 20px 20px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.site-footer .footer-bottom { max-width: 1040px; margin: 0 auto; padding: 8px 20px 12px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
 @media (max-width: 760px) {
   .site-footer .footer-inner { grid-template-columns: 1fr; }
   .hero { padding: 22px 18px; }
@@ -711,7 +713,11 @@ header .nav-links > * { white-space: nowrap; }
   background: var(--accent); color: #ffffff; font-size: 0.95rem; margin-bottom: 4px; }
 
 /* Contact form (footer and admin messages) */
-.site-footer .footer-form { max-width: 1040px; margin: 0 auto; padding: 4px 20px 24px; }
+.site-footer .footer-form { max-width: 1040px; margin: 0 auto; padding: 0 20px 10px; }
+.site-footer .footer-form summary { cursor: pointer; display: inline-block; color: #fff; font-weight: 600;
+  padding: 5px 12px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px; }
+.site-footer .footer-form summary:hover { border-color: #fff; }
+.site-footer .footer-form[open] summary { margin-bottom: 8px; }
 .site-footer .footer-form > p { margin: 0 0 4px; }
 .contact-form { margin: 8px 0 0; }
 .contact-row { display: grid; gap: 10px; grid-template-columns: repeat(3, 1fr); }
