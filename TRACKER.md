@@ -113,6 +113,7 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 ### 2026-12-20: Smaller footer
 
 - The footer no longer fills the screen at the bottom of a page. The contact form is folded behind a "Send us a message" button (it opens in place), the Explore links sit in two columns, and the padding and text size are smaller.
+- Fix: the opened form first showed as a large white box (the site-wide style for collapsible sections gave it a white card background, hiding the white labels). The footer form now keeps the dark background.
 - Files: frontend/components/SiteFooter.tsx, frontend/app/globals.css.
 
 ### 2026-12-20: Long-answer clean-up finished (1,239 questions)
