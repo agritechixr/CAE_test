@@ -90,6 +90,7 @@ the **Change log**.
 | 68 | **Trust and notifications, owner to do:** (a) the About page (/about) says how questions are made and checked but has no owner bio: add your name, qualification and a photo yourself if you want them shown (never invent credentials); (b) approve real student reviews in Admin › Reviews; none are shown until you do; (c) phone notifications send every 15 minutes from a LaunchAgent (com.agriengg.push, outside the repo, log in ~/agriengg-server/logs/push.log); the VAPID private key is in backend/data/ and must be backed up with it (a new key cancels every subscription); (d) question difficulty is measured once 8 students have answered a question; until then the writer's estimate is used. | Site | Open |
 | 69 | Questions from a soil and water conservation field-manual source book in `books/f5` (read locally, not committed): **500 published**, codes SB01 watershed concepts (56), SB02 maps, toposheets and delineation (27), SB03 soil properties and erosion (48), SB04 groundwater, rainfall and runoff (62), SB05 land capability (33), SB06 levelling, compass and minor instruments (76), SB07 conservation structures (153), SB08 estimating and costing (32), SB09 measurement book and labour (15), all in our own words and numbers. Tagged for GATE AG, ICAR PG, BPSC AE, RPSC AAE and ICAR TA (AE). 85 chapter practice sets. **To do:** expert review of the SB questions, especially the numerical answers (Admin → Questions, search the codes). | Content | Open |
 | 70 | Questions from an on-farm irrigation and drainage course material in `books/f5` (read locally, not committed): **421 published**, codes OF01 irrigation basics, projects and groundwater resources (42), OF02 duty, delta and base period (23), OF03 measurement of irrigation water (22), OF04 evapotranspiration (35), OF05 crop water requirement and scheduling (26), OF06 irrigation efficiencies (23), OF07 border, check basin and furrow irrigation (76), OF08 waterlogging and salinity (34), OF09 surface drainage and drainage coefficient (41), OF10 hydraulic conductivity tests (18), OF11 subsurface (tile) drainage (81), all in our own words and numbers. 76 chapter practice sets. **To do:** expert review of the OF questions, especially the numerical answers (Admin → Questions, search the codes). | Content | Open |
+| 71 | Questions from a post-harvest management of fruits and vegetables course material in `books/f5` (read locally, not committed): **521 published**, codes PH01 losses and value addition (24), PH02 maturity indices (51), PH03 harvesting and pre-harvest factors (41), PH04 respiration, ethylene and ripening (53), PH05 handling: precooling, curing, grading, waxing (49), PH06 storage (41), PH07 packaging (41), PH08 preservation principles (45), PH09 canning (57), PH10 drying and freezing (33), PH11 fruit and vegetable products (86), all in our own words and numbers. 77 chapter practice sets. **To do:** expert review of the PH questions, especially product standards and doses (Admin → Questions, search the codes). | Content | Open |
 
 ## Builds
 
@@ -103,6 +104,32 @@ A build is a frozen, tested version of the site. Work after a build goes into th
 To restore a build's database on another machine: `pg_restore --clean --no-owner -d <database> backups/build-v1.0.0-db.dump`, then check out the tag (`git checkout v1.0.0`).
 
 ## Change log
+
+### 2026-12-20: 521 post-harvest fruit and vegetable questions and 77 chapter practice sets
+
+- Source: a post-harvest management of fruits and vegetables course material in `books/f5` (123 pages; read locally,
+  not committed). Every question is in our own words, with our own numbers and solutions. Where the material is out
+  of date or wrong, the questions follow current practice: ripening with calcium carbide is stated as prohibited,
+  specific gravity uses weight in air ÷ (weight in air − weight in water), iron powder is an oxygen (not CO₂)
+  scavenger, and SO₂ doses are worked from KMS ≈ 57.6 % SO₂.
+- Codes and counts: PH01 importance, losses and value addition 24, PH02 maturity and maturity indices (incl. degree-days
+  and specific gravity) 51, PH03 harvesting and pre-harvest factors 41, PH04 respiration, transpiration, ethylene,
+  mechanical damage and ripening 53, PH05 precooling, curing, de-greening, washing, grading, disinfestation, waxing,
+  palletisation, transport and irradiation 49, PH06 traditional stores, zero energy cool chamber, cold, CA and
+  hypobaric storage 41, PH07 packages, cushioning, active and modified atmosphere packaging 41, PH08 principles and
+  methods of preservation, preservatives and factory layout 45, PH09 canning, cans, spoilage and discolouration 57,
+  PH10 drying, dehydration and freezing 33, PH11 juices, squash, RTS, jam and jelly, pickles, ketchup, preserves,
+  candied fruit and food colours 86: **521 published**.
+- Filed under Agricultural Processing (processing of fruits and vegetables, value addition, storage, packaging,
+  drying) and Dairy and Food Engineering (preservation, freezing, sterilisation). Tagged for GATE AG, ICAR PG,
+  BPSC AE, RPSC AAE, CWC AM (Technical) and ICAR TA (AE).
+- Repeat check against the bank (19,550 questions): 86 written questions were left out because the bank already
+  tests the same fact or the same kind of numerical; the loader flagged no further repeats.
+- 77 chapter practice sets in each exam's pack: GATE AG 16, ICAR PG 16, BPSC AE 17, ICAR TA 15 (3 marks each, −1),
+  RPSC AAE 7 and CWC AM (Technical) 6 (MCQs only, ¼ negative); questions with no matching RPSC or CWC chapter are
+  left out of those exams' sets.
+- DB backup before loading: `before_ph_book_20261220.dump`.
+- Open item 71: expert review.
 
 ### 2026-12-20: 421 on-farm irrigation and drainage questions and 76 chapter practice sets
 
