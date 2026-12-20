@@ -105,6 +105,22 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-20: Full-length mock tests rebuilt from the current bank; 12 per paper
+
+- Every paper's full-length mocks were rebuilt from the whole current bank (20,071 published questions, including
+  the question sets added since the mocks were first made), on the official pattern of each paper (questions, marks,
+  time, marking, subject weightage, theory/numerical share).
+- At least 12 per paper: GATE AG 12, ICAR PG 12, BPSC AE Paper 1 12 and Paper 2 12, RPSC AAE 12, UPPSC AE Prelims 12,
+  CWC AM (Technical) 15, ICAR TA (AE) Prelims 12 and Mains 12. 56 new tests; mock 1 of each paper stays free, the
+  new ones are in the exam's pack.
+- No question repeats between the mocks of one paper (checked for every test).
+- Existing tests keep their titles, links, free flag and pack place; only their questions changed (54 tests).
+  CWC full mock test 1 already has student attempts, so it was kept exactly as it was, and the other CWC mocks
+  avoid its questions.
+- UPPSC AE Mains Papers 1 and 2 still have no full mocks: their Agricultural Engineering syllabus is not yet in
+  the pattern.
+- DB backup before the rebuild: `before_full_mock_rebuild_20261220.dump`.
+
 ### 2026-12-20: 521 post-harvest fruit and vegetable questions and 77 chapter practice sets
 
 - Source: a post-harvest management of fruits and vegetables course material in `books/f5` (123 pages; read locally,
