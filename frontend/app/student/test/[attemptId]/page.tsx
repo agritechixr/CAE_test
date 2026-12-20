@@ -3,6 +3,7 @@
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Calculator from "@/components/Calculator";
+import NumPad from "@/components/NumPad";
 import ExamGuard, { enterFullscreen } from "@/components/ExamGuard";
 import MathText from "@/components/MathText";
 import ReportQuestion from "@/components/ReportQuestion";
@@ -468,14 +469,21 @@ export default function ExamScreen() {
           <MathText text={question.stem} className="exam-stem" />
 
           {question.type === "NAT" ? (
-            <label className="nat-input">
-              Your answer{question.nat_unit ? ` (${question.nat_unit})` : ""}
-              <input inputMode="decimal" autoComplete="off" value={a.nat_value ?? ""} maxLength={20}
-                onChange={(e) => {
-                  const v = e.target.value.replace(/[^0-9.\-]/g, "");
-                  if (/^-?\d*\.?\d*$/.test(v)) update(question.id, { nat_value: v || null });
-                }} />
-            </label>
+            <div className="nat-answer">
+              <label className="nat-input">
+                Your answer{question.nat_unit ? ` (${question.nat_unit})` : ""}
+                {/* GATE takes numerical answers from the on-screen keypad only; other exams also allow typing. */}
+                <input inputMode={gate ? "none" : "decimal"} autoComplete="off" value={a.nat_value ?? ""} maxLength={20}
+                  readOnly={gate} placeholder={gate ? "Use the keypad" : undefined}
+                  onChange={(e) => {
+                    const v = e.target.value.replace(/[^0-9.\-]/g, "");
+                    if (/^-?\d*\.?\d*$/.test(v)) update(question.id, { nat_value: v || null });
+                  }} />
+              </label>
+              <NumPad value={a.nat_value ?? ""} onChange={(v) => {
+                if (/^-?\d*\.?\d*$/.test(v)) update(question.id, { nat_value: v || null });
+              }} />
+            </div>
           ) : (
             <div className="exam-options" role={question.type === "MCQ" ? "radiogroup" : "group"}>
               {question.options.map((o) => {

@@ -30,7 +30,7 @@ export default function AdminTestsPage() {
   const [form, setForm] = useState({ exam_code: "", kind: "full_length" as TestKind, pattern_id: "", subject_code: "",
                                      topic_id: "", pyq_year: "", paper: "", question_count: "20", duration_minutes: "", title: "",
                                      whole_bank: true, avoid_series_id: "", mix: "pattern", numerical_percent: "20",
-                                     use_weightage: true });
+                                     use_weightage: true, levels: "any", easy: "30", medium: "50", hard: "20" });
   const [allSeries, setAllSeries] = useState<AdminSeries[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -68,6 +68,8 @@ export default function AdminTestsPage() {
         whole_bank: form.whole_bank, avoid_series_id: n(form.avoid_series_id),
         numerical_percent: form.mix === "custom" ? n(form.numerical_percent) : null, use_pattern_mix: form.mix === "pattern",
         use_weightage: form.use_weightage,
+        difficulty_mix: form.kind !== "previous_year" && form.levels === "custom"
+          ? { easy: Number(form.easy) || 0, medium: Number(form.medium) || 0, hard: Number(form.hard) || 0 } : null,
       });
       sessionStorage.setItem(`test-warnings:${t.id}`, JSON.stringify(t.warnings));
       router.push(`/admin/tests/${t.id}`);
@@ -188,6 +190,30 @@ export default function AdminTestsPage() {
               <input type="number" min="0" max="100" step="5" value={form.numerical_percent}
                 onChange={(e) => setForm({ ...form, numerical_percent: e.target.value })} />
             </label>
+          )}
+          {form.kind !== "previous_year" && (
+            <label>
+              Easy / medium / hard
+              <select value={form.levels} onChange={(e) => setForm({ ...form, levels: e.target.value })}>
+                <option value="any">Any mix</option>
+                <option value="custom">Set the shares…</option>
+              </select>
+            </label>
+          )}
+          {form.kind !== "previous_year" && form.levels === "custom" && (
+            <div className="level-mix">
+              {(["easy", "medium", "hard"] as const).map((k) => (
+                <label key={k}>
+                  {k[0].toUpperCase() + k.slice(1)} (%)
+                  <input type="number" min="0" max="100" step="5" value={form[k]}
+                    onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
+                </label>
+              ))}
+              <span className={`small ${Number(form.easy) + Number(form.medium) + Number(form.hard) === 100 ? "muted" : "error"}`}>
+                Total {Number(form.easy) + Number(form.medium) + Number(form.hard)}% (must be 100). Levels come from
+                students&apos; answers once 8 have seen a question; until then, from the writer&apos;s estimate.
+              </span>
+            </div>
           )}
           {form.kind !== "previous_year" && (
             <label>

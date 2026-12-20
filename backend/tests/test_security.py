@@ -20,6 +20,10 @@ PUBLIC = {
     ("POST", "/api/v1/track"),  # page-view counter: anonymous visitors too
     ("POST", "/api/v1/contact"),  # the contact form: visitors need no account (rate-limited)
     ("GET", "/api/v1/notices"),  # approved exam notifications for the home page
+    ("GET", "/api/v1/reviews"),  # student reviews an admin has approved (first name and initial only)
+    ("GET", "/api/v1/push/key"),  # the public key browsers subscribe to notifications with
+    ("POST", "/api/v1/push/subscribe"),  # a browser asking for notifications (rate-limited)
+    ("POST", "/api/v1/push/unsubscribe"),
     ("GET", "/api/v1/daily-quiz/days"),  # the dates of the kept quizzes
     ("GET", "/api/v1/daily-quiz"),  # five free previous-year questions a day, without answers
     ("POST", "/api/v1/daily-quiz/answers"),  # answers to those five only (rate-limited)

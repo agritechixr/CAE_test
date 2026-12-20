@@ -30,6 +30,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core import clock
 from app.evaluation import scoring
+from app.mocktests import difficulty
 from app.models import Attempt, AttemptResponse, Examination, MarkingScheme, MockTest, MockTestQuestion, MockTestSection
 from app.models.enums import AttemptStatus, PublishStatus, QuestionType
 from app.schemas.mocktests import AnswerIn, Paper, PaperOption, PaperQuestion, SavedResponse, SaveOut
@@ -467,6 +468,9 @@ def finish(db: Session, attempt: Attempt, *, auto: bool) -> None:
     deadline = clock.aware(attempt.deadline_at)
     attempt.submitted_at = min(now, deadline) if auto else now
     evaluate(db, attempt)
+    if attempt.attempt_number == 1:  # only first attempts measure how hard the questions are
+        db.flush()
+        difficulty.refresh_for_test(db, attempt.mock_test_id)
 
 
 def evaluate(db: Session, attempt: Attempt) -> None:

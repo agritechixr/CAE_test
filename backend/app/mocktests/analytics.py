@@ -20,7 +20,7 @@ from app.models import (
     Attempt, AttemptResponse, Examination, ExaminationSubject, MockTest, MockTestQuestion, Question, Subject, Topic,
 )
 from app.models.enums import AttemptStatus, MockTestKind, PublishStatus, QuestionType
-from app.mocktests import engine
+from app.mocktests import difficulty, engine
 from app.mocktests.syllabus import Syllabus
 from app.schemas.mocktests import (
     AttemptHistoryItem, Breakdown, Comparison, HistoryPoint, LeaderRow, PaperOption, Performance, PracticeTest,
@@ -223,6 +223,14 @@ def comparison(db: Session, attempt: Attempt, test: MockTest, ranked: list[Ranke
         average_time_seconds=round(sum(times) / len(times)) if times else None, score_distribution=buckets)
 
 
+def topper(ranked: list[Ranked]) -> Ranked | None:
+    """The best first attempt: highest score, then less time."""
+    scored = [a for a in ranked if a.score is not None]
+    if not scored:
+        return None
+    return min(scored, key=lambda a: (-a.score, _duration(a) if _duration(a) is not None else 10 ** 9))
+
+
 def short_name(name: str | None) -> str:
     """'Ravi Kumar' -> 'Ravi K.': enough to recognise yourself, not enough to identify others."""
     parts = (name or "").split()
@@ -351,10 +359,21 @@ def result(db: Session, attempt: Attempt, name_of=lambda user_id: None) -> Resul
     base.previous_attempts = [HistoryPoint(attempt_id=a.id, submitted_at=clock.aware(a.submitted_at),
                                            score=a.score or 0, max_score=a.max_score or 0,
                                            percentage=_pct(a.score or 0, a.max_score) or 0.0) for a in mine]
+    mqs = [mq for _, _, mq in engine.items(test)]
+    levels = difficulty.effective_levels(db, {mq.question_id for mq in mqs})
+    level_by_number = {row.number: levels.get(mq.question_id, ("medium", "author")) for row, mq in zip(items, mqs)}
+    base.difficulty = sorted(breakdown(items, lambda r: level_by_number[r.number][0]),
+                             key=lambda b: difficulty.LEVELS.index(b.name))
+    top = topper(ranked)
+    base.topper_is_me = top is not None and top.id == attempt.id
+    top_responses = {r.mock_test_question_id: r for r in db.scalars(
+        select(AttemptResponse).where(AttemptResponse.attempt_id == top.id))} if top else {}
     reviews = []
     for row, mq_id in zip(items, mq_ids):
         snap, r = row.snap, row.response
         avg_time, rate = stats.get(mq_id, (None, None)) if ranked else (None, None)
+        tr = top_responses.get(mq_id)
+        level, level_source = level_by_number[row.number]
         reviews.append(QuestionReview(
             id=mq_id, number=row.number, section=row.section, subject=row.subject, topic=row.topic,
             type=QuestionType(snap["type"]), stem=snap["stem"],
@@ -365,7 +384,12 @@ def result(db: Session, attempt: Attempt, name_of=lambda user_id: None) -> Resul
             outcome=row.outcome, marks=row.marks, marks_awarded=row.awarded, time_spent_seconds=row.time,
             marked_for_review=bool(r and r.marked_for_review), solution=snap.get("solution"),
             average_time_seconds=avg_time if avg_time is not None else (0 if ranked else None),
-            correct_rate=rate if rate is not None else (0.0 if ranked else None), bonus=row.bonus))
+            correct_rate=rate if rate is not None else (0.0 if ranked else None), bonus=row.bonus,
+            difficulty=level, difficulty_source=level_source,
+            topper_outcome=(("correct" if row.bonus else _outcome(tr)) if top else None),
+            topper_time_seconds=(tr.time_spent_seconds if tr else 0) if top else None,
+            topper_selected=list(tr.selected_positions or []) if tr else ([] if top else None),
+            topper_nat_value=_fmt(tr.nat_value) if tr else None))
     base.questions = reviews
     return base
 

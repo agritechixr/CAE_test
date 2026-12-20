@@ -87,6 +87,7 @@ the **Change log**.
 | 65 | Questions from a farm power and machinery guide book in `books/f5` (questions with answers, 10 chapters; read locally, not committed). **GATE AG 2006–2011 and 2013 questions** tagged in the book are kept as previous-year questions in the official wording, with **our own answers and solutions**; GATE questions of years already in the bank were not added again (one 2007 item that the bank already holds as GATE AG 2012 Q47 was dropped). Codes `GATEAG06B-`…`GATEAG13B-`: 2006 (12), 2007 (15), 2008 (11), 2009 (12), 2010 (2), 2011 (6), 2013 (9) = **67**. All other questions were **re-written in our own words** (source AI-generated, worked solutions; numericals use new numbers with answers computed in the source script); items with a wrong or doubtful key, absurd values or trivia were left out, and every stem was checked against the bank and against each other (31 repeats dropped before loading, 2 more archived after the loader flagged them). Codes `F5E-` engine and systems (119), `F5T-` clutch, transmission and machine elements (79), `F5L-` tillage (69), `F5W-` sowing and fertilizer application (38), `F5P-` plant protection (46), `F5H-` harvesting, mowing and chaff cutting (50), `F5R-` threshing (25), `F5C-` tractor chassis, traction and tests (32), `F5N-` renewable energy (53), `F5K-` cost and ergonomics (30): **541 published**. Tests: 5 partial year tests "GATE AG <year> previous-year questions (partial)" (2006–2009, 2013) in the GATE AG complete pack, and 66 chapter tests "… practice set (<exam>)" for GATE AG, ICAR PG, BPSC AE and RPSC AAE in each exam's pack. An expert should review them (Admin → Questions, search the codes). | Content | Open |
 | 66 | Questions from a refrigeration and air-conditioning textbook in `books/f5` (read locally, not committed): 700 questions, 100 each for chapters 1, 2, 3, 4, 8, 13 and 22 (thermodynamics basics, air refrigeration cycles, aircraft air refrigeration, vapour compression refrigeration, refrigerants, food preservation by refrigeration, applications of refrigeration and air conditioning), codes RA01–RA22, all in our own words and numbers. The PDF is a partial preview, so chapters 8, 13 and 22 were written from the chapter topics. 58 chapter practice sets for GATE, ICAR, BPSC, RPSC and UPPSC. **To do:** expert review of the RA questions, especially the numerical answers (Admin → Questions, search the codes). | Content | Open |
 | 67 | New exam **ICAR Technical Assistant (T-3) / Senior Technical Assistant (T-4), Workshop Staff (Agricultural Engineering)** (code ICAR_TA_AE), ASRB Centralized Combined Examination 2026 (notification dated 11.11.2026; CBT Prelims February 2027, Mains date to be announced). Prelims (qualifying): 100 questions in 1 hour, GK/English/Quant/General Agriculture 25 each, −0.25. Mains: 100 questions of 3 marks in 2 hours, −1. Tests draw from the whole bank through the crosswalk. 32 tests: 5 Prelims and 5 Mains full mocks (mock 1 of each free), 14 Mains unit tests, 8 Prelims section tests, in a ₹1999 pack. **To do:** (a) the Mains unit "Soil Mechanics, Engineering Mechanics and Strength of Materials" has few questions (second unit test has 25); (b) no questions on fundamentals of computers, farmstead planning, waste management or plant layout and feasibility reports yet; (c) General Agriculture has almost nothing on animal science, fisheries and agricultural acts; (d) RPSC "Rural Housing" questions are excluded from these tests by the build script only; (e) consider adding asrb.gov.in to the notice reader (its certificate chain failed for one fetch tool). | Content | Open |
+| 68 | **Trust and notifications, owner to do:** (a) the About page (/about) says how questions are made and checked but has no owner bio: add your name, qualification and a photo yourself if you want them shown (never invent credentials); (b) approve real student reviews in Admin › Reviews; none are shown until you do; (c) phone notifications send every 15 minutes from a LaunchAgent (com.agriengg.push, outside the repo, log in ~/agriengg-server/logs/push.log); the VAPID private key is in backend/data/ and must be backed up with it (a new key cancels every subscription); (d) question difficulty is measured once 8 students have answered a question; until then the writer's estimate is used. | Site | Open |
 
 ## Builds
 
@@ -100,6 +101,46 @@ A build is a frozen, tested version of the site. Work after a build goes into th
 To restore a build's database on another machine: `pg_restore --clean --no-owner -d <database> backups/build-v1.0.0-db.dump`, then check out the tag (`git checkout v1.0.0`).
 
 ## Change log
+
+### 2026-12-20: Question difficulty from students' answers, topper comparison, GATE number pad, About and sample report, reviews, phone notifications
+
+- **Difficulty (easy / medium / hard) measured from attempts.** Each question gets a score from first attempts:
+  wrong share among those who answered (weight 0.5), skipped share among those who opened it (0.2), and time
+  against the time the paper allows per question (0.3, capped at twice). Under 0.35 is easy, 0.60 and above
+  is hard. Needs 8 students; until then the writer's level is used. Updated after every first attempt
+  (new table question_stats; `python -m app.mocktests.difficulty` recomputes everything).
+- **Test builder:** optional easy / medium / hard percentages (must add up to 100). Any shortfall in a level is
+  filled from the others, with a warning. A pattern can carry a default `difficulty_mix` in its blueprint.
+- **Results page:**
+  - A level badge on each question (marked * while it is the writer's estimate).
+  - A marks table by difficulty.
+  - The topper's answer, result and time on each question, next to yours (shown once 10 students have taken the test).
+  - "You are the topper" when that is so.
+  - A "Questions where you spent too long" table: your time over 1.5 times the average, or over 3 times your
+    own usual time when there are too few students.
+  - Filters by level and "Took too long".
+- **GATE number pad** for numerical-answer questions: Backspace, 0–9, decimal point, minus, Clear All. In GATE
+  tests the box takes the keypad only (as in the real exam); other exams also allow typing.
+- **/about** (how questions are written, checked and corrected; no invented names or credentials) and
+  **/sample-result** (a clearly labelled example report with made-up numbers). Both are linked from the footer,
+  the home page and the sitemap.
+- **Student reviews:**
+  - One per student, after at least one finished test: 1–5 stars and 20–600 characters.
+  - Shown on the home page ("What students say", first name and initial only) after an admin approves it in
+    Admin › Reviews. Editing sends it back for checking.
+  - The section stays hidden until there is a real review.
+- **Phone / browser notifications (Web Push):**
+  - A "Notify me" button on the home page and the student dashboard.
+  - Messages go out when a full-length mock or previous-year paper is published (not chapter tests or demos,
+    not before its release time), and when an official notice is approved for the first time.
+  - Messages are held 10 minutes, so tests published together go out as one ("5 new tests for GATE AG").
+  - Logged-in students hear only about their own exams' tests.
+  - Sent every 15 minutes by `python -m app.push.send` (LaunchAgent com.agriengg.push).
+  - The service worker (v2) shows the notification and opens the page.
+  - Keys come from `python -m app.push.keys`; the private key stays in backend/data/.
+- Migration 0025 (question_stats, reviews, push_subscriptions, push_outbox); new dependency pywebpush.
+- Rate limits: 10 push requests and 5 review saves per 10 minutes per address.
+- 5 new backend tests; 255 pass.
 
 - **2026-12-20 — Site look refreshed: drawn icons instead of emoji, flat surfaces, a test-screen preview instead of clip art.** A logo mark matching the app icon in the header and footer; one line-icon set (new icons: megaphone, mail, phone, message, pin, smartphone, calculator, pause, timer, alert, tag, award, menu, close, arrow) replacing the emoji on public and student pages (header menu, home hero and offer, notices, daily quiz, pack pages, locked tests, demo banner, test screen pause/calculator/section timer, Esc warning, leaderboard medals, footer contacts, Install app). The home illustration (tractor, sun) is now a drawn preview of the real test screen with a result card; the offer section is a plain card with the price in its own panel (its clip art was removed); no coloured strips on card edges and no tinted gradients; buttons, cards and shadows made consistent. Also fixed: the daily quiz card stacked vertically (an older `a.card` rule won), quiz option letters sat below the text, and an empty answer chip showed as a dash. Admin pages keep their emoji labels.
 

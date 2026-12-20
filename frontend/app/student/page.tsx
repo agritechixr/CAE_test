@@ -8,6 +8,8 @@ import Skeleton from "@/components/Skeleton";
 import { TEST_TYPES, tests as testApi, type Performance, type TestCard } from "@/lib/tests";
 import { useRequireUser } from "@/lib/useUser";
 import Icon from "@/components/Icon";
+import NotifyButton from "@/components/NotifyButton";
+import ReviewForm from "@/components/ReviewForm";
 
 /** The student's home: one tile per part of the site, so each part has its own page. */
 export default function StudentDashboard() {
@@ -93,6 +95,8 @@ export default function StudentDashboard() {
         </div>
       )}
 
+      <NotifyButton compact />
+
       <h2>Practice</h2>
       <div className="hub">
         {TEST_TYPES.map((x) => {
@@ -145,6 +149,8 @@ export default function StudentDashboard() {
           <span className="hub-count">Name, password, email and mobile</span>
         </Link>
       </div>
+
+      <ReviewForm />
     </>
   );
 }

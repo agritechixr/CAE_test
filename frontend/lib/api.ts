@@ -1,3 +1,4 @@
+import type { PublicReview } from "@/lib/insights";
 // Server components call the API over the internal Docker network when
 // API_INTERNAL_URL is set; browsers use NEXT_PUBLIC_API_URL.
 const API_URL =
@@ -107,4 +108,5 @@ export const api = {
   packs: () => get<PublicPack[]>("/series").then((r) => r ?? []),
   offer: () => get<LaunchOffer | null>("/offer"),
   notices: () => get<PublicNotice[]>("/notices").then((r) => r ?? []),
+  reviews: () => get<PublicReview[]>("/reviews").then((r) => r ?? []),
 };

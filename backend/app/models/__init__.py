@@ -18,6 +18,7 @@ from app.models.commerce import (
 from app.models.mock_tests import MockTest, MockTestQuestion, MockTestSection
 from app.models.reports import QuestionReport
 from app.models.saved import SavedQuestion
+from app.models.insights import PushMessage, PushSubscription, QuestionStat, Review
 from app.models.questions import Question, QuestionExamination, QuestionMedia, QuestionOption, QuestionRevision
 from app.models.visits import PageView
 from app.models.users import AuthToken, User, UserExamination

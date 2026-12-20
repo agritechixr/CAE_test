@@ -48,6 +48,8 @@ export default async function SiteFooter() {
             <li><Link href="/exams">All examinations</Link></li>
             <li><Link href="/series">Test series</Link></li>
             <li><Link href="/student">My dashboard</Link></li>
+            <li><Link href="/about">About us</Link></li>
+            <li><Link href="/sample-result">Sample result report</Link></li>
           </ul>
         </div>
         <div>

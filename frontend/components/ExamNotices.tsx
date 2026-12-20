@@ -8,7 +8,7 @@ const date = (iso: string) =>
 
 export default function ExamNotices({ notices }: { notices: PublicNotice[] }) {
   return (
-    <section className="home-section exam-notices" aria-labelledby="exam-notices-title">
+    <section id="notices" className="home-section exam-notices" aria-labelledby="exam-notices-title">
       <h2 id="exam-notices-title"><Icon name="megaphone" size={22} className="accent" /> Latest exam notifications</h2>
       {notices.length === 0 ? (
         <p className="card notice-empty muted">No new notifications right now. New exam dates, forms and results from

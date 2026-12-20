@@ -10,7 +10,7 @@ import ReportQuestion from "@/components/ReportQuestion";
 import { ApiError } from "@/lib/auth";
 import { saved as savedApi } from "@/lib/practice";
 import Icon from "@/components/Icon";
-import { duration, num, tests, type Breakdown, type MyReport, type QuestionReview, type Result } from "@/lib/tests";
+import { duration, num, tests, type Breakdown, type Level, type MyReport, type QuestionReview, type Result } from "@/lib/tests";
 
 const LETTERS = "ABCDEFGH";
 const LEVEL: Record<string, string> = { strong: "▲ Strong", average: "● Average", weak: "▼ Needs work", too_few: "Too few questions" };
@@ -40,6 +40,38 @@ function BreakdownTable({ rows, levels }: { rows: Breakdown[]; levels?: boolean 
   );
 }
 
+const LEVEL_NAME: Record<Level, string> = { easy: "Easy", medium: "Medium", hard: "Hard" };
+
+function DifficultyTag({ q }: { q: QuestionReview }) {
+  if (!q.difficulty) return null;
+  const how = q.difficulty_source === "students"
+    ? "Measured from how many students got it right, how many skipped it and how long they took"
+    : "The question writer's estimate: it changes to a measured level once enough students have answered it";
+  return <span className={`difficulty ${q.difficulty}`} title={how}>{LEVEL_NAME[q.difficulty]}{q.difficulty_source === "author" ? "*" : ""}</span>;
+}
+
+function answerText(q: QuestionReview, selected: number[] | null | undefined, nat: string | null | undefined) {
+  if (q.type === "NAT") return nat ?? "not answered";
+  return selected && selected.length ? selected.map((p) => LETTERS[p]).join(", ") : "not answered";
+}
+
+function slowMedian(r: Result) {
+  const times = r.questions.map((q) => q.time_spent_seconds).filter((t) => t > 0).sort((a, b) => a - b);
+  return times.length ? times[Math.floor(times.length / 2)] : 0;
+}
+
+/** Questions that took much longer than usual: longer than the average student when there are enough students,
+ *  otherwise much longer than this student's own usual time per question. */
+function slowQuestions(r: Result, compare: boolean): QuestionReview[] {
+  const median = slowMedian(r);
+  return r.questions.filter((q) => {
+    const t = q.time_spent_seconds;
+    if (t < 60) return false;
+    if (compare && q.average_time_seconds) return t > Math.max(1.5 * q.average_time_seconds, q.average_time_seconds + 45);
+    return median > 0 && t >= 3 * median;
+  }).sort((a, b) => b.time_spent_seconds - a.time_spent_seconds).slice(0, 10);
+}
+
 /** Comparisons with other students (leaderboard, score chart, "% got it right") need enough students to mean anything. */
 const MIN_FOR_COMPARISON = 10;
 
@@ -60,9 +92,9 @@ function SaveButton({ attemptId, questionId, isSaved, onChange }: {
   );
 }
 
-function Review({ q, attemptId, report, onReported, compare, isSaved, onSaved }: {
+function Review({ q, attemptId, report, onReported, compare, topperIsMe, isSaved, onSaved }: {
   q: QuestionReview; attemptId: string; report?: MyReport; onReported: (r: MyReport) => void; compare: boolean;
-  isSaved: boolean; onSaved: (saved: boolean) => void;
+  topperIsMe: boolean; isSaved: boolean; onSaved: (saved: boolean) => void;
 }) {
   return (
     <div className={`card review ${q.outcome}`} id={`q${q.number}`}>
@@ -72,6 +104,7 @@ function Review({ q, attemptId, report, onReported, compare, isSaved, onSaved }:
           <SaveButton attemptId={attemptId} questionId={q.id} isSaved={isSaved} onChange={onSaved} />
         </span>
         <span className="small">
+          <DifficultyTag q={q} />{" "}
           <span className={`outcome ${q.outcome}`}>{OUTCOME[q.outcome]}</span> · {Number(q.marks_awarded) > 0 ? "+" : ""}{num(q.marks_awarded)} / {num(q.marks)}
           {q.marked_for_review && " · marked for review"}
           {q.bonus && <> · <span className="badge free" title="This question was found faulty: everyone gets its full marks">Bonus marks</span></>}
@@ -106,6 +139,13 @@ function Review({ q, attemptId, report, onReported, compare, isSaved, onSaved }:
         {compare && q.average_time_seconds != null && <> · average {duration(q.average_time_seconds)}</>}
         {compare && q.correct_rate != null && <> · {q.correct_rate}% of students got it right</>}
       </p>
+      {compare && q.topper_outcome && !topperIsMe && (
+        <p className="topper-line small">
+          <Icon name="award" size={15} /> Topper: <b>{answerText(q, q.topper_selected, q.topper_nat_value)}</b>{" "}
+          <span className={`outcome ${q.topper_outcome}`}>({OUTCOME[q.topper_outcome].slice(2).toLowerCase()})</span>{" "}
+          in {duration(q.topper_time_seconds ?? 0)} · you: <b>{answerText(q, q.selected, q.nat_value)}</b> in {duration(q.time_spent_seconds)}
+        </p>
+      )}
       {q.solution ? (
         <details>
           <summary>Solution</summary>
@@ -120,7 +160,7 @@ export default function ResultPage() {
   const { attemptId } = useParams<{ attemptId: string }>();
   const [r, setR] = useState<Result | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [filter, setFilter] = useState<"all" | QuestionReview["outcome"] | "marked" | "saved">("all");
+  const [filter, setFilter] = useState<"all" | QuestionReview["outcome"] | "marked" | "saved" | Level | "slow">("all");
   const [reports, setReports] = useState<Record<number, MyReport>>({});
   const [savedIds, setSavedIds] = useState<Set<number>>(new Set());
 
@@ -164,8 +204,16 @@ export default function ResultPage() {
 
   const c = r.comparison!;
   const compare = c.candidates >= MIN_FOR_COMPARISON;
-  const shown = r.questions.filter((q) => filter === "all" || (filter === "saved" ? savedIds.has(q.id)
-    : filter === "marked" ? q.marked_for_review : q.outcome === filter));
+  const slow = slowQuestions(r, compare);
+  const slowIds = new Set(slow.map((q) => q.id));
+  const matches = (q: QuestionReview, f: typeof filter) => f === "all" || (f === "saved" ? savedIds.has(q.id)
+    : f === "marked" ? q.marked_for_review : f === "slow" ? slowIds.has(q.id)
+    : f === "easy" || f === "medium" || f === "hard" ? q.difficulty === f : q.outcome === f);
+  const shown = r.questions.filter((q) => matches(q, filter));
+  const showQuestion = (n: number) => {
+    setFilter("all");
+    setTimeout(() => document.getElementById(`q${n}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  };
 
   return (
     <>
@@ -181,6 +229,7 @@ export default function ResultPage() {
         <div className="stat"><span>Accuracy</span><b>{r.accuracy == null ? "—" : `${r.accuracy}%`}</b><span>{r.correct} right · {r.incorrect} wrong{r.partial ? ` · ${r.partial} partly` : ""} · {r.unanswered} skipped</span></div>
         <div className="stat"><span>Time taken</span><b>{duration(r.time_taken_seconds)}</b><span>{compare ? `average ${duration(c.average_time_seconds)}` : ""}</span></div>
       </div>
+      {compare && r.topper_is_me && c.counted_in_ranking && <div className="notice"><Icon name="award" size={16} /> <b>You are the topper of this test so far.</b> Your answers and times are what others are compared with.</div>}
       {compare && !c.counted_in_ranking && <p className="hint">This is a repeat attempt: only each student's first attempt is ranked. The rank shows where this score would place.</p>}
 
       {(r.strong_subjects.length > 0 || r.weak_subjects.length > 0) && (
@@ -269,6 +318,43 @@ export default function ResultPage() {
 
       {r.topics.length > 0 && (<><h2>Topics</h2><BreakdownTable rows={r.topics} /></>)}
 
+      {(r.difficulty?.length ?? 0) > 0 && (
+        <>
+          <h2>Easy, medium and hard questions</h2>
+          <BreakdownTable rows={r.difficulty!.map((d) => ({ ...d, name: LEVEL_NAME[d.name as Level] ?? d.name }))} />
+          <p className="hint">
+            A question&apos;s level is measured from students&apos; first attempts: how many got it wrong (half the
+            weight), how many skipped it (a fifth) and how long they took against the time the paper allows (the rest).
+            Levels marked * are the question writer&apos;s estimate until enough students have answered.
+            Losing marks on <b>easy</b> questions costs the most rank: get those right first.
+          </p>
+        </>
+      )}
+
+      {slow.length > 0 && (
+        <>
+          <h2>Questions where you spent too long</h2>
+          <div className="card">
+            <table>
+              <thead><tr><th>Question</th><th>Your time</th><th>{compare ? "Average" : "Your usual"}</th>{compare && <th>Topper</th>}<th>Result</th></tr></thead>
+              <tbody>
+                {slow.map((q) => (
+                  <tr key={q.id}>
+                    <td><button type="button" className="linkish" onClick={() => showQuestion(q.number)}>Q{q.number}</button> <DifficultyTag q={q} /></td>
+                    <td>{duration(q.time_spent_seconds)}</td>
+                    <td>{compare ? duration(q.average_time_seconds ?? 0) : duration(slowMedian(r))}</td>
+                    {compare && <td>{q.topper_time_seconds == null ? "—" : duration(q.topper_time_seconds)}</td>}
+                    <td className={`outcome ${q.outcome}`}>{OUTCOME[q.outcome]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="hint">In the exam, move on after about twice the usual time and come back at the end. A slow
+              question you still got wrong cost you twice: the marks and the time for others.</p>
+          </div>
+        </>
+      )}
+
       {r.previous_attempts.length > 1 && (
         <>
           <h2>Your attempts at this test</h2>
@@ -282,19 +368,20 @@ export default function ResultPage() {
       <p className="muted small">Press <b>☆ Save</b> on any question to revise it later in{" "}
         <Link href="/student/saved">My saved questions</Link>.</p>
       <div className="filters">
-        {(["all", "correct", "incorrect", "partial", "unanswered", "marked", "saved"] as const).map((f) => {
-          const n = f === "all" ? r.questions.length : f === "saved" ? r.questions.filter((q) => savedIds.has(q.id)).length
-            : f === "marked" ? r.questions.filter((q) => q.marked_for_review).length : r.questions.filter((q) => q.outcome === f).length;
-          if ((f === "partial" || f === "saved") && n === 0) return null;
+        {(["all", "correct", "incorrect", "partial", "unanswered", "marked", "saved", "easy", "medium", "hard", "slow"] as const).map((f) => {
+          const n = r.questions.filter((q) => matches(q, f)).length;
+          if ((f === "partial" || f === "saved" || f === "slow" || f === "easy" || f === "medium" || f === "hard") && n === 0) return null;
+          const label = f === "all" ? "All" : f === "marked" ? "Marked for review" : f === "saved" ? "★ Saved"
+            : f === "slow" ? "Took too long" : f === "easy" || f === "medium" || f === "hard" ? LEVEL_NAME[f] : OUTCOME[f].slice(2);
           return (
-            <button key={f} type="button" className={`chip${filter === f ? " active" : ""}`} onClick={() => setFilter(f)}>
-              {f === "all" ? "All" : f === "marked" ? "Marked for review" : f === "saved" ? "★ Saved" : OUTCOME[f].slice(2)} ({n})
+            <button key={f} type="button" className={`chip${filter === f ? " active" : ""}${f === "easy" ? " chip-gap" : ""}`} onClick={() => setFilter(f)}>
+              {label} ({n})
             </button>
           );
         })}
       </div>
       {shown.map((q) => (
-        <Review key={q.number} q={q} attemptId={attemptId} report={reports[q.id]} compare={compare}
+        <Review key={q.number} q={q} attemptId={attemptId} report={reports[q.id]} compare={compare} topperIsMe={!!r.topper_is_me}
           onReported={(x) => setReports((all) => ({ ...all, [x.question_id]: x }))}
           isSaved={savedIds.has(q.id)}
           onSaved={(on) => setSavedIds((all) => { const next = new Set(all); if (on) next.add(q.id); else next.delete(q.id); return next; })} />

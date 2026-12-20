@@ -62,6 +62,10 @@ class GenerateIn(BaseModel):
     weightage: dict[str, float] | None = Field(default=None, description=(
         "Subject code -> percent of the whole paper's marks, instead of the exam's weightage. "
         "Subjects left out share what is left of their section evenly."))
+    difficulty_mix: dict[str, int] | None = Field(default=None, description=(
+        "Percent of easy, medium and hard questions, e.g. {\"easy\": 30, \"medium\": 50, \"hard\": 20} (adds up to "
+        "100). Levels come from how students did (app/mocktests/difficulty.py), else the author's difficulty. "
+        "Default: the exam pattern's difficulty_mix, if it has one; else any mix."))
     use_pattern_mix: bool = Field(default=True, description=(
         "When numerical_percent is not given, follow the pattern's theory/numerical share (if it has one). "
         "False: any mix."))
@@ -70,6 +74,16 @@ class GenerateIn(BaseModel):
     @classmethod
     def _upper(cls, v: str | None) -> str | None:
         return v.strip().upper() if v else v
+
+    @field_validator("difficulty_mix")
+    @classmethod
+    def _levels(cls, v: dict[str, int] | None) -> dict[str, int] | None:
+        if not v:
+            return None
+        v = {k.strip().lower(): int(n) for k, n in v.items() if int(n)}
+        if set(v) - {"easy", "medium", "hard"} or any(n < 0 for n in v.values()) or sum(v.values()) != 100:
+            raise ValueError("difficulty_mix: give easy, medium and hard percentages that add up to 100.")
+        return v
 
 
 class SectionQuestionIn(BaseModel):
@@ -358,6 +372,14 @@ class QuestionReview(BaseModel):
     average_time_seconds: int | None
     correct_rate: float | None  # % of ranked students who got it right
     bonus: bool = False  # the admin gave this question's marks to everyone
+    # easy | medium | hard, and whether measured from students' attempts ("students") or set by the author
+    difficulty: str | None = None
+    difficulty_source: str | None = None
+    # The topper of this test (best first attempt): their outcome, time and answer on this question
+    topper_outcome: str | None = None
+    topper_time_seconds: int | None = None
+    topper_selected: list[int] | None = None
+    topper_nat_value: str | None = None
 
 
 class Comparison(BaseModel):
@@ -426,6 +448,8 @@ class Result(BaseModel):
     sections: list[Breakdown] = []
     subjects: list[Breakdown] = []
     topics: list[Breakdown] = []
+    difficulty: list[Breakdown] = []  # by question difficulty: easy, medium, hard
+    topper_is_me: bool = False
     strong_subjects: list[str] = []
     weak_subjects: list[str] = []
     comparison: Comparison | None = None

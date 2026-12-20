@@ -1009,3 +1009,34 @@ a.quiz-card { display: flex; }
 .review-options li { align-items: baseline; padding: 9px 12px; border-radius: 10px; }
 .review-options .option-letter { font-weight: 700; color: var(--muted); min-width: 1.9em; }
 .review-options .tag:empty { display: none; }
+
+/* Difficulty, topper comparison, number pad, reviews and notifications (2026-12-20) */
+.difficulty { display: inline-block; font-size: 0.75rem; font-weight: 600; border-radius: 999px; padding: 1px 8px; border: 1px solid; vertical-align: middle; }
+.difficulty.easy { color: #1f6b3a; border-color: #9fd3b0; background: #eef8f1; }
+.difficulty.medium { color: #8a5a00; border-color: #e8c98a; background: #fdf6e6; }
+.difficulty.hard { color: #a12a2a; border-color: #eab0b0; background: #fcefef; }
+.topper-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; background: var(--surface-2, #f6f8f7); border-radius: 8px; padding: 6px 10px; }
+.chip.chip-gap { margin-left: 10px; }
+.linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; }
+.level-mix { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; grid-column: 1 / -1; }
+.level-mix label { max-width: 120px; }
+.nat-answer { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.nat-answer .nat-input input[readonly] { background: #fff; cursor: default; }
+.numpad { display: grid; grid-template-columns: repeat(3, 52px); gap: 6px; margin: 14px 0; user-select: none; }
+.numpad button { font: inherit; font-size: 1.05rem; height: 42px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); cursor: pointer; }
+.numpad button:hover { border-color: var(--accent); }
+.numpad button:active { background: var(--accent); color: #fff; }
+.numpad .numpad-wide { grid-column: 1 / -1; font-size: 0.9rem; }
+.notify { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: -8px 0 24px; }
+.notify.compact { margin: 0 0 18px; }
+.notify-on { color: #1f6b3a; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+.stars { color: #d99a00; letter-spacing: 1px; }
+.reviews { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.review-card { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.review-card blockquote { margin: 0; }
+.review-form { margin-top: 24px; }
+.review-form h3 { margin: 0 0 4px; }
+.star-pick { display: flex; gap: 4px; }
+.star-pick button { font-size: 1.6rem; line-height: 1; background: none; border: 0; color: #c9c9c9; cursor: pointer; padding: 2px; }
+.star-pick button.on { color: #d99a00; }
+.success { color: #1f6b3a; }

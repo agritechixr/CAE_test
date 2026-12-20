@@ -74,6 +74,9 @@ class Settings(BaseSettings):
     # The coupon shown as the launch offer on the home page and applied by itself on the pack pages (while it is
     # active and has uses left). Create or change it in Admin > Sales > Coupons.
     launch_offer_code: str = "LAUNCH50"
+    # Phone/browser notifications (web push): the private VAPID key file, made by `python -m app.push.keys`
+    # (kept in data/, never in the repo). No file = notifications are off.
+    vapid_private_key_file: str = "data/vapid_private.pem"
     owner_session_hours: int = 12
 
     def is_owner(self, email: str) -> bool:

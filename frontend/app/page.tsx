@@ -8,6 +8,9 @@ import Icon from "@/components/Icon";
 import DailyQuizCard from "@/components/DailyQuizCard";
 import ExamNotices from "@/components/ExamNotices";
 import OfferBanner from "@/components/OfferBanner";
+import NotifyButton from "@/components/NotifyButton";
+import StudentReviews from "@/components/StudentReviews";
+import type { PublicReview } from "@/lib/insights";
 
 export const dynamic = "force-dynamic";
 
@@ -30,10 +33,11 @@ export default async function Home() {
   const papers = tests.filter((t) => t.kind === "previous_year");
   const mocks = tests.filter((t) => t.kind !== "previous_year");
   const pyqQuestions = papers.reduce((n, t) => n + t.question_count, 0);
-  const [packs, offer, notices] = await Promise.all([
+  const [packs, offer, notices, reviews] = await Promise.all([
     api.packs().catch((): PublicPack[] => []),
     api.offer().catch((): LaunchOffer | null => null),
     api.notices().catch((): PublicNotice[] => []),
+    api.reviews().catch((): PublicReview[] => []),
   ]);
 
   return (
@@ -67,6 +71,7 @@ export default async function Home() {
       <OfferBanner offer={offer} packs={packs} />
 
       <ExamNotices notices={notices} />
+      <NotifyButton />
 
       <DailyQuizCard />
 
@@ -111,6 +116,8 @@ export default async function Home() {
         </section>
       )}
 
+      <StudentReviews items={reviews} />
+
       <section className="home-section">
         <h2>How it works</h2>
         <ol className="steps">
@@ -119,6 +126,8 @@ export default async function Home() {
           <li><b>Take it like the real exam</b><span>Timer, question palette, mark for review, negative marking.</span></li>
           <li><b>Review and improve</b><span>Answers with solutions, and your strong and weak topics.</span></li>
         </ol>
+        <p className="muted small"><Link href="/sample-result">See a sample result report</Link> ·{" "}
+          <Link href="/about">Who makes the questions</Link></p>
       </section>
       <BackToTop />
     </>

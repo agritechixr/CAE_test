@@ -115,6 +115,7 @@ export type GenerateRequest = {
   use_pattern_mix?: boolean;
   /** Full-length tests: give each weighted subject its share of the section (default true). */
   use_weightage?: boolean;
+  difficulty_mix?: { easy?: number; medium?: number; hard?: number } | null; // percentages adding up to 100
   /** Subject code -> % of the paper's marks, instead of the exam's weightage. */
   weightage?: Record<string, number> | null;
 };
@@ -372,7 +373,15 @@ export type QuestionReview = {
   average_time_seconds: number | null;
   correct_rate: number | null;
   bonus?: boolean; // the admin gave this question's marks to everyone
+  difficulty?: Level | null; // measured from students' first attempts, or the author's level until enough have
+  difficulty_source?: "students" | "author" | null;
+  topper_outcome?: QuestionReview["outcome"] | null; // the best first attempt at this test
+  topper_time_seconds?: number | null;
+  topper_selected?: number[] | null;
+  topper_nat_value?: string | null;
 };
+
+export type Level = "easy" | "medium" | "hard";
 
 export type Comparison = {
   candidates: number;
@@ -418,6 +427,8 @@ export type Result = {
   practice?: PracticeTopic[];
   previous_attempts: HistoryPoint[];
   questions: QuestionReview[];
+  difficulty?: Breakdown[]; // marks by easy / medium / hard
+  topper_is_me?: boolean;
 };
 
 export type LeaderRow = { rank: number; name: string; score: string; time_seconds: number | null; me: boolean };

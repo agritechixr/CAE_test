@@ -18,7 +18,7 @@ from app.models import (
     Attempt, Examination, ExaminationSubject, ExamPattern, MarkingScheme, MockTest, MockTestQuestion,
     MockTestSection, Question, QuestionExamination, Subject, TestSeries, TestSeriesItem, Topic,
 )
-from app.mocktests import demo
+from app.mocktests import demo, difficulty
 from app.mocktests.syllabus import Syllabus, Target
 from app.models.enums import MockTestKind, PublishStatus, QuestionSource, QuestionStatus
 from app.schemas.mocktests import (
@@ -222,6 +222,7 @@ class Picker:
                                      .where(QuestionExamination.examination_id == exam.id)))
         self.syllabus = Syllabus(db) if data.whole_bank else None
         self._bank: list[Question] | None = None
+        self._levels: dict[int, str] | None = None
         self.from_other_exams = 0
 
     def _published(self) -> list[Question]:
@@ -261,6 +262,12 @@ class Picker:
                 g = self.syllabus.subject_of.get(g, -g)  # several subjects: spread over subjects
             out.append((q, g))
         return out
+
+    def level(self, q: Question) -> str:
+        """easy | medium | hard: measured from students' attempts, else the author's difficulty."""
+        if self._levels is None:
+            self._levels = {qid: lv for qid, (lv, _) in difficulty.effective_levels(self.db).items()}
+        return self._levels.get(q.id, "medium")
 
     def note(self, chosen: list[Question]) -> None:
         self.from_other_exams += sum(1 for q in chosen if q.id not in self.tagged)
@@ -304,6 +311,45 @@ def _mix(pool: list[tuple[Question, int]], count: int, rng: random.Random, perce
     if chosen and len(picked_num) != target:
         warnings.append(f"{label}: {len(picked_num)} numerical and {len(picked_theory)} theory questions "
                         f"({round(100 * len(picked_num) / len(chosen))}% numerical); the target was {percent}%.")
+    rng.shuffle(chosen)
+    return chosen
+
+
+def _difficulty_mix(data: GenerateIn, pattern: ExamPattern | None) -> dict[str, int] | None:
+    """The easy/medium/hard share asked for, else the pattern's (blueprint "difficulty_mix"), else None (any mix)."""
+    if data.difficulty_mix:
+        return data.difficulty_mix
+    mix = ((pattern.blueprint or {}) if pattern else {}).get("difficulty_mix")
+    return {k: int(v) for k, v in mix.items()} if mix else None
+
+
+def _pick(picker: "Picker", pool: list[tuple[Question, int]], count: int, rng: random.Random, percent: int | None,
+          label: str, warnings: list[str], mix: dict[str, int] | None) -> list[Question]:
+    """Like _mix, and with a difficulty mix: each level gets its share of the count (theory/numerical share kept
+    inside each level). A level that runs short is filled from the others, with a warning."""
+    if not mix or count <= 0:
+        return _mix(pool, count, rng, percent, label, warnings)
+    targets = {lv: count * mix.get(lv, 0) // 100 for lv in difficulty.LEVELS}
+    for lv in sorted(difficulty.LEVELS, key=lambda lv: -(count * mix.get(lv, 0) % 100)):  # largest remainders
+        if sum(targets.values()) >= count:
+            break
+        if mix.get(lv):
+            targets[lv] += 1
+    chosen: list[Question] = []
+    short: list[str] = []
+    quiet: list[str] = []  # per-level numerical-mix notes would repeat
+    for lv in difficulty.LEVELS:
+        if not targets[lv]:
+            continue
+        got = _mix([(q, g) for q, g in pool if picker.level(q) == lv], targets[lv], rng, percent, label, quiet)
+        chosen += got
+        if len(got) < targets[lv]:
+            short.append(f"{lv} {len(got)} of {targets[lv]}")
+    if len(chosen) < count:
+        taken = {q.id for q in chosen}
+        chosen += _mix([(q, g) for q, g in pool if q.id not in taken], count - len(chosen), rng, percent, label, quiet)
+    if short:
+        warnings.append(f"{label}: not enough questions at some levels ({', '.join(short)}); filled from the others.")
     rng.shuffle(chosen)
     return chosen
 
@@ -406,6 +452,7 @@ def generate(db: Session, data: GenerateIn, user_id: str) -> tuple[MockTest, lis
     sections: list[tuple[str, list[Question]]] = []
     subject = topic = None
     picker = Picker(db, exam, data, pattern)
+    levels_mix = _difficulty_mix(data, pattern)
     available = "published and matching this exam's syllabus" if data.whole_bank else \
         "published and tagged for this exam"
 
@@ -433,7 +480,7 @@ def generate(db: Session, data: GenerateIn, user_id: str) -> tuple[MockTest, lis
                     if code not in ids or n <= 0:
                         continue
                     pool = [(q, g) for q, g in picker.pool(subject_ids=[ids[code]]) if q.id not in used]
-                    got = _mix(pool, n, rng, percent, f"{part['name']}, {names[code]}", warnings)
+                    got = _pick(picker, pool, n, rng, percent, f"{part['name']}, {names[code]}", warnings, levels_mix)
                     used.update(q.id for q in got)
                     chosen += got
                     if len(got) < n:
@@ -444,12 +491,12 @@ def generate(db: Session, data: GenerateIn, user_id: str) -> tuple[MockTest, lis
                     [c for c in codes if c not in quotas]))))
                 if rest_ids:
                     pool = [(q, g) for q, g in picker.pool(subject_ids=rest_ids) if q.id not in used]
-                    got = _mix(pool, want - len(chosen), rng, percent, part["name"], warnings)
+                    got = _pick(picker, pool, want - len(chosen), rng, percent, part["name"], warnings, levels_mix)
                     used.update(q.id for q in got)
                     chosen += got
             if len(chosen) < want:  # no weightage, or not enough questions: any subject of the section
                 pool = [(q, g) for q, g in picker.pool(subject_ids=subject_ids) if q.id not in used]
-                chosen += _mix(pool, want - len(chosen), rng, percent, part["name"], warnings)
+                chosen += _pick(picker, pool, want - len(chosen), rng, percent, part["name"], warnings, levels_mix)
             if quotas:
                 rng.shuffle(chosen)  # subjects mixed through the section, as in the paper
             used.update(q.id for q in chosen)
@@ -475,7 +522,7 @@ def generate(db: Session, data: GenerateIn, user_id: str) -> tuple[MockTest, lis
             pool = picker.pool(subject_ids=[subject.id])
             name = subject.name
         want = data.question_count or 20
-        chosen = _mix(pool, want, rng, _numerical_percent(data, pattern, subject_code=subject.code), name, warnings)
+        chosen = _pick(picker, pool, want, rng, _numerical_percent(data, pattern, subject_code=subject.code), name, warnings, levels_mix)
         picker.note(chosen)
         if len(chosen) < want:
             warnings.append(f"Only {len(chosen)} of {want} questions are available for {name}.")
@@ -559,6 +606,18 @@ def _snapshot(q: Question, names: dict) -> dict:
     }
 
 
+def _announce(db: Session, test: MockTest) -> None:
+    """Queue a phone notification for a new full-length mock or previous-year paper (not chapter tests, which come
+    in dozens, and not demos). Tests published together are sent as one message per exam."""
+    if test.demo_of_id or test.kind not in (MockTestKind.FULL_LENGTH, MockTestKind.PREVIOUS_YEAR):
+        return
+    if test.release_at and clock.aware(test.release_at) > clock.now():
+        return
+    from app import push
+    code = db.scalar(select(Examination.code).where(Examination.id == test.examination_id))
+    push.enqueue(db, "test", test.title, f"/student/tests/{test.slug}", exam_code=code)
+
+
 def change_status(db: Session, test: MockTest, action: str) -> None:
     if action == "publish":
         if test.status != PublishStatus.DRAFT:
@@ -592,6 +651,7 @@ def change_status(db: Session, test: MockTest, action: str) -> None:
             mq.snapshot = _snapshot(questions[mq.question_id], names)
         test.status = PublishStatus.PUBLISHED
         test.published_at = clock.now()
+        _announce(db, test)
     elif action == "unpublish":
         if test.status != PublishStatus.PUBLISHED:
             raise bad("This test is not published.", 409)

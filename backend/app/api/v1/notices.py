@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.auth.csv_store import UserRecord
 from app.auth.deps import require_admin
+from app import push
 from app.core import clock
 from app.core.db import get_db
 from app.models import ExamNotice, NoticeSource
@@ -78,6 +79,7 @@ def add_notice(body: NoticeIn, admin: UserRecord = Depends(require_admin), db: S
                      status="approved", relevant=True, published_on=body.published_on or now.date(),
                      show_until=body.show_until, found_at=now, decided_at=now, decided_by=admin.id)
     db.add(row)
+    push.enqueue(db, "notice", row.title, "/#notices", exam_code=row.exam_code)
     try:
         db.commit()
     except IntegrityError:
@@ -99,7 +101,10 @@ def change_notice(notice_id: int, body: NoticeChange, admin: UserRecord = Depend
         if field in changes:
             setattr(row, field, changes[field] or None)
     if body.status is not None and body.status != row.status:
+        first_decision = row.decided_at is None  # a notice hidden and shown again is not news twice
         row.status, row.decided_at, row.decided_by = body.status, clock.now(), admin.id
+        if row.status == "approved" and first_decision:
+            push.enqueue(db, "notice", row.title, "/#notices", exam_code=row.exam_code)
     db.commit()
     return AdminNotice.model_validate(row, from_attributes=True)
 
