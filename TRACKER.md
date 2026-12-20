@@ -91,6 +91,11 @@ the **Change log**.
 | 69 | Questions from a soil and water conservation field-manual source book in `books/f5` (read locally, not committed): **500 published**, codes SB01 watershed concepts (56), SB02 maps, toposheets and delineation (27), SB03 soil properties and erosion (48), SB04 groundwater, rainfall and runoff (62), SB05 land capability (33), SB06 levelling, compass and minor instruments (76), SB07 conservation structures (153), SB08 estimating and costing (32), SB09 measurement book and labour (15), all in our own words and numbers. Tagged for GATE AG, ICAR PG, BPSC AE, RPSC AAE and ICAR TA (AE). 85 chapter practice sets. **To do:** expert review of the SB questions, especially the numerical answers (Admin → Questions, search the codes). | Content | Open |
 | 70 | Questions from an on-farm irrigation and drainage course material in `books/f5` (read locally, not committed): **421 published**, codes OF01 irrigation basics, projects and groundwater resources (42), OF02 duty, delta and base period (23), OF03 measurement of irrigation water (22), OF04 evapotranspiration (35), OF05 crop water requirement and scheduling (26), OF06 irrigation efficiencies (23), OF07 border, check basin and furrow irrigation (76), OF08 waterlogging and salinity (34), OF09 surface drainage and drainage coefficient (41), OF10 hydraulic conductivity tests (18), OF11 subsurface (tile) drainage (81), all in our own words and numbers. 76 chapter practice sets. **To do:** expert review of the OF questions, especially the numerical answers (Admin → Questions, search the codes). | Content | Open |
 | 71 | Questions from a post-harvest management of fruits and vegetables course material in `books/f5` (read locally, not committed): **521 published**, codes PH01 losses and value addition (24), PH02 maturity indices (51), PH03 harvesting and pre-harvest factors (41), PH04 respiration, ethylene and ripening (53), PH05 handling: precooling, curing, grading, waxing (49), PH06 storage (41), PH07 packaging (41), PH08 preservation principles (45), PH09 canning (57), PH10 drying and freezing (33), PH11 fruit and vegetable products (86), all in our own words and numbers. 77 chapter practice sets. **To do:** expert review of the PH questions, especially product standards and doses (Admin → Questions, search the codes). | Content | Open |
+| 72 | 1,239 of our own MCQs still have a correct option much longer than the wrong ones (students can guess by length; 204 were fixed automatically on 2026-12-20). Rewrite the wrong options so all four are of similar length, set by set (list from the automatic check). | Content | Open |
+| 73 | 645 official GATE previous-year questions have no solution: write our own explanations (they also cannot appear in the daily quiz without one). | Content | Open |
+| 74 | Hindi medium for BPSC, RPSC and UPPSC: bilingual questions (Hindi stem, options and solution), a language switch on the exam screen, then translation, starting with one exam's full mocks. | Product | Open |
+| 75 | Move the site off the Mac to a rented server (the Docker production stack in `docker-compose.prod.yml` is ready): needs a server and SSH access from the owner. | Hosting | Open |
+| 76 | UPPSC AE Mains: the 25 + 100 question split per paper (75 marks General Hindi or General Studies, 300 marks engineering) is from a third-party summary; check against the official notification. | Content | Open |
 
 ## Builds
 
@@ -104,6 +109,25 @@ A build is a frozen, tested version of the site. Work after a build goes into th
 To restore a build's database on another machine: `pg_restore --clean --no-owner -d <database> backups/build-v1.0.0-db.dump`, then check out the tag (`git checkout v1.0.0`).
 
 ## Change log
+
+### 2026-12-20: Weekly mock schedule, UPPSC Mains mocks, backup restore test, option clean-up, daily post
+
+- New full mocks 6–12 of every paper open one a week, Sundays 10:00 IST, from 27 Dec 2026 to 7 Feb 2027 (students
+  see "Opens <date>" in the pack; mocks 1–5 stay open). A test published with a later opening time is now announced
+  by phone notification when it opens (`app.push.queue_opened`, run before each send; test added).
+- UPPSC AE Mains Papers 1 and 2: patterns set from the 2024 Main Examination syllabus (25 General Hindi or General
+  Studies + 100 Agricultural Engineering I or II questions, 375 marks, 150 min); 12 full mocks each, mock 1 free,
+  6–12 on the weekly schedule, no repeats between mocks. Open item 76: check the split.
+- Backup restore test: last night's encrypted copy was downloaded from Google Drive, decrypted, restored into a
+  separate database and compared with the live one (same data as at 03:00); the test database and files were removed.
+- Automatic check of all 20,071 published questions: every MCQ has one answer, no blank or repeated options, every
+  NAT has a valid range; the only repeats are 5 official questions asked in two exams. 204 of our own MCQs whose
+  correct option gave the answer away by its length were shortened (explanation moved to the solution, revision
+  recorded, frozen copies refreshed in unattempted tests). Open items 72 (the rest) and 73 (GATE solutions).
+- Admin → Daily post: today's free quiz as ready-to-copy morning (question) and evening (answer) posts for a
+  Telegram or WhatsApp channel, both linking back to the site.
+- DB backups: `before_uppsc_mains_20261220.dump`, `before_option_trim_20261220.dump`.
+- Open items 74 (Hindi medium) and 75 (move to a rented server).
 
 ### 2026-12-20: Full-length mock tests rebuilt from the current bank; 12 per paper
 

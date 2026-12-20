@@ -1,7 +1,7 @@
 """Phone and browser notifications (Web Push).
 
-Messages are queued in push_outbox (enqueue) when a full-length mock or previous-year paper is published or an
-official notice is approved, and sent by `python -m app.push.send` (a job every 15 minutes). Messages are held
+Messages are queued in push_outbox (enqueue) when a full-length mock or previous-year paper is published (or, for
+a test published with a later opening time, when that time comes: queue_opened) or an official notice is approved, and sent by `python -m app.push.send` (a job every 15 minutes). Messages are held
 for HOLD_MINUTES so tests published together go out as one notification per exam ("5 new tests for GATE AG").
 """
 import base64
@@ -44,6 +44,33 @@ def public_key(settings: Settings) -> str | None:
 
 def enqueue(db: Session, kind: str, title: str, url: str, body: str = "", exam_code: str | None = None) -> None:
     db.add(PushMessage(kind=kind, title=title[:200], body=body, url=url[:500], exam_code=exam_code))
+
+
+OPENED_LOOKBACK = timedelta(days=2)
+
+
+def queue_opened(db: Session) -> int:
+    """Queue the notification for published tests whose opening time (release_at) has now passed, once each.
+
+    Publishing a test that opens later queues nothing (builder._announce); this runs before each send. A test
+    counts as announced when the outbox already holds a message with its link."""
+    from app.models import MockTest
+    from app.models.enums import MockTestKind, PublishStatus
+    now = clock.now()
+    tests = db.scalars(select(MockTest).where(
+        MockTest.status == PublishStatus.PUBLISHED, MockTest.demo_of_id.is_(None),
+        MockTest.kind.in_([MockTestKind.FULL_LENGTH, MockTestKind.PREVIOUS_YEAR]),
+        MockTest.release_at.is_not(None), MockTest.release_at <= now, MockTest.release_at >= now - OPENED_LOOKBACK))
+    codes = dict(db.execute(select(Examination.id, Examination.code)).all())
+    queued = 0
+    for t in tests:
+        url = f"/student/tests/{t.slug}"
+        if db.scalar(select(PushMessage.id).where(PushMessage.url == url)) is None:
+            enqueue(db, "test", t.title, url, exam_code=codes.get(t.examination_id))
+            queued += 1
+    if queued:
+        db.commit()
+    return queued
 
 
 def _payloads(db: Session, due: list[PushMessage]) -> list[tuple[str | None, dict]]:

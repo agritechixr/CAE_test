@@ -3,9 +3,10 @@ import logging
 
 from app.core.config import get_settings
 from app.core.db import SessionLocal
-from app.push import send_due
+from app.push import queue_opened, send_due
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     with SessionLocal() as db:
-        print(send_due(db, get_settings()))
+        opened = queue_opened(db)
+        print({"opened": opened, **send_due(db, get_settings())})

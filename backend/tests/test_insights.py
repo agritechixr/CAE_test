@@ -112,3 +112,21 @@ def test_notifications_queue_full_mocks_and_approved_notices(bank, tick):  # noq
 
     assert c.post("/api/v1/push/unsubscribe", json={"endpoint": sub["endpoint"]}).json() == {"subscribed": False}
     assert db.scalars(select(PushSubscription)).all() == []
+
+
+def test_a_test_opening_later_is_announced_when_it_opens(bank, tick):  # noqa: F811
+    from datetime import timedelta
+
+    from app.core import clock
+    from app.models import MockTest
+    db = bank["db"]
+    later = (clock.now() + timedelta(days=7)).isoformat()
+    publish(bank, build_test(bank, title="Mock opening next week", release_at=later))
+    assert db.scalars(select(PushMessage)).all() == []  # not open yet: nothing queued at publishing
+    assert push.queue_opened(db) == 0
+    test = db.scalar(select(MockTest).where(MockTest.title == "Mock opening next week"))
+    test.release_at = clock.now() - timedelta(minutes=5)  # the opening time has come
+    db.commit()
+    assert push.queue_opened(db) == 1
+    assert [(m.kind, m.title) for m in db.scalars(select(PushMessage))] == [("test", "Mock opening next week")]
+    assert push.queue_opened(db) == 0  # once only
