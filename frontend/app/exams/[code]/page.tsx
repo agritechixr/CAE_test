@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import AdminOnly from "@/components/AdminOnly";
+import ExamTests from "@/components/ExamTests";
 import { TestRow } from "@/components/PublicTests";
 import { api, type ExaminationDetail, type Topic } from "@/lib/api";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -63,6 +64,7 @@ export default async function ExamPage({ params }: { params: Promise<{ code: str
   const exam = await api.examination(code);
   if (!exam) notFound();
   const [allTests, allPacks] = await Promise.all([api.tests().catch(() => []), api.packs().catch(() => [])]);
+  const mine = allTests.filter((t) => t.exam_code === exam.code);
   const free = allTests.filter((t) => t.exam_code === exam.code && t.is_free).slice(0, 6);
   const packs = allPacks.filter((p) => p.exam_code === exam.code);
   const jsonLd = {
@@ -109,6 +111,13 @@ export default async function ExamPage({ params }: { params: Promise<{ code: str
               </Link>
             </p>
           ))}
+        </section>
+      )}
+
+      {mine.length > 0 && (
+        <section id="tests" className="exam-all-tests">
+          <h2>All tests</h2>
+          <ExamTests tests={mine} names={[exam.name, exam.short_name]} />
         </section>
       )}
 

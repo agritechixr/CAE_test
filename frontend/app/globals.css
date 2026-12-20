@@ -1111,3 +1111,16 @@ main { padding-bottom: 32px; }
   .offer-strip { flex-wrap: nowrap; gap: 8px; font-size: 0.8rem; padding: 6px 12px; }
   .offer-strip-long { display: none; }
 }
+
+/* Exam tests in three parts (PYQ, full mocks, chapter-wise by area) */
+.exam-tests .sub-drop > summary { display: flex; align-items: center; gap: 8px; }
+.exam-tests .sub-drop > summary::before { content: "▸"; transition: transform 0.15s ease; }
+.exam-tests .sub-drop[open] > summary::before { transform: rotate(90deg); }
+.exam-tests .sub-drop { border: 1px solid var(--border); border-radius: 10px; padding: 4px 14px 8px; background: var(--surface); }
+.exam-tests .sub-drop > summary { padding: 8px 0; }
+.area-side { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 10px 0 6px; }
+.area-list > details > summary > span:first-child { font-weight: 600; }
+.area-body { padding: 0 4px 8px; }
+.chapter-block + .chapter-block { margin-top: 6px; }
+.chapter-head { margin: 8px 12px 2px; font-size: 0.9rem; color: var(--accent-ink); }
+.exam-all-tests { margin: 18px 0 8px; }

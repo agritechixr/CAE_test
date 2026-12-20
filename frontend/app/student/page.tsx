@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { auth, type MyExams } from "@/lib/auth";
 import { dateIN, daysLeft, series as seriesApi, type MyAccess } from "@/lib/series";
 import Skeleton from "@/components/Skeleton";
-import { TEST_TYPES, tests as testApi, type Performance, type TestCard } from "@/lib/tests";
+import { TEST_TYPES, tabOf, tests as testApi, type Performance, type TestCard } from "@/lib/tests";
 import { useRequireUser } from "@/lib/useUser";
 import Icon from "@/components/Icon";
 import NotifyButton from "@/components/NotifyButton";
@@ -100,7 +100,7 @@ export default function StudentDashboard() {
       <h2>Practice</h2>
       <div className="hub">
         {TEST_TYPES.map((x) => {
-          const list = (tests ?? []).filter((t) => t.kind === x.kind);
+          const list = (tests ?? []).filter((t) => tabOf(t.kind) === x.kind);
           if (tests && list.length === 0) return null;
           const done = list.filter((t) => t.attempts > 0).length;
           return (

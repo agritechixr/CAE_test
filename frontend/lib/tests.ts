@@ -8,12 +8,15 @@ export type TestStatus = "draft" | "published" | "archived";
 export type AttemptStatus = "in_progress" | "submitted" | "auto_submitted";
 
 /** The test types, in the order of the tabs. */
+/** The tabs students see, in this order. Subject and topic tests are one tab: chapter-wise tests, grouped by area. */
 export const TEST_TYPES: { kind: TestKind; label: string; icon: IconName; blurb: string }[] = [
-  { kind: "full_length", label: "Full-length mocks", icon: "file", blurb: "The whole paper, on the real pattern and time" },
   { kind: "previous_year", label: "Previous-year papers", icon: "scroll", blurb: "Actual papers of past years" },
-  { kind: "subject_wise", label: "Subject tests", icon: "book", blurb: "One subject at a time" },
-  { kind: "topic_wise", label: "Topic tests", icon: "target", blurb: "Short practice on one topic" },
+  { kind: "full_length", label: "Full-length mocks", icon: "file", blurb: "The whole paper, on the real pattern and time" },
+  { kind: "topic_wise", label: "Chapter-wise tests", icon: "target", blurb: "One chapter at a time, grouped by area" },
 ];
+
+/** The tab a test is listed under: subject tests go with the chapter-wise (topic) tests. */
+export const tabOf = (kind: TestKind): TestKind => (kind === "subject_wise" ? "topic_wise" : kind);
 
 export const KIND_LABEL: Record<TestKind, string> = {
   full_length: "Full-length",
@@ -261,6 +264,8 @@ export type TestCard = {
   sections: string[];
   pyq_year: number | null;
   paper?: string | null;
+  subject?: string | null;
+  topic?: string | null;
   in_progress_attempt: string | null;
   attempts: number;
   best_score: string | null;

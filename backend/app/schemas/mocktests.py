@@ -210,6 +210,8 @@ class TestCard(BaseModel):
     sections: list[str]
     pyq_year: int | None
     paper: str | None = None
+    subject: str | None = None  # chapter tests: which subject and topic, to group them by area
+    topic: str | None = None
     in_progress_attempt: uuid.UUID | None
     attempts: int
     best_score: Decimal | None

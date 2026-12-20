@@ -110,6 +110,18 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-20: Tests of each exam in three parts, chapter-wise tests grouped by area
+
+- Every exam's tests now show in three parts, in this order: Previous-year papers (PYQ), Full-length mock tests, Chapter-wise tests. Used on the Mock tests page (each exam's drop-down), on each exam's own page (new "All tests" section) and in the student area (tabs: Previous-year papers, Full-length mocks, Chapter-wise tests; the old "Subject tests" and "Topic tests" tabs are one tab now, and an old ?type=subject_wise link opens it).
+- Chapter-wise tests are grouped by area, the same for every exam:
+  - Agricultural Engineering: Farm machinery and power; Irrigation and drainage; Soil and water conservation and watershed management; Renewable energy and electrification; Food processing and dairy engineering (extra group asked for: processing, dairy, food, grain storage, CWC professional paper); Basic engineering and science (workshop, fluid and soil mechanics, strength of materials, thermodynamics, machine design, surveying, engineering maths, general agriculture).
+  - General Studies, Hindi and English: Science; Polity and economy; Geography; History and culture; Current affairs; State GK; Maths, reasoning and aptitude; Hindi; English; Mixed GS practice (practice tests that cover all of GS).
+  - Inside an area, tests are listed by chapter; repeated test names get "· test 1", "· test 2".
+- The area is worked out from each test's subject and topic names (frontend/lib/testgroups.ts). Checked against all 915 chapter tests: none fall into "Other chapters". A new subject or topic with an unusual name may need a word added there.
+- Backend: the student test list now also returns each test's subject and topic.
+- Not checked in a browser: the logged-in student tests page (type check and 256 backend tests pass).
+- Files: frontend/lib/testgroups.ts (new), frontend/components/ExamTests.tsx (new), frontend/app/mock-tests/page.tsx, frontend/app/exams/[code]/page.tsx, frontend/app/student/tests/page.tsx, frontend/app/student/page.tsx, frontend/lib/tests.ts, frontend/app/globals.css, backend/app/api/v1/student_tests.py, backend/app/schemas/mocktests.py.
+
 ### 2026-12-20: Brand name shortened to "AgriEngg"
 
 - The logo text in the top bar and footer now reads "AgriEngg" (was "AgriEngg Mock Tests"). Page titles, the copyright line and search-engine text are unchanged.

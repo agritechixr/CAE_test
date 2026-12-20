@@ -5,7 +5,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { ApiError } from "@/lib/auth";
 import TestCardView from "@/components/TestCard";
-import { TEST_TYPES, tests, type TestCard, type TestKind } from "@/lib/tests";
+import { TEST_TYPES, tabOf, tests, type TestCard, type TestKind } from "@/lib/tests";
+import { areaOf, chapterOf, CORE_AREAS, GS_AREAS } from "@/lib/testgroups";
 import { useRequireUser } from "@/lib/useUser";
 import Icon from "@/components/Icon";
 import Skeleton from "@/components/Skeleton";
@@ -18,11 +19,7 @@ const STATUS_LABEL: Record<Status, string> = {
 
 const byTitle = (a: TestCard, b: TestCard) => a.title.localeCompare(b.title, "en", { numeric: true });
 
-/** "C Food Chemistry & Nutrition practice test 3 (CWC AM)" -> "C Food Chemistry & Nutrition". */
-function groupName(t: TestCard): string {
-  const base = t.title.replace(/\s*\([^)]*\)\s*$/, "").replace(/\s*(practice\s+)?(test|set|quiz)?\s*\d+\s*$/i, "").trim();
-  return base || t.title;
-}
+const AREA_ORDER = [...CORE_AREAS, ...GS_AREAS].map((a) => a.key);
 
 export default function TestsPage() {
   return (
@@ -84,34 +81,41 @@ function TestsPageInner() {
 
   const counts = useMemo(() => {
     const c = {} as Record<TestKind, number>;
-    for (const { kind } of TEST_TYPES) c[kind] = filtered.filter((t) => t.kind === kind).length;
+    for (const { kind } of TEST_TYPES) c[kind] = filtered.filter((t) => tabOf(t.kind) === kind).length;
     return c;
   }, [filtered]);
 
-  const available = TEST_TYPES.filter(({ kind }) => (items ?? []).some((t) => t.kind === kind));
-  const asked = params.get("type") as TestKind | null;
+  const available = TEST_TYPES.filter(({ kind }) => (items ?? []).some((t) => tabOf(t.kind) === kind));
+  const typeParam = params.get("type") as TestKind | null;
+  const asked = typeParam ? tabOf(typeParam) : null;
   const kind: TestKind | undefined = available.find((x) => x.kind === asked)?.kind
     ?? available.find((x) => counts[x.kind] > 0)?.kind ?? available[0]?.kind;
-  const shown = filtered.filter((t) => t.kind === kind);
+  const shown = filtered.filter((t) => tabOf(t.kind) === kind);
   const manyExams = new Set(shown.map((t) => t.exam_code)).size > 1;
 
-  // Groups: by exam for papers and mocks, by series name (exam + subject/part) for subject and topic tests.
+  // Groups: by exam for papers and mocks. Chapter-wise tests by area (farm machinery, irrigation, ...,
+  // then General Studies), and inside an area by chapter.
   const groups = useMemo(() => {
-    const map = new Map<string, TestCard[]>();
+    const chapterTab = kind === "topic_wise";
+    const map = new Map<string, { exam: string; area: number; tests: TestCard[] }>();
     for (const t of shown) {
-      const key = kind === "topic_wise" || kind === "subject_wise" ? `${t.exam_name} · ${groupName(t)}` : t.exam_name;
-      map.set(key, [...(map.get(key) ?? []), t]);
+      const area = chapterTab ? areaOf(t) : null;
+      const name = area ? (manyExams ? `${t.exam_name} · ${area.label}` : area.label) : t.exam_name;
+      const g = map.get(name) ?? { exam: t.exam_name, area: area ? AREA_ORDER.indexOf(area.key) : 0, tests: [] };
+      g.tests.push(t);
+      map.set(name, g);
     }
-    const list = [...map].map(([name, ts]) => ({
-      name,
-      tests: kind === "previous_year" ? ts.sort((a, b) => (b.pyq_year ?? 0) - (a.pyq_year ?? 0) || byTitle(a, b)) : ts.sort(byTitle),
+    const list = [...map].map(([name, g]) => ({
+      name, exam: g.exam, area: g.area,
+      tests: kind === "previous_year" ? g.tests.sort((a, b) => (b.pyq_year ?? 0) - (a.pyq_year ?? 0) || byTitle(a, b))
+        : chapterTab ? g.tests.sort((a, b) => chapterOf(a).localeCompare(chapterOf(b)) || byTitle(a, b)) : g.tests.sort(byTitle),
     }));
-    return list.sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
-  }, [shown, kind]);
+    return list.sort((a, b) => a.exam.localeCompare(b.exam) || a.area - b.area || a.name.localeCompare(b.name, "en", { numeric: true }));
+  }, [shown, kind, manyExams]);
 
   if (!user) return <Skeleton count={6} kind="row" />;
   const running = (items ?? []).filter((t) => t.in_progress_attempt);
-  const collapsible = kind === "topic_wise" || kind === "subject_wise";
+  const collapsible = kind === "topic_wise";
 
   return (
     <>

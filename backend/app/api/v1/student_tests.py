@@ -18,7 +18,7 @@ from app.commerce import service as commerce
 from app.contact import report_notice, send_notice
 from app.core.config import Settings, get_settings
 from app.core.db import get_db
-from app.models import Attempt, Examination, MarkingScheme, MockTest, MockTestSection, Question
+from app.models import Attempt, Examination, MarkingScheme, MockTest, MockTestSection, Question, Subject, Topic
 from app.models.enums import AttemptStatus, PublishStatus
 from app.mocktests import analytics, demo as demos, engine
 from app.questions import reports
@@ -94,7 +94,12 @@ def list_tests(
     mine = _my_attempts(db, user, [t.id for t in tests])
     locks = _lock_info(db, tests, user)
     free_demos = demos.open_demos(db, [t.id for t in tests])
-    return [_card(t, exams[t.examination_id], mine[t.id], demo=free_demos.get(t.id), **locks.get(t.id, {}))
+    subject_ids = {t.subject_id for t in tests if t.subject_id}
+    topic_ids = {t.topic_id for t in tests if t.topic_id}
+    subjects = {x.id: x.name for x in db.scalars(select(Subject).where(Subject.id.in_(subject_ids)))} if subject_ids else {}
+    topics = {x.id: x.name for x in db.scalars(select(Topic).where(Topic.id.in_(topic_ids)))} if topic_ids else {}
+    return [_card(t, exams[t.examination_id], mine[t.id], demo=free_demos.get(t.id), subject=subjects.get(t.subject_id),
+                  topic=topics.get(t.topic_id), **locks.get(t.id, {}))
             for t in tests]
 
 
