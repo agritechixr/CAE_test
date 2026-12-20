@@ -22,8 +22,10 @@ left out: their questions stay with their own exam. Edit this file and run the s
 # (idioms, one-word substitution, spelling, word meaning), so those tests can use the BPSC Hindi questions.
 # FOOD_SCI, ENTOMOLOGY, BIOTECH and BASIC_AGRI are reference subjects for the CWC Assistant Manager (Technical)
 # professional paper, so its tests can also use the food science, storage pest, biotech and grain protection questions.
+# AGRI_SCI and PLANT_SCI are reference subjects for the ICAR T-3/T-4 General Agriculture section.
 REFERENCE_SUBJECTS = ["GA", "ENGG_MATH", "FARM_MACHINERY", "FARM_POWER", "SWCE", "IDE", "APE", "DFE", "RE", "SOM",
-                      "GEN_AWARENESS", "FOOD_SCI", "ENTOMOLOGY", "BIOTECH", "BASIC_AGRI", "BR_HINDI"]
+                      "GEN_AWARENESS", "FOOD_SCI", "ENTOMOLOGY", "BIOTECH", "BASIC_AGRI", "BR_HINDI", "AGRI_SCI",
+                      "PLANT_SCI"]
 
 PUMPS = ["IDE/Wells and Pumps/Classification of pumps", "IDE/Wells and Pumps/Pump characteristics",
          "IDE/Wells and Pumps/Pump selection and installation"]
@@ -235,5 +237,153 @@ CROSSWALK: dict[str, dict[str, list[str]]] = {
         "Handling & Storage of Products": ["APE/Storage Systems",
                                            "APE/Size Reduction and Material Handling/Pneumatic, bucket, screw and belt conveying"],
         "Disaster Management": ["SWCE/Hydrology/Drought and its classification"],
+    },
+    # ---- ICAR T-3/T-4 Prelims: General Agriculture ----
+    "TA_GEN_AGRI": {
+        "Agro-ecosystems, Crops and Crop Protection/Agronomic principles and practices, agro-meteorology": [
+            "BASIC_AGRI/Principles of Crop Production", "AGRI_SCI/Agrometeorology"],
+        "Agro-ecosystems, Crops and Crop Protection/Dryland farming and agroforestry": [
+            "BASIC_AGRI/Principles of Crop Production"],
+        "Agro-ecosystems, Crops and Crop Protection/Soil testing and fertility management": ["AGRI_SCI/Soil Science"],
+        "Agro-ecosystems, Crops and Crop Protection/"
+        "Integrated farming systems, climate change and its impact on Indian agriculture": [
+            "BASIC_AGRI/Principles of Crop Production", "AGRI_SCI/Environmental Science"],
+        "Agro-ecosystems, Crops and Crop Protection/Cereals, pulses, oilseeds, forage and horticultural crops": [
+            "BASIC_AGRI/Principles of Crop Production", "BASIC_AGRI/Horticulture"],
+        "Agro-ecosystems, Crops and Crop Protection/"
+        "Plant breeding, seed production, tissue culture and plant propagation": [
+            "PLANT_SCI/Plant Breeding", "PLANT_SCI/Seed Science and Technology", "BASIC_AGRI/Horticulture"],
+        "Agro-ecosystems, Crops and Crop Protection/"
+        "Major crop diseases and their management, weeds and their management": ["BASIC_AGRI/Crop Protection"],
+        "Animal Science and Fisheries": ["BASIC_AGRI/Animal Husbandry"],
+        "Farm Machinery, Post-harvest Technology and Agri-business/"
+        "Farm machinery, agri-energy, ergonomics and women-friendly equipment": [
+            "FARM_POWER/Sources of Power",
+            "FARM_POWER/Tractors and Power Tillers/Human engineering and safety in design of tractors and implements"],
+        "Farm Machinery, Post-harvest Technology and Agri-business/Post-harvest technology": [
+            "BASIC_AGRI/Post-harvest Care", "BASIC_AGRI/Grain Protection"],
+        "Farm Machinery, Post-harvest Technology and Agri-business/"
+        "Agri-business, socio-economic aspects, types and systems of farming": [
+            "BASIC_AGRI/Distribution and Economic Scenario"],
+        "Farm Machinery, Post-harvest Technology and Agri-business/Agricultural price policy and crop insurance": [
+            "BASIC_AGRI/Distribution and Economic Scenario"],
+        "Agricultural Institutions, Extension and Regulation": ["BASIC_AGRI/Agriculture Extension"],
+    },
+    # ---- ICAR T-3/T-4 Mains: Workshop Staff (Agricultural Engineering) ----
+    "TA_AE_MAINS": {
+        "Engineering Mathematics/Elementary statistics and theory of probability": [
+            "ENGG_MATH/Probability and Statistics"],
+        "Engineering Mathematics/Differential and integral calculus": ["ENGG_MATH/Calculus"],
+        "Engineering Mathematics/Linear algebra and Fourier series": [
+            "ENGG_MATH/Linear Algebra", "ENGG_MATH/Calculus/Fourier, Taylor and Maclaurin series"],
+        "Engineering Mathematics/Differential equations": ["ENGG_MATH/Differential Equations"],
+        "Engineering Mathematics/Vector algebra and vector calculus": ["ENGG_MATH/Vector Calculus"],
+        "Engineering Mathematics/Elementary numerical analysis": ["ENGG_MATH/Numerical Methods"],
+        "Electric Motors, Instruments, Computers and Power Distribution/"
+        "Electric motors: types, performance, selection, installation and maintenance": [
+            "RE/Electrical Machines and Rural Electrification", "FARM_POWER/Sources of Power/Mechanical and electrical power"],
+        "Electric Motors, Instruments, Computers and Power Distribution/Measuring instruments": [
+            "FARM_MACHINERY/Machine Design/Measurement of force, stress, torque, speed, displacement and acceleration"],
+        "Electric Motors, Instruments, Computers and Power Distribution/Power distribution": [
+            "RE/Electrical Machines and Rural Electrification"],
+        "Thermodynamics, Fluid Mechanics and Theory of Machines/Thermodynamic principles": [
+            "FARM_POWER/Farm Power/Thermodynamic principles of I.C. engines", "FARM_POWER/Farm Power/I.C. engine cycles"],
+        "Thermodynamics, Fluid Mechanics and Theory of Machines/Fluid mechanics": ["SWCE/Fluid Mechanics"],
+        "Thermodynamics, Fluid Mechanics and Theory of Machines/Theory of machines": [
+            "FARM_MACHINERY/Machine Design/Design and selection of machine elements - gears, pulleys, chains and sprockets, belts",
+            "FARM_MACHINERY/Machine Design/Shafts, couplings, keys, bearings and knuckle joints",
+            "FARM_POWER/Tractors and Power Tillers/Power transmission - gear trains, differential, final drives and power take-off"],
+        "Soil Mechanics, Engineering Mechanics and Strength of Materials/Soil mechanics and soil classification": [
+            "SWCE/Soil Mechanics/Engineering properties of soils", "SWCE/Soil Mechanics/Fundamental definitions and relationships",
+            "SWCE/Soil Mechanics/Index properties of soils", "SWCE/Soil Mechanics/Permeability and seepage analysis"],
+        "Soil Mechanics, Engineering Mechanics and Strength of Materials/Compaction and shear strength of soils": [
+            "SWCE/Soil Mechanics/Shear strength and Mohr's circle of stress",
+            "SWCE/Soil Mechanics/Active and passive earth pressures", "SWCE/Soil Mechanics/Stability of slopes",
+            "SWCE/Soil Mechanics/Terzaghi's one dimensional consolidation theory"],
+        "Soil Mechanics, Engineering Mechanics and Strength of Materials/Engineering mechanics": [
+            "SOM/Engineering Mechanics"],
+        "Soil Mechanics, Engineering Mechanics and Strength of Materials/Strength of materials": [
+            "SOM/Strength of Materials"],
+        "Farm Machinery, Farm Power and Energy/"
+        "Farm mechanization and its role in productivity and profitability of Indian agriculture": [
+            "FARM_POWER/Sources of Power/Human and animal power", "FARM_POWER/Sources of Power/Mechanical and electrical power"],
+        "Farm Machinery, Farm Power and Energy/"
+        "Analysis of forces, design and production of farm machinery and power units": [
+            "FARM_MACHINERY/Farm Machinery/Forces acting on a tillage tool", "FARM_MACHINERY/Machine Design"],
+        "Farm Machinery, Farm Power and Energy/Mechanics of tillage and traction": [
+            "FARM_MACHINERY/Farm Machinery/Soil tillage", "FARM_MACHINERY/Farm Machinery/Forces acting on a tillage tool",
+            "FARM_MACHINERY/Farm Machinery/Hitch systems and hitching of tillage implements",
+            "FARM_POWER/Tractors and Power Tillers/Traction theory"],
+        "Farm Machinery, Farm Power and Energy/Repair and maintenance of farm machines and equipment": [
+            "FARM_MACHINERY/Farm Machinery"],
+        "Farm Machinery, Farm Power and Energy/Farm engines, tractors and power tillers": [
+            "FARM_POWER/Farm Power", "FARM_POWER/Tractors and Power Tillers"],
+        "Farm Machinery, Farm Power and Energy/Tractor stability and operator's comfort": [
+            "FARM_POWER/Tractors and Power Tillers/Mechanics of tractor chassis",
+            "FARM_POWER/Tractors and Power Tillers/Human engineering and safety in design of tractors and implements"],
+        "Farm Machinery, Farm Power and Energy/Field capacity and cost analysis": [
+            "FARM_MACHINERY/Farm Machinery/Performance parameters - field capacity, efficiency, application rate and losses",
+            "FARM_MACHINERY/Farm Machinery/Cost analysis of implements and tractors",
+            "FARM_POWER/Farm Power/Performance index and cost analysis"],
+        "Farm Machinery, Farm Power and Energy/Test codes and procedure": [
+            "FARM_POWER/Tractors and Power Tillers/Tractor tests and performance"],
+        "Farm Machinery, Farm Power and Energy/Safety and ergonomic principles": [
+            "FARM_POWER/Tractors and Power Tillers/Human engineering and safety in design of tractors and implements"],
+        "Farm Machinery, Farm Power and Energy/Role of energy in economic development; solar, wind and bio-energy": [
+            "RE/Solar Energy", "RE/Wind Energy", "RE/Biomass and Biogas", SOLAR_WIND_BIOMASS],
+        "Farm Machinery, Farm Power and Energy/Biogas plants and gasifiers": ["RE/Biomass and Biogas"],
+        "Farm Machinery, Farm Power and Energy/Biofuels from biomass": [
+            "RE/Biomass and Biogas", "FARM_POWER/Sources of Power/Bio-fuels"],
+        "Farm Machinery, Farm Power and Energy/Collection, characterization and storage of biomass": [
+            "RE/Biomass and Biogas"],
+        "Farm Machinery, Farm Power and Energy/Solar cookers and solar refrigerators": ["RE/Solar Energy"],
+        "Agricultural Processing and Food Engineering/Biochemical and engineering properties of biological materials": [
+            "APE/Engineering Properties of Agricultural Produce"],
+        "Agricultural Processing and Food Engineering/Quality control and safety of raw and finished products": [
+            "FOOD_SCI/Food Quality, Safety and Packaging"],
+        "Agricultural Processing and Food Engineering/"
+        "Drying, milling, separation and storage of agricultural produce and by-products": [
+            "APE/Evaporation and Drying", "APE/Size Reduction and Material Handling", "APE/Storage Systems"],
+        "Agricultural Processing and Food Engineering/Material handling equipment and operations": [
+            "APE/Size Reduction and Material Handling/Pneumatic, bucket, screw and belt conveying"],
+        "Agricultural Processing and Food Engineering/Heating and cooling load calculation": [
+            "DFE/Heat and Mass Transfer", "DFE/Preservation of Food/Refrigeration and cold storage basics and applications"],
+        "Agricultural Processing and Food Engineering/Seed processing practices and equipment": [
+            "APE/Processing of Agricultural Produce/Processing of seeds and spices",
+            "APE/Size Reduction and Material Handling/Cleaning and grading"],
+        "Agricultural Processing and Food Engineering/Food preservation methods and product development": [
+            "DFE/Preservation of Food", "APE/Processing of Agricultural Produce"],
+        "Agricultural Processing and Food Engineering/Refrigeration and air conditioning, cold stores": [
+            "DFE/Preservation of Food/Refrigeration and cold storage basics and applications",
+            "DFE/Preservation of Food/Preservation of food by cooling and freezing",
+            "APE/Storage Systems/Perishable food storage"],
+        "Soil and Water Engineering/Surveying and levelling": ["SWCE/Surveying and Leveling"],
+        "Soil and Water Engineering/Hydrology": ["SWCE/Hydrology"],
+        "Soil and Water Engineering/Water resources in India and efficiency in water use": [
+            "IDE/Irrigation Water Conveyance and Application Methods/Irrigation efficiencies"],
+        "Soil and Water Engineering/Irrigation systems and equipment, water conveyance and its efficiency": [
+            "IDE/Irrigation Water Conveyance and Application Methods"],
+        "Soil and Water Engineering/Soil-plant-water relationship": ["IDE/Soil-Water-Plant Relationship"],
+        "Soil and Water Engineering/Evaporation and water requirement of crops": [
+            "IDE/Soil-Water-Plant Relationship", "SWCE/Hydrology/Meteorological parameters and their measurement"],
+        "Soil and Water Engineering/Water harvesting, farm ponds and reservoirs": [
+            "SWCE/Watershed Management/Rainwater harvesting", "SWCE/Watershed Management/Check dams and farm ponds",
+            "SWCE/Hydrology/Flood routing - reservoir and channel routing"],
+        "Soil and Water Engineering/Command area development": [
+            "IDE/Irrigation Water Conveyance and Application Methods/Design of irrigation channels and underground pipelines"],
+        "Soil and Water Engineering/Land use capability classification": [
+            "SWCE/Watershed Management/Land use capability classification"],
+        "Soil and Water Engineering/Groundwater development, wells and pumping equipment": [
+            "IDE/Groundwater Hydrology", "IDE/Wells and Pumps"],
+        "Soil and Water Engineering/Soil erosion and its control": ["SWCE/Soil and Water Erosion"],
+        "Soil and Water Engineering/Land shaping and grading equipment and practices": [
+            "SWCE/Surveying and Leveling/Computation of areas and volumes", "SWCE/Soil and Water Erosion/Terraces and bunds"],
+        "Soil and Water Engineering/Hydraulic structures": [
+            "SWCE/Soil and Water Erosion/Gully control structures - drop, drop inlet and chute spillways",
+            "SWCE/Soil and Water Erosion/Earthen dams", *WEIRS],
+        "Soil and Water Engineering/Drainage of irrigated and humid areas": ["IDE/Agricultural Drainage"],
+        "Soil and Water Engineering/Salt balance and reclamation of saline and alkaline soils": [
+            "IDE/Agricultural Drainage/Leaching requirement and salinity control",
+            "IDE/Agricultural Drainage/Irrigation and drainage water quality and reuse"],
     },
 }

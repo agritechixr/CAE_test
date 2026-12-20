@@ -7,7 +7,7 @@ import { loadExams, pickExam } from "@/lib/examinfo";
 import { groupBy, natural, shortTitle } from "@/lib/testnames";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Mock tests", description: "Full-length mock tests and chapter-wise tests for GATE AG, ICAR PG, BPSC AE, UPPSC AE, RPSC AAE and CWC, with rank and percentile." };
+export const metadata: Metadata = { title: "Mock tests", description: "Full-length mock tests and chapter-wise tests for GATE AG, ICAR PG, BPSC AE, UPPSC AE, RPSC AAE, CWC and ICAR T-3/T-4, with rank and percentile." };
 
 /** Mock tests only: one row per exam; open a row to see its full-length and topic-wise tests. */
 export default async function MockTestsPage({ searchParams }: { searchParams: Promise<{ exam?: string }> }) {

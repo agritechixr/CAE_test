@@ -615,6 +615,78 @@ SUBJECTS = [
         ("History, Culture and Geography of Rajasthan", [
             "History, art, culture, traditions and heritage of Rajasthan",
             "Geography, natural resources and economy of Rajasthan"]))),
+    # ---- ICAR Technical Assistant (T-3) / Senior Technical Assistant (T-4), ASRB Centralized Combined
+    # Examination 2026: General Agriculture (Prelims, Paper I) and Workshop Staff (Agricultural Engineering)
+    # Mains (Paper II), from the ICAR syllabus OM TS-19(6)/2024-Estt.IV dated 28.09.2026. ----
+    ("TA_GEN_AGRI", "General Agriculture (ICAR T-3/T-4)", [
+        ("Agro-ecosystems, Crops and Crop Protection", [
+            "Agronomic principles and practices, agro-meteorology",
+            "Dryland farming and agroforestry",
+            "Soil testing and fertility management",
+            "Integrated farming systems, climate change and its impact on Indian agriculture",
+            "Cereals, pulses, oilseeds, forage and horticultural crops",
+            "Plant breeding, seed production, tissue culture and plant propagation",
+            "Major crop diseases and their management, weeds and their management"]),
+        ("Animal Science and Fisheries", [
+            "Animal breeding, animal cloning and basics of animal health",
+            "Livestock, poultry, duckery and small ruminants, bee keeping",
+            "Fresh water and marine fish resources"]),
+        ("Farm Machinery, Post-harvest Technology and Agri-business", [
+            "Farm machinery, agri-energy, ergonomics and women-friendly equipment",
+            "Post-harvest technology",
+            "Information and communication technologies in agriculture",
+            "Agri-business, socio-economic aspects, types and systems of farming",
+            "Agricultural price policy and crop insurance"]),
+        ("Agricultural Institutions, Extension and Regulation", [
+            "Role of ICAR, NAARM, agricultural universities and KVKs",
+            "Indigenous knowledge, NGOs, self-help groups and co-operatives, human resource development",
+            "New Education Policy 2020",
+            "Seed Act 1966, PPV&FR Act 2001, Biodiversity Act 2002, Insecticides Act 1968, Plant Quarantine Order 2003"]),
+    ]),
+    ("TA_AE_MAINS", "Workshop Staff (Agricultural Engineering) - ICAR T-3/T-4 Mains", [
+        ("Engineering Mathematics", [
+            "Elementary statistics and theory of probability", "Differential and integral calculus",
+            "Linear algebra and Fourier series", "Differential equations", "Vector algebra and vector calculus",
+            "Elementary numerical analysis"]),
+        ("Electric Motors, Instruments, Computers and Power Distribution", [
+            "Electric motors: types, performance, selection, installation and maintenance",
+            "Measuring instruments", "Fundamentals of computers", "Power distribution"]),
+        ("Thermodynamics, Fluid Mechanics and Theory of Machines", [
+            "Thermodynamic principles", "Fluid mechanics", "Theory of machines"]),
+        ("Soil Mechanics, Engineering Mechanics and Strength of Materials", [
+            "Soil mechanics and soil classification", "Compaction and shear strength of soils",
+            "Engineering mechanics", "Strength of materials"]),
+        ("Farm Machinery, Farm Power and Energy", [
+            "Farm mechanization and its role in productivity and profitability of Indian agriculture",
+            "Analysis of forces, design and production of farm machinery and power units",
+            "Mechanics of tillage and traction",
+            "Repair and maintenance of farm machines and equipment",
+            "Farm engines, tractors and power tillers",
+            "Tractor stability and operator's comfort",
+            "Field capacity and cost analysis",
+            "Test codes and procedure", "Safety and ergonomic principles",
+            "Role of energy in economic development; solar, wind and bio-energy",
+            "Biogas plants and gasifiers", "Biofuels from biomass",
+            "Collection, characterization and storage of biomass",
+            "Solar cookers and solar refrigerators"]),
+        ("Agricultural Processing and Food Engineering", [
+            "Biochemical and engineering properties of biological materials",
+            "Quality control and safety of raw and finished products",
+            "Drying, milling, separation and storage of agricultural produce and by-products",
+            "Material handling equipment and operations", "Farmstead planning",
+            "Heating and cooling load calculation", "Seed processing practices and equipment",
+            "Food preservation methods and product development", "Refrigeration and air conditioning, cold stores",
+            "Waste management", "Cost analysis, food processing plant layout and feasibility reports"]),
+        ("Soil and Water Engineering", [
+            "Surveying and levelling", "Hydrology", "Water resources in India and efficiency in water use",
+            "Irrigation systems and equipment, water conveyance and its efficiency",
+            "Soil-plant-water relationship", "Evaporation and water requirement of crops",
+            "Water harvesting, farm ponds and reservoirs", "Command area development",
+            "Land use capability classification", "Groundwater development, wells and pumping equipment",
+            "Soil erosion and its control", "Land shaping and grading equipment and practices",
+            "Hydraulic structures", "Drainage of irrigated and humid areas",
+            "Salt balance and reclamation of saline and alkaline soils"]),
+    ]),
 ]
 
 GATE_CORE = ["GA", "ENGG_MATH", "FARM_MACHINERY", "FARM_POWER", "SWCE", "IDE", "APE", "DFE"]
@@ -738,6 +810,83 @@ EXAMINATIONS = [
             "url": "/syllabus/CWC_2024_Advertisement.pdf",
             "source_note": "Official advertisement, Central Warehousing Corporation, 14.12.2024.",
         }],
+    },
+    {
+        "code": "ICAR_TA_AE",
+        "category": "GENERAL",
+        "name": "ICAR Technical Assistant (T-3) / Senior Technical Assistant (T-4) - Workshop Staff "
+                "(Agricultural Engineering)",
+        "short_name": "ICAR T-3/T-4 (AE)",
+        "conducting_body": "Agricultural Scientists Recruitment Board (ASRB) for ICAR",
+        "description": "ASRB Centralized Combined Examination for Technical Assistant (T-3) in ICAR institutes and "
+                       "Senior Technical Assistant (T-4) in KVKs, functional group Workshop Staff (Agricultural "
+                       "Engineering). Prelims (Paper I) is qualifying; selection is on Mains (Paper II) only, "
+                       "with no interview.",
+        "subjects": ["TA_AE_MAINS"],
+        "general_subjects": ["GEN_AWARENESS", "ENGLISH", "DATA_QUANT", "TA_GEN_AGRI"],
+        "weightage": {},
+        "patterns": [
+            {
+                "name": "Prelims (Paper I)",
+                "effective_from_year": 2026,
+                "duration_minutes": 60,
+                "total_questions": 100,
+                "total_marks": 100,
+                "marking_scheme": "QUARTER_NEGATIVE",
+                "blueprint": {
+                    "qualifying": True,
+                    "sections": [
+                        {"name": "General Knowledge", "questions": 25, "marks": 25,
+                         "subject_codes": ["GEN_AWARENESS"]},
+                        {"name": "General English", "questions": 25, "marks": 25, "subject_codes": ["ENGLISH"]},
+                        {"name": "Quantitative Aptitude", "questions": 25, "marks": 25,
+                         "subject_codes": ["DATA_QUANT"]},
+                        {"name": "General Agriculture", "questions": 25, "marks": 25,
+                         "subject_codes": ["TA_GEN_AGRI"]},
+                    ],
+                    "question_types": ["MCQ"],
+                    "mark_values": [1],
+                },
+                "source_note": "ASRB notification F. No. 2(2)/2025-Exam dated 11.11.2026, Annexure VI: 100 questions "
+                               "of 1 mark in 1 hour, 0.25 mark deducted per wrong answer, qualifying (UR 30%, "
+                               "EWS/OBC 25%, SC/ST/PwBD 20%); 1:15 shortlisting for Mains.",
+            },
+            {
+                "name": "Mains (Paper II) - Workshop Staff (Agricultural Engineering)",
+                "effective_from_year": 2026,
+                "duration_minutes": 120,
+                "total_questions": 100,
+                "total_marks": 300,
+                "marking_scheme": "THIRD_NEGATIVE",
+                "blueprint": {
+                    "sections": [
+                        {"name": "Workshop Staff (Agricultural Engineering)", "questions": 100, "marks": 300,
+                         "subject_codes": ["TA_AE_MAINS"]},
+                    ],
+                    "question_types": ["MCQ"],
+                    "mark_values": [3],
+                    "numerical_percent": 15,
+                },
+                "source_note": "ASRB notification F. No. 2(2)/2025-Exam dated 11.11.2026, Annexure VI: 100 questions "
+                               "of 3 marks (300 marks) in 2 hours, 1 mark deducted per wrong answer. The share of "
+                               "numerical questions is our estimate.",
+            },
+        ],
+        "syllabus_documents": [
+            {
+                "year": 2026,
+                "title": "ICAR T-3/T-4 syllabus for Prelims and Mains (all functional groups)",
+                "url": "/syllabus/ICAR_T3_T4_Syllabus_2026.pdf",
+                "source_note": "Official syllabus, ICAR OM TS-19(6)/2024-Estt.IV dated 28.09.2026 (asrb.gov.in).",
+            },
+            {
+                "year": 2026,
+                "title": "ASRB notification: Centralized Combined Examination 2026 for T-3 and T-4",
+                "url": "/syllabus/ASRB_T3_T4_Notification_2026.pdf",
+                "source_note": "Official notification F. No. 2(2)/2025-Exam dated 11.11.2026 (42 T-3 vacancies in "
+                               "Workshop Staff (Agricultural Engineering)).",
+            },
+        ],
     },
     {
         "code": "UPSC_IES",
