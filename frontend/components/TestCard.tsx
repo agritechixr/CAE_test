@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { rupees } from "@/lib/series";
 import { KIND_LABEL, num, type TestCard } from "@/lib/tests";
+import Icon from "@/components/Icon";
 
 /** A test in the student's list: start, resume, see the last result, or unlock it with a series.
  *  `hideKind` drops the type label where the list is already split by type; `showExam` adds the exam name. */
@@ -10,7 +11,7 @@ export default function TestCardView({ t, hideKind = false, showExam = true }: {
   const status = t.in_progress_attempt ? <span className="chip progress">In progress</span>
     : t.attempts > 0 ? <span className="chip done">✓ Taken{t.attempts > 1 ? ` ×${t.attempts}` : ""}</span>
     : t.is_free ? <span className="chip free">Free</span>
-    : t.locked ? <span className="chip locked">🔒 Locked</span> : null;
+    : t.locked ? <span className="chip locked"><Icon name="lock" size={13} /> Locked</span> : null;
 
   return (
     <article className="tcard">

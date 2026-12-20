@@ -6,6 +6,7 @@ import { useMine } from "@/lib/mine";
 import { rupees } from "@/lib/series";
 import type { TestCard } from "@/lib/tests";
 import { paperLabel } from "@/lib/testnames";
+import Icon from "@/components/Icon";
 
 const num = (v: string | number) => Number(v).toString();
 
@@ -30,7 +31,7 @@ export function StatusLabel({ t }: { t: PublicTest }) {
   if (!mine && s === "locked") return null; // not known yet: say nothing rather than the wrong thing
   return (
     <span className={`chip ${s === "open" ? "done" : s}`}>
-      {s === "locked" && <>🔒 </>}{LABEL[s]}{s === "done" && c && c.attempts > 1 ? ` ×${c.attempts}` : ""}
+      {s === "locked" && <><Icon name="lock" size={13} /> </>}{LABEL[s]}{s === "done" && c && c.attempts > 1 ? ` ×${c.attempts}` : ""}
     </span>
   );
 }

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import AuthNav from "@/components/AuthNav";
 import Icon from "@/components/Icon";
+import Logo from "@/components/Logo";
 
 /** Top bar. On phones the links fold into a menu button. */
 export default function SiteHeader() {
@@ -16,9 +17,9 @@ export default function SiteHeader() {
   return (
     <header>
       <nav className={open ? "open" : ""}>
-        <Link href="/" className="brand">🌾 AgriEngg Mock Tests</Link>
+        <Link href="/" className="brand"><Logo size={30} /><span>AgriEngg <span className="brand-sub">Mock Tests</span></span></Link>
         <button className="menu-toggle" aria-expanded={open} aria-controls="site-links" onClick={() => setOpen(!open)}>
-          {open ? "✕" : "☰"}<span className="sr-only">Menu</span>
+          <Icon name={open ? "close" : "menu"} size={20} /><span className="sr-only">Menu</span>
         </button>
         <div className="nav-links" id="site-links" onClick={(e) => (e.target as HTMLElement).closest("a") && setOpen(false)}>
           <Link href="/demo" className="nav-demo" aria-current={here("/demo")}><Icon name="gift" size={18} /> Free tests</Link>

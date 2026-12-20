@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { dayBefore, readStreak, resultKey } from "@/components/DailyQuiz";
+import Icon from "@/components/Icon";
 import { quiz } from "@/lib/practice";
 
 export default function DailyQuizCard() {
@@ -27,7 +28,7 @@ export default function DailyQuizCard() {
   return (
     <section className="home-section">
       <Link href="/daily-quiz" className="card lift quiz-card">
-        <span className="quiz-card-icon" aria-hidden>🎯</span>
+        <span className="quiz-card-icon"><Icon name="target" size={24} /></span>
         <span className="quiz-card-text">
           <b>Today&apos;s quiz</b>
           <span className="muted small">
@@ -35,7 +36,7 @@ export default function DailyQuizCard() {
               : "5 previous-year questions with solutions, new every day. Free, no login needed."}
           </span>
         </span>
-        {streak > 0 && <span className="quiz-streak">🔥 {streak}-day streak</span>}
+        {streak > 0 && <span className="quiz-streak"><Icon name="flame" size={15} /> {streak}-day streak</span>}
         <span className="button small">{score ? "See answers" : "Start the quiz"} →</span>
       </Link>
     </section>

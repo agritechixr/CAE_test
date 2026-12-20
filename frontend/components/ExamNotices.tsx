@@ -1,4 +1,5 @@
 // Home page: the latest exam notifications from official websites, as approved by an admin. Always shown.
+import Icon from "@/components/Icon";
 import type { PublicNotice } from "@/lib/api";
 import { EXAM_LABELS } from "@/lib/notices";
 
@@ -8,7 +9,7 @@ const date = (iso: string) =>
 export default function ExamNotices({ notices }: { notices: PublicNotice[] }) {
   return (
     <section className="home-section exam-notices" aria-labelledby="exam-notices-title">
-      <h2 id="exam-notices-title">📢 Latest exam notifications</h2>
+      <h2 id="exam-notices-title"><Icon name="megaphone" size={22} className="accent" /> Latest exam notifications</h2>
       {notices.length === 0 ? (
         <p className="card notice-empty muted">No new notifications right now. New exam dates, forms and results from
           the official websites appear here.</p>

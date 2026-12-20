@@ -1,133 +1,113 @@
-/** Home page illustration (original artwork, inline SVG so it loads instantly and stays sharp): a tractor in a
- *  green field under the sun, a sprinkler watering the crops, and an answer sheet with ticks and a score chart,
- *  for "Agricultural Engineering + exam practice". Decorative: hidden from screen readers. */
+/** Home page picture: a drawn preview of the site's own test screen (a question with options, the timer, the
+ *  question palette) and a result card, so visitors see what they get. Inline SVG: loads instantly and stays sharp.
+ *  Decorative: hidden from screen readers. */
+const ACCENT = "#2f6b3a";
+const LINE = "#dde3da";
+const MUTED = "#5b6b5e";
+const INK = "#1d2a1f";
+const SOFT = "#eef5ef";
+
+// Palette states for questions 1-20, as in the real test screen.
+const STATE: Record<number, "ans" | "mark" | "skip"> = {
+  1: "ans", 2: "ans", 3: "ans", 4: "skip", 5: "ans", 6: "ans", 7: "mark", 8: "ans", 9: "ans", 10: "ans",
+  11: "skip", 12: "ans", 13: "ans",
+};
+
+function Palette() {
+  return (
+    <g transform="translate(318 96)">
+      <text x="0" y="0" fontSize="10.5" fill={MUTED} fontWeight="600" letterSpacing="0.04em">QUESTIONS</text>
+      {Array.from({ length: 20 }, (_, i) => {
+        const n = i + 1;
+        const x = (i % 4) * 22;
+        const y = 10 + Math.floor(i / 4) * 22;
+        const st = STATE[n];
+        const fill = st === "ans" ? ACCENT : st === "mark" ? "#6b5bd2" : st === "skip" ? "#fbeae3" : "#f1f3ef";
+        const text = st === "ans" || st === "mark" ? "#ffffff" : st === "skip" ? "#b23c12" : MUTED;
+        return (
+          <g key={n}>
+            <rect x={x} y={y} width="18" height="18" rx="4.5" fill={fill}
+                  stroke={n === 14 ? INK : "none"} strokeWidth={n === 14 ? 1.4 : 0} />
+            <text x={x + 9} y={y + 12.4} fontSize="8.5" textAnchor="middle" fill={n === 14 ? INK : text}
+                  fontWeight="600">{n}</text>
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+const OPTIONS: [string, string][] = [["A", "2.40"], ["B", "3.33"], ["C", "4.80"], ["D", "12.0"]];
+const BARS: [string, number][] = [["Farm power", 0.82], ["Soil & water", 0.68], ["Processing", 0.54]];
+
 export default function HeroArt() {
   return (
-    <svg className="hero-art" viewBox="0 0 480 360" role="presentation" aria-hidden="true" focusable="false">
+    <svg className="hero-art" viewBox="0 0 490 384" role="presentation" aria-hidden="true" focusable="false"
+         style={{ fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif" }}>
       <defs>
-        <linearGradient id="ha-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#dcf0f6" />
-          <stop offset="1" stopColor="#f4fbf2" />
-        </linearGradient>
-        <linearGradient id="ha-field" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#7fbf6a" />
-          <stop offset="1" stopColor="#4e9a4a" />
-        </linearGradient>
-        <filter id="ha-shadow" x="-20%" y="-20%" width="140%" height="150%">
-          <feDropShadow dx="0" dy="6" stdDeviation="7" floodColor="#1d2a1f" floodOpacity="0.16" />
+        <filter id="ha-shadow" x="-15%" y="-15%" width="130%" height="140%">
+          <feDropShadow dx="0" dy="8" stdDeviation="10" floodColor="#1d2a1f" floodOpacity="0.10" />
         </filter>
-        <clipPath id="ha-frame"><rect x="8" y="8" width="464" height="344" rx="28" /></clipPath>
+        <filter id="ha-shadow-2" x="-40%" y="-40%" width="180%" height="190%">
+          <feDropShadow dx="0" dy="10" stdDeviation="12" floodColor="#1d2a1f" floodOpacity="0.16" />
+        </filter>
       </defs>
 
-      <g clipPath="url(#ha-frame)">
-        <rect x="8" y="8" width="464" height="344" fill="url(#ha-sky)" />
+      {/* test window */}
+      <g filter="url(#ha-shadow)">
+        <rect x="20.5" y="16.5" width="406" height="290" rx="14" fill="#ffffff" stroke={LINE} />
+      </g>
+      <text x="40" y="44" fontSize="12.5" fontWeight="650" fill={INK}>GATE AG · Full-length mock test 3</text>
+      <g transform="translate(330 29)">
+        <rect width="78" height="22" rx="6" fill={SOFT} />
+        <circle cx="13" cy="11" r="5" fill="none" stroke={ACCENT} strokeWidth="1.4" />
+        <path d="M13 8.4V11l1.7 1.1" stroke={ACCENT} strokeWidth="1.4" fill="none" strokeLinecap="round" />
+        <text x="23" y="15" fontSize="11" fontWeight="650" fill={ACCENT} style={{ fontVariantNumeric: "tabular-nums" }}>01:42:18</text>
+      </g>
+      <line x1="21" y1="62.5" x2="426" y2="62.5" stroke={LINE} />
+      <line x1="302.5" y1="63" x2="302.5" y2="306" stroke={LINE} />
 
-        {/* sun */}
-        <g transform="translate(392 70)">
-          <g className="ha-sun">{/* spins around its own centre; the outer group places it */}
-            {Array.from({ length: 12 }, (_, i) => (
-              <rect key={i} x="-3" y="-52" width="6" height="14" rx="3" fill="#f6c445" opacity="0.75"
-                    transform={`rotate(${i * 30})`} />
-            ))}
+      {/* question */}
+      <text x="40" y="88" fontSize="10.5" fill={MUTED} fontWeight="600" letterSpacing="0.04em">QUESTION 14 · 1 MARK</text>
+      <text x="40" y="110" fontSize="12.5" fill={INK}>A plough needs a draft of 2.4 kN at</text>
+      <text x="40" y="128" fontSize="12.5" fill={INK}>5 km/h. The drawbar power (kW) is</text>
+      {OPTIONS.map(([letter, value], i) => {
+        const y = 140 + i * 33;
+        const on = letter === "B";
+        return (
+          <g key={letter}>
+            <rect x="40.5" y={y + 0.5} width="244" height="26" rx="7" fill={on ? SOFT : "#ffffff"}
+                  stroke={on ? ACCENT : LINE} strokeWidth={on ? 1.4 : 1} />
+            <circle cx="57" cy={y + 13.5} r="5.5" fill="#ffffff" stroke={on ? ACCENT : "#b9c2b6"} strokeWidth="1.4" />
+            {on && <circle cx="57" cy={y + 13.5} r="2.8" fill={ACCENT} />}
+            <text x="71" y={y + 17.5} fontSize="11.5" fill={on ? ACCENT : INK} fontWeight={on ? 650 : 400}>{letter}.  {value}</text>
           </g>
-          <circle r="30" fill="#f6c445" />
-          <circle r="30" fill="none" stroke="#f0a92e" strokeWidth="3" opacity="0.5" />
-        </g>
+        );
+      })}
+      <g transform="translate(40 274)">
+        <rect x="0.5" y="0.5" width="104" height="22" rx="6" fill="#ffffff" stroke={LINE} />
+        <text x="52.5" y="15.5" fontSize="10.5" textAnchor="middle" fill={INK} fontWeight="600">Mark for review</text>
+        <rect x="114" y="0" width="92" height="23" rx="6" fill={ACCENT} />
+        <text x="160" y="15.5" fontSize="10.5" textAnchor="middle" fill="#ffffff" fontWeight="650">Save &amp; next</text>
+      </g>
 
-        {/* clouds */}
-        <g fill="#ffffff" opacity="0.9">
-          <ellipse cx="96" cy="64" rx="34" ry="13" />
-          <ellipse cx="120" cy="56" rx="22" ry="14" />
-          <ellipse cx="270" cy="42" rx="26" ry="10" />
-        </g>
+      <Palette />
 
-        {/* hills and field */}
-        <path d="M8 214 C 90 176 170 186 250 206 S 400 188 472 200 V352 H8 Z" fill="#a9d68f" />
-        <path d="M8 246 C 120 220 230 232 330 246 S 440 238 472 242 V352 H8 Z" fill="url(#ha-field)" />
-        {/* crop rows */}
-        <g stroke="#3d8a3e" strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.55">
-          <path d="M20 300 C 120 270 240 268 470 286" />
-          <path d="M20 324 C 130 294 250 292 470 310" />
-          <path d="M20 348 C 140 318 260 316 470 334" />
-        </g>
-        <g fill="#2f7a35">
-          {[40, 78, 116, 154, 192].map((x, i) => (
-            <g key={x} transform={`translate(${x} ${292 - i * 3})`}>
-              <path d="M0 0 C -6 -10 -2 -18 0 -20 C 2 -18 6 -10 0 0 Z" />
-              <path d="M0 -4 C -10 -8 -12 -14 -12 -16 C -6 -14 -2 -10 0 -4 Z" opacity="0.8" />
-              <path d="M0 -4 C 10 -8 12 -14 12 -16 C 6 -14 2 -10 0 -4 Z" opacity="0.8" />
-            </g>
-          ))}
-        </g>
-
-        {/* sprinkler with water drops */}
-        <g transform="translate(222 262)">
-          <rect x="-3" y="-34" width="6" height="34" rx="2" fill="#6b7d70" />
-          <circle cy="-36" r="6" fill="#4a90c8" />
-          <g className="ha-drops" fill="#4a90c8">
-            <circle cx="-26" cy="-52" r="3.5" /><circle cx="-44" cy="-40" r="3" /><circle cx="-56" cy="-22" r="2.5" />
-            <circle cx="26" cy="-52" r="3.5" /><circle cx="44" cy="-40" r="3" /><circle cx="56" cy="-22" r="2.5" />
-            <circle cx="0" cy="-60" r="3" />
+      {/* result card */}
+      <g transform="translate(298 222)" filter="url(#ha-shadow-2)">
+        <rect x="0.5" y="0.5" width="164" height="118" rx="12" fill="#ffffff" stroke={LINE} />
+      </g>
+      <g transform="translate(298 222)">
+        <text x="16" y="24" fontSize="10.5" fill={MUTED} fontWeight="600" letterSpacing="0.04em">YOUR SCORE</text>
+        <text x="16" y="52" fontSize="24" fontWeight="750" fill={INK} style={{ fontVariantNumeric: "tabular-nums" }}>71.5</text>
+        <text x="72" y="52" fontSize="11.5" fill={MUTED}>/ 100 · rank 12</text>
+        {BARS.map(([label, v], i) => (
+          <g key={label} transform={`translate(16 ${66 + i * 16})`}>
+            <text x="0" y="8" fontSize="9.5" fill={MUTED}>{label}</text>
+            <rect x="66" y="2" width="68" height="6" rx="3" fill="#eef0ec" />
+            <rect x="66" y="2" width={68 * v} height="6" rx="3" fill={ACCENT} opacity={1 - i * 0.22} />
           </g>
-          <path d="M-58 -18 C -40 -66 40 -66 58 -18" fill="none" stroke="#4a90c8" strokeWidth="2"
-                strokeDasharray="3 6" opacity="0.6" />
-        </g>
-
-        {/* tractor */}
-        <g className="ha-tractor" transform="translate(54 196)">
-          <rect x="10" y="40" width="96" height="34" rx="8" fill="#d9483b" />
-          <rect x="58" y="8" width="44" height="40" rx="6" fill="#d9483b" />
-          <rect x="65" y="14" width="30" height="22" rx="4" fill="#cfe9f5" />
-          <rect x="16" y="30" width="8" height="16" rx="2" fill="#4a4a4a" />
-          <rect x="100" y="52" width="16" height="8" rx="3" fill="#b8392e" />
-          {/* rear wheel */}
-          <circle cx="82" cy="78" r="26" fill="#2b2b2b" />
-          <circle cx="82" cy="78" r="13" fill="#f6c445" />
-          <circle cx="82" cy="78" r="4" fill="#2b2b2b" />
-          {/* front wheel */}
-          <circle cx="28" cy="86" r="16" fill="#2b2b2b" />
-          <circle cx="28" cy="86" r="8" fill="#f6c445" />
-          <circle cx="28" cy="86" r="3" fill="#2b2b2b" />
-        </g>
-
-        {/* answer sheet */}
-        <g filter="url(#ha-shadow)" transform="translate(262 108)">
-          <rect width="168" height="132" rx="14" fill="#ffffff" />
-          <rect width="168" height="30" rx="14" fill="#2f6b3a" />
-          <rect y="16" width="168" height="14" fill="#2f6b3a" />
-          <rect x="14" y="10" width="64" height="10" rx="5" fill="#ffffff" opacity="0.9" />
-          <circle cx="146" cy="15" r="7" fill="#f6c445" />
-          {[0, 1, 2].map((row) => (
-            <g key={row} transform={`translate(14 ${44 + row * 27})`}>
-              <circle cx="8" cy="8" r="8" fill={row === 2 ? "#e9eee8" : "#dff2da"} />
-              {row < 2 ? (
-                <path d="M4 8.5 L7 11.5 L12.5 5" fill="none" stroke="#2f8a3c" strokeWidth="2.4"
-                      strokeLinecap="round" strokeLinejoin="round" />
-              ) : (
-                <circle cx="8" cy="8" r="2.5" fill="#9aa89c" />
-              )}
-              {[0, 1, 2, 3].map((b) => (
-                <circle key={b} cx={34 + b * 22} cy="8" r="6.5"
-                        fill={(row === 0 && b === 1) || (row === 1 && b === 3) ? "#2f6b3a" : "#ffffff"}
-                        stroke="#b9c6bb" strokeWidth="1.6" />
-              ))}
-              <rect x="122" y="4" width="18" height="8" rx="4" fill="#e9eee8" />
-            </g>
-          ))}
-        </g>
-
-        {/* score card */}
-        <g filter="url(#ha-shadow)" transform="translate(352 228)">
-          <rect width="104" height="84" rx="12" fill="#ffffff" />
-          <rect x="12" y="12" width="44" height="8" rx="4" fill="#cfd8d0" />
-          {[22, 34, 28, 44].map((h, i) => (
-            <rect key={i} x={14 + i * 20} y={70 - h} width="12" height={h} rx="3"
-                  fill={i === 3 ? "#2f6b3a" : "#9fd18c"} />
-          ))}
-          <path d="M18 50 L38 40 L58 44 L82 28" fill="none" stroke="#f0a92e" strokeWidth="2.5"
-                strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="82" cy="28" r="3.5" fill="#f0a92e" />
-        </g>
+        ))}
       </g>
     </svg>
   );

@@ -896,3 +896,116 @@ header .nav-links > * { white-space: nowrap; }
 .quiz-card { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; text-decoration: none; color: inherit; border-left: 4px solid var(--accent); }
 .quiz-card-icon { font-size: 1.8rem; }
 .quiz-card-text { display: flex; flex-direction: column; flex: 1; min-width: 200px; }
+
+/* ==== Design refresh (2026-12-20): one drawn icon set instead of emoji, flat white surfaces instead of tinted
+   gradients, no coloured strips on card edges, a product preview instead of clip art, one green accent with
+   orange kept for the offer only. Overrides the older rules above. ==== */
+:root {
+  --accent-soft: #eef5ef;
+  --accent-ink: #24572f;
+  --radius: 12px;
+  --shadow-sm: 0 1px 2px rgba(29, 42, 31, 0.05);
+  --shadow-md: 0 1px 2px rgba(29, 42, 31, 0.04), 0 8px 24px rgba(29, 42, 31, 0.07);
+  --offer: #c2410c;
+}
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+h1, h2, h3 { letter-spacing: -0.012em; }
+h2 { font-size: 1.3rem; }
+h2 .icon.accent { vertical-align: -0.18em; margin-right: 2px; }
+.card { border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+.card:hover { border-color: #b9c9b6; }
+.lift:hover { transform: none; box-shadow: var(--shadow-md); border-color: #b9c9b6; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; border-radius: 9px; }
+.button:not(.secondary):not(.danger):not(.offer-cta):not(:disabled):hover { background: var(--accent-ink); }
+.button.secondary:not(:disabled):hover { background: var(--accent-soft); }
+.contact-form.dark .button.secondary:hover { background: rgba(255, 255, 255, 0.1); }
+
+/* Header: drawn logo mark, icon menu button */
+header .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 1.05rem; letter-spacing: -0.01em; }
+header .brand .logo { flex-shrink: 0; }
+header .brand .brand-sub { font-weight: 500; color: var(--muted); }
+.menu-toggle { display: none; place-items: center; }
+@media (max-width: 760px) { .menu-toggle { display: grid; } }
+
+/* Hero: white surface, larger type, product preview */
+.hero { background: var(--surface); border-radius: 16px; padding: 44px 40px; box-shadow: var(--shadow-sm); }
+.hero h1 { font-size: 2.45rem; line-height: 1.12; letter-spacing: -0.025em; margin: 6px 0 14px; max-width: 520px; }
+.hero .lead { color: var(--muted); font-size: 1.06rem; max-width: 520px; }
+.hero-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-soft); border: 0;
+  color: var(--accent-ink); font-size: 0.82rem; padding: 5px 12px; }
+.hero-art { max-width: 500px; }
+@media (max-width: 760px) {
+  .hero { padding: 26px 20px; }
+  .hero h1 { font-size: 1.85rem; }
+  .hero-art { order: 0; max-width: 420px; margin-top: 8px; }
+}
+
+/* Feature cards: one accent, no coloured top strip */
+.feature { border-top: 1px solid var(--border); padding: 20px; }
+.feature .feature-icon { color: var(--accent); background: var(--accent-soft); width: 42px; height: 42px; border-radius: 10px; }
+.feature h3 { margin: 14px 0 6px; font-size: 1.02rem; }
+
+/* Steps: quiet numbers */
+.steps li { border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow-sm); }
+.steps li::before { background: var(--accent-soft); color: var(--accent-ink); width: 30px; height: 30px; font-size: 0.9rem; }
+
+/* Offer: plain card, price in its own panel */
+.offer-banner { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 24px 32px; align-items: start;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 32px; box-shadow: var(--shadow-sm); }
+.offer-flag { display: inline-flex; align-items: center; gap: 6px; animation: none; background: #fff1e6; color: #9a3412;
+  font-size: 0.82rem; padding: 5px 12px; }
+.offer-flag.calm { background: var(--accent-soft); color: var(--accent-ink); }
+.offer-banner h2 { font-size: 1.7rem; line-height: 1.2; letter-spacing: -0.02em; margin: 14px 0 16px; max-width: 520px; }
+.offer-points { gap: 10px; margin: 0; }
+.offer-points li { display: flex; gap: 10px; align-items: flex-start; }
+.offer-points .icon { color: var(--accent); margin-top: 2px; }
+.offer-price-panel { display: flex; flex-direction: column; gap: 8px; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 14px; padding: 22px; }
+.offer-price-label { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.offer-price-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.offer-price-row .offer-price { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text); line-height: 1.1; }
+.offer-price-row s { color: var(--muted); font-size: 1.05rem; }
+.offer-save { font-size: 0.8rem; font-weight: 700; color: #9a3412; background: #fff1e6; border-radius: 6px; padding: 2px 8px; }
+.offer-meter { margin: 6px 0 4px; }
+.offer-meter-bar { height: 6px; background: #e8ebe5; max-width: none; }
+.offer-meter-bar div { background: var(--offer); }
+.offer-cta { margin-top: 6px; background: var(--offer); }
+.offer-cta:hover { background: #9a3412; }
+.offer-free { text-align: center; font-size: 0.9rem; }
+.offer-packs { grid-column: 1 / -1; margin: 4px 0 0; padding-top: 22px; border-top: 1px solid var(--border);
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.offer-packs a { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.offer-packs a:hover { border-color: #b9c9b6; box-shadow: var(--shadow-md); }
+@media (max-width: 760px) {
+  .offer-banner { grid-template-columns: 1fr; padding: 22px 18px; }
+  .offer-banner h2 { font-size: 1.35rem; }
+}
+.offer-note .icon { color: var(--offer); vertical-align: -0.2em; }
+
+/* Daily quiz card: icon tile instead of an emoji and a side strip */
+.quiz-card { border-left: 1px solid var(--border); padding: 18px 20px; }
+.quiz-card-icon { width: 46px; height: 46px; border-radius: 12px; background: var(--accent-soft); color: var(--accent);
+  display: grid; place-items: center; font-size: 0; flex-shrink: 0; }
+.quiz-streak { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Notices and exam cards */
+.notice-list { padding: 4px 18px; }
+.notice-exam { background: var(--accent-soft); color: var(--accent-ink); border-radius: 6px; }
+.exam-card { padding: 16px 18px; }
+.exam-card-links a { font-weight: 500; }
+
+/* Footer, install button, medals, test screen icons */
+.site-footer .brand { display: inline-flex; align-items: center; gap: 10px; }
+.site-footer .contact li { display: flex; align-items: center; gap: 8px; }
+.site-footer .contact .icon { opacity: 0.8; }
+.install-app { display: inline-flex; align-items: center; gap: 6px; }
+.medal { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
+.medal-1 .icon { color: #c79a1b; } .medal-2 .icon { color: #8a949c; } .medal-3 .icon { color: #a8683a; }
+.exam-warning .icon { color: #b45309; vertical-align: -0.2em; }
+.modal h2 .icon { color: #b45309; vertical-align: -0.15em; }
+.demo-banner .icon, .chip .icon { vertical-align: -0.18em; }
+a.quiz-card { display: flex; }
+/* Answer options: letter on the text's baseline; no empty answer chip */
+.review-options li { align-items: baseline; padding: 9px 12px; border-radius: 10px; }
+.review-options .option-letter { font-weight: 700; color: var(--muted); min-width: 1.9em; }
+.review-options .tag:empty { display: none; }

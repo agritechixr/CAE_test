@@ -8,6 +8,7 @@ import MathText from "@/components/MathText";
 import { ApiError } from "@/lib/auth";
 import { rupees } from "@/lib/series";
 import { KIND_LABEL, num, tests, type TestInfo } from "@/lib/tests";
+import Icon from "@/components/Icon";
 
 const GENERAL = [
   "The timer is kept by the server: it keeps running if you close the page, and the test is submitted automatically when time is up.",
@@ -52,7 +53,7 @@ export default function TestInstructions() {
       {info.full_test && (
         <div className="demo-banner">
           <div>
-            <b>🎁 Free demo</b>: {info.question_count} of the {info.full_test.question_count} questions of{" "}
+            <b><Icon name="gift" size={17} /> Free demo</b>: {info.question_count} of the {info.full_test.question_count} questions of{" "}
             <Link href={`/student/tests/${info.full_test.slug}`}>{info.full_test.title}</Link>.
           </div>
           {info.unlock_with[0] && (
@@ -95,7 +96,7 @@ export default function TestInstructions() {
       <div className="card">
         {info.locked && !info.in_progress_attempt ? (
           <>
-            <p>🔒 This full test is part of a paid pack.</p>
+            <p><Icon name="lock" size={17} /> This full test is part of a paid pack.</p>
             <div className="actions">
               {info.unlock_with.map((u) => (
                 <Link key={u.slug} className="button" href={`/series/${u.slug}`}>

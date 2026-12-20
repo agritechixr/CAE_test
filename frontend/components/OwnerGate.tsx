@@ -1,6 +1,7 @@
 "use client";
 
 import { auth } from "@/lib/auth";
+import Icon from "@/components/Icon";
 
 /** Shown when the API refuses the owner pages: explains how to get in. */
 export default function OwnerGate({ message }: { message: string }) {
@@ -10,7 +11,7 @@ export default function OwnerGate({ message }: { message: string }) {
   }
   return (
     <div className="card owner-gate">
-      <h2>🔒 Owner only</h2>
+      <h2><Icon name="lock" size={22} /> Owner only</h2>
       <p>{message}</p>
       <p className="muted small">These pages open only for the site owner&apos;s email address, after logging in with
         that email and the one-time code sent to it. For safety the owner login lasts 12 hours.</p>

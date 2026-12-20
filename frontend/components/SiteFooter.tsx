@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import ContactForm from "@/components/ContactForm";
+import Icon from "@/components/Icon";
+import Logo from "@/components/Logo";
 
 /**
  * Site footer with contact details. They come from the server's environment
@@ -30,7 +32,7 @@ export default async function SiteFooter() {
     <footer className="site-footer">
       <div className="footer-inner">
         <div>
-          <div className="brand">AgriEngg Mock Tests</div>
+          <div className="brand"><Logo size={26} /> AgriEngg Mock Tests</div>
           <p className="muted small">
             Syllabus, previous-year papers and mock tests for GATE AG, ICAR PG, BPSC, RPSC, UPPSC and other
             Agricultural Engineering examinations.
@@ -52,13 +54,13 @@ export default async function SiteFooter() {
           <h4>Contact us</h4>
           {any ? (
             <ul className="contact">
-              {email && <li><span aria-hidden>✉</span> <a href={`mailto:${email}`}>{email}</a></li>}
-              {phone && <li><span aria-hidden>☎</span> <a href={`tel:${digits(phone)}`}>{phone}</a></li>}
+              {email && <li><Icon name="mail" size={17} /> <a href={`mailto:${email}`}>{email}</a></li>}
+              {phone && <li><Icon name="phone" size={17} /> <a href={`tel:${digits(phone)}`}>{phone}</a></li>}
               {whatsapp && (
-                <li><span aria-hidden>💬</span> <a href={`https://wa.me/${digits(whatsapp).replace("+", "")}`}
+                <li><Icon name="message" size={17} /> <a href={`https://wa.me/${digits(whatsapp).replace("+", "")}`}
                                                   target="_blank" rel="noopener noreferrer">WhatsApp {whatsapp}</a></li>
               )}
-              {address && <li><span aria-hidden>📍</span> {address}</li>}
+              {address && <li><Icon name="pin" size={17} /> {address}</li>}
               {hours && <li className="muted small">{hours}</li>}
             </ul>
           ) : (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Icon from "@/components/Icon";
 
 type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
@@ -29,7 +30,7 @@ export default function InstallApp() {
       await prompt.userChoice.catch(() => undefined);
       setPrompt(null);
     }}>
-      📱 Install app
+      <Icon name="smartphone" size={17} /> Install app
     </button>
   );
 }

@@ -246,7 +246,7 @@ export default function ResultPage() {
               <tbody>
                 {r.leaderboard!.map((row, i) => (
                   <tr key={i} className={row.me ? "me" : undefined}>
-                    <td>{row.rank <= 3 ? ["🥇", "🥈", "🥉"][row.rank - 1] : row.rank}</td>
+                    <td>{row.rank <= 3 ? <span className={`medal medal-${row.rank}`}><Icon name="award" size={16} /> {row.rank}</span> : row.rank}</td>
                     <td>{row.name}{row.me ? " (you)" : ""}</td>
                     <td>{num(row.score)} / {num(r.max_score)}</td>
                     <td>{duration(row.time_seconds)}</td>

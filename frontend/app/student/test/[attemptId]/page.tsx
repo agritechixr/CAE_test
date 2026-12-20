@@ -8,6 +8,7 @@ import MathText from "@/components/MathText";
 import ReportQuestion from "@/components/ReportQuestion";
 import { ApiError } from "@/lib/auth";
 import { tests, type AnswerPayload, type MyReport, type Paper, type PaperQuestion } from "@/lib/tests";
+import Icon from "@/components/Icon";
 
 const LETTERS = "ABCDEFGH";
 const SAVE_EVERY_MS = 5000;
@@ -351,7 +352,7 @@ export default function ExamScreen() {
     const sectionsLeft = paper.section_left_seconds;
     return (
       <div className="exam-paused card" role="region" aria-labelledby="paused-title">
-        <h1 id="paused-title">⏸ Test paused</h1>
+        <h1 id="paused-title"><Icon name="pause" size={26} /> Test paused</h1>
         <p><b>{paper.test_title}</b> · {paper.exam_name}</p>
         <p>The timer is stopped and your answers are saved. Resume now, or come back later from <b>My tests</b>:
           the test continues where you left it.</p>
@@ -411,14 +412,14 @@ export default function ExamScreen() {
         <div className="exam-tools">
           {gate && (
             <button type="button" className={`button secondary small${calcOpen ? " active" : ""}`} aria-pressed={calcOpen}
-                    onClick={() => setCalcOpen(!calcOpen)} title="Scientific calculator, as in the GATE exam">🧮 Calculator</button>
+                    onClick={() => setCalcOpen(!calcOpen)} title="Scientific calculator, as in the GATE exam"><Icon name="calculator" size={17} /> Calculator</button>
           )}
           <button type="button" className="button secondary small" disabled={pausing != null || pausesLeft === 0}
                   onClick={pauseTest}
                   title={pausesLeft > 0
                     ? `Stop the timer and save your answers; resume later from My tests (${pausesLeft} pause${pausesLeft === 1 ? "" : "s"} left)`
                     : "You have used all the pauses for this test"}>
-            {pausing === "pausing" ? "Pausing…" : `⏸ Pause (${pausesLeft} left)`}
+            {pausing === "pausing" ? "Pausing…" : <><Icon name="pause" size={16} /> Pause ({pausesLeft} left)</>}
           </button>
         </div>
         <span className={`save-state ${saveState}`} role="status">
@@ -438,7 +439,7 @@ export default function ExamScreen() {
                 title={open ? "Open now: its clock is running" : over ? "This section's time is used up"
                   : "Switch to this section: the open section's clock stops and keeps its time"}
                 onClick={() => { if (!open) openSectionAt(si); }}>
-                <span>{over ? "⏱ " : ""}{name}</span>
+                <span>{over && <Icon name="timer" size={14} />}{over ? " " : ""}{name}</span>
                 <span className="section-clock">{switching === si ? "Opening…" : over ? "Time over" : `${clockText(left)} left`}</span>
               </button>
             );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Icon from "@/components/Icon";
 
 /** Exam screen rules: full screen, and no copying, text selection, right-click or printing.
  *  Trying one of them (or leaving full screen or the page) shows a warning at the top. Nothing is recorded:
@@ -169,7 +170,7 @@ export default function ExamGuard({ active, exam = true, onPause }: { active: bo
     <>
       {warning && (
         <div className="exam-warning" role="alert">
-          <span aria-hidden="true">⚠️</span> {warning}
+          <Icon name="alert" size={18} /> {warning}
           <button type="button" aria-label="Close the warning" onClick={() => setWarning(null)}>×</button>
         </div>
       )}
@@ -178,7 +179,7 @@ export default function ExamGuard({ active, exam = true, onPause }: { active: bo
           <div className="modal">
             {escaped && onPause ? (
               <>
-                <h2 id="full-title">⚠️ You pressed Esc</h2>
+                <h2 id="full-title"><Icon name="alert" size={22} /> You pressed Esc</h2>
                 <p>Leaving the test screen is not allowed while the test is running. <b>Your timer is still running.</b></p>
                 <p>Go back to the test, or pause it: the timer stops, your answers are saved, and you can resume later from
                   My tests.</p>
@@ -196,7 +197,7 @@ export default function ExamGuard({ active, exam = true, onPause }: { active: bo
               </button>
               {onPause && (
                 <button type="button" className="button secondary" onClick={() => { setEscaped(false); onPause(); }}>
-                  ⏸ Pause the test
+                  <Icon name="pause" size={16} /> Pause the test
                 </button>
               )}
             </div>

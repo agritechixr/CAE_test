@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import MathText from "@/components/MathText";
 import { ApiError } from "@/lib/auth";
 import { LETTERS, quiz, type DailyQuiz as Quiz, type QuizResult } from "@/lib/practice";
+import Icon from "@/components/Icon";
 
 const STREAK = "daily-quiz-streak";
 export const resultKey = (date: string) => `daily-quiz:${date}`;
@@ -74,7 +75,7 @@ export default function DailyQuiz({ date, isToday }: { date: string | null; isTo
     <section className="daily-quiz" aria-labelledby="daily-quiz-title">
       <div className="row-between">
         <h2 id="daily-quiz-title">{isToday ? "Today" : day}{isToday && <span className="muted small"> · {day}</span>}</h2>
-        {streak > 0 && <span className="quiz-streak">🔥 {streak}-day streak</span>}
+        {streak > 0 && <span className="quiz-streak"><Icon name="flame" size={15} /> {streak}-day streak</span>}
       </div>
       {result && (
         <div className="card quiz-score">

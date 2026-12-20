@@ -41,14 +41,14 @@ export default async function Home() {
       <section className="hero">
         <div className="hero-main">
           <div className="hero-text">
-            <span className="hero-badge">🌾 For Agricultural Engineering aspirants</span>
+            <span className="hero-badge"><Icon name="target" size={15} /> For Agricultural Engineering aspirants</span>
             <h1>Prepare for Agricultural Engineering exams</h1>
             <p className="lead">
               GATE AG, ICAR PG, BPSC, RPSC, UPPSC and other Agricultural Engineering exams in one place: the syllabus,
               previous-year papers and mock tests in the real exam pattern.
             </p>
             <div className="actions">
-              <a className="button" href="#exams">Choose your exam ↓</a>
+              <a className="button" href="#exams">Choose your exam <Icon name="arrowRight" size={18} /></a>
               <Link className="button secondary" href="/demo"><Icon name="gift" size={18} /> Free tests</Link>
             </div>
           </div>
@@ -73,8 +73,8 @@ export default async function Home() {
       <section>
         <h2>What we provide</h2>
         <div className="features">
-          {FEATURES.map((f, i) => (
-            <Link className={`card feature lift tone-${i}`} key={f.title} href={f.href}>
+          {FEATURES.map((f) => (
+            <Link className="card feature lift" key={f.title} href={f.href}>
               <span className="feature-icon"><Icon name={f.icon} size={26} /></span>
               <h3>{f.title}</h3>
               <p className="muted small">{f.text}</p>

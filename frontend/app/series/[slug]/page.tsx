@@ -9,6 +9,7 @@ import {
   dateIN, daysLeft, payWithRazorpay, rupees, series as api, SOURCE_LABEL, type Quote, type SeriesDetail,
 } from "@/lib/series";
 import { KIND_LABEL } from "@/lib/tests";
+import Icon from "@/components/Icon";
 
 function newKey() {
   return (crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`).replace(/[^A-Za-z0-9_-]/g, "");
@@ -152,11 +153,11 @@ export default function SeriesPage() {
         ) : (
           <>
             {s.offer_price_paise != null && !(quote && quote.discount_paise > 0) && (
-              <p className="offer-note">🎉 <b>Launch offer:</b> {rupees(s.offer_price_paise)} instead of {rupees(s.price_paise)} for
+              <p className="offer-note"><Icon name="tag" size={16} /> <b>Launch offer:</b> {rupees(s.offer_price_paise)} instead of {rupees(s.price_paise)} for
                 the first students. {user ? "Applying it…" : "Log in to get it: it is applied automatically."}</p>
             )}
             {quote?.coupon_code && quote.coupon_code === s.offer_code && (
-              <p className="offer-note">🎉 <b>Launch offer applied:</b> you save {rupees(quote.discount_paise)}.</p>
+              <p className="offer-note"><Icon name="check" size={16} /> <b>Launch offer applied:</b> you save {rupees(quote.discount_paise)}.</p>
             )}
             <p className="price">
               {!quote && s.offer_price_paise != null ? (
@@ -213,7 +214,7 @@ export default function SeriesPage() {
                     <td>
                       {later ? <span className="muted small">Opens {dateIN(t.available_from!)}</span>
                         : open ? <Link href={user ? `/student/tests/${t.slug}` : loginHref}>Take test →</Link>
-                        : <span className="muted small">🔒 Locked</span>}
+                        : <span className="muted small"><Icon name="lock" size={14} /> Locked</span>}
                     </td>
                   </tr>
                 );
