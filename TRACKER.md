@@ -88,6 +88,7 @@ the **Change log**.
 | 66 | Questions from a refrigeration and air-conditioning textbook in `books/f5` (read locally, not committed): 700 questions, 100 each for chapters 1, 2, 3, 4, 8, 13 and 22 (thermodynamics basics, air refrigeration cycles, aircraft air refrigeration, vapour compression refrigeration, refrigerants, food preservation by refrigeration, applications of refrigeration and air conditioning), codes RA01–RA22, all in our own words and numbers. The PDF is a partial preview, so chapters 8, 13 and 22 were written from the chapter topics. 58 chapter practice sets for GATE, ICAR, BPSC, RPSC and UPPSC. **To do:** expert review of the RA questions, especially the numerical answers (Admin → Questions, search the codes). | Content | Open |
 | 67 | New exam **ICAR Technical Assistant (T-3) / Senior Technical Assistant (T-4), Workshop Staff (Agricultural Engineering)** (code ICAR_TA_AE), ASRB Centralized Combined Examination 2026 (notification dated 11.11.2026; CBT Prelims February 2027, Mains date to be announced). Prelims (qualifying): 100 questions in 1 hour, GK/English/Quant/General Agriculture 25 each, −0.25. Mains: 100 questions of 3 marks in 2 hours, −1. Tests draw from the whole bank through the crosswalk. 32 tests: 5 Prelims and 5 Mains full mocks (mock 1 of each free), 14 Mains unit tests, 8 Prelims section tests, in a ₹1999 pack. **To do:** (a) the Mains unit "Soil Mechanics, Engineering Mechanics and Strength of Materials" has few questions (second unit test has 25); (b) no questions on fundamentals of computers, farmstead planning, waste management or plant layout and feasibility reports yet; (c) General Agriculture has almost nothing on animal science, fisheries and agricultural acts; (d) RPSC "Rural Housing" questions are excluded from these tests by the build script only; (e) consider adding asrb.gov.in to the notice reader (its certificate chain failed for one fetch tool). | Content | Open |
 | 68 | **Trust and notifications, owner to do:** (a) the About page (/about) says how questions are made and checked but has no owner bio: add your name, qualification and a photo yourself if you want them shown (never invent credentials); (b) approve real student reviews in Admin › Reviews; none are shown until you do; (c) phone notifications send every 15 minutes from a LaunchAgent (com.agriengg.push, outside the repo, log in ~/agriengg-server/logs/push.log); the VAPID private key is in backend/data/ and must be backed up with it (a new key cancels every subscription); (d) question difficulty is measured once 8 students have answered a question; until then the writer's estimate is used. | Site | Open |
+| 69 | Questions from a soil and water conservation field-manual source book in `books/f5` (read locally, not committed): **500 published**, codes SB01 watershed concepts (56), SB02 maps, toposheets and delineation (27), SB03 soil properties and erosion (48), SB04 groundwater, rainfall and runoff (62), SB05 land capability (33), SB06 levelling, compass and minor instruments (76), SB07 conservation structures (153), SB08 estimating and costing (32), SB09 measurement book and labour (15), all in our own words and numbers. Tagged for GATE AG, ICAR PG, BPSC AE, RPSC AAE and ICAR TA (AE). 85 chapter practice sets. **To do:** expert review of the SB questions, especially the numerical answers (Admin → Questions, search the codes). | Content | Open |
 
 ## Builds
 
@@ -101,6 +102,25 @@ A build is a frozen, tested version of the site. Work after a build goes into th
 To restore a build's database on another machine: `pg_restore --clean --no-owner -d <database> backups/build-v1.0.0-db.dump`, then check out the tag (`git checkout v1.0.0`).
 
 ## Change log
+
+### 2026-12-20: 500 soil and water conservation questions and 85 chapter practice sets
+
+- Source: a soil and water conservation field-manual source book in `books/f5` (209 pages; read locally, not committed).
+  Every question is written in our own words, with our own numbers and solutions; no source wording, names or
+  worked examples copied (two worked examples in the source had arithmetic slips; ours use correct values).
+- Codes and counts: SB01 watershed concepts 56, SB02 maps, toposheets and delineation 27, SB03 soil properties and
+  erosion 48, SB04 groundwater, rainfall and runoff 62, SB05 land capability 33, SB06 levelling, compass and minor
+  instruments 76, SB07 conservation structures (trenches, bunds, checks, gabions, earthen dams, farm ponds) 153,
+  SB08 estimating and costing 32, SB09 measurement book and labour 15: **500 published**.
+- Filed under Soil and Water Conservation Engineering (watershed management, erosion, hydrology, surveying and
+  levelling, soil mechanics) and Irrigation and Drainage (groundwater, soil-water-plant). Tagged for GATE AG,
+  ICAR PG, BPSC AE, RPSC AAE and ICAR TA (AE).
+- Repeat check against the bank (word overlap ≥ 0.8): 8 repeats dropped before loading; 2 more flagged by the
+  loader were archived (SB01-Q019, SB04-Q025) and replaced by new questions appended at the end of those chapters.
+- 85 chapter practice sets added to each exam's pack: BPSC AE 19, GATE AG 18, ICAR PG 18, ICAR TA 14, RPSC AAE 16
+  (ICAR TA sets use 3 marks each, −1, as in its Mains paper).
+- DB backup before loading: `before_swc_book_20261220.dump`.
+- Open item 69: expert review.
 
 ### 2026-12-20: Question difficulty from students' answers, topper comparison, GATE number pad, About and sample report, reviews, phone notifications
 
