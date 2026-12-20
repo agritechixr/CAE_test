@@ -91,7 +91,7 @@ the **Change log**.
 | 69 | Questions from a soil and water conservation field-manual source book in `books/f5` (read locally, not committed): **500 published**, codes SB01 watershed concepts (56), SB02 maps, toposheets and delineation (27), SB03 soil properties and erosion (48), SB04 groundwater, rainfall and runoff (62), SB05 land capability (33), SB06 levelling, compass and minor instruments (76), SB07 conservation structures (153), SB08 estimating and costing (32), SB09 measurement book and labour (15), all in our own words and numbers. Tagged for GATE AG, ICAR PG, BPSC AE, RPSC AAE and ICAR TA (AE). 85 chapter practice sets. **To do:** expert review of the SB questions, especially the numerical answers (Admin → Questions, search the codes). | Content | Open |
 | 70 | Questions from an on-farm irrigation and drainage course material in `books/f5` (read locally, not committed): **421 published**, codes OF01 irrigation basics, projects and groundwater resources (42), OF02 duty, delta and base period (23), OF03 measurement of irrigation water (22), OF04 evapotranspiration (35), OF05 crop water requirement and scheduling (26), OF06 irrigation efficiencies (23), OF07 border, check basin and furrow irrigation (76), OF08 waterlogging and salinity (34), OF09 surface drainage and drainage coefficient (41), OF10 hydraulic conductivity tests (18), OF11 subsurface (tile) drainage (81), all in our own words and numbers. 76 chapter practice sets. **To do:** expert review of the OF questions, especially the numerical answers (Admin → Questions, search the codes). | Content | Open |
 | 71 | Questions from a post-harvest management of fruits and vegetables course material in `books/f5` (read locally, not committed): **521 published**, codes PH01 losses and value addition (24), PH02 maturity indices (51), PH03 harvesting and pre-harvest factors (41), PH04 respiration, ethylene and ripening (53), PH05 handling: precooling, curing, grading, waxing (49), PH06 storage (41), PH07 packaging (41), PH08 preservation principles (45), PH09 canning (57), PH10 drying and freezing (33), PH11 fruit and vegetable products (86), all in our own words and numbers. 77 chapter practice sets. **To do:** expert review of the PH questions, especially product standards and doses (Admin → Questions, search the codes). | Content | Open |
-| 72 | 1,239 of our own MCQs still have a correct option much longer than the wrong ones (students can guess by length; 204 were fixed automatically on 2026-12-20). Rewrite the wrong options so all four are of similar length, set by set (list from the automatic check). | Content | Open |
+| 72 | 1,239 of our own MCQs had a correct option much longer than the wrong ones. All rewritten on 2026-12-20 so the answer is at most 1.6× the longest wrong option. Note: these edits live in the database only; reloading those sets from their source files would bring the old options back. | Content | Done |
 | 73 | 645 official GATE previous-year questions have no solution: write our own explanations (they also cannot appear in the daily quiz without one). | Content | Open |
 | 74 | Hindi medium for BPSC, RPSC and UPPSC: bilingual questions (Hindi stem, options and solution), a language switch on the exam screen, then translation, starting with one exam's full mocks. | Product | Open |
 | 75 | Move the site off the Mac to a rented server (the Docker production stack in `docker-compose.prod.yml` is ready): needs a server and SSH access from the owner. | Hosting | Open |
@@ -109,6 +109,18 @@ A build is a frozen, tested version of the site. Work after a build goes into th
 To restore a build's database on another machine: `pg_restore --clean --no-owner -d <database> backups/build-v1.0.0-db.dump`, then check out the tag (`git checkout v1.0.0`).
 
 ## Change log
+
+### 2026-12-20: Long-answer clean-up finished (1,239 questions)
+
+- All 1,239 of our own MCQs whose correct option was much longer than the wrong ones now have four options of similar
+  length (the answer is at most 1.6× the longest wrong option). The correct option stays in the same place; where its
+  wording changed, the solution starts with "Answer: new wording (old wording)". Each edit is recorded as a question
+  revision, and frozen copies in tests nobody has attempted were refreshed. Tests with attempts were left as they were.
+- Sets covered: CW (CWC AM papers), PH, RA, SB, OF, F1–F5, GA, SW, WR, GC, BH. Official previous-year questions were
+  not touched (the 30 still flagged by the automatic check are all official papers).
+- The edits are in the database only. Reloading one of these sets from its source file would bring the old options
+  back, so do not reload them without first copying the new options into the source.
+- Database backup taken before the work started.
 
 ### 2026-12-20: Weekly mock schedule, UPPSC Mains mocks, backup restore test, option clean-up, daily post
 
