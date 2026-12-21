@@ -118,6 +118,14 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-21: 1,289 existing agriculture questions opened to ICAR T-3/T-4 (AE)
+
+- The ICAR T-3/T-4 General Agriculture paper had almost no questions tagged for it: the bank's agriculture questions (mostly official ICAR PG previous-year questions) were tagged for CWC only. 1,289 published questions are now also tagged for ICAR T-3/T-4 (AE): all Basic Agriculture chapters (634), Soil Science, Agrometeorology and Environmental Science (400), and Plant Breeding and Seed Science (255). Previous-year questions keep their original paper and year; the tag only makes them available to ICAR T-3/T-4 tests.
+- Not tagged: Biotechnology, Genetics, Plant Physiology, Biochemistry and Nematology, which the ICAR T-3/T-4 syllabus does not cover.
+- Questions now available per General Agriculture chapter: crops and crop protection 1,363, plant breeding and seed 378, farm machinery, post-harvest and agri-business 329, soil testing 294, institutions and extension 63, agri-business and price policy 58. Animal Science and Fisheries is still thin (11).
+- No tests changed. New ICAR T-3/T-4 full mocks and chapter tests can now draw on these questions.
+- DB backup taken before tagging: before_icar_ta_agri_tags_20261221.dump.
+
 ### 2026-12-21: 502 questions from ten agriculture, surveying and computer course notes, and 58 chapter practice tests
 
 - 502 new questions on the topics of ten course notes (kept private, not in the repo), written in our own words; no text, worked examples or answers were copied, and numerical questions use our own numbers. Only national-level facts are used (no state-specific variety lists).
