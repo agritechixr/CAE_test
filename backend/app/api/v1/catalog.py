@@ -1,12 +1,15 @@
+import threading
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.core import clock
 from app.core.db import get_db
 from app.models import (
-    ExamCategory, Examination, ExaminationSubject, ExamPattern, MockTest, MockTestSection, Subject, Topic,
+    ExamCategory, Examination, ExaminationSubject, ExamPattern, MockTest, MockTestQuestion, MockTestSection, Subject,
+    TestSeries, TestSeriesItem, Topic,
 )
 from app.models.enums import PublishStatus
 from app.commerce import service as commerce
@@ -59,12 +62,45 @@ def list_subjects(db: Session = Depends(get_db)):
     return db.scalars(select(Subject).order_by(Subject.display_order).options(_topic_tree)).all()
 
 
+# The public test list takes over a second to build (every test's questions are counted), and every public page
+# needs it. It is kept until anything it is built from changes: a cheap fingerprint of the tests, their questions,
+# packs, exams and scheduled releases is checked on each request (a few milliseconds).
+_tests_cache: dict[str | None, tuple[tuple, list[PublicTestCard]]] = {}
+_tests_lock = threading.Lock()
+
+
+def _fingerprint(db: Session) -> tuple:
+    now = clock.now()
+    tests = db.execute(select(func.count(), func.max(MockTest.updated_at),
+                              func.count().filter(or_(MockTest.release_at.is_(None), MockTest.release_at <= now)))
+                       .select_from(MockTest)).one()
+    questions = db.execute(select(func.count(), func.max(MockTestQuestion.id), func.sum(MockTestQuestion.marks))
+                           .select_from(MockTestQuestion)).one()
+    items = db.execute(select(func.count(), func.max(TestSeriesItem.id), func.sum(TestSeriesItem.mock_test_id))
+                       .select_from(TestSeriesItem)).one()
+    series = db.scalar(select(func.max(TestSeries.updated_at)))
+    exams = db.execute(select(func.max(Examination.updated_at), func.count().filter(Examination.is_active))).one()
+    return (*tests, *questions, *items, series, *exams)
+
+
 @router.get("/catalog/tests", response_model=list[PublicTestCard])
 def public_tests(exam: str | None = Query(None, max_length=40), db: Session = Depends(get_db)):
     """Published, released tests of active examinations: what the home page offers.
 
     No sign-in needed and nothing about the questions themselves; taking a test still needs an account.
     """
+    key = exam.upper() if exam else None
+    mark = _fingerprint(db)
+    hit = _tests_cache.get(key)
+    if hit and hit[0] == mark:
+        return hit[1]
+    out = _build_public_tests(db, key)
+    with _tests_lock:
+        _tests_cache[key] = (mark, out)
+    return out
+
+
+def _build_public_tests(db: Session, exam: str | None) -> list[PublicTestCard]:
     query = (select(MockTest)
              .join(Examination, Examination.id == MockTest.examination_id)
              .where(MockTest.status == PublishStatus.PUBLISHED, Examination.is_active, MockTest.demo_of_id.is_(None))

@@ -26,7 +26,8 @@ export default async function MockTestsPage({ searchParams }: { searchParams: Pr
       chips: [[n(["previous_year"]), "PYQ"], [n(["full_length"]), "Full mocks"], [n(["topic_wise", "subject_wise"]), "Chapter"]],
       empty: mine.length === 0,
       packSlug: mine.flatMap((t) => t.unlock_with).find((p) => !p.is_free)?.slug ?? null,
-      body: (
+      // Only the open exam's tests are sent with the page; the others load when their card is opened.
+      body: e.code !== open ? null : (
         <>
           {mine.length === 0 && <p className="muted">Tests for {e.short_name} are being prepared.</p>}
           <ExamTests tests={mine} names={names} />

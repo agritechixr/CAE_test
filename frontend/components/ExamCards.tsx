@@ -6,7 +6,8 @@
  * first, with their main exam open; `open` (from ?exam=) opens that exam instead. `openAll` (while searching) shows
  * every exam's panel, one under the other, without the cards. Used by Mock tests, Previous papers and Syllabus.
  */
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { type ReactNode, useEffect, useRef, useState, useTransition } from "react";
 import ExamArt from "@/components/ExamArt";
 import Icon from "@/components/Icon";
 import { useMine } from "@/lib/mine";
@@ -22,7 +23,9 @@ export type ExamCardItem = {
   /** Nothing here yet for this exam: shown as "Coming soon" and listed after the others. */
   empty?: boolean;
   packSlug?: string | null;
-  body: ReactNode;
+  /** The exam's panel. null: not sent with the page (to keep it small); opening the card asks the server for
+   * the page again with ?exam= set, and the panel arrives with it. */
+  body: ReactNode | null;
 };
 
 const isEmpty = (i: ExamCardItem) => Boolean(i.empty);
@@ -46,6 +49,8 @@ export default function ExamCards({ items, open, openAll = false, action = "View
   const [packs, setPacks] = useState<SeriesCard[]>([]);
   const [chosen, setChosen] = useState<string | null | undefined>(undefined); // undefined: not decided yet
   const panel = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const [loading, startLoading] = useTransition();
 
   useEffect(() => { if (showPrice) packList().then(setPacks); }, [mine?.loggedIn, showPrice]);
 
@@ -58,9 +63,20 @@ export default function ExamCards({ items, open, openAll = false, action = "View
     setChosen(next);
     const url = new URL(window.location.href);
     if (next) url.searchParams.set("exam", next); else url.searchParams.delete("exam");
-    window.history.replaceState(null, "", url);
+    if (next && items.find((i) => i.code === next)?.body === null) {
+      startLoading(() => router.replace(`${url.pathname}${url.search}`, { scroll: false }));
+    } else {
+      window.history.replaceState(null, "", url);
+    }
     if (next) requestAnimationFrame(() => panel.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
+
+  // The student's own exam opens by itself: fetch its panel if the page came without it.
+  useEffect(() => {
+    if (chosen === undefined && auto && !open && items.find((i) => i.code === auto)?.body === null) {
+      startLoading(() => router.replace(`${window.location.pathname}?exam=${auto}`, { scroll: false }));
+    }
+  }, [auto, chosen, open, items, router]);
 
   const lastIfEmpty = (a: ExamCardItem, b: ExamCardItem) => Number(isEmpty(a)) - Number(isEmpty(b));
   const groups: [string, ExamCardItem[]][] = [];
@@ -113,7 +129,7 @@ export default function ExamCards({ items, open, openAll = false, action = "View
                       <span className="xc-foot">
                         {showPrice ? <Price pack={packs.find((p) => p.slug === i.packSlug)
                           ?? packs.find((p) => p.exam_code === i.code && !p.is_free && p.price_paise > 0)} /> : <span />}
-                        <span className="xc-open">{isOpen ? "Close ▴" : `${action} ▾`}</span>
+                        <span className="xc-open">{isOpen ? (loading && i.body === null ? "Loading…" : "Close ▴") : `${action} ▾`}</span>
                       </span>
                     </span>
                   </button>
@@ -126,7 +142,7 @@ export default function ExamCards({ items, open, openAll = false, action = "View
                   <h3>{sel.short} <span className="muted small">{sel.name}</span></h3>
                   <button type="button" className="button small secondary" onClick={() => pick(sel.code)}>Close</button>
                 </div>
-                {sel.body}
+                {sel.body ?? <p className="muted xc-loading">Loading tests…</p>}
               </div>
             )}
           </section>

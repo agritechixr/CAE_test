@@ -120,6 +120,21 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-21: Faster pages
+
+- The public test list (used by the home, Mock tests, Previous papers and exam pages) took about 1.5 s to build on every visit. It is now kept in memory and rebuilt only when something it shows changes: a test added, published, edited, released on its date, or put in a pack; questions or marks changed; an exam switched on or off. That check takes a few milliseconds.
+- The Mock tests page no longer sends every exam's tests up front. It sends only the open exam's, and fetches another exam's when its card is clicked ("Loading…" on the card meanwhile).
+
+| Page or call | Before | After |
+|---|---|---|
+| Test list | 1.5 s | 0.14 s |
+| Home | 1.6 s | 0.2 s |
+| Mock tests | 1.56 s, 1.27 MB | 0.3 s, 37 KB |
+| Previous papers | 1.4 s | 0.23 s |
+| Exam pages | 1.4 s | 0.21 s |
+
+- In a real browser, opening an exam card takes about 0.3 s, and going from one section to another 0.03-0.3 s.
+
 ### 2026-12-21: Picture cards on Previous papers, Syllabus and the home page
 
 - The exam cards from Mock tests (own drawing and colours per exam) are now also used on:
