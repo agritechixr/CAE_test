@@ -123,6 +123,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-21: Leftover test purchase removed (BPSC tests opened without payment)
+
+- One student account had the BPSC AE pack from two test-checkout orders on 20 Dec, made before UPI mode was switched on; no money was received. That access is ended and the 3 test orders are marked failed with a note. The account now unlocks no paid tests. Live payments stay in UPI mode (owner approves each payment).
+- DB backup taken first: `before_revoke_test_purchase_20261221.dump`.
+
 ### 2026-12-21: UPPSC AE full mocks rebuilt with the larger Hindi bank
 
 - All 36 UPPSC AE full-length mocks (Prelims 1-12, Mains Paper 1 1-12, Mains Paper 2 1-12) rebuilt in place; none had attempts. Same ids, titles, free flags, release dates and pack places; patterns, marks and time unchanged.
