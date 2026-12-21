@@ -22,6 +22,9 @@ PUBLIC = {
     ("GET", "/api/v1/notices"),  # approved exam notifications for the home page
     ("GET", "/api/v1/notices/all"),  # the public notifications page
     ("GET", "/api/v1/notices/{notice_id}"),  # one approved notification (404 for pending or hidden)
+    ("GET", "/api/v1/email/weekly"),  # weekly-email links: a signed token per student, no login
+    ("POST", "/api/v1/email/unsubscribe"),
+    ("POST", "/api/v1/email/subscribe"),
     ("GET", "/api/v1/reviews"),  # student reviews an admin has approved (first name and initial only)
     ("GET", "/api/v1/push/key"),  # the public key browsers subscribe to notifications with
     ("POST", "/api/v1/push/subscribe"),  # a browser asking for notifications (rate-limited)

@@ -107,6 +107,7 @@ the **Change log**.
 | 85 | Fishery science questions written from a fishery textbook (read locally, not committed): **87 published** (FS01-FS04), all in our own words, tagged for ICAR T-3/T-4 (AE) only. 4 chapter practice tests. **To do:** expert review (Admin → Questions, search FS0). | Content | Open |
 | 86 | Manual UPI payments are live (no Razorpay yet): check each UPI payment message in Admin → Messages against the bank app before giving access in Admin → Sales → Student access. Switch to Razorpay (item 26) when sales grow. | Owner | Open |
 | 87 | Telegram bot: create the bot with @BotFather and a public channel, make the bot an administrator of the channel (and add it to groups whose admins agree), put `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHATS` in `backend/.env`, then run `python -m app.telegram chats` and `python -m app.telegram test`. It posts daily at 8:00 (LaunchAgent `com.agriengg.telegram`). | Owner | Open |
+| 88 | Weekly student email: the first one goes out on Sunday 27 Dec at 9:00. Before then, send yourself a sample (`python -m app.weekly --to ADDRESS`) and read it. Exam dates (for a countdown) are still missing. | Owner | Open |
 
 ## Builds
 
@@ -120,6 +121,13 @@ A build is a frozen, tested version of the site. Work after a build goes into th
 To restore a build's database on another machine: `pg_restore --clean --no-owner -d <database> backups/build-v1.0.0-db.dump`, then check out the tag (`git checkout v1.0.0`).
 
 ## Change log
+
+### 2026-12-21: Weekly email to students
+
+- `app/weekly.py`, every Sunday at 9:00 (LaunchAgent `com.agriengg.weekly`, log `~/agriengg-server/logs/weekly.log`). To each student with a verified email: the tests opened this week in their exams (the exams they picked, or else the exams of the tests they took), up to 4 weak chapters from their results of the last 60 days (only results that are out), exam notifications approved this week, and the daily quiz link. A student with nothing new gets nothing; never two in six days; 2 seconds between emails.
+- Every email has "Stop these weekly emails" (page `/unsubscribe`, signed link, no login) and a one-click unsubscribe header for Gmail. Table `email_prefs` (migration 0027).
+- No exam countdown: the site has no exam dates yet (notifications only).
+- Preview without sending: `python -m app.weekly --print`; a sample to one account: `python -m app.weekly --to ADDRESS`.
 
 ### 2026-12-21: Public exam-notification pages and preparation guides
 
