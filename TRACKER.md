@@ -97,6 +97,7 @@ the **Change log**.
 | 75 | Move the site off the Mac to a rented server (the Docker production stack in `docker-compose.prod.yml` is ready): needs a server and SSH access from the owner. | Hosting | Open |
 | 76 | UPPSC AE Mains: the 25 + 100 question split per paper (75 marks General Hindi or General Studies, 300 marks engineering) is from a third-party summary; check against the official notification. | Content | Open |
 | 77 | Questions from a renewable energy course material in `books/f5` (read locally, not committed): **673 published**, codes RE01 energy sources and programmes (59), RE02 biomass characterisation (35), RE03 briquetting (30), RE04 combustion and co-firing (33), RE05 gasification (52), RE06 pyrolysis and charcoal (28), RE07 biogas plants and uses (48), RE08 anaerobic digestion and plant design (49), RE09 biodiesel (50), RE10 bioethanol and biofuels (38), RE11 solar PV and PV pumping (61), RE12 solar driers, water heaters and collectors (54), RE13 hydro, pumped storage and ocean energy (40), RE14 wind energy (62), RE15 energy conservation in agriculture (34), all in our own words and numbers. 97 chapter practice sets. **To do:** expert review of the RE questions, especially the numerical answers (Admin → Questions, search the codes). | Content | Open |
+| 78 | Questions from a second renewable energy course material in `books/f5` (read locally, not committed): **349 published**, codes RN01 solar radiation and heat transfer (50), RN02 solar collectors and air heaters (43), RN03 solar heating, cookers, stills, absorption cooling and solar ponds (49), RN04 PV physics and PV devices (39), RN05 wind machines and wind pumps (33), RN06 biomass resources and biogas plants (50), RN07 gasifier operation and briquetting machines (41), RN08 oil extraction, biodiesel and ethanol processing (44), all in our own words and numbers. 41 chapter practice sets. **To do:** expert review of the RN questions, especially the numerical answers (Admin → Questions, search the codes). | Content | Open |
 
 ## Builds
 
@@ -110,6 +111,22 @@ A build is a frozen, tested version of the site. Work after a build goes into th
 To restore a build's database on another machine: `pg_restore --clean --no-owner -d <database> backups/build-v1.0.0-db.dump`, then check out the tag (`git checkout v1.0.0`).
 
 ## Change log
+
+### 2026-12-21: Second renewable energy book: questions RN01-RN08 and 41 chapter practice tests
+
+- 349 more renewable energy questions (277 MCQ, 72 NAT) from a second course material (kept private, not in the repo), in our own words and numbers. It overlaps a lot with the first one (RE01-RE15), so these sets cover mainly what was new:
+  - solar radiation and sun angles, heat transfer, flat-plate and concentrating collectors, solar air heaters;
+  - passive and active space heating, solar cookers, water heater systems, solar stills, absorption cooling, solar ponds;
+  - band-gap physics for PV; Savonius and Darrieus rotors;
+  - biogas waste measures (BOD, COD, solids), digester modes and the Pragati and Janata designs; gasifier operating parameters and briquetting machines;
+  - oil extraction and refining for biodiesel, and the steps of ethanol production.
+- Left out on purpose: dated statistics, brand names, and figures in the material that are wrong or out of date (solar constant 1353 W/m², collector efficiency said to rise with temperature, most methane said to come from propionic acid).
+- Options were balanced while writing: no correct option is much longer than the wrong ones.
+- 14 questions dropped because the same fact or the same sum is already in the bank, including the RE sets loaded earlier today.
+- Tagged for GATE AG, ICAR PG, BPSC AE, RPSC AAE, UPPSC AE and ICAR T-3/T-4 (AE). Not for CWC.
+- 41 chapter practice tests built (published, in each exam's pack): 8 each for ICAR PG, BPSC, RPSC, UPPSC and ICAR T-3/T-4, and 1 for GATE (oil, biodiesel and ethanol, the part its syllabus covers).
+- DB backup taken before loading: before_reen_book_20261221.dump.
+- Open item 78: expert review.
 
 ### 2026-12-21: Renewable energy questions (RE01-RE15) and 97 chapter practice tests
 
