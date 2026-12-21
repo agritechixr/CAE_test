@@ -11,7 +11,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import Boolean, CheckConstraint, ForeignKey, Numeric, String, Text, UniqueConstraint, false, func
+from sqlalchemy import JSON, Boolean, CheckConstraint, ForeignKey, Numeric, String, Text, UniqueConstraint, false, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, TimestampMixin, int_pk, str_enum
@@ -73,6 +73,8 @@ class Question(TimestampMixin, Base):
     checked_at: Mapped[datetime | None] = mapped_column(index=True)
     checked_by_id: Mapped[uuid.UUID | None]
     review_note: Mapped[str | None] = mapped_column(Text)  # why a reviewer sent it back
+    # Hindi medium: {"stem", "options": [...], "solution"?}; English stays the reference text.
+    hindi: Mapped[dict[str, Any] | None] = mapped_column(JSON)
 
     options: Mapped[list["QuestionOption"]] = relationship(
         back_populates="question", cascade="all, delete-orphan", order_by="QuestionOption.position"

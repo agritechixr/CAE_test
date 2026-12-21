@@ -55,6 +55,8 @@ export type PublicTest = {
   exam_code: string;
   exam_name: string;
   kind: "full_length" | "subject_wise" | "topic_wise" | "previous_year";
+  /** Every question is also in Hindi (Hindi medium). */
+  hindi?: boolean;
   is_free: boolean;
   duration_minutes: number;
   question_count: number;

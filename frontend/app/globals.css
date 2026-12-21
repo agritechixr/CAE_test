@@ -1320,3 +1320,11 @@ section.notice-prepare > h2:first-child { margin-top: 0; }
 .area-body .chapter-block { padding: 10px 4px 4px; margin-bottom: 12px; }
 .area-body .chapter-head { margin: 4px 12px 10px; }
 ul.paper-list.card { padding: 10px; }
+
+/* Hindi medium: language switch on the exam screen */
+.exam-lang { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--muted); }
+.exam-lang select { font: inherit; padding: 4px 8px; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--text, inherit); }
+.exam-lang-note { margin: 0 0 6px; }
+[lang="hi"] { line-height: 1.75; }
+.lang-toggle { margin: 4px 0 2px; }
+.chip.hindi { cursor: default; font-size: .72rem; padding: 1px 8px; margin-left: 6px; background: #fff4e0; border-color: #f0c98a; color: #8a4b00; font-weight: 600; vertical-align: middle; }

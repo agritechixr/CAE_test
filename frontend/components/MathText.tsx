@@ -10,9 +10,9 @@ import remarkMath from "remark-math";
  * (| List-I | List-II |, for match-the-following questions).
  * Raw HTML is never rendered, and only images uploaded to this site are shown.
  */
-export default function MathText({ text, className }: { text: string; className?: string }) {
+export default function MathText({ text, className, lang }: { text: string; className?: string; lang?: string }) {
   return (
-    <div className={`math-text ${className ?? ""}`}>
+    <div className={`math-text ${className ?? ""}`} lang={lang}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
         rehypePlugins={[[rehypeKatex, { throwOnError: false, trust: false, strict: "ignore" }]]}

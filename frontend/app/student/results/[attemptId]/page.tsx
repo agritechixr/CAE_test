@@ -96,6 +96,10 @@ function Review({ q, attemptId, report, onReported, compare, topperIsMe, isSaved
   q: QuestionReview; attemptId: string; report?: MyReport; onReported: (r: MyReport) => void; compare: boolean;
   topperIsMe: boolean; isSaved: boolean; onSaved: (saved: boolean) => void;
 }) {
+  // Hindi medium: start in the language chosen on the exam screen; each question can be switched.
+  const [inHindi, setInHindi] = useState(false);
+  useEffect(() => { if (q.hi && localStorage.getItem("exam-lang") === "hi") setInHindi(true); }, [q.hi]);
+  const hi = inHindi ? q.hi ?? null : null;
   return (
     <div className={`card review ${q.outcome}`} id={`q${q.number}`}>
       <div className="row-between">
@@ -112,7 +116,11 @@ function Review({ q, attemptId, report, onReported, compare, topperIsMe, isSaved
       </div>
       <div className="muted small">{q.subject}{q.topic ? ` › ${q.topic}` : ""} · {q.section}</div>
       <ReportQuestion attemptId={attemptId} questionId={q.id} number={q.number} report={report} onReported={onReported} />
-      <MathText text={q.stem} />
+      {q.hi && (
+        <button type="button" className="button secondary small lang-toggle" onClick={() => setInHindi(!inHindi)}>
+          {inHindi ? "View in English" : "हिन्दी में देखें"}</button>
+      )}
+      <MathText text={hi ? hi.stem : q.stem} lang={hi ? "hi" : undefined} />
       {q.type === "NAT" ? (
         <p>
           Your answer: <b>{q.nat_value ?? "not answered"}</b>{q.nat_unit ? ` ${q.nat_unit}` : ""} · Correct:{" "}
@@ -127,7 +135,7 @@ function Review({ q, attemptId, report, onReported, compare, topperIsMe, isSaved
             return (
               <li key={o.position} className={`${right ? "right" : ""} ${mine && !right ? "wrong" : ""}`}>
                 <span className="option-letter">({LETTERS[o.position]})</span>
-                <MathText text={o.content} />
+                <MathText text={hi?.options[o.position] ?? o.content} />
                 <span className="small tag">{right && "Correct answer"}{right && mine && " · "}{mine && "Your answer"}</span>
               </li>
             );
@@ -149,7 +157,7 @@ function Review({ q, attemptId, report, onReported, compare, topperIsMe, isSaved
       {q.solution ? (
         <details>
           <summary>Solution</summary>
-          <MathText text={q.solution} />
+          <MathText text={hi?.solution ?? q.solution} lang={hi?.solution ? "hi" : undefined} />
         </details>
       ) : <p className="muted small">No worked solution for this question yet.</p>}
     </div>

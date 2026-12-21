@@ -238,6 +238,7 @@ class PublicTestCard(BaseModel):
     topic: str | None
     demo: DemoInfo | None = None  # free demo of this test
     unlock_with: list[UnlockOption] = []  # packs that unlock it (paid tests)
+    hindi: bool = False  # every question has a Hindi version (Hindi medium)
 
 
 class MarkingNote(BaseModel):
@@ -252,6 +253,13 @@ class TestInfo(TestCard):
     full_test: DemoInfo | None = None  # set on a demo: the full test, with unlock_with its packs
     # Separately timed tests: (section name, minutes) in the order the sections open.
     section_times: list[tuple[str, int]] | None = None
+
+
+class HindiText(BaseModel):
+    """The Hindi version of a question (Hindi medium). English stays the reference text."""
+    stem: str
+    options: list[str]
+    solution: str | None = None
 
 
 class PaperOption(BaseModel):
@@ -269,6 +277,7 @@ class PaperQuestion(BaseModel):
     nat_unit: str | None
     marks: Decimal
     negative_marks: Decimal
+    hi: HindiText | None = None  # never carries the solution while the test runs
 
 
 class SavedResponse(BaseModel):
@@ -287,6 +296,7 @@ class Paper(BaseModel):
     test_title: str
     exam_name: str
     exam_code: str = ""
+    hindi_questions: int = 0  # questions with a Hindi version: the language switch shows when this is > 0
     paused: bool = False  # paused by the student: nothing runs until it is resumed
     paused_at: datetime | None = None  # the time left is deadline_at - paused_at while paused
     pauses_left: int = 0  # how many more times the student may pause this attempt
@@ -382,6 +392,7 @@ class QuestionReview(BaseModel):
     topper_time_seconds: int | None = None
     topper_selected: list[int] | None = None
     topper_nat_value: str | None = None
+    hi: HindiText | None = None
 
 
 class Comparison(BaseModel):

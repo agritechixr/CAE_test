@@ -125,5 +125,6 @@ def _build_public_tests(db: Session, exam: str | None) -> list[PublicTestCard]:
             total_marks=sum((mq.marks for _, _, mq in items), Decimal(0)), pyq_year=t.pyq_year, paper=t.paper,
             subject=subjects.get(t.subject_id), topic=topics.get(t.topic_id), demo=free_demos.get(t.id),
             unlock_with=[UnlockOption(slug=s.slug, title=s.title, price_paise=s.price_paise, is_free=s.is_free)
-                         for s in packs.get(t.id, [])]))
+                         for s in packs.get(t.id, [])],
+            hindi=bool(items) and all(engine.hindi_of(exam_row.code, mq.snapshot or {}, t.kind) for _, _, mq in items)))
     return out

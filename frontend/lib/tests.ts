@@ -297,7 +297,12 @@ export type PaperQuestion = {
   nat_unit: string | null;
   marks: string;
   negative_marks: string;
+  /** Hindi version (Hindi medium); options in the same order as the English ones. */
+  hi?: HindiText | null;
 };
+
+/** A question in Hindi. English stays the reference text. */
+export type HindiText = { stem: string; options: string[]; solution?: string | null };
 
 export type SavedResponse = {
   question_id: number;
@@ -315,6 +320,8 @@ export type Paper = {
   test_title: string;
   exam_name: string;
   exam_code?: string;
+  /** Questions with a Hindi version: the "View in" language switch shows when this is above 0. */
+  hindi_questions?: number;
   /** Paused by the student: the clock stands still until it is resumed. */
   paused?: boolean;
   paused_at?: string | null;
@@ -384,6 +391,7 @@ export type QuestionReview = {
   topper_time_seconds?: number | null;
   topper_selected?: number[] | null;
   topper_nat_value?: string | null;
+  hi?: HindiText | null;
 };
 
 export type Level = "easy" | "medium" | "hard";

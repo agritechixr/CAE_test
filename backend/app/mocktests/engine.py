@@ -33,9 +33,20 @@ from app.evaluation import scoring
 from app.mocktests import difficulty
 from app.models import Attempt, AttemptResponse, Examination, MarkingScheme, MockTest, MockTestQuestion, MockTestSection
 from app.models.enums import AttemptStatus, PublishStatus, QuestionType
-from app.schemas.mocktests import AnswerIn, Paper, PaperOption, PaperQuestion, SavedResponse, SaveOut
+from app.schemas.mocktests import AnswerIn, HindiText, Paper, PaperOption, PaperQuestion, SavedResponse, SaveOut
 
 GRACE_SECONDS = 60
+# Hindi medium: exams whose papers are set in Hindi and English. Other exams (GATE, ICAR ...) are English only, so a
+# question shared with them shows its Hindi version only in these exams' tests.
+HINDI_MEDIUM = {"BPSC_AE", "RPSC_AE", "UPPSC_AE"}
+
+
+def hindi_of(exam_code: str, snap: dict, kind=None) -> dict | None:
+    """The question's Hindi version for this test, if shown: Hindi-medium exams only, and never in previous-year
+    papers (official papers keep their own wording)."""
+    if exam_code not in HINDI_MEDIUM or getattr(kind, "value", kind) == "previous_year":
+        return None
+    return snap.get("hi")
 FINISHED = (AttemptStatus.SUBMITTED, AttemptStatus.AUTO_SUBMITTED)
 
 
@@ -251,12 +262,14 @@ def paper(db: Session, attempt: Attempt) -> Paper:
                 id=mq.id, number=number, section_index=si, type=QuestionType(snap["type"]), stem=snap["stem"],
                 options=[PaperOption(position=i, content=o["content"]) for i, o in enumerate(snap["options"])],
                 nat_unit=snap.get("nat_unit"), marks=mq.marks,
-                negative_marks=penalty(mq, by_scheme[section.marking_scheme_id])))
+                negative_marks=penalty(mq, by_scheme[section.marking_scheme_id]),
+                hi=HindiText(stem=hi["stem"], options=hi["options"]) if (hi := hindi_of(exam.code, snap, test.kind)) else None))
             if mq.id in saved:
                 responses.append(_saved(mq.id, saved[mq.id]))
     return Paper(
         attempt_id=attempt.id, test_slug=test.slug, test_title=test.title, exam_name=exam.short_name,
-        exam_code=exam.code, paused=attempt.paused_at is not None,
+        exam_code=exam.code, hindi_questions=sum(1 for q in questions if q.hi),
+        paused=attempt.paused_at is not None,
         paused_at=clock.aware(attempt.paused_at) if attempt.paused_at is not None else None,
         pauses_left=pauses_left(attempt),
         status=attempt.status, server_time=clock.now(), started_at=clock.aware(attempt.started_at),

@@ -603,7 +603,16 @@ def _snapshot(q: Question, names: dict) -> dict:
         "nat_max": str(q.nat_answer_max) if q.nat_answer_max is not None else None,
         "nat_unit": q.nat_unit, "subject_id": q.subject_id, "subject_name": names["subjects"].get(q.subject_id, ""),
         "topic_id": q.topic_id, "topic_name": names["topics"].get(q.topic_id),
-    }
+    } | ({"hi": hi} if (hi := hindi_snapshot(q)) else {})
+
+
+def hindi_snapshot(q: Question) -> dict | None:
+    """The question's Hindi version for a test's frozen copy, if it has a complete one (stem and every option)."""
+    h = q.hindi or {}
+    options = h.get("options") or []
+    if not h.get("stem") or len(options) != len(q.options):
+        return None
+    return {"stem": h["stem"], "options": list(options), "solution": h.get("solution") or None}
 
 
 def _announce(db: Session, test: MockTest) -> None:

@@ -23,7 +23,7 @@ from app.models.enums import AttemptStatus, MockTestKind, PublishStatus, Questio
 from app.mocktests import difficulty, engine
 from app.mocktests.syllabus import Syllabus
 from app.schemas.mocktests import (
-    AttemptHistoryItem, Breakdown, Comparison, HistoryPoint, LeaderRow, PaperOption, Performance, PracticeTest,
+    AttemptHistoryItem, Breakdown, Comparison, HindiText, HistoryPoint, LeaderRow, PaperOption, Performance, PracticeTest,
     PracticeTopic, QuestionReview, Result, SubjectTrend,
 )
 
@@ -389,7 +389,8 @@ def result(db: Session, attempt: Attempt, name_of=lambda user_id: None) -> Resul
             topper_outcome=(("correct" if row.bonus else _outcome(tr)) if top else None),
             topper_time_seconds=(tr.time_spent_seconds if tr else 0) if top else None,
             topper_selected=list(tr.selected_positions or []) if tr else ([] if top else None),
-            topper_nat_value=_fmt(tr.nat_value) if tr else None))
+            topper_nat_value=_fmt(tr.nat_value) if tr else None,
+            hi=HindiText(**hi) if (hi := engine.hindi_of(exam.code, snap, test.kind)) else None))
     base.questions = reviews
     return base
 

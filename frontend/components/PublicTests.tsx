@@ -96,7 +96,8 @@ export function TestRow({ t, label }: { t: PublicTest; label: string }) {
     <li>
       <div className="paper-row">
         <span className="paper-info">
-          <b><Link className="plain" href={`/student/tests/${t.slug}`}>{label}</Link> <StatusLabel t={t} /></b>
+          <b><Link className="plain" href={`/student/tests/${t.slug}`}>{label}</Link> <StatusLabel t={t} />
+            {t.hindi && <span className="chip hindi" title="Also in Hindi: switch the language on the test screen">हिन्दी</span>}</b>
           <span className="muted small">{facts(t)}</span>
         </span>
         <TestActions t={t} />

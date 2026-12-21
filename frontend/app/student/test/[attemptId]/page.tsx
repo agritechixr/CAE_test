@@ -68,6 +68,10 @@ export default function ExamScreen() {
   const [switching, setSwitching] = useState<number | null>(null);
   const [pausing, setPausing] = useState<"pausing" | "resuming" | null>(null);
   const [calcOpen, setCalcOpen] = useState(false);
+  // Hindi medium: the language the student reads the paper in (kept on this device for the next test).
+  const [lang, setLang] = useState<"en" | "hi">("en");
+  useEffect(() => { if (localStorage.getItem("exam-lang") === "hi") setLang("hi"); }, []);
+  const chooseLang = (l: "en" | "hi") => { setLang(l); localStorage.setItem("exam-lang", l); };
 
   // Refs hold the latest values for timers and the save loop.
   const answersRef = useRef(answers);
@@ -379,6 +383,7 @@ export default function ExamScreen() {
   if (!paper || !question) return <p className="muted">Loading the test…</p>;
 
   const a = answers[question.id] ?? blank();
+  const hindi = lang === "hi" ? question.hi ?? null : null;
   const go = (index: number) => {
     setCurrent(Math.max(0, Math.min(paper.questions.length - 1, index)));
     setPaletteOpen(false);
@@ -411,6 +416,16 @@ export default function ExamScreen() {
           {timed && <div className="muted small">Whole test: {remaining == null ? "--:--:--" : clockText(remaining)}</div>}
         </div>
         <div className="exam-tools">
+          {(paper.hindi_questions ?? 0) > 0 && (
+            <label className="exam-lang" title="Read the questions in English or Hindi. If they differ, the English version is final.">
+              View in
+              <select value={lang} onChange={(e) => chooseLang(e.target.value === "hi" ? "hi" : "en")}>
+                <option value="en">English</option>
+                <option value="hi">हिन्दी{(paper.hindi_questions ?? 0) < paper.questions.length
+                  ? ` (${paper.hindi_questions}/${paper.questions.length} प्रश्न)` : ""}</option>
+              </select>
+            </label>
+          )}
           {gate && (
             <button type="button" className={`button secondary small${calcOpen ? " active" : ""}`} aria-pressed={calcOpen}
                     onClick={() => setCalcOpen(!calcOpen)} title="Scientific calculator, as in the GATE exam"><Icon name="calculator" size={17} /> Calculator</button>
@@ -466,7 +481,9 @@ export default function ExamScreen() {
             <ReportQuestion attemptId={attemptId} questionId={question.id} number={question.number}
               report={reports[question.id]} onReported={(r) => setReports((all) => ({ ...all, [r.question_id]: r }))} />
           </div>
-          <MathText text={question.stem} className="exam-stem" />
+          {hindi && <p className="muted small exam-lang-note">हिन्दी अनुवाद · किसी अंतर की स्थिति में अंग्रेज़ी संस्करण मान्य होगा।</p>}
+          {lang === "hi" && !question.hi && <p className="muted small exam-lang-note">This question is in English only.</p>}
+          <MathText text={hindi ? hindi.stem : question.stem} className="exam-stem" lang={hindi ? "hi" : undefined} />
 
           {question.type === "NAT" ? (
             <div className="nat-answer">
@@ -493,7 +510,7 @@ export default function ExamScreen() {
                     <input type={question.type === "MCQ" ? "radio" : "checkbox"} name={`q${question.id}`} checked={on}
                       onChange={() => choose(o.position)} onClick={() => { if (question.type === "MCQ" && on) choose(o.position); }} />
                     <span className="option-letter">({LETTERS[o.position]})</span>
-                    <MathText text={o.content} />
+                    <MathText text={hindi?.options[o.position] ?? o.content} />
                   </label>
                 );
               })}
