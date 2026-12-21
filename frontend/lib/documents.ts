@@ -54,7 +54,9 @@ export const documents = {
   update: (id: string, body: DocumentUpdate) =>
     call<DocumentInfo>(`/admin/documents/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   remove: (id: string) => call<void>(`/admin/documents/${id}`, { method: "DELETE" }),
-  extract: (id: string) => call<Extraction>(`/admin/documents/${id}/extract`, { method: "POST" }),
+  /** Read the paper; optionally match an answer key (another uploaded PDF, or pasted text) by question number. */
+  extract: (id: string, key?: { key_document?: string; key_text?: string }) =>
+    call<Extraction>(`/admin/documents/${id}/extract`, { method: "POST", body: JSON.stringify(key ?? {}) }),
   fileUrl: (id: string, page?: number) => `/api/v1/admin/documents/${id}/file${page ? `#page=${page}` : ""}`,
   upload: async (file: File, fields: Record<string, string>): Promise<DocumentInfo> => {
     const form = new FormData();

@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response
 from fastapi import UploadFile
 from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -24,6 +25,7 @@ from app.core.config import Settings, get_settings
 from app.core.db import get_db
 from app.models import Document, Examination, Question, Subject
 from app.models.enums import DocumentKind
+from app.questions import answer_key
 from app.questions import extract as extractor
 from app.schemas.questions import Candidate, CandidateOption, DocumentOut, DocumentUpdateIn, ExtractionOut
 from app.storage import DocumentStorage, StorageError, from_settings
@@ -277,9 +279,16 @@ def delete_document(
     return Response(status_code=204)
 
 
+class ExtractIn(BaseModel):
+    """Optional answer key to match by question number: another uploaded PDF, or the key pasted as text."""
+    key_document: uuid.UUID | None = None
+    key_text: str | None = Field(default=None, max_length=50_000)
+
+
 @router.post("/{public_id}/extract", response_model=ExtractionOut)
 def extract_questions(
     public_id: uuid.UUID,
+    body: ExtractIn | None = None,
     admin: UserRecord = Depends(require_admin),
     db: Session = Depends(get_db),
     storage: DocumentStorage = Depends(get_storage),
@@ -291,8 +300,22 @@ def extract_questions(
         raise HTTPException(422, detail="Questions can only be extracted from PDF files.")
     try:
         result = extractor.extract(storage.read(doc.storage_key))
+        key_text = (body.key_text or "") if body else ""
+        if body and body.key_document:
+            key_doc = _get(db, body.key_document)
+            if key_doc.content_type != PDF:
+                raise HTTPException(422, detail="The answer key must be a PDF, or paste it as text.")
+            key_text += "\n" + extractor.document_text(storage.read(key_doc.storage_key))
     except (extractor.ExtractionError, StorageError) as exc:
         raise HTTPException(422, detail=str(exc)) from exc
+    if key_text.strip():
+        key = answer_key.parse(key_text)
+        if len(key) == 0:
+            result.notes.insert(1, "No answers could be read from the answer key. Paste it as text, one "
+                                   "\"number answer\" pair per line (e.g. 1 B).")
+        else:
+            applied = answer_key.apply(result.candidates, key)
+            result.notes[1:1] = answer_key.summary(applied, key)
     doc.last_extracted_at = datetime.now(timezone.utc)
     if doc.page_count is None:
         doc.page_count = result.pages

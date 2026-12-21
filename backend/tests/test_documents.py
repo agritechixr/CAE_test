@@ -65,6 +65,60 @@ def test_extractor_warns_about_missing_answers_and_scans():
     assert any("scanned" in n for n in x.notes)
 
 
+def test_scanned_pages_are_read_with_ocr(monkeypatch):
+    from app.questions import ocr
+    scan = make_pdf([["Booklet"], ["x"]])  # pages with (almost) no text layer, like a scan
+    seen = {}
+
+    def fake_read(doc, pages):
+        seen["pages"] = pages
+        return {2: ["5. Which pump lifts water by centrifugal force?", "(a) Centrifugal pump", "(b) Hand pump",
+                    "(c) Piston pump", "(d) Chain pump"]}
+    monkeypatch.setattr(ocr, "read_pages", fake_read)
+    x = extract(scan)
+    assert seen["pages"] == [1, 2]
+    assert [c.number for c in x.candidates] == [5] and x.candidates[0].options[0] == ("A", "Centrifugal pump")
+    assert x.candidates[0].warnings[0].startswith("Read by OCR")
+    assert any("text recognition (OCR)" in n for n in x.notes)
+
+
+def test_ocr_reads_two_columns_in_order():
+    from app.questions.ocr import reading_order
+    line = lambda t, x, y, w=0.4: {"t": t, "x": x, "y": y, "w": w}  # noqa: E731
+    page = [line("Heading across the page", 0.05, 0.02, 0.9),
+            line("R1", 0.55, 0.10), line("L1", 0.05, 0.10), line("L2", 0.05, 0.20), line("R2", 0.55, 0.20),
+            line("L3", 0.05, 0.30), line("R3", 0.55, 0.30)]
+    assert reading_order(page) == ["Heading across the page", "L1", "L2", "L3", "R1", "R2", "R3"]
+
+
+def test_answer_key_layouts():
+    from app.questions import answer_key as ak
+    pairs = ak.parse("Answer Key\n1. B  2. (c)  3-A  4 : d  5 a, c  6 Deleted")
+    assert pairs.answers == {1: ["B"], 2: ["C"], 3: ["A"], 4: ["D"], 5: ["A", "C"]} and pairs.dropped == {6}
+    cells = ak.parse("Q.No\nAnswer\n1\nB\n2\nC\n3\nA")
+    assert cells.answers == {1: ["B"], 2: ["C"], 3: ["A"]}
+    rows = ak.parse("Q.No. 1 2 3 4 5 6\nAns. B C A D * A")
+    assert rows.answers == {1: ["B"], 2: ["C"], 3: ["A"], 4: ["D"], 6: ["A"]} and rows.dropped == {5}
+    assert ak.parse("1 (3) 2 (1) 3 (4)").answers == {1: ["C"], 2: ["A"], 3: ["D"]}
+
+
+def test_extract_with_a_separate_answer_key(admin):
+    c = admin["client"]
+    paper = upload(c, data=make_pdf([["1. First question?", "(a) one", "(b) two", "(c) three", "(d) four",
+                                      "2. Second question?", "(a) one", "(b) two", "(c) three", "(d) four",
+                                      "Ans. (A)"]])).json()
+    key = upload(c, data=make_pdf([["Final answer key", "Q.No. 1 2 3", "Ans. C B D"]]), name="key.pdf",
+                 kind="answer_key").json()
+    x = c.post(f"/api/v1/admin/documents/{paper['public_id']}/extract", json={"key_document": key["public_id"]}).json()
+    q1, q2 = x["candidates"]
+    assert q1["correct_answer"] == ["C"] and q1["warnings"][0] == "Answer C taken from the answer key."
+    assert q2["correct_answer"] == ["B"] and "the key's answer is used" in q2["warnings"][0]
+    assert any(n.startswith("Answer key: 3 answers") for n in x["notes"])
+    pasted = c.post(f"/api/v1/admin/documents/{paper['public_id']}/extract", json={"key_text": "1-d 2-a"}).json()
+    assert [q["correct_answer"] for q in pasted["candidates"]] == [["D"], ["A"]]
+    assert c.post(f"/api/v1/admin/documents/{paper['public_id']}/extract").status_code == 200  # key optional
+
+
 def test_extractor_refuses_non_pdfs():
     from app.questions.extract import ExtractionError
     with pytest.raises(ExtractionError):

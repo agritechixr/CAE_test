@@ -123,6 +123,12 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-21: Scanned papers read with OCR; separate answer keys matched by question number (items 30, 31)
+
+- **OCR (item 30):** PDF pages with no text layer are drawn at 200 dpi and read on this Mac by Apple Vision (free, offline, English and Hindi) through a small helper, `backend/tools/ocr/ocr.swift`, built to `~/agriengg-server/bin/agri-ocr` (build line in `backend/tools/ocr/README.md`). Two-column pages are put back in reading order. Every question read this way carries "Read by OCR ... check the wording, numbers and symbols". Without the helper, extraction says OCR is not available, as before. Test: a picture-only copy of 6 pages of the BPSC 2023 Paper 1 gave all 20 questions with clean wording (equations need hand fixing) in about 26 s.
+- **Answer keys (item 31):** "Extract questions" takes an optional answer key: an uploaded PDF of kind "Answer key" (same exam and year listed first; scanned keys use OCR too) or the key pasted as text. `app/questions/answer_key.py` reads number-answer pairs ("1. B", "2-(c)", one cell per line), row tables ("Q.No. 1 2 3" over "Ans. B C A"), option numbers ("1 (3)" = C), several accepted options ("5 A, C") and dropped questions ("6 Deleted", "*"). Answers are matched by number: filled-in, changed (paper differs from key: key used) and dropped questions are flagged on each question and summed up in the notes.
+- Tests: 4 new (OCR stubbed, two-column order, key layouts, extract with key PDF and pasted key). 270 pass.
+
 ### 2026-12-21: Home and Test series counts match Mock tests; Test series page uses the exam cards (items 29, 32)
 
 - Pack cards now carry `open_contents` (every test of the exam open today, free ones included: the exact counts Mock tests shows) and `coming` (tests in the pack released later). Home cards and Test series cards show the open counts plus a dashed "+N coming" chip (e.g. UPPSC AE: 15 full mocks, 129 chapter, +21 coming). The pack page itself still lists everything the pack contains.

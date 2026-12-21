@@ -137,6 +137,10 @@ export default function DocumentPage() {
   const [batch, setBatch] = useState({ subject: "", topic: "", difficulty: "moderate", exams: [] as string[] });
   const [onlyWarnings, setOnlyWarnings] = useState(false);
   const [check, setCheck] = useState<ImportResult | null>(null);
+  // A separate answer key: another uploaded PDF (kind "answer key", same exam first) or the key pasted as text.
+  const [keys, setKeys] = useState<DocumentInfo[]>([]);
+  const [keyDoc, setKeyDoc] = useState("");
+  const [keyText, setKeyText] = useState("");
 
   function showDoc(d: DocumentInfo) {
     setDoc(d);
@@ -149,6 +153,7 @@ export default function DocumentPage() {
       showDoc(d);
       setBatch((b) => ({ ...b, exams: d.exam_code ? [d.exam_code] : [] }));
     }).catch((err) => setError(message(err, "Could not load the document.")));
+    documents.list({ kind: "answer_key" }).then(setKeys).catch(() => setKeys([]));
     catalog.exams().then(setExams).catch(() => setExams([]));
     catalog.subjects().then(setSubjects).catch(() => setSubjects([]));
   }, [id]);
@@ -193,7 +198,7 @@ export default function DocumentPage() {
     setNotice(null);
     setCheck(null);
     try {
-      const x = await documents.extract(id);
+      const x = await documents.extract(id, { key_document: keyDoc || undefined, key_text: keyText.trim() || undefined });
       setDrafts(x.candidates.map(toDraft));
       setNotes(x.notes);
       setDoc(x.document);
@@ -312,10 +317,29 @@ export default function DocumentPage() {
         <section>
           <h2>Questions from this paper</h2>
           <p className="muted">
-            Reads the PDF’s text and finds numbered questions, options and answers. Nothing is saved until you
+            Reads the PDF’s text (scanned pages with text recognition) and finds numbered questions, options and answers. Nothing is saved until you
             create drafts, and every draft still goes through review before students see it.
             {doc.last_extracted_at && ` Last read ${new Date(doc.last_extracted_at).toLocaleString("en-IN")}.`}
           </p>
+          <div className="card form compact key-pick">
+            <label>Answer key (optional)
+              <select value={keyDoc} onChange={(e) => setKeyDoc(e.target.value)}>
+                <option value="">None, or the answers are in the paper</option>
+                {[...keys].filter((k) => k.public_id !== doc.public_id && k.content_type === "application/pdf")
+                  .sort((a, b) => Number(b.exam_code === doc.exam_code && b.year === doc.year)
+                    - Number(a.exam_code === doc.exam_code && a.year === doc.year))
+                  .map((k) => <option key={k.public_id} value={k.public_id}>
+                    {k.title}{k.year ? ` · ${k.year}` : ""}{k.paper ? ` · ${k.paper}` : ""}</option>)}
+              </select>
+            </label>
+            <label>…or paste the key
+              <textarea rows={2} maxLength={50000} value={keyText} onChange={(e) => setKeyText(e.target.value)}
+                        placeholder={"1 B  2 C  3 A …  or a table: Q.No. 1 2 3 / Ans. B C A"} />
+            </label>
+            <p className="muted small">Upload the official key as a document of kind “Answer key” to pick it here.
+              Answers are matched by question number; every answer filled in or changed by the key is flagged
+              on the question. Scanned papers and keys are read with text recognition (OCR).</p>
+          </div>
           <button className="button" disabled={busy} onClick={runExtract}>
             {busy && !drafts ? "Reading the PDF…" : drafts ? "Read again (discards edits)" : "Extract questions"}
           </button>

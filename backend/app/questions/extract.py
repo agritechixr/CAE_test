@@ -16,6 +16,8 @@ from dataclasses import dataclass, field
 
 import pymupdf
 
+from app.questions import ocr
+
 QUESTION_START = re.compile(r"^(?:Q(?:uestion)?\.?\s*)?(\d{1,3})\s*[.)]\s*(.*)$", re.IGNORECASE)
 OPTION_START = re.compile(r"^(?:\(([A-Ha-h])\)|([A-Ha-h])[.)])\s*(.*)$")
 ANSWER_LINE = re.compile(
@@ -95,9 +97,17 @@ def _looks_like_equation(lines: list[str]) -> bool:
     return fragments >= 2 or any(re.search(r"\b\d\s\d\b\s*/", ln) for ln in short)
 
 
-def _page_lines(doc: "pymupdf.Document") -> tuple[list[tuple[int, str]], set[int], int]:
-    """All text lines with their page number, minus running headers/footers/watermarks."""
+SCANNED_PAGE_CHARS = 100  # a page with less text than this is a picture of a page: read it with OCR
+
+
+def _page_lines(doc: "pymupdf.Document", ocr_pages: dict[int, list[str]] | None = None
+                ) -> tuple[list[tuple[int, str]], set[int], int]:
+    """All text lines with their page number, minus running headers/footers/watermarks.
+
+    `ocr_pages` ({page: lines}) replaces the text of scanned pages with what OCR read."""
     pages = [[ln.strip() for ln in page.get_text("text").splitlines()] for page in doc]
+    for number, lines in (ocr_pages or {}).items():
+        pages[number - 1] = [ln.strip() for ln in lines]
     total_chars = sum(len("".join(p)) for p in pages)
     seen_on = Counter()
     for lines in pages:
@@ -117,7 +127,7 @@ def _page_lines(doc: "pymupdf.Document") -> tuple[list[tuple[int, str]], set[int
                 placements.append((index + 1, info.get("xref") or 0))
     pages_per_image = Counter(xref for _, xref in set(placements) if xref)
     figure_pages = {page for page, xref in placements
-                    if not xref or pages_per_image[xref] < max(3, 0.3 * len(pages))}
+                    if not xref or pages_per_image[xref] < max(3, 0.3 * len(pages))} - set(ocr_pages or {})
 
     out = []
     for index, lines in enumerate(pages):
@@ -228,23 +238,33 @@ def _candidate(block: Block, figure_pages: set[int]) -> Candidate:
                      correct_answer=block.answer, explanation=_join(block.explanation), warnings=warnings)
 
 
-def extract(pdf: bytes) -> Extraction:
+def extract(pdf: bytes, use_ocr: bool = True) -> Extraction:
     try:
         doc = pymupdf.open(stream=pdf, filetype="pdf")
     except Exception as exc:  # PyMuPDF raises several types for damaged files
         raise ExtractionError("Could not open this PDF.") from exc
     if doc.needs_pass:
         raise ExtractionError("This PDF is password-protected.")
+    notes: list[str] = []
     try:
-        lines, figure_pages, total_chars = _page_lines(doc)
+        scanned = [i + 1 for i, page in enumerate(doc)
+                   if len(page.get_text("text").strip()) < SCANNED_PAGE_CHARS]
+        ocr_pages = ocr.read_pages(doc, scanned) if use_ocr and scanned else {}
+        lines, figure_pages, total_chars = _page_lines(doc, ocr_pages)
         pages = doc.page_count
     finally:
         doc.close()
 
-    notes: list[str] = []
+    if ocr_pages:
+        notes.append(f"{len(ocr_pages)} scanned page{'s' if len(ocr_pages) != 1 else ''} read with text recognition "
+                     "(OCR): check every question, number and symbol against the PDF.")
     if pages and total_chars / pages < 200:
-        notes.append("Very little text found: this looks like a scanned PDF. OCR is not set up yet, "
-                     "so type these questions in or import them from a spreadsheet.")
+        if scanned and not ocr_pages:
+            notes.append("Very little text found: this looks like a scanned PDF, and text recognition (OCR) is not "
+                         "available on this server (see backend/tools/ocr). Type these questions in or import them "
+                         "from a spreadsheet.")
+        elif ocr_pages:
+            notes.append("Text recognition found little text: the scan may be faint or rotated.")
 
     blocks = [b for b in _blocks(lines) if b.stem or b.options]
     # Numbered instructions before the first real question (cover page) are not questions.
@@ -273,6 +293,9 @@ def extract(pdf: bytes) -> Extraction:
         keep.append(b)
 
     candidates = [_candidate(b, figure_pages) for b in keep]
+    for c in candidates:
+        if c.page in ocr_pages:
+            c.warnings.insert(0, "Read by OCR from a scanned page: check the wording, numbers and symbols.")
     candidates.sort(key=lambda c: (c.number, c.page))
     with_answers = sum(1 for c in candidates if c.correct_answer)
     notes.insert(0, f"Found {len(candidates)} questions, {with_answers} with answers.")
@@ -285,3 +308,21 @@ def extract(pdf: bytes) -> Extraction:
             shown = ", ".join(map(str, missing[:20])) + (" …" if len(missing) > 20 else "")
             notes.append(f"Question numbers not found: {shown}. Add them by hand.")
     return Extraction(pages=pages, candidates=candidates, notes=notes)
+
+
+def document_text(pdf: bytes, use_ocr: bool = True) -> str:
+    """All the text of a PDF (an answer key, say), with scanned pages read by OCR."""
+    try:
+        doc = pymupdf.open(stream=pdf, filetype="pdf")
+    except Exception as exc:
+        raise ExtractionError("Could not open the answer-key PDF.") from exc
+    if doc.needs_pass:
+        raise ExtractionError("The answer-key PDF is password-protected.")
+    try:
+        pages = [page.get_text("text") for page in doc]
+        scanned = [i + 1 for i, t in enumerate(pages) if len(t.strip()) < SCANNED_PAGE_CHARS]
+        for number, lines in (ocr.read_pages(doc, scanned) if use_ocr and scanned else {}).items():
+            pages[number - 1] = "\n".join(lines)
+    finally:
+        doc.close()
+    return "\n".join(pages)

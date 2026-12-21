@@ -4,6 +4,7 @@ os.environ.setdefault("DATABASE_URL", "sqlite://")
 # Tests must not depend on the developer's backend/.env (environment variables win over it).
 os.environ.update(DOCUMENTS_STORAGE="local", GDRIVE_FOLDER_ID="", PAYMENTS_PROVIDER="fake", ENVIRONMENT="development",
                   RATE_LIMITS="false")
+os.environ["OCR_COMMAND"] = "/nonexistent/agri-ocr"  # tests never run the real OCR helper; they stub it
 
 import pytest
 from fastapi.testclient import TestClient
