@@ -120,6 +120,15 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-21: Picture cards on Previous papers, Syllabus and the home page
+
+- The exam cards from Mock tests (own drawing and colours per exam) are now also used on:
+  - **Previous papers:** chips for the number of papers, the years covered and free papers, plus the pack price. Clicking a card opens its papers.
+  - **Syllabus:** chips for subjects, topics and exam papers; no price, since the syllabus is free. Clicking a card opens the pattern and subjects. While searching, every matching exam's syllabus is shown open, one under the other.
+  - **Home page, "Choose your exam":** the same drawing and name, linking to the exam's mock tests, with chips for what the pack holds, links to Syllabus, Papers and Mock tests, and the pack price.
+- The old row-style exam list component was removed (no page uses it now).
+- Note: home cards count everything in the pack, including mocks scheduled to open weekly (e.g. GATE AG mocks 6-12 open from 27 Dec to 7 Feb). The Mock tests page counts only tests already open.
+
 ### 2026-12-21: Mock tests page shows exams as picture cards
 
 - The exam list on Mock tests is now a grid of cards, one per exam. Each card has:

@@ -2,18 +2,18 @@
 
 import Link from "next/link";
 import { useDeferredValue, useState } from "react";
-import ExamDropList, { type DropItem } from "@/components/ExamDropList";
+import ExamCards, { type ExamCardItem } from "@/components/ExamCards";
 import type { ExamInfo } from "@/lib/examinfo";
 
 const norm = (s: string) => s.toLowerCase().normalize("NFKD");
 
-/** Every exam's syllabus, one row per exam, with a search across all topics. */
+/** Every exam's syllabus, one card per exam, with a search across all topics (matches open under each other). */
 export default function SyllabusBrowser({ exams, open }: { exams: ExamInfo[]; open: string | null }) {
   const [query, setQuery] = useState("");
   const q = norm(useDeferredValue(query).trim());
 
   let matches = 0;
-  const items: DropItem[] = exams.flatMap((e) => {
+  const items: ExamCardItem[] = exams.flatMap((e) => {
     const subjects = e.subjects.map((s) => {
       const nameHit = Boolean(q) && norm(s.name).includes(q);
       const shown = !q || nameHit ? s.topics : s.topics.filter((t) => norm(t).includes(q));
@@ -26,15 +26,11 @@ export default function SyllabusBrowser({ exams, open }: { exams: ExamInfo[]; op
     return [{
       code: e.code,
       category: e.category,
+      short: e.short_name,
+      name: e.name,
       empty: e.subjects.length === 0,
-      summary: (
-        <>
-          <span className="exam-drop-name"><b>{e.short_name}</b><span className="muted small">{e.name}</span></span>
-          <span className="exam-drop-count">
-            {q ? `${found} matching topic${found === 1 ? "" : "s"}` : `${e.subjects.length} subjects${topics ? ` · ${topics} topics` : ""}`}
-          </span>
-        </>
-      ),
+      chips: [[e.subjects.length, e.subjects.length === 1 ? "Subject" : "Subjects"], [topics, "Topics"],
+        [e.patterns.length > 1 ? e.patterns.length : 0, "Exam papers"]],
       body: (
         <>
           {!q && e.patterns.map((p) => (
@@ -83,7 +79,7 @@ export default function SyllabusBrowser({ exams, open }: { exams: ExamInfo[]; op
       {q && items.length === 0 ? (
         <p className="muted">No topic matches “{query}”. Try a shorter word.</p>
       ) : (
-        <ExamDropList items={items} open={open} openAll={Boolean(q)} />
+        <ExamCards items={items} open={open} openAll={Boolean(q)} action="View syllabus" showPrice={false} />
       )}
     </>
   );

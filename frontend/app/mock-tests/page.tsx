@@ -23,7 +23,8 @@ export default async function MockTestsPage({ searchParams }: { searchParams: Pr
       category: e.category,
       short: e.short_name,
       name: e.name,
-      counts: { pyq: n(["previous_year"]), full: n(["full_length"]), chapter: n(["topic_wise", "subject_wise"]) },
+      chips: [[n(["previous_year"]), "PYQ"], [n(["full_length"]), "Full mocks"], [n(["topic_wise", "subject_wise"]), "Chapter"]],
+      empty: mine.length === 0,
       packSlug: mine.flatMap((t) => t.unlock_with).find((p) => !p.is_free)?.slug ?? null,
       body: (
         <>

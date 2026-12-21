@@ -1,9 +1,10 @@
 "use client";
 
 /**
- * Exams as square cards (drawing, name, what is inside, pack price). Clicking a card opens that exam's tests in a
- * panel under its group; clicking it again closes it. A logged-in student's own exams come first, with their main
- * exam open; `open` (from ?exam=) opens that exam instead.
+ * Exams as cards (drawing, name, what is inside, and the pack price unless `showPrice` is off). Clicking a card opens
+ * that exam's `body` in a panel under its group; clicking it again closes it. A logged-in student's own exams come
+ * first, with their main exam open; `open` (from ?exam=) opens that exam instead. `openAll` (while searching) shows
+ * every exam's panel, one under the other, without the cards. Used by Mock tests, Previous papers and Syllabus.
  */
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import ExamArt from "@/components/ExamArt";
@@ -16,12 +17,15 @@ export type ExamCardItem = {
   category: string;
   short: string;
   name: string;
-  counts: { pyq: number; full: number; chapter: number };
-  packSlug: string | null;
+  /** What is inside, as chips: [number or text, label], e.g. [32, "PYQ"]; zero counts are left out. */
+  chips: [number | string, string][];
+  /** Nothing here yet for this exam: shown as "Coming soon" and listed after the others. */
+  empty?: boolean;
+  packSlug?: string | null;
   body: ReactNode;
 };
 
-const total = (i: ExamCardItem) => i.counts.pyq + i.counts.full + i.counts.chapter;
+const isEmpty = (i: ExamCardItem) => Boolean(i.empty);
 
 function Price({ pack }: { pack: SeriesCard | undefined }) {
   if (!pack) return null;
@@ -35,13 +39,15 @@ function Price({ pack }: { pack: SeriesCard | undefined }) {
   );
 }
 
-export default function ExamCards({ items, open }: { items: ExamCardItem[]; open: string | null }) {
+type Props = { items: ExamCardItem[]; open: string | null; openAll?: boolean; action?: string; showPrice?: boolean };
+
+export default function ExamCards({ items, open, openAll = false, action = "View tests", showPrice = true }: Props) {
   const mine = useMine();
   const [packs, setPacks] = useState<SeriesCard[]>([]);
   const [chosen, setChosen] = useState<string | null | undefined>(undefined); // undefined: not decided yet
   const panel = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { packList().then(setPacks); }, [mine?.loggedIn]);
+  useEffect(() => { if (showPrice) packList().then(setPacks); }, [mine?.loggedIn, showPrice]);
 
   const own = new Set(mine?.exams ?? []);
   const auto = open ?? (mine?.primary && own.has(mine.primary) ? mine.primary : [...own][0] ?? null);
@@ -56,7 +62,7 @@ export default function ExamCards({ items, open }: { items: ExamCardItem[]; open
     if (next) requestAnimationFrame(() => panel.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
 
-  const lastIfEmpty = (a: ExamCardItem, b: ExamCardItem) => Number(total(a) === 0) - Number(total(b) === 0);
+  const lastIfEmpty = (a: ExamCardItem, b: ExamCardItem) => Number(isEmpty(a)) - Number(isEmpty(b));
   const groups: [string, ExamCardItem[]][] = [];
   const yours = items.filter((i) => own.has(i.code)).sort(lastIfEmpty);
   if (yours.length) groups.push(["Your exams", yours]);
@@ -67,6 +73,19 @@ export default function ExamCards({ items, open }: { items: ExamCardItem[]; open
   }
   for (const [, list] of groups) list.sort(lastIfEmpty);
 
+  if (openAll) {
+    return (
+      <>
+        {items.map((i) => (
+          <div key={i.code} id={i.code} className="xc-panel">
+            <div className="xc-panel-head"><h3>{i.short} <span className="muted small">{i.name}</span></h3></div>
+            {i.body}
+          </div>
+        ))}
+      </>
+    );
+  }
+
   return (
     <>
       {groups.map(([title, list]) => {
@@ -76,7 +95,8 @@ export default function ExamCards({ items, open }: { items: ExamCardItem[]; open
             <h2 className="list-group-title">{title}</h2>
             <div className="xc-grid">
               {list.map((i) => {
-                const empty = total(i) === 0;
+                const empty = isEmpty(i);
+                const chips = i.chips.filter(([n]) => n !== 0 && n !== "");
                 const isOpen = current === i.code;
                 return (
                   <button key={i.code} type="button" id={i.code}
@@ -87,14 +107,13 @@ export default function ExamCards({ items, open }: { items: ExamCardItem[]; open
                       <span className="xc-name">{i.name}</span>
                       {empty ? <span className="xc-counts muted">Coming soon</span> : (
                         <span className="xc-counts">
-                          {i.counts.pyq > 0 && <span><b>{i.counts.pyq}</b> PYQ</span>}
-                          {i.counts.full > 0 && <span><b>{i.counts.full}</b> Full mocks</span>}
-                          {i.counts.chapter > 0 && <span><b>{i.counts.chapter}</b> Chapter</span>}
+                          {chips.map(([n, label], k) => <span key={k}><b>{n}</b>{label && ` ${label}`}</span>)}
                         </span>
                       )}
                       <span className="xc-foot">
-                        <Price pack={packs.find((p) => p.slug === i.packSlug)} />
-                        <span className="xc-open">{isOpen ? "Close ▴" : "View tests ▾"}</span>
+                        {showPrice ? <Price pack={packs.find((p) => p.slug === i.packSlug)
+                          ?? packs.find((p) => p.exam_code === i.code && !p.is_free && p.price_paise > 0)} /> : <span />}
+                        <span className="xc-open">{isOpen ? "Close ▴" : `${action} ▾`}</span>
                       </span>
                     </span>
                   </button>

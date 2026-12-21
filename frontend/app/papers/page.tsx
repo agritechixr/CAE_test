@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import ExamDropList, { type DropItem } from "@/components/ExamDropList";
+import ExamCards, { type ExamCardItem } from "@/components/ExamCards";
 import Icon from "@/components/Icon";
 import { PaperRow, StatusLabel } from "@/components/PublicTests";
 import { loadExams, pickExam } from "@/lib/examinfo";
@@ -14,12 +14,12 @@ const span = (years: number[]) => {
   return lo === hi ? `${lo}` : `${lo}–${hi}`;
 };
 
-/** Previous-year papers only: one row per exam; open a row to see its papers, newest first. */
+/** Previous-year papers only: one card per exam; open a card to see its papers, newest first. */
 export default async function PapersPage({ searchParams }: { searchParams: Promise<{ exam?: string }> }) {
   const data = await loadExams();
   const open = data ? pickExam(data.exams, (await searchParams).exam) : null;
 
-  const items: DropItem[] = (data?.exams ?? []).map((e) => {
+  const items: ExamCardItem[] = (data?.exams ?? []).map((e) => {
     const papers = data!.tests.filter((t) => t.exam_code === e.code && t.kind === "previous_year")
       .sort((a, b) => (b.pyq_year ?? 0) - (a.pyq_year ?? 0) || a.title.localeCompare(b.title, undefined, { numeric: true }));
     const years = papers.map((t) => t.pyq_year ?? 0).filter(Boolean);
@@ -28,15 +28,12 @@ export default async function PapersPage({ searchParams }: { searchParams: Promi
     return {
       code: e.code,
       category: e.category,
+      short: e.short_name,
+      name: e.name,
       empty: papers.length === 0,
-      summary: (
-        <>
-          <span className="exam-drop-name"><b>{e.short_name}</b><span className="muted small">{e.name}</span></span>
-          <span className={`exam-drop-count${papers.length ? "" : " none"}`}>
-            {papers.length ? `${papers.length} paper${papers.length === 1 ? "" : "s"}${years.length ? ` · ${span(years)}` : ""}` : "Coming soon"}
-          </span>
-        </>
-      ),
+      chips: [[papers.length, papers.length === 1 ? "Paper" : "Papers"], [years.length ? span(years) : "", ""],
+        [papers.filter((t) => t.is_free).length, "Free"]],
+      packSlug: papers.flatMap((t) => t.unlock_with).find((p) => !p.is_free)?.slug ?? null,
       body: (
         <>
           {papers.length === 0 ? (
@@ -81,7 +78,7 @@ export default async function PapersPage({ searchParams }: { searchParams: Promi
       {!data ? (
         <div className="notice">Papers could not be loaded just now. Please refresh the page in a minute.</div>
       ) : (
-        <ExamDropList items={items} open={open} />
+        <ExamCards items={items} open={open} action="View papers" />
       )}
     </>
   );

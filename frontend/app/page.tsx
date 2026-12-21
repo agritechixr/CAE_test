@@ -5,11 +5,7 @@ import { api, type LaunchOffer, type PublicNotice, type PublicPack, type PublicT
 import { byCategory, loadExams, type ExamInfo } from "@/lib/examinfo";
 
 /** "3 PYQ papers · 11 full mocks": only the parts an exam actually has. */
-function contents(c: PublicPack["contents"]): string {
-  const part = (x: number | undefined, one: string, many: string) => (x ? `${x} ${x === 1 ? one : many}` : null);
-  return [part(c?.previous_year, "PYQ paper", "PYQ papers"), part(c?.full_length, "full mock", "full mocks"),
-    part(c?.chapter, "chapter test", "chapter tests")].filter(Boolean).join(" · ");
-}
+import ExamArt from "@/components/ExamArt";
 import HeroArt from "@/components/HeroArt";
 import Icon from "@/components/Icon";
 import DailyQuizCard from "@/components/DailyQuizCard";
@@ -106,29 +102,38 @@ export default async function Home() {
         <section id="exams" className="home-section">
           <h2>Choose your exam</h2>
           <p className="muted small exam-cards-lead">One pack per exam: every test of that exam for 12 months.</p>
-          <div className="exam-cards">
+          <div className="xc-grid">
             {byCategory(exams).flatMap(([category, list]) => list.map((e) => {
               const pack = packs.find((p) => p.exam_code === e.code && !p.is_free && p.price_paise > 0);
-              const what = pack ? contents(pack.contents) : "";
+              const c = pack?.contents ?? {};
+              const chips = ([[c.previous_year, "PYQ"], [c.full_length, "Full mocks"], [c.chapter, "Chapter"]] as const)
+                .filter(([n]) => n);
               return (
-                <div key={e.code} className="card exam-card">
-                  <span className="exam-card-tag">{category.replace(/ examinations?$/i, "")}</span>
-                  <Link href={`/exams/${e.code}`} className="exam-card-name"><b>{e.short_name}</b></Link>
-                  <span className="muted small">{e.name}</span>
-                  {what && <span className="exam-card-what small">{what}</span>}
-                  <div className="exam-card-links">
-                    <Link href={`/syllabus?exam=${e.code}`}>Syllabus</Link>
-                    <Link href={`/papers?exam=${e.code}`}>Papers</Link>
-                    <Link href={`/mock-tests?exam=${e.code}`}>Mock tests</Link>
-                  </div>
-                  {pack && (
-                    <Link className="exam-card-price" href={`/series/${pack.slug}`}>
-                      {pack.offer_price_paise != null
-                        ? <><s>{rupees(pack.price_paise)}</s> <b>{rupees(pack.offer_price_paise)}</b></>
-                        : <b>{rupees(pack.price_paise)}</b>}
-                      <span>View pack →</span>
-                    </Link>
-                  )}
+                <div key={e.code} className="xc-card xc-link">
+                  <Link href={`/mock-tests?exam=${e.code}`} className="xc-art" aria-label={`${e.short_name} tests`}>
+                    <ExamArt code={e.code} label="" /><b>{e.short_name}</b>
+                  </Link>
+                  <span className="xc-body">
+                    <span className="xc-tag">{category.replace(/ examinations?$/i, "")}</span>
+                    <span className="xc-name">{e.name}</span>
+                    {chips.length > 0 && (
+                      <span className="xc-counts">{chips.map(([n, l]) => <span key={l}><b>{n}</b> {l}</span>)}</span>
+                    )}
+                    <span className="xc-links">
+                      <Link href={`/syllabus?exam=${e.code}`}>Syllabus</Link>
+                      <Link href={`/papers?exam=${e.code}`}>Papers</Link>
+                      <Link href={`/mock-tests?exam=${e.code}`}>Mock tests</Link>
+                    </span>
+                    {pack && (
+                      <Link className="xc-foot xc-buy" href={`/series/${pack.slug}`}>
+                        <span className="xc-price">
+                          {pack.offer_price_paise != null && <s>{rupees(pack.price_paise)}</s>}
+                          <b>{rupees(pack.offer_price_paise ?? pack.price_paise)}</b>
+                        </span>
+                        <span className="xc-open">View pack →</span>
+                      </Link>
+                    )}
+                  </span>
                 </div>
               );
             }))}

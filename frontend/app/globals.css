@@ -1193,3 +1193,12 @@ main { padding-bottom: 32px; }
   .xc-foot { flex-direction: column; align-items: flex-start; }
   .xc-panel { padding: 12px; }
 }
+/* Home page: the same exam cards, as links (no panel) */
+.xc-link { cursor: default; }
+.xc-link .xc-art { text-decoration: none; cursor: pointer; }
+.xc-tag { align-self: flex-start; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--muted); background: var(--bg); border-radius: 6px; padding: 2px 7px; }
+.xc-links { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .85rem; }
+.xc-links a { color: var(--accent); font-weight: 600; }
+.xc-buy { text-decoration: none; color: inherit; border-top: 1px solid var(--border); padding-top: 10px; }
+.xc-buy:hover .xc-open { text-decoration: underline; }
