@@ -108,6 +108,7 @@ the **Change log**.
 | 86 | Manual UPI payments are live (no Razorpay yet): check each UPI payment message in Admin → Messages against the bank app before giving access in Admin → Sales → Student access. Switch to Razorpay (item 26) when sales grow. | Owner | Open |
 | 87 | Telegram bot: create the bot with @BotFather and a public channel, make the bot an administrator of the channel (and add it to groups whose admins agree), put `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHATS` in `backend/.env`, then run `python -m app.telegram chats` and `python -m app.telegram test`. It posts daily at 8:00 (LaunchAgent `com.agriengg.telegram`). | Owner | Open |
 | 88 | Weekly student email: the first one goes out on Sunday 27 Dec at 9:00. Before then, send yourself a sample (`python -m app.weekly --to ADDRESS`) and read it. Exam dates (for a countdown) are still missing. | Owner | Open |
+| 89 | General Hindi set GHN (690 questions, UPPSC/RPSC): written by AI from facts in Hindi grammar books, checked by script and spot reading, not by a Hindi teacher. Have a Hindi expert read the samaas and sandhi items first (where grammars differ), then the rest; fix in Admin → Questions (search GHN-). | Content | Open |
 
 ## Builds
 
@@ -121,6 +122,13 @@ A build is a frozen, tested version of the site. Work after a build goes into th
 To restore a build's database on another machine: `pg_restore --clean --no-owner -d <database> backups/build-v1.0.0-db.dump`, then check out the tag (`git checkout v1.0.0`).
 
 ## Change log
+
+### 2026-12-21: General Hindi for UPPSC AE and RPSC AAE: 690 questions and 66 chapter tests
+
+- Five Hindi grammar MCQ books (`books/hindi`, about 1,240 scanned pages, not committed) read with on-device OCR (Apple Vision, Hindi); about 6,800 of their questions sorted by topic to see which words and facts exams ask. New set **GHN-** (690 MCQs, our own wording, options and explanations in Hindi; nothing copied from the books, every answer checked against standard grammar): sandhi 112, samaas 90, synonyms 118, opposites 81, one-word substitutes 76, idioms and proverbs 73, letters, sounds and spelling 70, multiple-meaning words 60, prefixes and suffixes 55, ras/alankaar/chhand 35, fill-in-the-blank 30.
+- Checks built into the set: wrong options never also right (sandhi splits that give the same word, e.g. "महा + ओषधि"; samaas kinds that overlap, e.g. कर्मधारय/बहुव्रीहि, are never offered together; synonym groups without two-meaning words like हरि, कर, सोम, चपला; opposite-word and idiom meanings kept apart by meaning family); words with two accepted spellings left out; 37 questions skipped because the bank already asked them (GHI, BHIN).
+- **66 chapter tests** "सामान्य हिंदी: <topic> n (UPPSC AE / RPSC AAE)", 33 per exam, 19–35 questions, ⅓ negative marking, published and added to both packs. On the site they sit under Chapter-wise tests › Hindi, grouped by topic. General Hindi in the bank: 818 questions (was 128).
+- DB backup before the load: `before_ghn_hindi_20261221.dump`. Bank: 23,729 published questions. Expert review: open item 89.
 
 ### 2026-12-21: Exam pages as tiles, each opening its own page
 

@@ -92,6 +92,6 @@ export function byArea<T extends { subject?: string | null; topic?: string | nul
 /** Within an area: a broad subject (a whole paper) is split by topic, a narrow one stays together. */
 export function chapterOf(t: { subject?: string | null; topic?: string | null; title: string }): string {
   const s = t.subject ?? "";
-  const broad = /paper [12]|workshop staff|professional knowledge|engineering aptitude|general (awareness|knowledge|studies)/i.test(s);
+  const broad = /paper [12]|workshop staff|professional knowledge|engineering aptitude|general (awareness|knowledge|studies|hindi)/i.test(s);
   return (broad && t.topic) || s || t.topic || "Other";
 }
