@@ -1353,7 +1353,7 @@ ul.paper-list.card { padding: 10px; }
   .search-open { min-width: 0; margin-left: 10px; }
   .search-open-text { display: none; }
 }
-@media (max-width: 860px) {
+@media (max-width: 760px) {
   .search-open { min-width: 0; margin-left: auto; margin-right: 8px; padding: 7px 9px; }
   .search-open-text, .search-open kbd, .search-foot { display: none; }
   .search-overlay { padding-top: 10px; }
@@ -1370,3 +1370,25 @@ ul.paper-list.card { padding: 10px; }
 .about-list { list-style: none; padding: 0; }
 .about-list li { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; }
 .about-list li svg { flex: none; margin-top: 3px; color: var(--accent-ink, #2b5f33); }
+
+/* Desktop top bar: logo on the left; menu links, search, then log in / sign up together on the right.
+   The links' wrapper steps aside (display: contents) so search can sit between the menu and the account links. */
+@media (min-width: 761px) {
+  header nav { gap: 4px; }
+  header .nav-links { display: contents; }
+  header .nav-links > * { order: 3; }
+  header .nav-links > .nav-main { order: 1; }
+  header nav .search-open { order: 2; margin: 0 6px; flex-shrink: 0; }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  header .nav-links > .nav-main .icon { display: none; }  /* tight screens: words only */
+  header nav .search-open { margin: 0 2px; padding: 6px 8px; }
+  header nav .search-open kbd { display: none; }
+}
+@media (min-width: 761px) and (max-width: 900px) {
+  header nav { padding-left: 12px; padding-right: 12px; }
+  header .nav-links > a:not(.button) { padding: 6px 5px; font-size: .86rem; }
+  header .nav-links > .button { padding: 6px 10px; font-size: .86rem; }
+  header .brand span { font-size: .95rem; }
+}
+@media (min-width: 761px) and (max-width: 840px) { header .brand > span { display: none; } }

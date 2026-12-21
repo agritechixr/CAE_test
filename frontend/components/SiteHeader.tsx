@@ -33,12 +33,12 @@ export default function SiteHeader() {
           <Icon name={open ? "close" : "menu"} size={20} /><span className="sr-only">Menu</span>
         </button>
         <div className="nav-links" id="site-links" onClick={(e) => (e.target as HTMLElement).closest("a") && setOpen(false)}>
-          <Link href="/demo" className="nav-demo" aria-current={here("/demo")}><Icon name="gift" size={18} /> Free tests</Link>
-          <Link href="/syllabus" aria-current={here("/syllabus") ?? here("/exams")}><Icon name="book" size={16} /> Syllabus</Link>
-          <Link href="/papers" aria-current={here("/papers")}><Icon name="scroll" size={16} /> Previous papers</Link>
-          <Link href="/mock-tests" aria-current={here("/mock-tests")}><Icon name="file" size={16} /> Mock tests</Link>
-          <Link href="/daily-quiz" aria-current={here("/daily-quiz")}><Icon name="target" size={16} /> Daily quiz</Link>
-          <Link href="/series" aria-current={here("/series")}><Icon name="layers" size={16} /> Test series</Link>
+          <Link href="/demo" className="nav-demo nav-main" aria-current={here("/demo")}><Icon name="gift" size={18} /> Free tests</Link>
+          <Link href="/syllabus" className="nav-main" aria-current={here("/syllabus") ?? here("/exams")}><Icon name="book" size={16} /> Syllabus</Link>
+          <Link href="/papers" className="nav-main" aria-current={here("/papers")}><Icon name="scroll" size={16} /> Previous papers</Link>
+          <Link href="/mock-tests" className="nav-main" aria-current={here("/mock-tests")}><Icon name="file" size={16} /> Mock tests</Link>
+          <Link href="/daily-quiz" className="nav-main" aria-current={here("/daily-quiz")}><Icon name="target" size={16} /> Daily quiz</Link>
+          <Link href="/series" className="nav-main" aria-current={here("/series")}><Icon name="layers" size={16} /> Test series</Link>
           <AuthNav />
         </div>
       </nav>

@@ -123,6 +123,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-21: Top bar: menu, search and login grouped on the right
+
+- Desktop: logo on the left; the menu links, the search button, then Log in / Sign up (or the account links) together on the right. The links' wrapper uses `display: contents` above 760 px so search sits between the menu and the account links; phones are unchanged (logo, search icon, menu button).
+- Tight widths fit on one line: icons drop below 1240 px, the search button shrinks to an icon below 1360 px, smaller text below 900 px, and the logo alone (no "AgriEngg" text) at 761-840 px. Checked at 1440, 1100, 820, 768 and 390 px.
+
 ### 2026-12-21: Site search in the top bar, with aliases; About page explains what we provide
 
 - **Search ("go to"):** a Search button in the top bar (also "/" or Ctrl+K; not on the exam screen) opens a quick-jump box. Before typing it shows recent picks, the student's own exams and the main pages (Home, Free tests, Mock tests, PYQ, Syllabus, Daily quiz, Test series, My dashboard). Arrow keys, Enter and Esc work; it fits phones.
