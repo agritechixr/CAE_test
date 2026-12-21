@@ -106,6 +106,7 @@ the **Change log**.
 | 84 | Questions on the topics of ten course notes in `books/f6` (read locally, not committed): **502 published**, all in our own words: surveying (SV, 91), computer applications (CA, 60), seed technology (SD, 62), kharif and rabi crops (KH, RB, 108), practical crop production (PC, 19), fruit and vegetable post-harvest (PV, 41), marketing, trade and prices (MK, 45), plant biotechnology (BT, 47), agricultural heritage and indigenous livestock (IA, 29). 58 chapter practice tests. **To do:** expert review (Admin → Questions, search the codes above). | Content | Open |
 | 85 | Fishery science questions written from a fishery textbook (read locally, not committed): **87 published** (FS01-FS04), all in our own words, tagged for ICAR T-3/T-4 (AE) only. 4 chapter practice tests. **To do:** expert review (Admin → Questions, search FS0). | Content | Open |
 | 86 | Manual UPI payments are live (no Razorpay yet): check each UPI payment message in Admin → Messages against the bank app before giving access in Admin → Sales → Student access. Switch to Razorpay (item 26) when sales grow. | Owner | Open |
+| 87 | Telegram bot: create the bot with @BotFather and a public channel, make the bot an administrator of the channel (and add it to groups whose admins agree), put `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHATS` in `backend/.env`, then run `python -m app.telegram chats` and `python -m app.telegram test`. It posts daily at 8:00 (LaunchAgent `com.agriengg.telegram`). | Owner | Open |
 
 ## Builds
 
@@ -119,6 +120,21 @@ A build is a frozen, tested version of the site. Work after a build goes into th
 To restore a build's database on another machine: `pg_restore --clean --no-owner -d <database> backups/build-v1.0.0-db.dump`, then check out the tag (`git checkout v1.0.0`).
 
 ## Change log
+
+### 2026-12-21: Coupons for one student; Telegram bot
+
+- **Coupons for one student:**
+  - Admin → Sales → Discount coupons has a new field, "Only for this student (email or mobile)". Anyone else who types the code is told "This coupon is not for your account". The student must have signed up first. The coupon list shows "only <student>".
+  - A **Generate** button makes a hard-to-guess code, e.g. RAVI-7KQ2MX, without look-alike characters.
+  - Database migration 0026 (`coupons.user_id`); backup before_coupon_student_20261221.dump.
+- **Telegram bot** (`app/telegram.py`): posts to the site's Telegram channel and to groups whose admins add the bot (never to individuals):
+  - every morning at 8:00: one of the day's quiz questions as a Telegram quiz poll (tap an answer, see whether it is right, with a short explanation), plus a link to the full 5-question quiz;
+  - newly approved exam notices, with the official link;
+  - full mocks that opened on their release date.
+  - Each item is posted once (state in data/telegram_state.json). Questions with formulas, tables or pictures are not sent as polls. Links carry `utm_source=telegram`, so the admin page shows the visitors Telegram brings.
+  - Commands: `python -m app.telegram chats` lists the chats the bot is in; `python -m app.telegram test` sends a test message.
+  - Off until `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHATS` are set in backend/.env (open item 87).
+- Tests: 4 new (264 pass).
 
 ### 2026-12-21: Faster pages
 

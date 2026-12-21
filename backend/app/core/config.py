@@ -83,6 +83,10 @@ class Settings(BaseSettings):
     # (kept in data/, never in the repo). No file = notifications are off.
     vapid_private_key_file: str = "data/vapid_private.pem"
     owner_session_hours: int = 12
+    # Telegram: the site's bot posts the daily quiz, approved notices and newly opened full mocks to these chats
+    # (set in backend/.env, never in the repo; see app/telegram.py). Blank token: Telegram is off.
+    telegram_bot_token: str = ""
+    telegram_chats: str = ""
 
     def is_owner(self, email: str) -> bool:
         owners = {e.strip().lower() for e in self.owner_emails.split(",") if e.strip()}
