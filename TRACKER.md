@@ -121,6 +121,12 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-21: Public exam-notification pages and preparation guides
+
+- **Notifications:** `/notices` lists every approved exam notification (also past ones), with exam filter chips. Each one has its own page `/notices/<id>-<title-words>` (Google can index it, NewsArticle data), a button to the official notice, links to that exam's tests and syllabus, and more notifications of the same exam. Pending and hidden notices give "not found". The home page and the Telegram posts link to these pages. New public API: `GET /notices/all?exam=`, `GET /notices/{id}`.
+- **Preparation guides:** `/guides` and `/guides/<EXAM>` ("GATE AG syllabus, exam pattern and preparation guide"), built from the real pattern, syllabus and the tests on the site: pattern table, marks share, subjects with topics, a five-step plan linking the PYQs, chapter tests and mocks, the pack, and common questions (FAQ data for Google). No invented dates or facts; every guide tells students to confirm with the official notification. A "Preparation guide" tab in each exam's header.
+- Both are in the sitemap and the footer.
+
 ### 2026-12-21: Each exam has its own pages
 
 - Clicking an exam card on Mock tests, Previous papers or Syllabus now opens that exam's own page instead of expanding below the cards:

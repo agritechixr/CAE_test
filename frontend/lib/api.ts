@@ -108,5 +108,7 @@ export const api = {
   packs: () => get<PublicPack[]>("/series").then((r) => r ?? []),
   offer: () => get<LaunchOffer | null>("/offer"),
   notices: () => get<PublicNotice[]>("/notices").then((r) => r ?? []),
+  allNotices: (exam?: string) => get<PublicNotice[]>(`/notices/all${exam ? `?exam=${encodeURIComponent(exam)}` : ""}`).then((r) => r ?? []),
+  notice: (id: number) => get<PublicNotice>(`/notices/${id}`),
   reviews: () => get<PublicReview[]>("/reviews").then((r) => r ?? []),
 };

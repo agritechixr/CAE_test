@@ -20,6 +20,8 @@ PUBLIC = {
     ("POST", "/api/v1/track"),  # page-view counter: anonymous visitors too
     ("POST", "/api/v1/contact"),  # the contact form: visitors need no account (rate-limited)
     ("GET", "/api/v1/notices"),  # approved exam notifications for the home page
+    ("GET", "/api/v1/notices/all"),  # the public notifications page
+    ("GET", "/api/v1/notices/{notice_id}"),  # one approved notification (404 for pending or hidden)
     ("GET", "/api/v1/reviews"),  # student reviews an admin has approved (first name and initial only)
     ("GET", "/api/v1/push/key"),  # the public key browsers subscribe to notifications with
     ("POST", "/api/v1/push/subscribe"),  # a browser asking for notifications (rate-limited)

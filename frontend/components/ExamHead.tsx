@@ -7,17 +7,18 @@ const TABS = [
   { key: "papers", label: "Previous papers", href: (c: string) => `/papers/${c}` },
   { key: "syllabus", label: "Syllabus", href: (c: string) => `/syllabus/${c}` },
   { key: "exams", label: "Exam pattern", href: (c: string) => `/exams/${c}` },
+  { key: "guides", label: "Preparation guide", href: (c: string) => `/guides/${c}` },
 ] as const;
 
 export type ExamSection = (typeof TABS)[number]["key"];
 
 /** The top of an exam's own pages: back link, the exam's drawing and name, and tabs to its other sections. */
-export default function ExamHead({ exam, section, backLabel }: { exam: Pick<ExamInfo, "code" | "short_name" | "name">;
-                                                                  section: ExamSection; backLabel: string }) {
-  const back = TABS.find((t) => t.key === section)!;
+export default function ExamHead({ exam, section, backLabel, back }: { exam: Pick<ExamInfo, "code" | "short_name" | "name">;
+                                                                        section: ExamSection; backLabel: string; back?: string }) {
+  const tab = TABS.find((t) => t.key === section);
   return (
     <>
-      <p className="breadcrumb"><Link href={`/${back.key === "exams" ? "syllabus" : back.key}`}>← {backLabel}</Link></p>
+      <p className="breadcrumb"><Link href={back ?? `/${!tab || tab.key === "exams" ? "syllabus" : tab.key}`}>← {backLabel}</Link></p>
       <div className="exam-hero">
         <ExamArt code={exam.code} label="" wide />
         <div className="exam-hero-text">

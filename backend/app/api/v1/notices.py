@@ -32,6 +32,25 @@ def public_notices(db: Session = Depends(get_db)):
     return [PublicNotice.model_validate(r, from_attributes=True) for r in rows]
 
 
+@router.get("/notices/all", response_model=list[PublicNotice])
+def all_public_notices(exam: str | None = Query(None, max_length=40), db: Session = Depends(get_db)):
+    """Every approved notification (also past ones), newest first: the public notices pages."""
+    query = select(ExamNotice).where(ExamNotice.status == "approved")
+    if exam:
+        query = query.where(ExamNotice.exam_code == exam.upper())
+    rows = db.scalars(query.order_by(ExamNotice.published_on.desc().nulls_last(), ExamNotice.found_at.desc()).limit(300))
+    return [PublicNotice.model_validate(r, from_attributes=True) for r in rows]
+
+
+@router.get("/notices/{notice_id}", response_model=PublicNotice)
+def public_notice(notice_id: int, db: Session = Depends(get_db)):
+    """One approved notification (its own page). Pending and hidden ones are not found."""
+    n = db.get(ExamNotice, notice_id)
+    if n is None or n.status != "approved":
+        raise HTTPException(404, detail="Notice not found.")
+    return PublicNotice.model_validate(n, from_attributes=True)
+
+
 def _health(db: Session) -> list[SourceHealth]:
     states = {s.code: s for s in db.scalars(select(NoticeSource))}
     now = clock.now()

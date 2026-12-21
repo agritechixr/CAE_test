@@ -46,6 +46,8 @@ export default async function SiteFooter() {
             <li><Link href="/papers">Previous-year papers</Link></li>
             <li><Link href="/mock-tests">Mock tests</Link></li>
             <li><Link href="/exams">All examinations</Link></li>
+            <li><Link href="/guides">Preparation guides</Link></li>
+            <li><Link href="/notices">Exam notifications</Link></li>
             <li><Link href="/series">Test series</Link></li>
             <li><Link href="/student">My dashboard</Link></li>
             <li><Link href="/about">About us</Link></li>

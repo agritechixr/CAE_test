@@ -1223,3 +1223,32 @@ main { padding-bottom: 32px; }
   .exam-tabs { flex-wrap: nowrap; overflow-x: auto; }
   .exam-tabs a { white-space: nowrap; padding: 8px 10px; }
 }
+
+/* Exam notification pages */
+.notice-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.notice-filter a { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--accent-ink); font-size: .85rem; font-weight: 600; text-decoration: none; }
+.notice-filter a.active, .notice-filter a:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.notice-page h1 { font-size: 1.5rem; line-height: 1.35; margin: 6px 0 10px; }
+.notice-meta { display: flex; align-items: center; gap: 10px; margin: 0; }
+.notice-prepare { margin-top: 16px; }
+section.notice-prepare > h2:first-child { margin-top: 0; }
+.notice-prepare-links { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.notice-prepare-links a { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid var(--border);
+  border-radius: 12px; text-decoration: none; color: var(--text); background: var(--bg); }
+.notice-prepare-links a:hover { border-color: var(--accent); }
+.notice-prepare-links b { color: var(--accent-ink); }
+.notice-prepare-links span { color: var(--muted); font-size: .85rem; }
+
+/* Preparation guides */
+.guide { max-width: 860px; }
+.guide h2 { margin-top: 4px; }
+.guide h3 { margin-top: 26px; }
+.guide .lead { font-size: 1.05rem; line-height: 1.6; }
+.guide-subjects { line-height: 1.7; padding-left: 1.2em; }
+.guide-steps { line-height: 1.65; padding-left: 1.3em; }
+.guide-steps li { margin-bottom: 10px; }
+.guide-pack { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 18px;
+  border-color: var(--accent); background: var(--accent-soft); }
+.guide-pack p { margin: 0; flex: 1 1 340px; }
+.guide-answer { margin: 0; padding: 4px 16px 14px; line-height: 1.6; }

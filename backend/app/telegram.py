@@ -13,6 +13,7 @@ Run once a day (a LaunchAgent at 8:00 on the Mac, or cron on a server):
 """
 import json
 import re
+import unicodedata
 import sys
 from datetime import datetime, timedelta
 from html import escape
@@ -101,6 +102,12 @@ def link(settings: Settings, path: str, campaign: str) -> str:
     return f"{settings.site_url.rstrip('/')}{path}{sep}utm_source=telegram&utm_campaign={campaign}"
 
 
+def notice_path(n: ExamNotice) -> str:
+    """The notice's page on the site (same rule as the website's noticePath)."""
+    words = re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", n.title.lower())).strip("-")[:70].rstrip("-")
+    return f"/notices/{n.id}" + (f"-{words}" if words else "")
+
+
 def new_notices(db: Session, since: datetime) -> list[ExamNotice]:
     return list(db.scalars(select(ExamNotice).where(ExamNotice.status == "approved", ExamNotice.decided_at > since)
                            .order_by(ExamNotice.decided_at)))
@@ -160,7 +167,7 @@ def run(db: Session, settings: Settings, bot: Telegram, state: dict) -> list[str
     for n in new_notices(db, since):
         exam = f"[{escape(n.exam_code.replace('_', ' '))}] " if n.exam_code else ""
         text = (f"📢 <b>Exam notice</b> {exam}{escape(n.title)}\nOfficial: {escape(n.url)}\n"
-                f"Prepare: {escape(link(settings, '/mock-tests', 'notice'))}")
+                f"Details: {escape(link(settings, notice_path(n), 'notice'))}")
         for chat in targets:
             bot.message(chat, text)
         posted.append(f"notice {n.id}")

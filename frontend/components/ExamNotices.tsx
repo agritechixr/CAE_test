@@ -1,7 +1,8 @@
 // Home page: the latest exam notifications from official websites, as approved by an admin. Always shown.
 import Icon from "@/components/Icon";
 import type { PublicNotice } from "@/lib/api";
-import { EXAM_LABELS } from "@/lib/notices";
+import Link from "next/link";
+import { EXAM_LABELS, noticePath } from "@/lib/notices";
 
 const date = (iso: string) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
@@ -18,13 +19,14 @@ export default function ExamNotices({ notices }: { notices: PublicNotice[] }) {
         {notices.map((n) => (
           <li key={n.id}>
             {n.exam_code && <span className="notice-exam">{EXAM_LABELS[n.exam_code] ?? n.exam_code}</span>}
-            <a href={n.url} target="_blank" rel="noopener noreferrer nofollow">{n.title}</a>
+            <Link href={noticePath(n)}>{n.title}</Link>
             {n.published_on && <span className="muted small"> · {date(n.published_on)}</span>}
           </li>
         ))}
       </ul>
       )}
-      <p className="muted small">From the official exam websites. Always check the official notice before you apply.</p>
+      <p className="muted small">From the official exam websites. Always check the official notice before you apply.{" "}
+        <Link href="/notices">All notifications →</Link></p>
     </section>
   );
 }

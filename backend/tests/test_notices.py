@@ -59,6 +59,12 @@ def test_notices_wait_for_approval_then_show_on_the_home_page(admin, client):  #
     c.patch(f"/api/v1/admin/notices/{r.json()['id']}", json={"show_until": None})
     assert len(client.get("/api/v1/notices").json()) == 2
 
+    # The public notices pages: every approved one, its own page; pending and hidden ones are not found.
+    assert len(client.get("/api/v1/notices/all").json()) == 2  # past ones stay listed too
+    assert [n["exam_code"] for n in client.get("/api/v1/notices/all", params={"exam": "icar_pg"}).json()] == ["ICAR_PG"]
+    assert client.get(f"/api/v1/notices/{agri['id']}").json()["title"] == agri["title"]
+    assert client.get(f"/api/v1/notices/{other['id']}").status_code == 404
+
 
 def test_a_broken_website_is_reported_on_the_admin_page(admin):  # noqa: F811
     db, c = admin["db"], admin["client"]

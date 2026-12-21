@@ -34,3 +34,12 @@ export const adminNotices = {
     call<AdminNotice>("/admin/notices", { method: "POST", body: JSON.stringify(notice) }),
   readNow: () => call<Record<string, unknown>[]>("/admin/notices/read", { method: "POST" }),
 };
+
+/** A notice's own page: /notices/12-gate-2027-admit-card-released (the number is what counts; the words help Google). */
+export function noticePath(n: { id: number; title: string }): string {
+  const words = n.title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70).replace(/-+$/, "");
+  return `/notices/${n.id}${words ? `-${words}` : ""}`;
+}
+
+export const noticeDate = (iso: string) =>
+  new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
