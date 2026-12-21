@@ -104,6 +104,7 @@ the **Change log**.
 | 82 | Engineering Mathematics questions on the chapters of a GATE all-branch mathematics compilation in `books/gate` (read locally, not committed): **262 published** (250 MCQ, 12 NAT), codes EM01-EM08, all our own questions and numbers. 28 chapter practice tests (GATE, ICAR PG, ICAR T-3/T-4). **To do:** expert review, especially the computed answers (Admin → Questions, search EM). | Content | Open |
 | 83 | Food packaging (FP01-FP05, 102), agricultural microbiology (AM01-AM03, 64) and C programming and data structures (CP01-CP04, 93) questions on the topics of three course notes in `books/cwcbook` (read locally, not committed): **259 published**, all in our own words. The output shown for every C program was found by compiling and running it. 51 chapter practice tests. **To do:** expert review (Admin → Questions, search FP, AM or CP). | Content | Open |
 | 84 | Questions on the topics of ten course notes in `books/f6` (read locally, not committed): **502 published**, all in our own words: surveying (SV, 91), computer applications (CA, 60), seed technology (SD, 62), kharif and rabi crops (KH, RB, 108), practical crop production (PC, 19), fruit and vegetable post-harvest (PV, 41), marketing, trade and prices (MK, 45), plant biotechnology (BT, 47), agricultural heritage and indigenous livestock (IA, 29). 58 chapter practice tests. **To do:** expert review (Admin → Questions, search the codes above). | Content | Open |
+| 85 | Fishery science questions written from a fishery textbook (read locally, not committed): **87 published** (FS01-FS04), all in our own words, tagged for ICAR T-3/T-4 (AE) only. 4 chapter practice tests. **To do:** expert review (Admin → Questions, search FS0). | Content | Open |
 
 ## Builds
 
@@ -117,6 +118,20 @@ A build is a frozen, tested version of the site. Work after a build goes into th
 To restore a build's database on another machine: `pg_restore --clean --no-owner -d <database> backups/build-v1.0.0-db.dump`, then check out the tag (`git checkout v1.0.0`).
 
 ## Change log
+
+### 2026-12-21: 87 fishery questions, 4 chapter tests and ICAR T-3/T-4 mocks reshuffled
+
+- 87 new fishery science questions (FS01-FS04, published, our own wording and numbers), tagged for ICAR T-3/T-4 (AE) under General Agriculture › Animal Science and Fisheries:
+  - FS01 fish biology and cultured fishes (26): body plan, scales, age reading, Indian major and exotic carps, air-breathing and cold-water fishes, migration.
+  - FS02 induced breeding and fish seed (17, 1 numerical): hypophysation, hormone doses, hapas and hatcheries, seed stages, hybrids.
+  - FS03 pond management, crafts, gears and aquarium (30, 4 numerical): pond poisons and liming, manuring, weeds, plankton, water quality, stocking and feeding, integrated farming, boats, nets and knots, aquarium fishes.
+  - FS04 Indian fisheries and fish preservation (14): production, schemes, research institutes, marine and cold-water fisheries, spoilage.
+- One question that repeated a fact already in the bank (salting of fish) was left out. No question has a much longer correct option than its wrong ones.
+- Animal Science and Fisheries now has 98 questions (was 11).
+- 4 fishery chapter practice tests for ICAR T-3/T-4 (AE), published and in the exam's pack (3 marks each, 1 deducted for a wrong answer).
+- ICAR T-3/T-4 (AE) Prelims and Mains full mocks 1-12 rebuilt with a new shuffle (none had attempts); 0 repeats between mocks. The 12 Prelims mocks now carry 72 fishery questions (about 6 each). The Mains paper is engineering only, so it has none.
+- DB backups taken: before_fishery_20261221.dump and before_icar_ta_reshuffle_fish_20261221.dump.
+- Open item 85: expert review of the fishery questions.
 
 ### 2026-12-21: ICAR T-3/T-4 Prelims mocks rebuilt and 32 General Agriculture chapter tests
 
