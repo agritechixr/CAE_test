@@ -134,7 +134,7 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
   - Each item is posted once (state in data/telegram_state.json). Questions with formulas, tables or pictures are not sent as polls. Links carry `utm_source=telegram`, so the admin page shows the visitors Telegram brings.
   - Commands: `python -m app.telegram chats` lists the chats the bot is in; `python -m app.telegram test` sends a test message.
   - Off until `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHATS` are set in backend/.env (open item 87).
-- Tests: 4 new (264 pass).
+- Tests: 4 new (263 pass).
 
 ### 2026-12-21: Faster pages
 
