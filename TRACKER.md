@@ -120,6 +120,14 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-21: Pack price shown once per exam, not on every test
+
+- Mock tests and exam pages: locked tests now show a plain "Unlock" button instead of "Unlock · ₹1,999" on every row.
+- Each exam's section now opens with one pack box:
+  - It shows the pack name, what it holds (PYQ, full mocks, chapter tests), 1 year access, and the price with the launch offer (₹1,999 struck through, ₹999).
+  - It has an "Unlock all" button to the pack page.
+  - Students who already own the pack see "unlocked · valid until …" with an Extend button instead.
+
 ### 2026-12-21: Pay by UPI on the pack pages; test-payment button closed
 
 - The live site was still in development payment mode, so a logged-in student could press "Simulate payment (dev)" and unlock a pack without paying. That mode is now off on the live site.

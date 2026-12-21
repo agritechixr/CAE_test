@@ -1,4 +1,5 @@
 import Icon from "@/components/Icon";
+import PackBox from "@/components/PackBox";
 import { PaperRow, StatusLabel, TestRow } from "@/components/PublicTests";
 import type { PublicTest } from "@/lib/api";
 import { byArea, chapterOf } from "@/lib/testgroups";
@@ -55,8 +56,12 @@ export default function ExamTests({ tests, names, openFirst = true }: { tests: P
     </div>
   );
 
+  // The pack that unlocks this exam's tests: its price is shown once, in a box above the tests.
+  const pack = tests.flatMap((t) => t.unlock_with).find((p) => !p.is_free);
+
   return (
     <div className="exam-tests">
+      {pack && <PackBox slug={pack.slug} counts={testCounts(tests)} />}
       {pyq.length > 0 && (
         <details className="sub-drop kind-pyq" open={openFirst}>
           <summary><Icon name="scroll" size={18} /> Previous-year papers (PYQ) <span className="muted small">{pyq.length}</span>

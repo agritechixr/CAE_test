@@ -3,7 +3,6 @@
 import Link from "next/link";
 import type { PublicTest } from "@/lib/api";
 import { useMine } from "@/lib/mine";
-import { rupees } from "@/lib/series";
 import type { TestCard } from "@/lib/tests";
 import { paperLabel } from "@/lib/testnames";
 import Icon from "@/components/Icon";
@@ -65,7 +64,7 @@ export function TestActions({ t }: { t: PublicTest }) {
       {t.is_free ? (
         <Link className="button small secondary" href={test}>Start test</Link>
       ) : pack ? (
-        <Link className="button small secondary" href={`/series/${pack.slug}`}>Unlock · {rupees(pack.price_paise)}</Link>
+        <Link className="button small secondary" href={`/series/${pack.slug}`}><Icon name="lock" size={14} /> Unlock</Link>
       ) : (
         <Link className="button small secondary" href={test}>View test</Link>
       )}

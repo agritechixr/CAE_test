@@ -1141,3 +1141,16 @@ main { padding-bottom: 32px; }
 .upi-form { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-top: 12px; }
 .upi-form label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
 .upi-form input { width: 12em; }
+
+/* One pack price box per exam (the tests below only say "Unlock") */
+.pack-box { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  border: 1.5px solid var(--accent); background: var(--accent-soft); border-radius: var(--radius);
+  padding: 14px 18px; margin: 0 0 14px; }
+.pack-box-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pack-box-info b { color: var(--accent-ink); }
+.pack-box-info .icon { vertical-align: -0.15em; }
+.pack-box-buy { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.pack-box-price { display: inline-flex; align-items: center; gap: 8px; font-size: 1.15rem; }
+.pack-box.owned { justify-content: flex-start; border-color: var(--border); background: var(--surface); }
+.pack-box.owned .icon { color: var(--accent); }
+.pack-box.owned .button { margin-left: auto; }
