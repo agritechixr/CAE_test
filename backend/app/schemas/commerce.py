@@ -194,6 +194,8 @@ class CouponIn(BaseModel):
     valid_from: datetime | None = None
     valid_until: datetime | None = None
     is_active: bool = True
+    # Only this student (their email or mobile number) can use it; blank: anyone.
+    student: str | None = Field(default=None, max_length=320)
 
     @field_validator("code")
     @classmethod
@@ -214,6 +216,7 @@ class CouponOut(BaseModel):
     valid_from: datetime | None
     valid_until: datetime | None
     is_active: bool
+    student: str | None = None  # the email (or mobile) of the only student who can use it
 
 
 class AdminOrder(OrderOut):

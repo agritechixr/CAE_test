@@ -229,6 +229,7 @@ export type CouponIn = {
   valid_from: string | null;
   valid_until: string | null;
   is_active: boolean;
+  student?: string | null; // email or mobile of the only student who can use it
 };
 
 export type Coupon = {
@@ -244,6 +245,7 @@ export type Coupon = {
   valid_from: string | null;
   valid_until: string | null;
   is_active: boolean;
+  student: string | null;
 };
 
 export type AdminOrder = Order & {

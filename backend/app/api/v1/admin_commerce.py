@@ -141,15 +141,33 @@ def delete_series(series_id: int, admin: UserRecord = Depends(require_admin), db
 
 # ---------------- coupons ----------------
 
-def _coupon_out(db: Session, c: Coupon) -> CouponOut:
+def _coupon_out(db: Session, c: Coupon, store: CsvUserStore) -> CouponOut:
     slug = db.scalar(select(TestSeries.slug).where(TestSeries.id == c.series_id)) if c.series_id else None
+    student = None
+    if c.user_id:
+        u = store.get(str(c.user_id))
+        student = (u.email or u.phone) if u else "a removed account"
     return CouponOut(id=c.id, code=c.code, kind=c.kind, value=c.value, max_discount_paise=c.max_discount_paise,
                      min_order_paise=c.min_order_paise, series_slug=slug, max_redemptions=c.max_redemptions,
                      redemptions=c.redemptions, valid_from=clock.aware(c.valid_from),
-                     valid_until=clock.aware(c.valid_until), is_active=c.is_active)
+                     valid_until=clock.aware(c.valid_until), is_active=c.is_active, student=student)
 
 
-def _apply_coupon(db: Session, c: Coupon, body: CouponIn) -> None:
+def _student_id(store: CsvUserStore, identifier: str | None) -> uuid.UUID | None:
+    if not identifier or not identifier.strip():
+        return None
+    try:
+        kind, value = parse_identifier(identifier.strip())
+    except ValueError as exc:
+        raise HTTPException(422, detail=str(exc)) from exc
+    user = store.find(email=value) if kind == "email" else store.find(phone=value)
+    if user is None:
+        raise HTTPException(422, detail="No student has signed up with that email or mobile number yet. "
+                                        "Ask them to sign up first, then make the coupon.")
+    return uuid.UUID(user.id)
+
+
+def _apply_coupon(db: Session, c: Coupon, body: CouponIn, store: CsvUserStore) -> None:
     if body.kind.value == "percent" and body.value > 100:
         raise HTTPException(422, detail="A percentage coupon can be at most 100%.")
     if body.valid_from and body.valid_until and body.valid_until <= body.valid_from:
@@ -164,38 +182,42 @@ def _apply_coupon(db: Session, c: Coupon, body: CouponIn) -> None:
     c.max_discount_paise, c.min_order_paise = paise(body.max_discount_rupees), paise(body.min_order_rupees)
     c.series_id, c.max_redemptions = series_id, body.max_redemptions
     c.valid_from, c.valid_until, c.is_active = body.valid_from, body.valid_until, body.is_active
+    c.user_id = _student_id(store, body.student)
 
 
 @router.get("/coupons", response_model=list[CouponOut])
-def list_coupons(admin: UserRecord = Depends(require_admin), db: Session = Depends(get_db)):
-    return [_coupon_out(db, c) for c in db.scalars(select(Coupon).order_by(Coupon.created_at.desc()))]
+def list_coupons(admin: UserRecord = Depends(require_admin), db: Session = Depends(get_db),
+                 store: CsvUserStore = Depends(get_user_store)):
+    return [_coupon_out(db, c, store) for c in db.scalars(select(Coupon).order_by(Coupon.created_at.desc()))]
 
 
 @router.post("/coupons", response_model=CouponOut, status_code=201)
 def create_coupon(body: CouponIn, admin: UserRecord = Depends(require_admin), db: Session = Depends(get_db),
-                  audit: CsvAuditLog = Depends(get_audit_log)):
+                  audit: CsvAuditLog = Depends(get_audit_log), store: CsvUserStore = Depends(get_user_store)):
     if db.scalar(select(Coupon).where(Coupon.code == body.code)):
         raise HTTPException(409, detail=f"Coupon {body.code} already exists.")
     c = Coupon()
-    _apply_coupon(db, c, body)
+    _apply_coupon(db, c, body, store)
     db.add(c)
     db.commit()
-    audit.record(admin.id, "coupon.create", c.code, {"kind": c.kind.value, "value": c.value})
-    return _coupon_out(db, c)
+    audit.record(admin.id, "coupon.create", c.code, {"kind": c.kind.value, "value": c.value,
+                                                     "student": str(c.user_id) if c.user_id else None})
+    return _coupon_out(db, c, store)
 
 
 @router.put("/coupons/{coupon_id}", response_model=CouponOut)
 def update_coupon(coupon_id: int, body: CouponIn, admin: UserRecord = Depends(require_admin),
-                  db: Session = Depends(get_db), audit: CsvAuditLog = Depends(get_audit_log)):
+                  db: Session = Depends(get_db), audit: CsvAuditLog = Depends(get_audit_log),
+                  store: CsvUserStore = Depends(get_user_store)):
     c = db.get(Coupon, coupon_id)
     if c is None:
         raise HTTPException(404, detail="Coupon not found.")
     if body.code != c.code and db.scalar(select(Coupon).where(Coupon.code == body.code)):
         raise HTTPException(409, detail=f"Coupon {body.code} already exists.")
-    _apply_coupon(db, c, body)
+    _apply_coupon(db, c, body, store)
     db.commit()
     audit.record(admin.id, "coupon.edit", c.code)
-    return _coupon_out(db, c)
+    return _coupon_out(db, c, store)
 
 
 # ---------------- orders, sales, access ----------------

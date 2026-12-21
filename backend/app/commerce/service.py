@@ -125,6 +125,8 @@ def check_coupon(db: Session, code: str, series: TestSeries, user_id: str | None
         raise bad("This coupon is not active yet.")
     if coupon.valid_until and clock.aware(coupon.valid_until) <= now:
         raise bad("This coupon has expired.")
+    if coupon.user_id and (not user_id or uuid.UUID(user_id) != coupon.user_id):
+        raise bad("This coupon is not for your account. Log in with the account it was given to.")
     if coupon.series_id and coupon.series_id != series.id:
         raise bad("This coupon is for a different test series.")
     if coupon.min_order_paise and series.price_paise < coupon.min_order_paise:

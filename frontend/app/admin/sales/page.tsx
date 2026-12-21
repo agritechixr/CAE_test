@@ -8,7 +8,16 @@ import {
 } from "@/lib/series";
 
 const NEW_COUPON = { code: "", kind: "percent" as CouponIn["kind"], value: "10", max_discount_rupees: "", min_order_rupees: "",
-                     series_slug: "", max_redemptions: "", valid_until: "", is_active: true };
+                     series_slug: "", max_redemptions: "", valid_until: "", is_active: true, student: "" };
+
+/** A code that is hard to guess: a short prefix and 6 letters/digits without look-alikes (0/O, 1/I/L). */
+function randomCode(prefix: string): string {
+  const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(6));
+  const tail = Array.from(bytes, (b) => abc[b % abc.length]).join("");
+  const head = prefix.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 8) || "AE";
+  return `${head}-${tail}`;
+}
 
 /** Sales: revenue, orders, discount coupons and students' access. */
 const ALL_PACKS = "__all__";
@@ -46,9 +55,9 @@ export default function SalesPage() {
         code: coupon.code, kind: coupon.kind, value: Number(coupon.value), max_discount_rupees: n(coupon.max_discount_rupees),
         min_order_rupees: n(coupon.min_order_rupees), series_slug: coupon.series_slug || null, max_redemptions: n(coupon.max_redemptions),
         valid_from: null, valid_until: coupon.valid_until ? new Date(coupon.valid_until + "T23:59:59").toISOString() : null,
-        is_active: true,
+        is_active: true, student: coupon.student.trim() || null,
       });
-      setNotice(`Coupon ${c.code} created.`);
+      setNotice(`Coupon ${c.code} created${c.student ? ` for ${c.student} only` : ""}. Copy it and send it to the student.`);
       setCoupon(NEW_COUPON);
       loadAll();
     } catch (err) { fail(err); }
@@ -61,6 +70,7 @@ export default function SalesPage() {
         max_discount_rupees: c.max_discount_paise != null ? c.max_discount_paise / 100 : null,
         min_order_rupees: c.min_order_paise != null ? c.min_order_paise / 100 : null, series_slug: c.series_slug,
         max_redemptions: c.max_redemptions, valid_from: c.valid_from, valid_until: c.valid_until, is_active: !c.is_active,
+        student: c.student,
       });
       loadAll();
     } catch (err) { fail(err); }
@@ -140,8 +150,17 @@ export default function SalesPage() {
       <h2>Discount coupons</h2>
       <form className="card form compact" onSubmit={addCoupon}>
         <div className="grid three tight">
-          <label>Code<input required minLength={3} maxLength={40} pattern="[A-Za-z0-9_-]+" value={coupon.code}
-                            onChange={(e) => setCoupon({ ...coupon, code: e.target.value.toUpperCase() })} placeholder="GATE20" /></label>
+          <label>Code
+            <span className="inline-form">
+              <input required minLength={3} maxLength={40} pattern="[A-Za-z0-9_-]+" value={coupon.code}
+                     onChange={(e) => setCoupon({ ...coupon, code: e.target.value.toUpperCase() })} placeholder="GATE20" />
+              <button type="button" className="button secondary small" title="Make a random code that is hard to guess"
+                      onClick={() => setCoupon({ ...coupon, code: randomCode(coupon.student.split("@")[0] || coupon.series_slug.split("-")[0]) })}>
+                Generate</button>
+            </span></label>
+          <label>Only for this student (optional)
+            <input value={coupon.student} maxLength={320} placeholder="their email or mobile"
+                   onChange={(e) => setCoupon({ ...coupon, student: e.target.value })} /></label>
           <label>Type
             <select value={coupon.kind} onChange={(e) => setCoupon({ ...coupon, kind: e.target.value as CouponIn["kind"] })}>
               <option value="percent">Percent off</option><option value="flat">Rupees off</option>
@@ -160,7 +179,8 @@ export default function SalesPage() {
           </label>
           <label>Last day (optional)<input type="date" value={coupon.valid_until} onChange={(e) => setCoupon({ ...coupon, valid_until: e.target.value })} /></label>
         </div>
-        <p><button className="button small">Create coupon</button> <span className="muted small">Each student can use a coupon once.</span></p>
+        <p><button className="button small">Create coupon</button> <span className="muted small">Each student can use a coupon once. With a student filled in, nobody else can use it
+          (they must have signed up). For a one-person discount: fill the student, choose the pack, Uses allowed 1, then Generate.</span></p>
       </form>
       {coupons.length > 0 && (
         <div className="table-wrap">
@@ -173,7 +193,7 @@ export default function SalesPage() {
                   <td>{c.kind === "percent" ? `${c.value}%` : rupees(c.value)}
                     {c.max_discount_paise != null && <div className="muted small">up to {rupees(c.max_discount_paise)}</div>}
                     {c.min_order_paise != null && <div className="muted small">min {rupees(c.min_order_paise)}</div>}</td>
-                  <td>{seriesTitle(c.series_slug)}</td>
+                  <td>{seriesTitle(c.series_slug)}{c.student && <div className="muted small">only {c.student}</div>}</td>
                   <td>{c.redemptions}{c.max_redemptions != null && ` / ${c.max_redemptions}`}</td>
                   <td>{c.valid_until ? dateIN(c.valid_until) : "No end"}</td>
                   <td><button className="link" onClick={() => toggleCoupon(c)}>{c.is_active ? "Switch off" : "Switch on"}</button></td>

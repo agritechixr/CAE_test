@@ -63,6 +63,8 @@ class Coupon(TimestampMixin, Base):
     valid_from: Mapped[datetime | None]
     valid_until: Mapped[datetime | None]
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    # Set: only this student (CSV user id) can use the coupon, e.g. a special discount for one person.
+    user_id: Mapped[uuid.UUID | None] = mapped_column(index=True)
 
 
 class Order(TimestampMixin, Base):

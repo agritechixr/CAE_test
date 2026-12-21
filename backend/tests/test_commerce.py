@@ -517,3 +517,30 @@ def test_production_accepts_upi_with_an_id():
     with pytest.raises(Exception, match="UPI_ID"):
         Settings(**base, payments_provider="upi").check_production_safety()
     Settings(**base, payments_provider="upi", upi_id="shop@upi").check_production_safety()
+
+
+# ---------------- a coupon for one student ----------------
+
+def test_coupon_for_one_student_only(shop):
+    ravi = student(shop, STUDENTS[0])
+    meena = student(shop, STUDENTS[1])
+    a = shop["client"]
+    slug = shop["series"]["slug"]
+    # the student must have signed up
+    r = a.post("/api/v1/admin/coupons", json={"code": "NOBODY50", "kind": "percent", "value": 50,
+                                              "student": "nobody@example.com"})
+    assert r.status_code == 422
+    c = coupon(shop, code="RAVI-X7K2", value=60, max_redemptions=1, student=STUDENTS[0]["email"])
+    assert c["student"] == STUDENTS[0]["email"]
+    assert a.get("/api/v1/admin/coupons").json()[0]["student"] == STUDENTS[0]["email"]
+    # someone else cannot use it
+    r = meena.post(f"/api/v1/series/{slug}/quote", json={"coupon_code": "RAVI-X7K2"})
+    assert r.status_code in (400, 422) and "not for your account" in r.json()["detail"]
+    # the student can
+    q = ravi.post(f"/api/v1/series/{slug}/quote", json={"coupon_code": "RAVI-X7K2"}).json()
+    assert q["discount_paise"] == 49900 * 60 // 100
+    # by mobile number as well, and switching it off keeps the student
+    c2 = coupon(shop, code="MEENA-9QWE", value=100, student="9222222222")
+    assert c2["student"]
+    body = {"code": "MEENA-9QWE", "kind": "percent", "value": 100, "student": c2["student"], "is_active": False}
+    assert a.put(f"/api/v1/admin/coupons/{c2['id']}", json=body).json()["student"] == c2["student"]
