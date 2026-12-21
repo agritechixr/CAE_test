@@ -122,6 +122,12 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-21: Exam pages as tiles, each opening its own page
+
+- Syllabus of an exam: the pattern, then a square tile for each subject (marks share, topic count, technical and general apart). Each subject has its own page `/syllabus/<EXAM>/<subject>` with numbered topics, "Practise with chapter tests", and previous/next subject.
+- Mock tests of an exam: the pack box, then three big tiles (Previous-year papers, Full-length mocks, Chapter-wise tests) with real counts and a Free badge. Each opens its own page: `/mock-tests/<EXAM>/pyq`, `/full`, `/chapter`. Chapter-wise shows a tile per area (Farm machinery, Irrigation, … and GS, Hindi, English apart); each area opens `/mock-tests/<EXAM>/chapter/<area>` with its chapters and tests.
+- Breadcrumbs on every sub-page (All exams › GATE AG mock tests › Chapter-wise tests › Farm machinery) and previous/next links at the bottom; a smaller banner on sub-pages. Two columns of tiles on phones. The new pages are in the sitemap (127 addresses).
+
 ### 2026-12-21: Stronger Google titles and descriptions on each exam's pages
 
 - Mock tests: "GATE AG mock tests 2027: online test series with solutions", with the real counts of full mocks, chapter tests and papers in the description. Papers: "… previous year question papers (years) with solutions". Syllabus: "… syllabus 2027: chapter-wise topics and exam pattern", naming the subjects. Each has its canonical address. The year in titles is the coming exam year (this year until February, then next year).

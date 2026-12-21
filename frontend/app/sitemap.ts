@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
+import { slugify } from "@/components/ExamNav";
 import { api } from "@/lib/api";
+import { loadExams } from "@/lib/examinfo";
 import { noticePath } from "@/lib/notices";
 import { SITE_URL } from "@/lib/site";
 
@@ -16,13 +18,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/about", 0.4, "monthly"), page("/sample-result", 0.4, "monthly"),
     page("/terms", 0.1, "monthly"), page("/privacy", 0.1, "monthly"), page("/refund-policy", 0.1, "monthly"),
   ];
-  const [exams, packs, notices] = await Promise.all([api.examinations().catch(() => []), api.packs().catch(() => []),
-    api.allNotices().catch(() => [])]);
+  const [exams, packs, notices, info] = await Promise.all([api.examinations().catch(() => []), api.packs().catch(() => []),
+    api.allNotices().catch(() => []), loadExams(false).catch(() => null)]);
   return [
     ...pages,
     ...exams.map((e) => page(`/exams/${encodeURIComponent(e.code)}`, 0.8)),
     ...exams.flatMap((e) => ["mock-tests", "papers", "syllabus"].map((s) => page(`/${s}/${encodeURIComponent(e.code)}`, 0.8))),
     ...exams.map((e) => page(`/guides/${encodeURIComponent(e.code)}`, 0.8)),
+    ...exams.flatMap((e) => ["pyq", "full", "chapter"].map((k) => page(`/mock-tests/${encodeURIComponent(e.code)}/${k}`, 0.7))),
+    ...(info?.exams ?? []).flatMap((e) => e.subjects.map((s) => page(`/syllabus/${encodeURIComponent(e.code)}/${slugify(s.name)}`, 0.6))),
     ...packs.map((p) => page(`/series/${encodeURIComponent(p.slug)}`, 0.7)),
     ...notices.map((n) => ({ ...page(noticePath(n), 0.6, "monthly"), ...(n.published_on ? { lastModified: new Date(n.published_on) } : {}) })),
   ];

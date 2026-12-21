@@ -30,7 +30,7 @@ export default function SyllabusBody({ exam, subjects, q = "" }: { exam: ExamInf
           </div>
         </div>
       ))}
-      <div className="accordion">
+      {subjects.length > 0 && <div className="accordion">
         {subjects.map((s) => (
           <details key={`${s.name}-${Boolean(q)}`} open={Boolean(q)}>
             <summary>
@@ -44,7 +44,7 @@ export default function SyllabusBody({ exam, subjects, q = "" }: { exam: ExamInf
             ) : <p className="muted small topic-none">See the full syllabus for details.</p>}
           </details>
         ))}
-      </div>
+      </div>}
     </>
   );
 }

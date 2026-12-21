@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ExamHead from "@/components/ExamHead";
-import SyllabusBody, { matchSubjects } from "@/components/SyllabusBody";
+import SyllabusBody from "@/components/SyllabusBody";
+import SyllabusTiles from "@/components/SyllabusTiles";
 import { loadExam } from "@/lib/examinfo";
 import { examYear, SITE_URL } from "@/lib/site";
 
@@ -28,7 +29,7 @@ export default async function ExamSyllabusPage({ params }: { params: Promise<{ c
     <>
       <ExamHead exam={exam} section="syllabus" backLabel="All exams" />
       {exam.subjects.length === 0 ? <p className="muted">The syllabus of {exam.short_name} is being added.</p>
-        : <SyllabusBody exam={exam} subjects={matchSubjects(exam, "")} />}
+        : <><SyllabusBody exam={exam} subjects={[]} /><SyllabusTiles exam={exam} /></>}
       <p className="exam-drop-links"><Link href={`/exams/${exam.code}`}>Full syllabus, pattern and official PDF →</Link></p>
     </>
   );

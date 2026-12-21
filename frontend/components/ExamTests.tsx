@@ -6,7 +6,7 @@ import { byArea, chapterOf } from "@/lib/testgroups";
 import { groupBy, natural, shortTitle } from "@/lib/testnames";
 
 /** Labels that repeat ("Tractors and Power Tillers" four times) get "· test 1", "· test 2", ... */
-function numbered<T>(rows: (readonly [T, string])[]): (readonly [T, string])[] {
+export function numbered<T>(rows: (readonly [T, string])[]): (readonly [T, string])[] {
   const total = new Map<string, number>();
   for (const [, l] of rows) total.set(l, (total.get(l) ?? 0) + 1);
   const seen = new Map<string, number>();
