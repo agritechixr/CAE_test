@@ -123,6 +123,10 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-21: Admin › Sales: coupon Generate button no longer hidden
+
+- The Code box did not shrink, so the "Generate" button slid under the next field. The box now shrinks, the button keeps its size, and the box matches the other fields' height (`globals.css`).
+
 ### 2026-12-21: Leftover test purchase removed (BPSC tests opened without payment)
 
 - One student account had the BPSC AE pack from two test-checkout orders on 20 Dec, made before UPI mode was switched on; no money was received. That access is ended and the 3 test orders are marked failed with a note. The account now unlocks no paid tests. Live payments stay in UPI mode (owner approves each payment).

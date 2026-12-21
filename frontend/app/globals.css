@@ -261,6 +261,10 @@ body.exam-locked input, body.exam-locked textarea { -webkit-user-select: text; u
 .buy-box { margin: 20px 0; }
 .inline-form { display: flex; gap: 8px; margin: 8px 0; max-width: 360px; }
 .inline-form input { flex: 1; font: inherit; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; text-transform: uppercase; }
+.inline-form input { min-width: 0; width: auto; }
+.inline-form button { flex: none; }
+.form label .inline-form { max-width: none; margin: 0; }
+.form label .inline-form input { padding: 10px 12px; }
 .grid.three { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 .grid.tight { margin-top: 0; gap: 12px; }
 .form textarea { font: inherit; font-weight: 400; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; }
