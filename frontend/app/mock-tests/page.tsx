@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import ExamDropList, { type DropItem } from "@/components/ExamDropList";
+import ExamCards, { type ExamCardItem } from "@/components/ExamCards";
 import Icon from "@/components/Icon";
-import ExamTests, { testCounts } from "@/components/ExamTests";
+import ExamTests from "@/components/ExamTests";
 import { loadExams, pickExam } from "@/lib/examinfo";
 
 export const dynamic = "force-dynamic";
@@ -14,20 +14,17 @@ export default async function MockTestsPage({ searchParams }: { searchParams: Pr
   const data = await loadExams();
   const open = data ? pickExam(data.exams, (await searchParams).exam) : null;
 
-  const items: DropItem[] = (data?.exams ?? []).map((e) => {
+  const items: ExamCardItem[] = (data?.exams ?? []).map((e) => {
     const names = [e.name, e.short_name];
     const mine = data!.tests.filter((t) => t.exam_code === e.code);
-    const counts = testCounts(mine);
+    const n = (kinds: string[]) => mine.filter((t) => kinds.includes(t.kind)).length;
     return {
       code: e.code,
       category: e.category,
-      empty: mine.length === 0,
-      summary: (
-        <>
-          <span className="exam-drop-name"><b>{e.short_name}</b><span className="muted small">{e.name}</span></span>
-          <span className={`exam-drop-count${mine.length ? "" : " none"}`}>{counts || "Coming soon"}</span>
-        </>
-      ),
+      short: e.short_name,
+      name: e.name,
+      counts: { pyq: n(["previous_year"]), full: n(["full_length"]), chapter: n(["topic_wise", "subject_wise"]) },
+      packSlug: mine.flatMap((t) => t.unlock_with).find((p) => !p.is_free)?.slug ?? null,
       body: (
         <>
           {mine.length === 0 && <p className="muted">Tests for {e.short_name} are being prepared.</p>}
@@ -54,7 +51,7 @@ export default async function MockTestsPage({ searchParams }: { searchParams: Pr
       {!data ? (
         <div className="notice">Tests could not be loaded just now. Please refresh the page in a minute.</div>
       ) : (
-        <ExamDropList items={items} open={open} />
+        <ExamCards items={items} open={open} />
       )}
     </>
   );

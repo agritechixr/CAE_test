@@ -5,17 +5,14 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Icon from "@/components/Icon";
 import { AUTH_CHANGED } from "@/lib/auth";
-import { dateIN, rupees, series as api, type SeriesCard } from "@/lib/series";
-
-let cache: Promise<SeriesCard[]> | null = null;
-const packs = () => (cache ??= api.list().catch(() => []));
+import { dateIN, packList, rupees, type SeriesCard } from "@/lib/series";
 
 export default function PackBox({ slug, counts }: { slug: string; counts: string }) {
   const [pack, setPack] = useState<SeriesCard | null>(null);
   useEffect(() => {
     let live = true;
-    const load = () => packs().then((list) => live && setPack(list.find((p) => p.slug === slug) ?? null));
-    const reset = () => { cache = null; load(); };
+    const load = (fresh = false) => packList(fresh).then((list) => live && setPack(list.find((p) => p.slug === slug) ?? null));
+    const reset = () => load(true);
     load();
     window.addEventListener(AUTH_CHANGED, reset);
     return () => { live = false; window.removeEventListener(AUTH_CHANGED, reset); };

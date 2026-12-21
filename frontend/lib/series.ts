@@ -293,3 +293,10 @@ export const adminSeries = {
   revoke: (body: { user_id: string; series_slug: string; note: string | null }) =>
     call<AccessRow>("/admin/access/revoke", json("POST", body)),
 };
+
+/** Every pack, fetched once per page load and shared (exam cards and pack boxes). `fresh` drops the copy. */
+let packCache: Promise<SeriesCard[]> | null = null;
+export function packList(fresh = false): Promise<SeriesCard[]> {
+  if (fresh) packCache = null;
+  return (packCache ??= series.list().catch(() => []));
+}

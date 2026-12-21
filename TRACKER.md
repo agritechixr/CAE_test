@@ -120,6 +120,17 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-21: Mock tests page shows exams as picture cards
+
+- The exam list on Mock tests is now a grid of cards, one per exam. Each card has:
+  - its own drawing and colours (our own artwork, not exam logos): tractor for GATE AG, wheat for ICAR PG, warehouse and silo for CWC, gear and wrench for ICAR T-3/T-4, canal for BPSC, sun and dunes for RPSC, water drop for UPPSC;
+  - the exam's short and full name;
+  - counts of PYQ papers, full mocks and chapter tests;
+  - the pack price (launch offer shown as ₹1,999 struck through, ₹999), or "Unlocked" for students who own the pack.
+- Clicking a card opens that exam's tests in a panel under its group (pack box, PYQ, full mocks, chapter tests) and puts ?exam= in the link; clicking again, or Close, shuts it. A student's own exams still come first, with their main exam open.
+- Phones get two cards per row.
+- Previous papers and Syllabus pages keep the list layout.
+
 ### 2026-12-21: Pack price shown once per exam, not on every test
 
 - Mock tests and exam pages: locked tests now show a plain "Unlock" button instead of "Unlock · ₹1,999" on every row.
