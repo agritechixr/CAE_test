@@ -118,6 +118,12 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-21: ICAR T-3/T-4 Prelims mocks rebuilt and 32 General Agriculture chapter tests
+
+- ICAR T-3/T-4 (AE) Prelims (Paper I) full mocks 1-12 rebuilt with a new shuffle (none had attempts). Sections unchanged (Quantitative Aptitude, General English, General Agriculture and General Knowledge, 25 questions each; 60 min); no question repeats between the 12 mocks. They now include 36 of the new crop, seed, marketing and post-harvest questions. Correction to the previous entry: full mocks choose questions by syllabus, not by exam tag, so the General Agriculture section was already being filled; the tags matter for chapter tests and question lists.
+- 32 General Agriculture chapter practice tests for ICAR T-3/T-4 (AE) from the 1,288 tagged questions (published, in the exam's pack; 3 marks each, 1 deducted for a wrong answer): Principles of Crop Production 7, Soil Science 6, Plant Breeding 3, Seed Science and Technology 3, Crop Protection 3, Agrometeorology 2, Horticulture 2, Agriculture Extension 2, and one each for Environmental Science, Post-harvest Care, Grain Protection and Distribution and Economic Scenario.
+- DB backup taken before the mock rebuild: before_icar_ta_prelims_rebuild_20261221.dump.
+
 ### 2026-12-21: 1,289 existing agriculture questions opened to ICAR T-3/T-4 (AE)
 
 - The ICAR T-3/T-4 General Agriculture paper had almost no questions tagged for it: the bank's agriculture questions (mostly official ICAR PG previous-year questions) were tagged for CWC only. 1,289 published questions are now also tagged for ICAR T-3/T-4 (AE): all Basic Agriculture chapters (634), Soil Science, Agrometeorology and Environmental Science (400), and Plant Breeding and Seed Science (255). Previous-year questions keep their original paper and year; the tag only makes them available to ICAR T-3/T-4 tests.
