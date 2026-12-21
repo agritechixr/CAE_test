@@ -101,6 +101,7 @@ the **Change log**.
 | 79 | Second round of post-harvest questions from the same course material as PH01-PH11 in `books/f5` (read locally, not committed): **367 published, all MCQ**, codes PQ01 maturity indices by crop (44), PQ02 harvesting and pre-harvest factors (30), PQ03 deterioration and handling (34), PQ04 ripening and its control (30), PQ05 storage methods (24), PQ06 packaging and cushioning (34), PQ07 preservation principles and preservatives (35), PQ08 canning, cans and can spoilage (51), PQ09 drying and freezing (29), PQ10 juices, pickles, sauces and preserves (56). 67 chapter practice sets, 12 of them for CWC. **To do:** expert review of the PQ questions (Admin → Questions, search the codes). | Content | Open |
 | 80 | CWC questions from a crop and storage pests course material in `books/cwcbook` (read locally, not committed): **175 published, all MCQ**, codes CWPD8 stored grain insects and mites (54), CWPD9 rodents, birds and pest management terms (62), CWPF9 hygiene and protection of stored grain (29), CWPA9 grain storage structures and silos (30). 6 CWC chapter practice sets. **To do:** expert review of these questions (Admin → Questions, search the codes). | Content | Open |
 | 81 | Unit operations questions from a unit operations of agricultural processing textbook in `books/cwcbook` (read locally, not committed): **294 published** (281 MCQ, 13 NAT), codes UO01-UO11, focused on formulas, SI units, standard values and computed numericals. 79 chapter practice tests across seven exams. **To do:** expert review of these questions, especially the numerical answers (Admin → Questions, search UO). | Content | Open |
+| 82 | Engineering Mathematics questions on the chapters of a GATE all-branch mathematics compilation in `books/gate` (read locally, not committed): **262 published** (250 MCQ, 12 NAT), codes EM01-EM08, all our own questions and numbers. 28 chapter practice tests (GATE, ICAR PG, ICAR T-3/T-4). **To do:** expert review, especially the computed answers (Admin → Questions, search EM). | Content | Open |
 
 ## Builds
 
@@ -114,6 +115,22 @@ A build is a frozen, tested version of the site. Work after a build goes into th
 To restore a build's database on another machine: `pg_restore --clean --no-owner -d <database> backups/build-v1.0.0-db.dump`, then check out the tag (`git checkout v1.0.0`).
 
 ## Change log
+
+### 2026-12-21: Engineering mathematics questions EM01-EM08 and 28 chapter practice tests
+
+- 262 new Engineering Mathematics questions (250 MCQ, 12 numerical-answer), the subject that had the fewest questions (about 170 before). Chapters and question types follow a GATE all-branch mathematics question compilation (kept private, not in the repo), but every question, number and solution is our own; the source's questions and worked solutions were not copied. Numerical answers are computed in the source script, and matrices are written in LaTeX, as in the previous-year papers:
+  - EM01 (33): determinants and their properties, inverse, special matrices (symmetric, skew-symmetric, idempotent, involutory, orthogonal) and rank;
+  - EM02 (31): consistency of linear systems, Cramer's rule, Gauss elimination and LU, eigenvalues and eigenvectors, diagonalisation, Cayley-Hamilton;
+  - EM03 (38): limits, continuity and differentiability, Rolle's and mean value theorems, convergence of series, Taylor-Maclaurin and Fourier series;
+  - EM04 (42): definite and improper integrals, gamma function, double and triple integrals, partial derivatives, Euler's theorem, total derivative and error estimates, maxima-minima;
+  - EM05 (29): gradient, directional derivative, divergence, curl, potentials, line and flux integrals, Green's, Gauss's and Stokes' theorems;
+  - EM06 (29): first-order ODEs (linear, exact, Bernoulli, homogeneous), Newton's law of cooling, higher-order ODEs and particular integrals, classifying PDEs;
+  - EM07 (31): Laplace transforms and inverses, initial and final value theorems, Newton-Raphson, bisection, trapezoidal and Simpson's rules, Euler and Runge-Kutta;
+  - EM08 (29): mean, median, mode and SD, probability and Bayes' theorem, random variables, binomial, Poisson and normal distributions, regression and correlation.
+- Options balanced while writing; 3 dropped because the same question is already in the bank.
+- Tagged for GATE AG, ICAR PG and ICAR T-3/T-4 (AE). 28 chapter practice tests built (published, in each exam's pack): GATE 10, ICAR PG 10, ICAR T-3/T-4 8. The new questions will also appear in full mocks built from now on.
+- DB backup taken before loading: before_engg_math_20261221.dump.
+- Open item 82: expert review.
 
 ### 2026-12-21: CWC full mock tests 2-15 reshuffled with the new agriculture questions
 
