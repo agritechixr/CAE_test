@@ -4,14 +4,18 @@ import { notFound } from "next/navigation";
 import ExamHead from "@/components/ExamHead";
 import SyllabusBody, { matchSubjects } from "@/components/SyllabusBody";
 import { loadExam } from "@/lib/examinfo";
+import { examYear, SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
   const data = await loadExam((await params).code, false);
-  return data ? { title: `${data.exam.short_name} syllabus`,
-                  description: `Syllabus and exam pattern of ${data.exam.name}, subject by subject.` }
-              : { title: "Syllabus" };
+  if (!data) return { title: "Syllabus" };
+  const e = data.exam;
+  return { title: `${e.short_name} syllabus ${examYear()}: chapter-wise topics and exam pattern`,
+           description: `${e.name} syllabus, subject by subject and chapter by chapter (${e.subjects.map((s) => s.name).slice(0, 4).join(", ")}`
+             + `${e.subjects.length > 4 ? " and more" : ""}), with the exam pattern and marking. Practise each chapter with a test.`,
+           alternates: { canonical: `${SITE_URL}/syllabus/${e.code}` } };
 }
 
 /** One exam's pattern and syllabus on its own page. */

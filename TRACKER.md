@@ -122,6 +122,10 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-21: Stronger Google titles and descriptions on each exam's pages
+
+- Mock tests: "GATE AG mock tests 2027: online test series with solutions", with the real counts of full mocks, chapter tests and papers in the description. Papers: "… previous year question papers (years) with solutions". Syllabus: "… syllabus 2027: chapter-wise topics and exam pattern", naming the subjects. Each has its canonical address. The year in titles is the coming exam year (this year until February, then next year).
+
 ### 2026-12-21: Weekly email to students
 
 - `app/weekly.py`, every Sunday at 9:00 (LaunchAgent `com.agriengg.weekly`, log `~/agriengg-server/logs/weekly.log`). To each student with a verified email: the tests opened this week in their exams (the exams they picked, or else the exams of the tests they took), up to 4 weak chapters from their results of the last 60 days (only results that are out), exam notifications approved this week, and the daily quiz link. A student with nothing new gets nothing; never two in six days; 2 seconds between emails.

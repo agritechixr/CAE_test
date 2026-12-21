@@ -4,14 +4,21 @@ import ExamHead from "@/components/ExamHead";
 import ExamPapers from "@/components/ExamPapers";
 import PackBox from "@/components/PackBox";
 import { loadExam } from "@/lib/examinfo";
+import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
-  const data = await loadExam((await params).code, false);
-  return data ? { title: `${data.exam.short_name} previous-year papers`,
-                  description: `Previous-year question papers of ${data.exam.name} as online tests, with answers and solutions.` }
-              : { title: "Previous-year papers" };
+  const data = await loadExam((await params).code);
+  if (!data) return { title: "Previous-year papers" };
+  const { exam: e, tests } = data;
+  const years = tests.filter((t) => t.kind === "previous_year" && t.pyq_year).map((t) => t.pyq_year!);
+  const [lo, hi] = [Math.min(...years), Math.max(...years)];
+  const span = years.length ? ` (${lo === hi ? lo : `${lo}–${hi}`})` : "";
+  return { title: `${e.short_name} previous year question papers${span} with solutions`,
+           description: `Solve ${years.length || ""} previous-year papers of ${e.name}${span} online, in exam time, `
+             + "with answers, explanations and your rank.",
+           alternates: { canonical: `${SITE_URL}/papers/${e.code}` } };
 }
 
 /** One exam's previous-year papers on their own page. */

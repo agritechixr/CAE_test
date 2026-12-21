@@ -42,7 +42,7 @@ function faqs(e: ExamInfo, counts: { pyq: number; full: number; chapter: number 
     a: `${e.subjects.map((s) => s.name).join(", ")}. The full topic list is on the syllabus page.`,
   });
   if (counts.pyq) out.push({ q: `Where can I practise ${e.short_name} previous-year papers?`,
-    a: `${plural(counts.pyq, "previous-year paper")} of ${e.short_name} are on ${SITE_NAME} as timed online tests with answers and solutions; at least one is free.` });
+    a: `${plural(counts.pyq, "previous-year paper")} of ${e.short_name} are on ${SITE_NAME} as timed online tests with answers and solutions.` });
   out.push({ q: `How many mock tests should I take before ${e.short_name}?`,
     a: "Take one full-length mock a week in the last two to three months, under exam time, and review every mistake the same day. Between mocks, use chapter tests for the topics you got wrong." });
   return out;
@@ -108,7 +108,7 @@ export default async function GuidePage({ params }: { params: Promise<{ code: st
           <li><b>Read the syllabus and mark what you know.</b> Tick each topic as strong, average or new. Plan the
             weeks so every topic is covered at least twice before the exam.</li>
           <li><b>Solve previous-year papers early.</b>{" "}
-            {counts.pyq > 0 ? <>Take one of the {plural(counts.pyq, "past paper")}{years.length ? ` (${Math.min(...years)}–${Math.max(...years)})` : ""} as
+            {counts.pyq > 0 ? <>Take one of the {plural(counts.pyq, "past paper")}{years.length ? ` (${Math.min(...years) === Math.max(...years) ? years[0] : `${Math.min(...years)}–${Math.max(...years)}`})` : ""} as
               a timed test in the first week: it shows the level and the topics that repeat.{" "}
               <Link href={`/papers/${e.code}`}>Previous-year papers →</Link></>
               : <>Past questions show the level and the topics that repeat; ours are being added.</>}</li>
