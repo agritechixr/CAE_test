@@ -102,6 +102,7 @@ the **Change log**.
 | 80 | CWC questions from a crop and storage pests course material in `books/cwcbook` (read locally, not committed): **175 published, all MCQ**, codes CWPD8 stored grain insects and mites (54), CWPD9 rodents, birds and pest management terms (62), CWPF9 hygiene and protection of stored grain (29), CWPA9 grain storage structures and silos (30). 6 CWC chapter practice sets. **To do:** expert review of these questions (Admin → Questions, search the codes). | Content | Open |
 | 81 | Unit operations questions from a unit operations of agricultural processing textbook in `books/cwcbook` (read locally, not committed): **294 published** (281 MCQ, 13 NAT), codes UO01-UO11, focused on formulas, SI units, standard values and computed numericals. 79 chapter practice tests across seven exams. **To do:** expert review of these questions, especially the numerical answers (Admin → Questions, search UO). | Content | Open |
 | 82 | Engineering Mathematics questions on the chapters of a GATE all-branch mathematics compilation in `books/gate` (read locally, not committed): **262 published** (250 MCQ, 12 NAT), codes EM01-EM08, all our own questions and numbers. 28 chapter practice tests (GATE, ICAR PG, ICAR T-3/T-4). **To do:** expert review, especially the computed answers (Admin → Questions, search EM). | Content | Open |
+| 83 | Food packaging (FP01-FP05, 102), agricultural microbiology (AM01-AM03, 64) and C programming and data structures (CP01-CP04, 93) questions on the topics of three course notes in `books/cwcbook` (read locally, not committed): **259 published**, all in our own words. The output shown for every C program was found by compiling and running it. 51 chapter practice tests. **To do:** expert review (Admin → Questions, search FP, AM or CP). | Content | Open |
 
 ## Builds
 
@@ -115,6 +116,17 @@ A build is a frozen, tested version of the site. Work after a build goes into th
 To restore a build's database on another machine: `pg_restore --clean --no-owner -d <database> backups/build-v1.0.0-db.dump`, then check out the tag (`git checkout v1.0.0`).
 
 ## Change log
+
+### 2026-12-21: Food packaging, agricultural microbiology and C programming questions, and 51 chapter practice tests
+
+- 259 new questions on the topics of three course notes (kept private, not in the repo), written in our own words; no text, worked examples or answers were copied.
+  - Food packaging, FP01-FP05 (102; 2 numerical-answer): shelf life and spoilage, aseptic, modified-atmosphere, active and intelligent packaging, paper, glass, plastics and metals, cans, moulding and packaging machines, barrier properties and WVTR, package testing, printing, labelling and recycling codes. Tagged for all seven engineering exams.
+  - Agricultural microbiology, AM01-AM03 (64; 3 numerical-answer on generations and generation time): history, cell structure and staining, growth and metabolism, microbial genetics, nitrogen, sulphur and phosphorus cycles, biofertilisers, mycorrhiza, biogas, biopesticides and silage. Tagged for CWC AM (Technical) and ICAR T-3/T-4 (AE).
+  - C programming and data structures, CP01-CP04 (93; 3 numerical-answer): data types, operators, loops, switch, functions, recursion, storage classes, arrays, strings, pointers, structures and unions, stacks, queues, linked lists, searching and sorting. 51 of them show a short C program (formatted as code) and ask for its output; each output was found by compiling and running the program. Two programs whose output depends on the compiler's order of evaluation were rewritten so the answer is fixed. Tagged for CWC AM (Technical), UPPSC AE (ICT chapter) and ICAR T-3/T-4 (AE).
+- Options balanced (0 flagged). 14 dropped because the same fact is already in the bank (for example the definition of aseptic packaging, the can double seam, the Gram-positive cell wall and biogas composition).
+- 51 chapter practice tests (published, in each exam's pack): CWC 12 (MCQ only, 1 mark, ¼ negative), ICAR T-3/T-4 10, UPPSC 9, GATE, ICAR PG, BPSC and RPSC 5 each. C programming tests sit under UPPSC "Information and Communication Technologies" and ICAR T-3/T-4 "Electric Motors, Instruments, Computers and Power Distribution"; the soil microbiology set sits under ICAR T-3/T-4 "Agro-ecosystems, Crops and Crop Protection". The cell-biology and growth sets (AM01-AM02) have no matching ICAR T-3/T-4 chapter, so they are in CWC tests only.
+- DB backup taken before loading: before_cwc3_books_20261221.dump.
+- Open item 83: expert review.
 
 ### 2026-12-21: Engineering mathematics questions EM01-EM08 and 28 chapter practice tests
 
