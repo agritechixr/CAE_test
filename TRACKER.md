@@ -123,6 +123,13 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-21: Site search in the top bar, with aliases; About page explains what we provide
+
+- **Search ("go to"):** a Search button in the top bar (also "/" or Ctrl+K; not on the exam screen) opens a quick-jump box. Before typing it shows recent picks, the student's own exams and the main pages (Home, Free tests, Mock tests, PYQ, Syllabus, Daily quiz, Test series, My dashboard). Arrow keys, Enter and Esc work; it fits phones.
+- **What it finds:** every public and account page, and per exam (from `/search-index`, built on the server from live data, cached 10 min, about 440 entries): mock tests, PYQ, full mocks, chapter tests, each chapter-test area and chapter, syllabus and each syllabus subject (with its topics), exam pattern, guide, notifications, the pack with its price, each previous-year paper and full mock.
+- **Aliases** (`frontend/lib/search.ts`): pyq / old paper / question paper, full length / grand, chapter wise / topic wise, fees / price / buy / coupon / test series, admit card / exam date / vacancy, how to prepare / strategy / books, login / sign up, result / rank / score, exams by state or other name (bihar, rajasthan, up, aieea, jrf, t3/t4, central water), subjects (swce, fmp, pfe, ide, rest, tractor, drip, dairy, gs, maths, हिंदी). One- and two-letter words match whole words only.
+- **About page** rewritten: what the site is, the exams covered (live, with test counts), what we provide (8 cards with links), the test-screen features, free and paid, then the existing sections on where questions come from, how they are checked, reviews and contact. No names or credentials (open item 16 still waits for the owner's details).
+
 ### 2026-12-21: Hindi medium (item 28): language switch on the test screen; BPSC mock 1 in Hindi
 
 - **Storage:** `questions.hindi` (migration 0028; DB backup first) holds a question's Hindi version: stem, options in the same order, optional solution. English stays the reference text. Published tests get it in their frozen copies, so translating never changes a question (safe for tests already taken).

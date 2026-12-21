@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import AuthNav from "@/components/AuthNav";
 import Icon from "@/components/Icon";
 import Logo from "@/components/Logo";
+import SiteSearch from "@/components/SiteSearch";
 
 /** Top bar. On phones the links fold into a menu button. */
 export default function SiteHeader() {
@@ -27,6 +28,7 @@ export default function SiteHeader() {
     <header className={`${sticky ? "sticky" : ""}${scrolled ? " scrolled" : ""}`}>
       <nav className={open ? "open" : ""}>
         <Link href="/" className="brand"><Logo size={30} /><span>AgriEngg</span></Link>
+        <SiteSearch />
         <button className="menu-toggle" aria-expanded={open} aria-controls="site-links" onClick={() => setOpen(!open)}>
           <Icon name={open ? "close" : "menu"} size={20} /><span className="sr-only">Menu</span>
         </button>
