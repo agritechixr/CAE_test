@@ -104,7 +104,7 @@ export const api = {
   examinations: () => get<ExaminationSummary[]>("/examinations").then((r) => r ?? []),
   categories: () => get<ExamCategory[]>("/exam-categories").then((r) => r ?? []),
   examination: (code: string) => get<ExaminationDetail>(`/examinations/${encodeURIComponent(code)}`),
-  tests: () => get<PublicTest[]>("/catalog/tests").then((r) => r ?? []),
+  tests: (exam?: string) => get<PublicTest[]>(`/catalog/tests${exam ? `?exam=${encodeURIComponent(exam)}` : ""}`).then((r) => r ?? []),
   packs: () => get<PublicPack[]>("/series").then((r) => r ?? []),
   offer: () => get<LaunchOffer | null>("/offer"),
   notices: () => get<PublicNotice[]>("/notices").then((r) => r ?? []),

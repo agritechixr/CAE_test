@@ -106,21 +106,23 @@ function Motif({ art, ink }: { art: string; ink: string }) {
   }
 }
 
-export default function ExamArt({ code, label }: { code: string; label: string }) {
+/** `wide`: for a long banner (the picture stays its size on the right instead of being blown up). */
+export default function ExamArt({ code, label, wide = false }: { code: string; label: string; wide?: boolean }) {
+  const w = wide ? 520 : 200;
   const t = themeOf(code);
   const id = `g-${code}`;
   return (
-    <svg className="exam-art" viewBox="0 0 200 80" role="img" aria-label={label} preserveAspectRatio="xMaxYMid slice">
+    <svg className="exam-art" viewBox={`0 0 ${w} 80`} role="img" aria-label={label} preserveAspectRatio="xMaxYMid slice">
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor={t.from} /><stop offset="1" stopColor={t.to} />
         </linearGradient>
       </defs>
-      <rect width="200" height="80" fill={`url(#${id})`} />
-      <circle cx="188" cy="8" r="30" fill={t.ink} opacity=".08" />
+      <rect width={w} height="80" fill={`url(#${id})`} />
+      <circle cx={w - 12} cy="8" r="30" fill={t.ink} opacity=".08" />
       <circle cx="20" cy="82" r="26" fill={t.ink} opacity=".08" />
       {/* the picture sits on the right, leaving the left for the exam's name */}
-      <g transform="translate(84 4) scale(0.95)"><Motif art={t.art} ink={t.ink} /></g>
+      <g transform={`translate(${w - 116} 4) scale(0.95)`}><Motif art={t.art} ink={t.ink} /></g>
     </svg>
   );
 }

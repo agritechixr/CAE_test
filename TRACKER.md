@@ -121,6 +121,17 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-21: Each exam has its own pages
+
+- Clicking an exam card on Mock tests, Previous papers or Syllabus now opens that exam's own page instead of expanding below the cards:
+  - /mock-tests/GATE_AG: the pack box, PYQ, full mocks and chapter tests;
+  - /papers/GATE_AG: the pack box and the papers, newest first;
+  - /syllabus/GATE_AG: the pattern and the subjects with their topics.
+- Every exam page opens with a banner (the exam's drawing and name), a "← All exams" link and tabs: Mock tests · Previous papers · Syllabus · Exam pattern. The exam pattern page (/exams/GATE_AG) has the same banner and tabs.
+- Old links with ?exam=GATE_AG redirect to the new pages. The home page cards link to them directly. They are in the sitemap for Google.
+- Syllabus search still shows every matching exam on the list page, each with an "Open →" button.
+- Pages load in 0.15-0.3 s; switching tabs takes 0.14-0.3 s in a browser.
+
 ### 2026-12-21: Coupons for one student; Telegram bot
 
 - **Coupons for one student:**

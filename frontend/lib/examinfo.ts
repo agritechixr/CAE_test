@@ -38,6 +38,20 @@ export async function loadExams(withTests = true): Promise<{ exams: ExamInfo[]; 
   }
 }
 
+/** One exam (code matched without regard to case) with its tests when asked. Null: no such exam or the API is down. */
+export async function loadExam(code: string, withTests = true): Promise<{ exam: ExamInfo; tests: PublicTest[] } | null> {
+  try {
+    const categories = await api.categories();
+    const c = categories.find((x) => x.examinations.some((e) => e.code.toUpperCase() === code.toUpperCase()));
+    const found = c?.examinations.find((e) => e.code.toUpperCase() === code.toUpperCase());
+    if (!c || !found) return null;
+    const [detail, tests] = await Promise.all([api.examination(found.code), withTests ? api.tests(found.code) : Promise.resolve([])]);
+    return detail ? { exam: trim(detail, c.name), tests } : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Exams in their categories, in the order the API gives them. */
 export function byCategory(exams: ExamInfo[]): [string, ExamInfo[]][] {
   const out = new Map<string, ExamInfo[]>();

@@ -110,7 +110,7 @@ export default async function Home() {
                 .filter(([n]) => n);
               return (
                 <div key={e.code} className="xc-card xc-link">
-                  <Link href={`/mock-tests?exam=${e.code}`} className="xc-art" aria-label={`${e.short_name} tests`}>
+                  <Link href={`/mock-tests/${e.code}`} className="xc-art" aria-label={`${e.short_name} tests`}>
                     <ExamArt code={e.code} label="" /><b>{e.short_name}</b>
                   </Link>
                   <span className="xc-body">
@@ -120,9 +120,9 @@ export default async function Home() {
                       <span className="xc-counts">{chips.map(([n, l]) => <span key={l}><b>{n}</b> {l}</span>)}</span>
                     )}
                     <span className="xc-links">
-                      <Link href={`/syllabus?exam=${e.code}`}>Syllabus</Link>
-                      <Link href={`/papers?exam=${e.code}`}>Papers</Link>
-                      <Link href={`/mock-tests?exam=${e.code}`}>Mock tests</Link>
+                      <Link href={`/syllabus/${e.code}`}>Syllabus</Link>
+                      <Link href={`/papers/${e.code}`}>Papers</Link>
+                      <Link href={`/mock-tests/${e.code}`}>Mock tests</Link>
                     </span>
                     {pack && (
                       <Link className="xc-foot xc-buy" href={`/series/${pack.slug}`}>

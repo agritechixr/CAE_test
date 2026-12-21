@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import ExamHead from "@/components/ExamHead";
 import { notFound } from "next/navigation";
 import AdminOnly from "@/components/AdminOnly";
 import ExamTests from "@/components/ExamTests";
@@ -83,17 +84,9 @@ export default async function ExamPage({ params }: { params: Promise<{ code: str
 
   return (
     <>
-      <p className="muted breadcrumb">
-        <Link href="/syllabus">Syllabus</Link>
-        {exam.category && <> › {exam.category.name}</>}
-      </p>
-      <h1>{exam.name}</h1>
+      <ExamHead exam={exam} section="exams" backLabel="All syllabi" />
       {exam.description && <p className="muted">{exam.description}</p>}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <div className="exam-drop-links top">
-        <Link href={`/papers?exam=${exam.code}`}>Previous-year papers →</Link>
-        <Link href={`/mock-tests?exam=${exam.code}`}>Mock tests →</Link>
-      </div>
 
       {(free.length > 0 || packs.length > 0) && (
         <section className="exam-start card">

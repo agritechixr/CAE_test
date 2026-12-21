@@ -1,0 +1,36 @@
+import Link from "next/link";
+import ExamArt from "@/components/ExamArt";
+import type { ExamInfo } from "@/lib/examinfo";
+
+const TABS = [
+  { key: "mock-tests", label: "Mock tests", href: (c: string) => `/mock-tests/${c}` },
+  { key: "papers", label: "Previous papers", href: (c: string) => `/papers/${c}` },
+  { key: "syllabus", label: "Syllabus", href: (c: string) => `/syllabus/${c}` },
+  { key: "exams", label: "Exam pattern", href: (c: string) => `/exams/${c}` },
+] as const;
+
+export type ExamSection = (typeof TABS)[number]["key"];
+
+/** The top of an exam's own pages: back link, the exam's drawing and name, and tabs to its other sections. */
+export default function ExamHead({ exam, section, backLabel }: { exam: Pick<ExamInfo, "code" | "short_name" | "name">;
+                                                                  section: ExamSection; backLabel: string }) {
+  const back = TABS.find((t) => t.key === section)!;
+  return (
+    <>
+      <p className="breadcrumb"><Link href={`/${back.key === "exams" ? "syllabus" : back.key}`}>← {backLabel}</Link></p>
+      <div className="exam-hero">
+        <ExamArt code={exam.code} label="" wide />
+        <div className="exam-hero-text">
+          <h1>{exam.short_name}</h1>
+          <p>{exam.name}</p>
+        </div>
+      </div>
+      <nav className="exam-tabs" aria-label={`${exam.short_name} sections`}>
+        {TABS.map((t) => (
+          <Link key={t.key} href={t.href(exam.code)} className={t.key === section ? "active" : undefined}
+                aria-current={t.key === section ? "page" : undefined}>{t.label}</Link>
+        ))}
+      </nav>
+    </>
+  );
+}

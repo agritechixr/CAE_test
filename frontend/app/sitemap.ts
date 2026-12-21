@@ -19,6 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...pages,
     ...exams.map((e) => page(`/exams/${encodeURIComponent(e.code)}`, 0.8)),
+    ...exams.flatMap((e) => ["mock-tests", "papers", "syllabus"].map((s) => page(`/${s}/${encodeURIComponent(e.code)}`, 0.8))),
     ...packs.map((p) => page(`/series/${encodeURIComponent(p.slug)}`, 0.7)),
   ];
 }
