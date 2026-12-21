@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import ExamArt from "@/components/ExamArt";
+import Icon from "@/components/Icon";
+import { packChips } from "@/lib/packchips";
 import { useEffect, useMemo, useState } from "react";
 import { ApiError } from "@/lib/auth";
 import { daysLeft, rupees, series as api, type SeriesCard } from "@/lib/series";
@@ -41,33 +44,37 @@ export default function SeriesCatalogue() {
       {shown.length === 0 ? (
         <div className="card"><p className="muted">No test series are on sale yet. Please check back soon.</p></div>
       ) : (
-        <div className="grid">{shown.map((s) => <SeriesTile key={s.slug} s={s} />)}</div>
+        <div className="xc-grid">{shown.map((s) => <SeriesTile key={s.slug} s={s} />)}</div>
       )}
     </>
   );
 }
 
-const plural = (x: number | undefined, word: string) => `${x ?? 0} ${word}${(x ?? 0) === 1 ? "" : "s"}`;
-
+/** The same card as the home page and Mock tests: exam drawing, what is open today, price, and a link to the pack. */
 function SeriesTile({ s }: { s: SeriesCard }) {
+  const { chips, coming } = packChips(s);
+  const valid = s.validity_days >= 365 ? "1 year" : `${s.validity_days} days`;
   return (
-    <div className="card series-card">
-      <div className="row-between">
-        <span className="badge">{s.exam_name}</span>
-        {s.access?.active ? <span className="badge ok">Active · {daysLeft(s.access.valid_until)} days left</span>
-          : s.admin_view && <span className="badge ok">Admin: all open</span>}
-      </div>
-      <h3><Link href={`/series/${s.slug}`}>{s.title}</Link></h3>
-      <div className="muted small">
-        {plural(s.contents?.previous_year, "PYQ paper")} · {plural(s.contents?.full_length, "full mock")} · {plural(s.contents?.chapter, "chapter test")}
-        {s.free_tests > 0 && <> · {s.free_tests} free</>} · valid {s.validity_days >= 365 ? "1 year" : `${s.validity_days} days`}
-      </div>
-      <p className="price">
-        {s.is_free ? "Free" : s.offer_price_paise != null
-          ? <><s>{rupees(s.price_paise)}</s>{rupees(s.offer_price_paise)} <span className="badge free">Launch offer</span></>
-          : rupees(s.price_paise)}
-      </p>
-      <Link className="button secondary small" href={`/series/${s.slug}`}>{s.access?.active || s.admin_view ? "Open" : "View tests"}</Link>
-    </div>
+    <Link href={`/series/${s.slug}`} className="xc-card">
+      <span className="xc-art"><ExamArt code={s.exam_code} label="" /><b>{s.exam_name}</b></span>
+      <span className="xc-body">
+        <span className="xc-tag">Valid {valid}{s.free_tests > 0 && ` · ${s.free_tests} free`}</span>
+        <span className="xc-name">{s.title}</span>
+        <span className="xc-counts">
+          {chips.map(([n, l]) => <span key={l}><b>{n}</b> {l}</span>)}
+          {coming > 0 && <span className="xc-coming" title="Released week by week; included in the pack">+{coming} coming</span>}
+        </span>
+        <span className="xc-foot">
+          {s.access?.active ? <span className="xc-price owned"><Icon name="check" size={14} /> Active · {daysLeft(s.access.valid_until)} days left</span>
+            : s.admin_view ? <span className="xc-price owned">Admin: all open</span>
+            : s.is_free ? <span className="xc-price">Free</span>
+            : <span className="xc-price">
+                {s.offer_price_paise != null && <s>{rupees(s.price_paise)}</s>}
+                <b>{rupees(s.offer_price_paise ?? s.price_paise)}</b>
+              </span>}
+          <span className="xc-open">{s.access?.active || s.admin_view ? "Open" : "View pack"} →</span>
+        </span>
+      </span>
+    </Link>
   );
 }

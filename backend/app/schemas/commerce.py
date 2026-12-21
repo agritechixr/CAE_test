@@ -40,6 +40,8 @@ class SeriesCard(BaseModel):
     access: Access | None = None
     # Published tests by type: previous_year, full_length, chapter (topic and subject tests).
     contents: dict[str, int] = {}
+    open_contents: dict[str, int] = {}  # the exam's tests open today, free ones included (as on Mock tests)
+    coming: int = 0  # tests in the pack that open later
     # The launch offer, when it applies to this pack: its code and the price with it.
     offer_code: str | None = None
     offer_price_paise: int | None = None

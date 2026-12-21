@@ -45,6 +45,9 @@ export type SeriesCard = {
   free_tests: number;
   access: Access | null;
   contents: { previous_year?: number; full_length?: number; chapter?: number };
+  /** Of those, the tests open today (the same counts the Mock tests page shows). */
+  open_contents?: { previous_year?: number; full_length?: number; chapter?: number };
+  coming?: number;
   offer_code: string | null;
   offer_price_paise: number | null;
   admin_view?: boolean; // an admin is viewing: every test is open without buying
@@ -302,3 +305,4 @@ export function packList(fresh = false): Promise<SeriesCard[]> {
   if (fresh) packCache = null;
   return (packCache ??= series.list().catch(() => []));
 }
+

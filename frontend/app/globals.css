@@ -1179,6 +1179,7 @@ main { padding-bottom: 32px; }
   -webkit-box-orient: vertical; overflow: hidden; }
 .xc-counts { flex-shrink: 0; display: flex; flex-wrap: wrap; gap: 6px; font-size: .78rem; }
 .xc-counts > span { background: var(--accent-soft); color: var(--accent-ink); border-radius: 999px; padding: 3px 9px; }
+.xc-counts > .xc-coming { background: transparent; color: var(--muted); border: 1px dashed var(--border); }
 .xc-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .xc-price { display: inline-flex; align-items: baseline; gap: 6px; font-size: 1.1rem; white-space: nowrap; }
 .xc-price s { color: var(--muted); font-size: .85rem; }

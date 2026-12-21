@@ -123,6 +123,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-21: Home and Test series counts match Mock tests; Test series page uses the exam cards (items 29, 32)
+
+- Pack cards now carry `open_contents` (every test of the exam open today, free ones included: the exact counts Mock tests shows) and `coming` (tests in the pack released later). Home cards and Test series cards show the open counts plus a dashed "+N coming" chip (e.g. UPPSC AE: 15 full mocks, 129 chapter, +21 coming). The pack page itself still lists everything the pack contains.
+- Test series page: the plain boxes are replaced by the same exam cards as the home page and Mock tests (drawing, validity and free count, chips, price or "Active · N days left", View pack). Shared helper `frontend/lib/packchips.ts`.
+
 ### 2026-12-21: Admin › Sales: coupon Generate button no longer hidden
 
 - The Code box did not shrink, so the "Generate" button slid under the next field. The box now shrinks, the button keeps its size, and the box matches the other fields' height (`globals.css`).

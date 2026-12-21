@@ -6,6 +6,7 @@ import { byCategory, loadExams, type ExamInfo } from "@/lib/examinfo";
 
 /** "3 PYQ papers · 11 full mocks": only the parts an exam actually has. */
 import ExamArt from "@/components/ExamArt";
+import { packChips } from "@/lib/packchips";
 import HeroArt from "@/components/HeroArt";
 import Icon from "@/components/Icon";
 import DailyQuizCard from "@/components/DailyQuizCard";
@@ -105,9 +106,7 @@ export default async function Home() {
           <div className="xc-grid">
             {byCategory(exams).flatMap(([category, list]) => list.map((e) => {
               const pack = packs.find((p) => p.exam_code === e.code && !p.is_free && p.price_paise > 0);
-              const c = pack?.contents ?? {};
-              const chips = ([[c.previous_year, "PYQ"], [c.full_length, "Full mocks"], [c.chapter, "Chapter"]] as const)
-                .filter(([n]) => n);
+              const { chips, coming } = packChips(pack);
               return (
                 <div key={e.code} className="xc-card xc-link">
                   <Link href={`/mock-tests/${e.code}`} className="xc-art" aria-label={`${e.short_name} tests`}>
@@ -117,7 +116,8 @@ export default async function Home() {
                     <span className="xc-tag">{category.replace(/ examinations?$/i, "")}</span>
                     <span className="xc-name">{e.name}</span>
                     {chips.length > 0 && (
-                      <span className="xc-counts">{chips.map(([n, l]) => <span key={l}><b>{n}</b> {l}</span>)}</span>
+                      <span className="xc-counts">{chips.map(([n, l]) => <span key={l}><b>{n}</b> {l}</span>)}
+                        {coming > 0 && <span className="xc-coming" title="Released week by week; included in the pack">+{coming} coming</span>}</span>
                     )}
                     <span className="xc-links">
                       <Link href={`/syllabus/${e.code}`}>Syllabus</Link>

@@ -455,6 +455,7 @@ def test_launch_offer_for_the_first_buyers(shop):
     card = next(s for s in c.get("/api/v1/series").json() if s["slug"] == slug)
     assert card["offer_code"] == "LAUNCH50" and card["offer_price_paise"] == 24950
     assert card["contents"]["full_length"] == 2
+    assert card["open_contents"]["full_length"] >= 1 and card["coming"] >= 0  # home cards: open today + coming
     s = student(shop, STUDENTS[0])
     assert pay(s, buy(s, slug, coupon="LAUNCH50"))["amount_paise"] == 24950
     # All places taken: the banner goes and the pack shows its normal price.

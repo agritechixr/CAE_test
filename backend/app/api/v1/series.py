@@ -17,8 +17,8 @@ from app.core import clock
 from app.contact import notice, send_notice
 from app.core.config import Settings, get_settings
 from app.core.db import get_db
-from app.models import ContactMessage, Coupon, Entitlement, Examination, Order, Payment, TestSeries
-from app.models.enums import CouponKind, EntitlementSource, OrderStatus
+from app.models import ContactMessage, Coupon, Entitlement, Examination, MockTest, Order, Payment, TestSeries
+from app.models.enums import CouponKind, EntitlementSource, OrderStatus, PublishStatus
 from app.mocktests import engine
 from app.schemas.commerce import (
     LaunchOffer,
@@ -56,6 +56,21 @@ def _contents(items) -> dict[str, int]:
     return out
 
 
+def _open_tests(db: Session, exam: Examination) -> dict[str, int]:
+    """Every test of the exam a student can open today, free ones included: the counts the Mock tests page shows."""
+    tests = db.scalars(select(MockTest).where(MockTest.examination_id == exam.id,
+                                              MockTest.status == PublishStatus.PUBLISHED,
+                                              MockTest.demo_of_id.is_(None)))
+    return _contents([(None, t) for t in tests if engine.is_open(t)])
+
+
+def _coming(items) -> int:
+    """Tests in the pack that open later (released week by week)."""
+    now = clock.now()
+    return sum(1 for item, t in items if not engine.is_open(t)
+               or (item.available_from is not None and clock.aware(item.available_from) > now))
+
+
 def _card(db: Session, series: TestSeries, exam: Examination, user: UserRecord | None, cls=SeriesCard, **extra):
     items = service.published_items(db, series)
     offer = service.launch_offer(db, get_settings().launch_offer_code)
@@ -64,6 +79,7 @@ def _card(db: Session, series: TestSeries, exam: Examination, user: UserRecord |
                description=series.description, price_paise=series.price_paise, validity_days=series.validity_days,
                is_free=series.is_free, test_count=len(items), free_tests=sum(1 for _, t in items if t.is_free),
                access=_access(db, user, series), contents=_contents(items),
+               open_contents=_open_tests(db, exam), coming=_coming(items),
                offer_code=offer.code if off else None, offer_price_paise=series.price_paise - off if off else None,
                admin_view=bool(user and user.role == "admin"), **extra)
 

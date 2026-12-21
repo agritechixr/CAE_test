@@ -80,6 +80,8 @@ export type PublicPack = {
   is_free: boolean;
   test_count: number;
   contents?: { previous_year?: number; full_length?: number; chapter?: number };
+  open_contents?: { previous_year?: number; full_length?: number; chapter?: number };
+  coming?: number;
   offer_code?: string | null;
   offer_price_paise?: number | null;
 };
