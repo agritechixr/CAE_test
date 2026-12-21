@@ -115,6 +115,14 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-21: CWC full mock tests 2-15 reshuffled with the new agriculture questions
+
+- CWC AM (Technical) full mock tests 2-15 were rebuilt from the current bank with a fresh shuffle, so the CWC questions added since the last rebuild (unit operations UO, post-harvest PQ, storage pests and structures CWPD8/D9/F9/A9; 823 MCQs, none of which were in any full mock) now appear in them.
+- Those questions are given extra weight in the draw (2.5 times as likely within their syllabus group), so each mock has 7-16 of them (about 10 on average) in its 60 Professional/Subject Knowledge questions. The spread over syllabus chapters and the other four sections follow the pattern as before.
+- Same pattern as before: 200 questions, 200 marks, 150 min, ¼ negative marking, section times unchanged; no question repeats between the 15 mocks. Titles, links, free flag (mock 1) and pack places are unchanged.
+- Full mock test 1 has student attempts, so it was kept exactly as it was; the others avoid its questions.
+- DB backup before the rebuild: before_cwc_mock_reshuffle_20261221.dump.
+
 ### 2026-12-21: Unit operations questions UO01-UO11 (formulas, SI units, standard values) and 79 chapter practice tests
 
 - 294 new questions (281 MCQ, 13 numerical-answer) on the unit operations of agricultural processing, written in our own words and with our own numbers from the topics of a unit operations textbook (kept private, not in the repo; the scanned book was read with on-device text recognition only). They are built for variety: formula identification, SI units and dimensions, unit conversions, standard values and worked numericals whose answers are computed in the source script:
