@@ -1,47 +1,128 @@
 "use client";
 
+/**
+ * Site navigation as a left sidebar (like a chat app): logo, search and a collapse button at the top, the main
+ * pages, the exams (the student's own first), more pages, and the account links at the bottom.
+ * Desktop: fixed on the left; collapsed it becomes a slim icon rail (remembered on this device).
+ * Phones and tablets: a slim top bar with menu, logo and search; the menu slides the same sidebar in.
+ * Hidden on the exam screen, which covers the whole window.
+ */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import AuthNav from "@/components/AuthNav";
-import Icon from "@/components/Icon";
+import Icon, { type IconName } from "@/components/Icon";
 import Logo from "@/components/Logo";
-import SiteSearch from "@/components/SiteSearch";
+import SiteSearch, { openSearch } from "@/components/SiteSearch";
+import { useMine } from "@/lib/mine";
 
-/** Top bar. On phones the links fold into a menu button. */
+const MAIN: { href: string; label: string; icon: IconName; extra?: string }[] = [
+  { href: "/", label: "Home", icon: "home" },
+  { href: "/demo", label: "Free tests", icon: "gift", extra: "side-free" },
+  { href: "/mock-tests", label: "Mock tests", icon: "file" },
+  { href: "/papers", label: "Previous papers", icon: "scroll" },
+  { href: "/syllabus", label: "Syllabus", icon: "book" },
+  { href: "/daily-quiz", label: "Daily quiz", icon: "target" },
+  { href: "/series", label: "Test series", icon: "layers" },
+];
+
+const EXAMS: [string, string][] = [
+  ["GATE_AG", "GATE AG"], ["ICAR_PG", "ICAR PG"], ["ICAR_TA_AE", "ICAR T-3/T-4 (AE)"], ["CWC_MT_TECH", "CWC AM (Technical)"],
+  ["BPSC_AE", "BPSC AE"], ["RPSC_AE", "RPSC AAE"], ["UPPSC_AE", "UPPSC AE"],
+];
+
+const MORE: { href: string; label: string; icon: IconName }[] = [
+  { href: "/guides", label: "Preparation guides", icon: "award" },
+  { href: "/notices", label: "Exam notifications", icon: "megaphone" },
+  { href: "/about", label: "About us", icon: "user" },
+  { href: "/contact", label: "Contact", icon: "mail" },
+];
+
+const COLLAPSED = "sidebar-collapsed";
+
 export default function SiteHeader() {
-  const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const mine = useMine();
+  const [open, setOpen] = useState(false); // phones: the drawer
+  const [collapsed, setCollapsed] = useState(false); // desktop: icon rail
   useEffect(() => setOpen(false), [pathname]);
-  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => setCollapsed(document.documentElement.classList.contains(COLLAPSED)), []);
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 8);
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
-  }, []);
-  // Stays at the top while scrolling on the home page only: other pages have their own sticky bars.
-  const sticky = pathname === "/";
-  const here = (path: string) => (pathname === path || pathname.startsWith(path + "/") ? "page" as const : undefined);
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  function toggle() {
+    const next = !collapsed;
+    setCollapsed(next);
+    document.documentElement.classList.toggle(COLLAPSED, next);
+    localStorage.setItem(COLLAPSED, next ? "1" : "0");
+  }
+
+  if (pathname.startsWith("/student/test/")) return null;
+  const here = (path: string) =>
+    (path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(path + "/")) ? "page" as const : undefined;
+  const own = new Set(mine?.exams ?? []);
+  const exams = [...EXAMS].sort((a, b) => Number(own.has(b[0])) - Number(own.has(a[0])));
+  const examHere = (code: string) => (pathname.includes(`/${code}`) ? "page" as const : undefined);
 
   return (
-    <header className={`${sticky ? "sticky" : ""}${scrolled ? " scrolled" : ""}`}>
-      <nav className={open ? "open" : ""}>
-        <Link href="/" className="brand"><Logo size={30} /><span>AgriEngg</span></Link>
-        <SiteSearch />
-        <button className="menu-toggle" aria-expanded={open} aria-controls="site-links" onClick={() => setOpen(!open)}>
-          <Icon name={open ? "close" : "menu"} size={20} /><span className="sr-only">Menu</span>
+    <>
+      <div className="topbar">
+        <button type="button" className="icon-button" aria-expanded={open} aria-controls="sidebar" onClick={() => setOpen(true)}>
+          <Icon name="menu" size={20} /><span className="sr-only">Menu</span>
         </button>
-        <div className="nav-links" id="site-links" onClick={(e) => (e.target as HTMLElement).closest("a") && setOpen(false)}>
-          <Link href="/demo" className="nav-demo nav-main" aria-current={here("/demo")}><Icon name="gift" size={18} /> Free tests</Link>
-          <Link href="/syllabus" className="nav-main" aria-current={here("/syllabus") ?? here("/exams")}><Icon name="book" size={16} /> Syllabus</Link>
-          <Link href="/papers" className="nav-main" aria-current={here("/papers")}><Icon name="scroll" size={16} /> Previous papers</Link>
-          <Link href="/mock-tests" className="nav-main" aria-current={here("/mock-tests")}><Icon name="file" size={16} /> Mock tests</Link>
-          <Link href="/daily-quiz" className="nav-main" aria-current={here("/daily-quiz")}><Icon name="target" size={16} /> Daily quiz</Link>
-          <Link href="/series" className="nav-main" aria-current={here("/series")}><Icon name="layers" size={16} /> Test series</Link>
-          <AuthNav />
+        <Link href="/" className="brand"><Logo size={28} /><span>AgriEngg</span></Link>
+        <button type="button" className="icon-button" onClick={openSearch} title="Search"><Icon name="search" size={19} /><span className="sr-only">Search</span></button>
+      </div>
+      {open && <div className="sidebar-backdrop" onClick={() => setOpen(false)} />}
+
+      <aside id="sidebar" className={`sidebar${open ? " open" : ""}`} aria-label="Site menu"
+             onClick={(e) => (e.target as HTMLElement).closest("a") && setOpen(false)}>
+        <div className="side-top">
+          <Link href="/" className="brand" title="AgriEngg home"><Logo size={28} /><span>AgriEngg</span></Link>
+          <button type="button" className="icon-button side-search" onClick={openSearch} title="Search (press / )">
+            <Icon name="search" size={19} /><span className="sr-only">Search</span>
+          </button>
+          <button type="button" className="icon-button side-collapse" onClick={toggle} aria-pressed={collapsed}
+                  title={collapsed ? "Open the sidebar" : "Close the sidebar"}>
+            <Icon name="panel" size={19} /><span className="sr-only">{collapsed ? "Open the sidebar" : "Close the sidebar"}</span>
+          </button>
+          <button type="button" className="icon-button side-close" onClick={() => setOpen(false)} title="Close the menu">
+            <Icon name="close" size={19} /><span className="sr-only">Close the menu</span>
+          </button>
         </div>
-      </nav>
-    </header>
+
+        <nav className="side-scroll">
+          <button type="button" className="side-link side-search-row" onClick={openSearch} title="Search">
+            <Icon name="search" size={18} /><span>Search</span><kbd>/</kbd>
+          </button>
+          {MAIN.map((m) => (
+            <Link key={m.href} href={m.href} className={`side-link ${m.extra ?? ""}`} aria-current={here(m.href)} title={m.label}>
+              <Icon name={m.icon} size={18} /><span>{m.label}</span>
+            </Link>
+          ))}
+
+          <div className="side-head">Exams</div>
+          {exams.map(([code, name]) => (
+            <Link key={code} href={`/mock-tests/${code}`} className="side-link" aria-current={examHere(code)} title={name}>
+              <Icon name="folder" size={18} /><span>{name}</span>{own.has(code) && <i className="side-dot" title="Your exam" />}
+            </Link>
+          ))}
+
+          <div className="side-head">More</div>
+          {MORE.map((m) => (
+            <Link key={m.href} href={m.href} className="side-link" aria-current={here(m.href)} title={m.label}>
+              <Icon name={m.icon} size={18} /><span>{m.label}</span>
+            </Link>
+          ))}
+        </nav>
+
+        <div className="side-account"><AuthNav side /></div>
+      </aside>
+      <SiteSearch />
+    </>
   );
 }

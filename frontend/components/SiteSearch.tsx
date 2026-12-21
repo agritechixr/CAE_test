@@ -20,7 +20,12 @@ function recent(): SearchItem[] {
   try { return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]").slice(0, 5); } catch { return []; }
 }
 
-export default function SiteSearch() {
+/** Any button can open the search: window.dispatchEvent(new Event(OPEN_SEARCH)). */
+export const OPEN_SEARCH = "open-site-search";
+export const openSearch = () => window.dispatchEvent(new Event(OPEN_SEARCH));
+
+/** The search dialog (one per page). With `button`, also its own "Search /" button. */
+export default function SiteSearch({ button = false }: { button?: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const mine = useMine();
@@ -51,7 +56,8 @@ export default function SiteSearch() {
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener(OPEN_SEARCH, show);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener(OPEN_SEARCH, show); };
   }, [onExamScreen, show]);
 
   useEffect(() => { setOpen(false); setQ(""); }, [pathname]);
@@ -100,9 +106,11 @@ export default function SiteSearch() {
   let n = -1;
   return (
     <>
-      <button type="button" className="search-open" onClick={show} aria-haspopup="dialog" title="Search the site (press / )">
-        <Icon name="search" size={17} /><span className="search-open-text">Search</span><kbd>/</kbd>
-      </button>
+      {button && (
+        <button type="button" className="search-open" onClick={show} aria-haspopup="dialog" title="Search the site (press / )">
+          <Icon name="search" size={17} /><span className="search-open-text">Search</span><kbd>/</kbd>
+        </button>
+      )}
       {open && (
         <div className="search-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
           <div className="search-box" role="dialog" aria-modal="true" aria-label="Search the site">

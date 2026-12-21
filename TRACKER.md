@@ -123,6 +123,8 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+- **2026-12-21 · Left sidebar menu (like a chat app).** The top bar is replaced by a sidebar on the left. It holds the main links (Home, Free tests, Mock tests, Previous papers, Syllabus, Daily quiz, Test series), an Exams list (a student's own exams come first and are marked), More (guides, notifications, About, Contact), and search ("/" or Ctrl+K). The account sits at the bottom. On desktop a button collapses the sidebar to an icon rail, and the choice is remembered. On phones there is a slim top bar with a menu button that slides the sidebar in. The sidebar is hidden on the exam screen. Files: `SiteHeader.tsx`, `AuthNav.tsx` (side variant), `SiteSearch.tsx` (`openSearch()`), `Icon.tsx`, `layout.tsx`, `globals.css`.
+
 ### 2026-12-21: Top bar: menu, search and login grouped on the right
 
 - Desktop: logo on the left; the menu links, the search button, then Log in / Sign up (or the account links) together on the right. The links' wrapper uses `display: contents` above 760 px so search sits between the menu and the account links; phones are unchanged (logo, search icon, menu button).

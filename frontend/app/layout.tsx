@@ -40,7 +40,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const strip = offer && offer.left && offer.total && prices.length
     ? { price: `₹${(Math.min(...prices) / 100).toLocaleString("en-IN")}`, left: offer.left, total: offer.total } : null;
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Apply the collapsed sidebar before the first paint, so it does not jump. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('sidebar-collapsed')==='1')document.documentElement.classList.add('sidebar-collapsed')}catch(e){}" }} />
+      </head>
       <body>
         {strip && <OfferStrip {...strip} />}
         <SiteHeader />
