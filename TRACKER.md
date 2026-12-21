@@ -99,6 +99,7 @@ the **Change log**.
 | 77 | Questions from a renewable energy course material in `books/f5` (read locally, not committed): **673 published**, codes RE01 energy sources and programmes (59), RE02 biomass characterisation (35), RE03 briquetting (30), RE04 combustion and co-firing (33), RE05 gasification (52), RE06 pyrolysis and charcoal (28), RE07 biogas plants and uses (48), RE08 anaerobic digestion and plant design (49), RE09 biodiesel (50), RE10 bioethanol and biofuels (38), RE11 solar PV and PV pumping (61), RE12 solar driers, water heaters and collectors (54), RE13 hydro, pumped storage and ocean energy (40), RE14 wind energy (62), RE15 energy conservation in agriculture (34), all in our own words and numbers. 97 chapter practice sets. **To do:** expert review of the RE questions, especially the numerical answers (Admin → Questions, search the codes). | Content | Open |
 | 78 | Questions from a second renewable energy course material in `books/f5` (read locally, not committed): **349 published**, codes RN01 solar radiation and heat transfer (50), RN02 solar collectors and air heaters (43), RN03 solar heating, cookers, stills, absorption cooling and solar ponds (49), RN04 PV physics and PV devices (39), RN05 wind machines and wind pumps (33), RN06 biomass resources and biogas plants (50), RN07 gasifier operation and briquetting machines (41), RN08 oil extraction, biodiesel and ethanol processing (44), all in our own words and numbers. 41 chapter practice sets. **To do:** expert review of the RN questions, especially the numerical answers (Admin → Questions, search the codes). | Content | Open |
 | 79 | Second round of post-harvest questions from the same course material as PH01-PH11 in `books/f5` (read locally, not committed): **367 published, all MCQ**, codes PQ01 maturity indices by crop (44), PQ02 harvesting and pre-harvest factors (30), PQ03 deterioration and handling (34), PQ04 ripening and its control (30), PQ05 storage methods (24), PQ06 packaging and cushioning (34), PQ07 preservation principles and preservatives (35), PQ08 canning, cans and can spoilage (51), PQ09 drying and freezing (29), PQ10 juices, pickles, sauces and preserves (56). 67 chapter practice sets, 12 of them for CWC. **To do:** expert review of the PQ questions (Admin → Questions, search the codes). | Content | Open |
+| 80 | CWC questions from a crop and storage pests course material in `books/cwcbook` (read locally, not committed): **175 published, all MCQ**, codes CWPD8 stored grain insects and mites (54), CWPD9 rodents, birds and pest management terms (62), CWPF9 hygiene and protection of stored grain (29), CWPA9 grain storage structures and silos (30). 6 CWC chapter practice sets. **To do:** expert review of these questions (Admin → Questions, search the codes). | Content | Open |
 
 ## Builds
 
@@ -112,6 +113,19 @@ A build is a frozen, tested version of the site. Work after a build goes into th
 To restore a build's database on another machine: `pg_restore --clean --no-owner -d <database> backups/build-v1.0.0-db.dump`, then check out the tag (`git checkout v1.0.0`).
 
 ## Change log
+
+### 2026-12-21: CWC storage pests and structures: questions CWPD8, CWPD9, CWPF9, CWPA9 and 6 chapter practice tests
+
+- 175 more CWC professional-knowledge questions (all MCQ), from the stored-grain, vertebrate-pest and storage-structure chapters of a crop and storage pests course material (kept private, not in the repo), in our own words:
+  - CWPD8 (54): stored grain insects and mites: internal and external feeders, rice weevil, lesser grain borer, flour beetles, khapra beetle, pulse beetles, Angoumois grain moth, the storage moths, grain mite, with family, signs, damaging stage and habits;
+  - CWPD9 (62): rodents (species, habits, damage, acute and anticoagulant baits, burrow fumigation, rat-proofing), pest birds and their non-lethal control, and pest-management terms (ETL, EIL, key, occasional and secondary pests, host range, IPM, biological control);
+  - CWPF9 (29): hygiene before storage, gangways, the three conditions that drive infestation, heat, airtight and modified-atmosphere control, traps, store disinfestation sprays and grain protectants;
+  - CWPA9 (30): bag versus bulk storage, traditional and improved structures (Pusa bin, CAP, metal bins), godowns and silos, and farm silos for silage.
+- The material's field-crop pest chapters (about 270 pages) were not used, as they are outside the CWC syllabus. Banned chemicals in the material (EDB, EDCT, lindane), bird poisons and the institute's brand names were left out.
+- Options were balanced while writing; 7 questions dropped because the same fact is already in the bank.
+- Tagged for CWC AM (Technical). 6 chapter practice tests built (published, in the CWC pack): 2 on stored grain insects, 2 on rodents, birds and pest terms, 1 on protecting stored grain and 1 on storage structures.
+- DB backup taken before loading: before_cwc_storage_pests_20261221.dump.
+- Open item 80: expert review.
 
 ### 2026-12-21: Post-harvest second round: questions PQ01-PQ10 (all MCQ, for CWC too) and 67 chapter practice tests
 
