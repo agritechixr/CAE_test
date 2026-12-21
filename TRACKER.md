@@ -103,6 +103,7 @@ the **Change log**.
 | 81 | Unit operations questions from a unit operations of agricultural processing textbook in `books/cwcbook` (read locally, not committed): **294 published** (281 MCQ, 13 NAT), codes UO01-UO11, focused on formulas, SI units, standard values and computed numericals. 79 chapter practice tests across seven exams. **To do:** expert review of these questions, especially the numerical answers (Admin → Questions, search UO). | Content | Open |
 | 82 | Engineering Mathematics questions on the chapters of a GATE all-branch mathematics compilation in `books/gate` (read locally, not committed): **262 published** (250 MCQ, 12 NAT), codes EM01-EM08, all our own questions and numbers. 28 chapter practice tests (GATE, ICAR PG, ICAR T-3/T-4). **To do:** expert review, especially the computed answers (Admin → Questions, search EM). | Content | Open |
 | 83 | Food packaging (FP01-FP05, 102), agricultural microbiology (AM01-AM03, 64) and C programming and data structures (CP01-CP04, 93) questions on the topics of three course notes in `books/cwcbook` (read locally, not committed): **259 published**, all in our own words. The output shown for every C program was found by compiling and running it. 51 chapter practice tests. **To do:** expert review (Admin → Questions, search FP, AM or CP). | Content | Open |
+| 84 | Questions on the topics of ten course notes in `books/f6` (read locally, not committed): **502 published**, all in our own words: surveying (SV, 91), computer applications (CA, 60), seed technology (SD, 62), kharif and rabi crops (KH, RB, 108), practical crop production (PC, 19), fruit and vegetable post-harvest (PV, 41), marketing, trade and prices (MK, 45), plant biotechnology (BT, 47), agricultural heritage and indigenous livestock (IA, 29). 58 chapter practice tests. **To do:** expert review (Admin → Questions, search the codes above). | Content | Open |
 
 ## Builds
 
@@ -116,6 +117,18 @@ A build is a frozen, tested version of the site. Work after a build goes into th
 To restore a build's database on another machine: `pg_restore --clean --no-owner -d <database> backups/build-v1.0.0-db.dump`, then check out the tag (`git checkout v1.0.0`).
 
 ## Change log
+
+### 2026-12-21: 502 questions from ten agriculture, surveying and computer course notes, and 58 chapter practice tests
+
+- 502 new questions on the topics of ten course notes (kept private, not in the repo), written in our own words; no text, worked examples or answers were copied, and numerical questions use our own numbers. Only national-level facts are used (no state-specific variety lists).
+  - Surveying and levelling, SV01-SV04 (91): chain and tape corrections, compass bearings and local attraction, plane tabling, levelling and its corrections, contouring, areas and volumes, theodolite traversing, simple curves. Tagged for GATE AG, ICAR PG, BPSC, RPSC, UPPSC and ICAR T-3/T-4 (AE).
+  - Computer applications, CA01-CA03: hardware, memory, booting, viruses, DOS and Windows, MS Word, Excel and Access, internet and e-mail, flowcharts and number systems (60). Tagged for CWC AM (Technical), UPPSC AE and ICAR T-3/T-4 (AE).
+  - Seed technology SD01-SD03 (62), kharif crops KH01-KH04 and rabi crops RB01-RB04 (108), practical crop production PC01-PC02 (19, including fertiliser, seed-rate and plant-population calculations), fruit and vegetable post-harvest PV01-PV03 (41), marketing, trade and prices MK01-MK03 (45), plant biotechnology BT01-BT03 (47), agricultural heritage and indigenous livestock IA01-IA02 (29). Tagged for CWC AM (Technical) and ICAR T-3/T-4 (AE).
+- These are the first questions tagged for the ICAR T-3/T-4 General Agriculture paper's crop, seed, livestock and agri-business chapters.
+- Every question has an explanation. Options balanced (0 flagged). 66 dropped because the same fact is already in the bank.
+- 58 chapter practice tests (published, in each exam's pack): ICAR T-3/T-4 28, CWC 9 (computers, biotechnology, fruit and vegetable post-harvest; MCQ only), RPSC 6, GATE, ICAR PG and BPSC 4 each, UPPSC 3. Crop, seed, marketing and heritage sets have no matching CWC chapter, so they are not in CWC tests; surveying has no UPPSC chapter in the syllabus map.
+- DB backup taken before loading: before_f6_books_20261221.dump.
+- Open item 84: expert review.
 
 ### 2026-12-21: Food packaging, agricultural microbiology and C programming questions, and 51 chapter practice tests
 
