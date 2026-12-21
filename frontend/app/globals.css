@@ -1124,3 +1124,20 @@ main { padding-bottom: 32px; }
 .chapter-block + .chapter-block { margin-top: 6px; }
 .chapter-head { margin: 8px 12px 2px; font-size: 0.9rem; color: var(--accent-ink); }
 .exam-all-tests { margin: 18px 0 8px; }
+
+/* Pay by UPI box on the pack page */
+.upi-pay { border-top: 1px solid var(--border); margin-top: 14px; padding-top: 14px; }
+.upi-pay h3 { margin: 0 0 10px; }
+.upi-grid { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+.upi-qr { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.upi-qr img, .upi-qr-empty { width: 200px; height: 200px; background: #fff; border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 8px; box-sizing: content-box; }
+.upi-qr-empty { display: grid; place-items: center; }
+.upi-app { display: none; }
+@media (hover: none) and (pointer: coarse) { .upi-app { display: inline-block; } }
+.upi-steps { flex: 1 1 260px; margin: 0; padding-left: 1.2em; line-height: 1.6; }
+.upi-steps li { margin-bottom: 8px; }
+.upi-id { background: var(--accent-soft); color: var(--accent-ink); padding: 2px 6px; border-radius: 6px; word-break: break-all; }
+.upi-form { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-top: 12px; }
+.upi-form label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
+.upi-form input { width: 12em; }

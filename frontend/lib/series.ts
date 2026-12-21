@@ -60,7 +60,9 @@ export type SeriesTest = {
   available_from: string | null;
 };
 
-export type SeriesDetail = SeriesCard & { tests: SeriesTest[]; payments_mode: "razorpay" | "fake" };
+export type SeriesDetail = SeriesCard & {
+  tests: SeriesTest[]; payments_mode: "razorpay" | "upi" | "fake"; upi_id?: string | null; upi_name?: string | null;
+};
 
 export type Quote = {
   list_price_paise: number;
@@ -120,6 +122,8 @@ export const series = {
     call<Checkout>(`/series/${slug}/orders`, json("POST", { coupon_code, idempotency_key })),
   verify: (orderId: string, body: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) =>
     call<Order>(`/orders/${orderId}/verify`, json("POST", body)),
+  upiClaim: (slug: string, body: { utr: string; phone: string; amount_rupees: number }) =>
+    call<{ message: string }>(`/series/${slug}/upi-claim`, json("POST", body)),
   simulate: (orderId: string) => call<Order>(`/orders/${orderId}/simulate-payment`, { method: "POST" }),
   myOrders: () => call<Order[]>("/me/orders"),
   myAccess: () => call<MyAccess[]>("/me/access"),

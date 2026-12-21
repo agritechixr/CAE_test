@@ -2,8 +2,10 @@
 import json
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from sqlalchemy import select
+from datetime import timedelta
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.auth.audit import CsvAuditLog
@@ -12,14 +14,15 @@ from app.auth.deps import get_audit_log, get_current_user, get_optional_user
 from app.commerce import gateway as gateways
 from app.commerce import service
 from app.core import clock
+from app.contact import notice, send_notice
 from app.core.config import Settings, get_settings
 from app.core.db import get_db
-from app.models import Coupon, Entitlement, Examination, Order, Payment, TestSeries
+from app.models import ContactMessage, Coupon, Entitlement, Examination, Order, Payment, TestSeries
 from app.models.enums import CouponKind, EntitlementSource, OrderStatus
 from app.mocktests import engine
 from app.schemas.commerce import (
     LaunchOffer,
-    Access, Checkout, MyAccess, OrderIn, OrderOut, Quote, QuoteIn, SeriesCard, SeriesDetail, SeriesTest, VerifyIn,
+    Access, Checkout, MyAccess, OrderIn, OrderOut, Quote, QuoteIn, SeriesCard, SeriesDetail, SeriesTest, UpiClaimIn, UpiClaimOut, VerifyIn,
 )
 
 router = APIRouter(tags=["test series and payments"])
@@ -102,7 +105,9 @@ def series_detail(slug: str, user: UserRecord | None = Depends(get_optional_user
         full = engine.load_test(db, test.id)
         tests.append(SeriesTest(slug=test.slug, title=test.title, kind=test.kind, duration_minutes=test.duration_minutes,
                                 question_count=len(engine.items(full)), is_free=test.is_free, available_from=available))
-    return _card(db, series, exam, user, SeriesDetail, tests=tests, payments_mode=settings.payments_provider)
+    upi = settings.payments_provider == "upi"
+    return _card(db, series, exam, user, SeriesDetail, tests=tests, payments_mode=settings.payments_provider,
+                 upi_id=settings.upi_id if upi else None, upi_name=(settings.upi_name or None) if upi else None)
 
 
 @router.post("/series/{slug}/enroll", response_model=MyAccess)
@@ -139,10 +144,48 @@ def create_order(slug: str, body: OrderIn, user: UserRecord = Depends(get_curren
                  gateway=Depends(get_gateway), settings: Settings = Depends(get_settings),
                  audit: CsvAuditLog = Depends(get_audit_log)):
     series = service.get_series(db, slug)
+    if settings.payments_provider == "upi":
+        listed, discount, _ = service.price(db, series, body.coupon_code, user.id)
+        if listed - discount > 0:
+            raise HTTPException(422, detail="Online checkout is off: pay by UPI using the QR code on this page.")
     order = service.create_order(db, user.id, series, body.coupon_code, body.idempotency_key, gateway)
     db.commit()
     audit.record(user.id, "order.create", str(order.id), {"series": slug, "amount_paise": order.amount_paise})
     return _checkout(order, gateway, settings, user)
+
+
+@router.post("/series/{slug}/upi-claim", response_model=UpiClaimOut, status_code=201)
+def upi_claim(slug: str, body: UpiClaimIn, tasks: BackgroundTasks, user: UserRecord = Depends(get_current_user),
+              db: Session = Depends(get_db), settings: Settings = Depends(get_settings),
+              audit: CsvAuditLog = Depends(get_audit_log)):
+    """A student says they paid the owner's UPI ID: file it under Admin > Messages (and email it) for the owner to
+    check in the bank app and then give access in Admin > Sales. Nothing is unlocked here."""
+    if settings.payments_provider != "upi":
+        raise HTTPException(404, detail="Not found.")
+    series = service.get_series(db, slug)
+    if series.is_free:
+        raise HTTPException(422, detail="This pack is free: enrol instead.")
+    since = clock.now() - timedelta(hours=24)
+    recent = db.scalar(select(func.count()).where(ContactMessage.email == user.email,
+                                                  ContactMessage.message.like("UPI payment%"),
+                                                  ContactMessage.created_at >= since)) or 0
+    if recent >= 5:
+        raise HTTPException(429, detail="You have sent several payment details today. We will check them soon.")
+    text = (f"UPI payment for: {series.title} (/series/{series.slug})\n"
+            f"Amount paid (as entered by the student): Rs {body.amount_rupees}\n"
+            f"UPI reference number (UTR): {body.utr}\n\n"
+            f"Check this reference in your bank or UPI app. If the money arrived, give access in Admin > Sales > Student access "
+            f"(365 days), with the email {user.email}.")
+    page = f"/series/{series.slug}"
+    db.add(ContactMessage(name=user.name or user.email, phone=body.phone, email=user.email, message=text, page=page))
+    db.commit()
+    audit.record(user.id, "upi.claim", series.slug, {"utr": body.utr, "amount_rupees": body.amount_rupees})
+    msg = notice(settings, user.name or user.email, body.phone, user.email, text, page)
+    if msg is not None:
+        msg.replace_header("Subject", f"UPI payment {body.utr} for {series.title}")
+        tasks.add_task(send_notice, settings, msg)
+    return UpiClaimOut(message="Thank you! We have your payment details. Your pack will be unlocked after we check "
+                               "the payment, usually within a few hours. You will see it under My purchases.")
 
 
 @router.post("/orders/{order_id}/verify", response_model=OrderOut)

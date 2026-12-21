@@ -105,6 +105,7 @@ the **Change log**.
 | 83 | Food packaging (FP01-FP05, 102), agricultural microbiology (AM01-AM03, 64) and C programming and data structures (CP01-CP04, 93) questions on the topics of three course notes in `books/cwcbook` (read locally, not committed): **259 published**, all in our own words. The output shown for every C program was found by compiling and running it. 51 chapter practice tests. **To do:** expert review (Admin → Questions, search FP, AM or CP). | Content | Open |
 | 84 | Questions on the topics of ten course notes in `books/f6` (read locally, not committed): **502 published**, all in our own words: surveying (SV, 91), computer applications (CA, 60), seed technology (SD, 62), kharif and rabi crops (KH, RB, 108), practical crop production (PC, 19), fruit and vegetable post-harvest (PV, 41), marketing, trade and prices (MK, 45), plant biotechnology (BT, 47), agricultural heritage and indigenous livestock (IA, 29). 58 chapter practice tests. **To do:** expert review (Admin → Questions, search the codes above). | Content | Open |
 | 85 | Fishery science questions written from a fishery textbook (read locally, not committed): **87 published** (FS01-FS04), all in our own words, tagged for ICAR T-3/T-4 (AE) only. 4 chapter practice tests. **To do:** expert review (Admin → Questions, search FS0). | Content | Open |
+| 86 | Manual UPI payments are live (no Razorpay yet): check each UPI payment message in Admin → Messages against the bank app before giving access in Admin → Sales → Student access. Switch to Razorpay (item 26) when sales grow. | Owner | Open |
 
 ## Builds
 
@@ -118,6 +119,19 @@ A build is a frozen, tested version of the site. Work after a build goes into th
 To restore a build's database on another machine: `pg_restore --clean --no-owner -d <database> backups/build-v1.0.0-db.dump`, then check out the tag (`git checkout v1.0.0`).
 
 ## Change log
+
+### 2026-12-21: Pay by UPI on the pack pages; test-payment button closed
+
+- The live site was still in development payment mode, so a logged-in student could press "Simulate payment (dev)" and unlock a pack without paying. That mode is now off on the live site.
+- New payment mode `PAYMENTS_PROVIDER=upi` (UPI_ID and UPI_NAME are kept in backend/.env, not in the repo). Each paid pack page now shows a "Pay by UPI" box to logged-in students:
+  - a QR code with the price already filled in (launch offer or coupon applied);
+  - the UPI ID with a Copy button, and an "Open UPI app" button on phones;
+  - a form for the 12-digit UPI reference number (UTR) and mobile number.
+- Sending that form unlocks nothing by itself. It files a message under Admin → Messages (and emails it to the site inbox) with the pack, amount, reference number and the student's email. The owner checks the bank app, then gives access in Admin → Sales → Student access (the days box now defaults to 365).
+- A 100% coupon still unlocks a pack straight away, so a single-use 100% coupon can also be sent after a UPI payment.
+- Online checkout is refused in UPI mode. A student can send at most 5 payment messages a day.
+- Terms, refund and privacy pages now cover UPI payments (UPI refunds go back to the same UPI account).
+- Tests: 3 new (259 pass).
 
 ### 2026-12-21: 87 fishery questions, 4 chapter tests and ICAR T-3/T-4 mocks reshuffled
 

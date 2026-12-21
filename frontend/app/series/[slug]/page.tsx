@@ -10,6 +10,7 @@ import {
 } from "@/lib/series";
 import { KIND_LABEL } from "@/lib/tests";
 import Icon from "@/components/Icon";
+import UpiPay from "@/components/UpiPay";
 
 function newKey() {
   return (crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`).replace(/[^A-Za-z0-9_-]/g, "");
@@ -176,16 +177,23 @@ export default function SeriesPage() {
                          onChange={(e) => setCoupon(e.target.value.toUpperCase())} />
                   <button className="button secondary small" type="button" disabled={busy} onClick={applyCoupon}>Apply</button>
                 </div>
+                {s.payments_mode === "upi" && amount > 0 ? (
+                  s.upi_id && <UpiPay slug={slug} title={s.title} upiId={s.upi_id} upiName={s.upi_name}
+                                      amountPaise={amount} user={user} />
+                ) : (<>
                 <p className="actions">
                   <button className="button" disabled={busy} onClick={() => buy(false)}>
-                    {busy ? "Please wait…" : active ? `Extend for ${rupees(amount)}` : `Buy for ${rupees(amount)}`}
+                    {busy ? "Please wait…" : amount === 0 ? "Get access with this coupon" : active ? `Extend for ${rupees(amount)}` : `Buy for ${rupees(amount)}`}
                   </button>
                   {s.payments_mode === "fake" && (
                     <button className="button secondary" disabled={busy} onClick={() => buy(true)}
                             title="Development only: no real payment">Simulate payment (dev)</button>
                   )}
                 </p>
-                <p className="small muted">Secure payment by Razorpay: UPI, cards, net banking and wallets.</p>
+                {s.payments_mode === "razorpay" && (
+                  <p className="small muted">Secure payment by Razorpay: UPI, cards, net banking and wallets.</p>
+                )}
+                </>)}
               </>
             ) : (
               <Link className="button" href={loginHref}>Log in to buy</Link>

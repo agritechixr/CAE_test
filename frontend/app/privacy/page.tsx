@@ -17,8 +17,9 @@ export default async function Privacy() {
           and your password (stored only as a secure one-way hash, never in readable form).</li>
         <li><b>Test activity:</b> the tests you start, your answers, time spent per question, scores, ranks and
           questions you report.</li>
-        <li><b>Purchases:</b> the pack bought, the amount, date and the payment reference from Razorpay. Card, UPI
-          and bank details are entered on Razorpay’s secure page and are never seen or stored by us.</li>
+        <li><b>Purchases:</b> the pack bought, the amount, date and the payment reference (the UPI reference
+          number and mobile number you send us for a UPI payment, or the reference from Razorpay). Card details and
+          your UPI PIN are never seen or stored by us.</li>
         <li><b>Technical data:</b> a login cookie that keeps you signed in, and basic server logs (such as the time of
           a request and the IP address) used for security and to limit abuse.</li>
         <li><b>Visit statistics:</b> the pages you open on this site, the website that sent you here (site name
@@ -41,7 +42,7 @@ export default async function Privacy() {
 
       <h2>3. Who we share it with</h2>
       <ul>
-        <li><b>Razorpay</b>, to process payments.</li>
+        <li><b>Razorpay</b>, to process payments when online checkout is offered.</li>
         <li>Service providers that host the site or keep encrypted backups and send emails or SMS for us, only as
           needed to provide the service.</li>
         <li>Government or law-enforcement authorities when the law requires it.</li>

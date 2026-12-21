@@ -57,7 +57,19 @@ class LaunchOffer(BaseModel):
 
 class SeriesDetail(SeriesCard):
     tests: list[SeriesTest]
-    payments_mode: str  # razorpay | fake (development)
+    payments_mode: str  # razorpay | upi | fake (development)
+    upi_id: str | None = None  # upi mode only
+    upi_name: str | None = None
+
+
+class UpiClaimIn(BaseModel):
+    utr: str = Field(pattern=r"^[0-9]{12}$")  # the 12-digit UPI reference number (UTR) from the payment app
+    phone: str = Field(pattern=r"^[6-9][0-9]{9}$")
+    amount_rupees: int = Field(ge=1, le=100000)
+
+
+class UpiClaimOut(BaseModel):
+    message: str
 
 
 class QuoteIn(BaseModel):

@@ -41,9 +41,11 @@ export default async function Terms() {
         <li>A pack gives one account access to the tests listed in it for the validity period shown at purchase
           (for example 365 days), counted from the date of payment. Tests may be added to a pack during its
           validity; a test may be corrected or replaced if an error is found.</li>
-        <li>Prices are in Indian rupees and include applicable taxes unless stated otherwise. Payments are handled
-          by our payment partner Razorpay; we never see or store your card, UPI or bank details.</li>
-        <li>Access is given right after a successful payment. Refunds follow our{" "}
+        <li>Prices are in Indian rupees and include applicable taxes unless stated otherwise. Payments are made by
+          UPI to the UPI ID shown on the pack page, or through our payment partner Razorpay when online checkout is
+          offered; we never see or store your card details or UPI PIN.</li>
+        <li>Access is given after the payment is confirmed: right away for online checkout, and usually within a
+          few hours (at most 1 working day) for a UPI payment once you send its UPI reference number. Refunds follow our{" "}
           <Link href="/refund-policy">refund and cancellation policy</Link>.</li>
       </ul>
 

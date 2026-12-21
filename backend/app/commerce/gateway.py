@@ -105,7 +105,19 @@ class FakeGateway:
         return hmac.compare_digest(hmac_hex(self.SECRET, body), signature or "")
 
 
+class UpiGateway:
+    """Manual UPI: no online checkout. Only orders a coupon makes free go through; paid packs are bought by paying
+    the owner's UPI ID and sending the reference number (POST /series/{slug}/upi-claim)."""
+
+    name = "upi"
+    key_id = None
+
+    def create_order(self, amount_paise, receipt, notes=None):
+        raise GatewayError("Online checkout is off: pay by UPI using the QR code on this page.")
+
+
 _fake = FakeGateway()
+_upi = UpiGateway()
 _razorpay: dict[tuple[str, str, str], RazorpayGateway] = {}
 
 
@@ -115,6 +127,8 @@ def from_settings(settings):
         if keys not in _razorpay:  # one HTTP connection pool per process
             _razorpay[keys] = RazorpayGateway(*keys)
         return _razorpay[keys]
+    if settings.payments_provider == "upi":
+        return _upi
     if settings.payments_provider == "fake" and settings.is_development:
         return _fake
     raise GatewayError("Payments are not available.")

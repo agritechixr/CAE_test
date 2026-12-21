@@ -21,7 +21,7 @@ export default function SalesPage() {
   const [series, setSeries] = useState<AdminSeries[]>([]);
   const [access, setAccess] = useState<AccessRow[]>([]);
   const [coupon, setCoupon] = useState(NEW_COUPON);
-  const [grant, setGrant] = useState({ identifier: "", series_slug: "", days: "30", note: "" });
+  const [grant, setGrant] = useState({ identifier: "", series_slug: "", days: "365", note: "" });
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 

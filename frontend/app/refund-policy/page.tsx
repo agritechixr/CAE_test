@@ -39,7 +39,7 @@ export default function Refunds() {
       <h2>5. How to ask and how long it takes</h2>
       <p>Write to us using the contact details below with your registered email or mobile number and the payment
         reference. We reply within 2 working days. Approved refunds are sent back to the original payment method
-        through Razorpay within 5–7 working days (your bank may take a few more days to show it).</p>
+        (to the same UPI account for a UPI payment, or through Razorpay for online checkout) within 5–7 working days (your bank may take a few more days to show it).</p>
 
       <h2>6. Contact</h2>
       <ContactBlock />

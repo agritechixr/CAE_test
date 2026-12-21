@@ -58,8 +58,13 @@ class Settings(BaseSettings):
     gmail_from: str = ""
 
     # --- Payments (Week 7) ---
-    # "razorpay" for real payments; "fake" (development only) simulates a successful payment.
+    # "razorpay" for real payments; "fake" (development only) simulates a successful payment; "upi": students pay
+    # the owner's UPI ID by hand (QR on the pack page), then send the UPI reference number, and the owner gives
+    # access in Admin > Sales after checking the bank app.
     payments_provider: str = "fake"
+    # UPI mode only (set in backend/.env, never in the repo): the UPI ID and the payee name shown with the QR.
+    upi_id: str = ""
+    upi_name: str = ""
     razorpay_key_id: str = ""  # public key id (rzp_test_... / rzp_live_...)
     razorpay_key_secret: str = ""
     razorpay_webhook_secret: str = ""
@@ -102,8 +107,12 @@ class Settings(BaseSettings):
             raise RuntimeError("OTP_DELIVERY=email needs SMTP_HOST and SMTP_FROM.")
         if self.otp_delivery == "gmail" and not self.gmail_from:
             raise RuntimeError("OTP_DELIVERY=gmail needs GMAIL_FROM.")
+        if self.payments_provider == "upi":
+            if not self.upi_id:
+                raise RuntimeError("PAYMENTS_PROVIDER=upi needs UPI_ID.")
+            return
         if self.payments_provider != "razorpay":
-            raise RuntimeError("PAYMENTS_PROVIDER must be razorpay outside development.")
+            raise RuntimeError("PAYMENTS_PROVIDER must be razorpay or upi outside development.")
         if not (self.razorpay_key_id and self.razorpay_key_secret and self.razorpay_webhook_secret):
             raise RuntimeError("Set RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET.")
 

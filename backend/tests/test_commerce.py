@@ -461,3 +461,59 @@ def test_launch_offer_for_the_first_buyers(shop):
     assert c.get("/api/v1/offer").json() is None
     card = next(x for x in c.get("/api/v1/series").json() if x["slug"] == slug)
     assert card["offer_code"] is None and card["offer_price_paise"] is None
+
+
+# ---------------- manual UPI ----------------
+
+def upi_mode(shop):
+    from app.core.config import get_settings
+    settings = app.dependency_overrides[get_settings]()
+    settings.payments_provider, settings.upi_id, settings.upi_name = "upi", "shop@upi", "Shop Owner"
+    from app.commerce import gateway
+    app.dependency_overrides[get_gateway] = lambda: gateway._upi
+
+
+def test_upi_mode_shows_the_upi_id_and_takes_payment_details(shop):
+    upi_mode(shop)
+    s = student(shop, STUDENTS[0])
+    slug = shop["series"]["slug"]
+    detail = s.get(f"/api/v1/series/{slug}").json()
+    assert detail["payments_mode"] == "upi" and detail["upi_id"] == "shop@upi" and detail["upi_name"] == "Shop Owner"
+    # no online checkout and no simulated payment for a paid pack
+    r = s.post(f"/api/v1/series/{slug}/orders", json={"idempotency_key": key()})
+    assert r.status_code == 422 and "UPI" in r.json()["detail"]
+    assert s.get("/api/v1/me/orders").json() == []
+    # the student sends the UPI reference number: filed for the admin, nothing unlocked
+    bad = s.post(f"/api/v1/series/{slug}/upi-claim", json={"utr": "12345", "phone": "9876543210", "amount_rupees": 499})
+    assert bad.status_code == 422
+    r = s.post(f"/api/v1/series/{slug}/upi-claim",
+               json={"utr": "412345678901", "phone": "9876543210", "amount_rupees": 499})
+    assert r.status_code == 201, r.text
+    assert s.get("/api/v1/me/access").json() == []
+    msgs = shop["client"].get("/api/v1/admin/messages").json()["items"]
+    assert "412345678901" in msgs[0]["message"] and msgs[0]["phone"] == "9876543210"
+    for _ in range(4):
+        s.post(f"/api/v1/series/{slug}/upi-claim", json={"utr": "412345678901", "phone": "9876543210", "amount_rupees": 499})
+    assert s.post(f"/api/v1/series/{slug}/upi-claim",
+                  json={"utr": "412345678901", "phone": "9876543210", "amount_rupees": 499}).status_code == 429
+
+
+def test_upi_mode_full_coupon_still_unlocks_and_claims_need_upi_mode(shop):
+    s = student(shop, STUDENTS[1])
+    slug = shop["series"]["slug"]
+    assert s.post(f"/api/v1/series/{slug}/upi-claim",
+                  json={"utr": "412345678901", "phone": "9876543210", "amount_rupees": 499}).status_code == 404
+    upi_mode(shop)
+    coupon(shop, code="PAIDUPI1", value=100, max_uses=1)
+    checkout = buy(s, slug, coupon="PAIDUPI1")
+    assert checkout["status"] == "paid" and checkout["amount_paise"] == 0
+    assert s.get("/api/v1/me/access").json()[0]["active"]
+
+
+def test_production_accepts_upi_with_an_id():
+    base = dict(secret_key="x" * 40, environment="production", database_url="postgresql+psycopg://u:p@db/agri",
+                cors_origins="https://example.in", otp_delivery="email", smtp_host="smtp.example.in",
+                smtp_from="no-reply@example.in")
+    with pytest.raises(Exception, match="UPI_ID"):
+        Settings(**base, payments_provider="upi").check_production_safety()
+    Settings(**base, payments_provider="upi", upi_id="shop@upi").check_production_safety()
