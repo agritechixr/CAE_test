@@ -100,6 +100,7 @@ the **Change log**.
 | 78 | Questions from a second renewable energy course material in `books/f5` (read locally, not committed): **349 published**, codes RN01 solar radiation and heat transfer (50), RN02 solar collectors and air heaters (43), RN03 solar heating, cookers, stills, absorption cooling and solar ponds (49), RN04 PV physics and PV devices (39), RN05 wind machines and wind pumps (33), RN06 biomass resources and biogas plants (50), RN07 gasifier operation and briquetting machines (41), RN08 oil extraction, biodiesel and ethanol processing (44), all in our own words and numbers. 41 chapter practice sets. **To do:** expert review of the RN questions, especially the numerical answers (Admin → Questions, search the codes). | Content | Open |
 | 79 | Second round of post-harvest questions from the same course material as PH01-PH11 in `books/f5` (read locally, not committed): **367 published, all MCQ**, codes PQ01 maturity indices by crop (44), PQ02 harvesting and pre-harvest factors (30), PQ03 deterioration and handling (34), PQ04 ripening and its control (30), PQ05 storage methods (24), PQ06 packaging and cushioning (34), PQ07 preservation principles and preservatives (35), PQ08 canning, cans and can spoilage (51), PQ09 drying and freezing (29), PQ10 juices, pickles, sauces and preserves (56). 67 chapter practice sets, 12 of them for CWC. **To do:** expert review of the PQ questions (Admin → Questions, search the codes). | Content | Open |
 | 80 | CWC questions from a crop and storage pests course material in `books/cwcbook` (read locally, not committed): **175 published, all MCQ**, codes CWPD8 stored grain insects and mites (54), CWPD9 rodents, birds and pest management terms (62), CWPF9 hygiene and protection of stored grain (29), CWPA9 grain storage structures and silos (30). 6 CWC chapter practice sets. **To do:** expert review of these questions (Admin → Questions, search the codes). | Content | Open |
+| 81 | Unit operations questions from a unit operations of agricultural processing textbook in `books/cwcbook` (read locally, not committed): **294 published** (281 MCQ, 13 NAT), codes UO01-UO11, focused on formulas, SI units, standard values and computed numericals. 79 chapter practice tests across seven exams. **To do:** expert review of these questions, especially the numerical answers (Admin → Questions, search UO). | Content | Open |
 
 ## Builds
 
@@ -113,6 +114,25 @@ A build is a frozen, tested version of the site. Work after a build goes into th
 To restore a build's database on another machine: `pg_restore --clean --no-owner -d <database> backups/build-v1.0.0-db.dump`, then check out the tag (`git checkout v1.0.0`).
 
 ## Change log
+
+### 2026-12-21: Unit operations questions UO01-UO11 (formulas, SI units, standard values) and 79 chapter practice tests
+
+- 294 new questions (281 MCQ, 13 numerical-answer) on the unit operations of agricultural processing, written in our own words and with our own numbers from the topics of a unit operations textbook (kept private, not in the repo; the scanned book was read with on-device text recognition only). They are built for variety: formula identification, SI units and dimensions, unit conversions, standard values and worked numericals whose answers are computed in the source script:
+  - UO01 (37): grain size, sphericity, density and porosity, terminal velocity and drag, friction, Rankine and Janssen bin pressures, orifice flow, rheology and electrical properties;
+  - UO02 (24): thermal conductivity, diffusivity and specific heat of grain, the line-heat-source probe, conduction through walls and pipes, convection, radiation and dimensionless numbers;
+  - UO03 (28): thermodynamics, Carnot COP, tonne of refrigeration, the vapour-compression cycle, fan laws and efficiency, pitot and manometer readings, and temperature and pressure instruments;
+  - UO04 (30): screen open area and mesh, screen effectiveness by mass balance, separators matched to seed properties, cyclones, Stokes' law, centrifuges, fluidisation, filtration and membranes;
+  - UO05 (25): wet- and dry-basis moisture, water removed in drying, Henderson's EMC equation, humidity ratio, RH, enthalpy, specific volume and psychrometric processes;
+  - UO06 (28): drying periods, thin-layer models, drying-time calculations, heat utilisation factor, dryer COP and effective heat efficiency, air and fuel needed, dryer types, aeration and moisture migration;
+  - UO07 (30): Rittinger, Kick and Bond laws worked on the same case, fineness modulus and average size, specific surface, mill types, hammer tip speed, ball mill critical speed and roll nip angle;
+  - UO08 (20): paddy make-up, hulling efficiency, degree of milling, shellers, parboiling, bran and husk, pulse and wheat milling, maize wet milling and oil recovery;
+  - UO09 (21): belt capacity and lifting power, belt tension ratio, bucket elevator discharge speed and capacity, screw conveyor capacity, pneumatic, chute and chain conveyors;
+  - UO10 (22): pasteurisation, D, z and F values and lethal rate, LMTD, evaporator mass balance, steam use and area, freezing (Plank) and extrusion, biogas and producer gas;
+  - UO11 (29): unit conversions (kcal, kWh, hp, Btu, kgf/cm², atm, poise, stokes, °F), dimensions, Reynolds number, pipe velocity, bin capacity and storage practice.
+- Options were balanced while writing (the correct answer is never the obviously longest). 59 questions were dropped because the same fact is already in the bank; 9 questions that matched an existing question were changed instead (new numbers, or the sphere in place of the slab).
+- Tagged for GATE AG, ICAR PG, BPSC AE, RPSC AAE, UPPSC AE, CWC AM (Technical) and ICAR T-3/T-4 (AE). 79 chapter practice tests built (published, in each exam's pack): GATE 17, ICAR PG 17, BPSC 15, RPSC 11, UPPSC 2, CWC 11 (MCQ only), ICAR T-3/T-4 11. Questions that fit no chapter of an exam's syllabus were left out of that exam's tests.
+- DB backup taken before loading: before_uo_book_20261221.dump.
+- Open item 81: expert review.
 
 ### 2026-12-21: CWC storage pests and structures: questions CWPD8, CWPD9, CWPF9, CWPA9 and 6 chapter practice tests
 
