@@ -123,6 +123,12 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-21: UPPSC AE full mocks rebuilt with the larger Hindi bank
+
+- All 36 UPPSC AE full-length mocks (Prelims 1-12, Mains Paper 1 1-12, Mains Paper 2 1-12) rebuilt in place; none had attempts. Same ids, titles, free flags, release dates and pack places; patterns, marks and time unchanged.
+- New GHN- Hindi questions weighted 3x within the Hindi group, so Prelims and Mains Paper 1 mocks now carry 19-23 General Hindi questions each, 15-21 of them from GHN. Mains Paper 2 has no Hindi section and was simply reshuffled. No question repeats across the 12 mocks of any paper.
+- DB backup taken first: `before_uppsc_mocks_20261221.dump`.
+
 ### 2026-12-21: General Hindi for UPPSC AE and RPSC AAE: 690 questions and 66 chapter tests
 
 - Five Hindi grammar MCQ books (`books/hindi`, about 1,240 scanned pages, not committed) read with on-device OCR (Apple Vision, Hindi); about 6,800 of their questions sorted by topic to see which words and facts exams ask. New set **GHN-** (690 MCQs, our own wording, options and explanations in Hindi; nothing copied from the books, every answer checked against standard grammar): sandhi 112, samaas 90, synonyms 118, opposites 81, one-word substitutes 76, idioms and proverbs 73, letters, sounds and spelling 70, multiple-meaning words 60, prefixes and suffixes 55, ras/alankaar/chhand 35, fill-in-the-blank 30.
