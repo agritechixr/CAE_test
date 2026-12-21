@@ -96,6 +96,7 @@ the **Change log**.
 | 74 | Hindi medium for BPSC, RPSC and UPPSC: bilingual questions (Hindi stem, options and solution), a language switch on the exam screen, then translation, starting with one exam's full mocks. | Product | Open |
 | 75 | Move the site off the Mac to a rented server (the Docker production stack in `docker-compose.prod.yml` is ready): needs a server and SSH access from the owner. | Hosting | Open |
 | 76 | UPPSC AE Mains: the 25 + 100 question split per paper (75 marks General Hindi or General Studies, 300 marks engineering) is from a third-party summary; check against the official notification. | Content | Open |
+| 77 | Questions from a renewable energy course material in `books/f5` (read locally, not committed): **673 published**, codes RE01 energy sources and programmes (59), RE02 biomass characterisation (35), RE03 briquetting (30), RE04 combustion and co-firing (33), RE05 gasification (52), RE06 pyrolysis and charcoal (28), RE07 biogas plants and uses (48), RE08 anaerobic digestion and plant design (49), RE09 biodiesel (50), RE10 bioethanol and biofuels (38), RE11 solar PV and PV pumping (61), RE12 solar driers, water heaters and collectors (54), RE13 hydro, pumped storage and ocean energy (40), RE14 wind energy (62), RE15 energy conservation in agriculture (34), all in our own words and numbers. 97 chapter practice sets. **To do:** expert review of the RE questions, especially the numerical answers (Admin → Questions, search the codes). | Content | Open |
 
 ## Builds
 
@@ -109,6 +110,17 @@ A build is a frozen, tested version of the site. Work after a build goes into th
 To restore a build's database on another machine: `pg_restore --clean --no-owner -d <database> backups/build-v1.0.0-db.dump`, then check out the tag (`git checkout v1.0.0`).
 
 ## Change log
+
+### 2026-12-21: Renewable energy questions (RE01-RE15) and 97 chapter practice tests
+
+- 673 new questions written from a renewable energy course material (kept private, not in the repo), in our own words and with our own numbers: biomass characterisation, briquetting, combustion, gasification, pyrolysis, biogas, biodiesel, bioethanol, solar PV and PV pumping, solar driers and water heaters, small hydro and pumped storage, wind energy, and energy conservation in agriculture. 543 MCQ and 130 NAT.
+- Left out on purpose: dated statistics and prices in the material, and a few figures in it that are wrong (wood gas composition, India's land area, the collector size for a 100 L water heater, downwind rotors said to be preferred for large turbines).
+- Options were balanced while writing: no correct option is much longer than the wrong ones.
+- 14 questions were dropped because the same fact or the same sum is already in the bank; similar questions with other numbers were kept.
+- Tagged for GATE AG, ICAR PG, BPSC AE, RPSC AAE, UPPSC AE and ICAR T-3/T-4 (AE). Not for CWC.
+- 97 chapter practice tests built (published, in each exam's pack): ICAR PG 20, ICAR T-3/T-4 19, BPSC 18, RPSC 18, UPPSC 18, GATE 4. GATE gets only the energy sources and biofuel tests, because its syllabus covers solar, wind and biomass only as farm power sources. Hydro and ocean energy fall only under ICAR PG, the only one of these syllabi that names them. When a set is split into two tests, the numericals are shared between both parts.
+- DB backup taken before loading: before_ren_book_20261221.dump.
+- Open item 77: expert review.
 
 ### 2026-12-20: Tests of each exam in three parts, chapter-wise tests grouped by area
 
