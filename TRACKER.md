@@ -123,6 +123,12 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+- **2026-12-22 · ICAR T-3/T-4 Agri: 839 Horticulture questions (`TAH-Q001`–`TAH-Q839`, published).**
+  - Written in our own words only from the horticulture course books the owner supplied (fruit crops; vegetables and flowers; protected cultivation and post-harvest technology; post-harvest management and value addition). Each fact was checked against the book text.
+  - Coverage: fruits and plantation crops (158); vegetables and spices (251); flowers, floriculture and landscaping (80); protected cultivation (71); post-harvest technology and value addition (244); medicinal/aromatic plants and nutrition (35).
+  - Balanced answer keys (210/210/210/209); distractors for 132 long answers lengthened so length does not give the key away. Difficulty: easy 99, moderate 514, hard 226.
+  - The loader's dry run does not catch options that differ only in letter case (e.g. msms/MsMs); the publish step does, so one onion male-sterility question was reworded. DB backup taken before the load.
+
 - **2026-12-22 · ICAR T-3/T-4 Agri: 704 Agricultural Economics and Extension questions (`TAE-Q001`–`TAE-Q704`, published).**
   - Written in our own words only from the seven course books the owner supplied (agricultural economics, farm business management, finance and co-operation, marketing, marketing management, economic analysis, rural sociology and educational psychology).
   - Coverage: farm management, production economics, finance and national income (292); marketing, price policy, co-operatives, credit, crop insurance, storage, futures, WTO and dairy marketing (335); extension, rural sociology, leadership, training and learning psychology (76); socio-economic survey / KVKs / NGOs / SHGs (1).
@@ -138,7 +144,7 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 - **2026-12-22 · New exam: ICAR T-3/T-4 Field/Farm and Laboratory Technician (Agriculture), `ICAR_TA_AGRI`.**
   - **Subject `TA_AGRI_MAINS`** (Mains, Agriculture group) with the 12 syllabus chapters: Ecology, Environment and Climate Change; Agronomy, Cropping and Farming Systems; Agroforestry and Forestry; Soil Science and Water Management; Agricultural Economics and Extension; Agricultural Engineering; Genetics, Plant Breeding and Biotechnology; Seed Science and IPR; Plant Physiology and Biochemistry; Horticulture; Plant Protection; Food Science, Nutrition and Food Security. Subtopics follow the syllabus items.
   - **Exam pattern:** Prelims as for the AE group (100 questions, 60 min, 1/4 negative, shared general sections incl. `TA_GEN_AGRI`, qualifying); Mains 100 questions, 300 marks, 120 min, 1/3 negative. Notification note: 699 T-3 posts (476 Field/Farm, 223 Laboratory).
-  - **Crosswalk:** Mains chapters linked to existing agriculture, plant science, biotech, entomology, food science and engineering topics, so 10,991 published questions already match. Gaps (need source books from the owner; no questions are written without material): Agroforestry (337 added; forest ecology/mensuration/wildlife and conservation still need a book), Ecology (106), Horticulture (127), Seed and IPR (173), Economics and Extension (704 added; KVKs, NGOs, SHGs and socio-economic survey still need a book); Prelims Animal Science and Fisheries (98), Institutions and Regulation (123).
+  - **Crosswalk:** Mains chapters linked to existing agriculture, plant science, biotech, entomology, food science and engineering topics, so 10,991 published questions already match. Gaps (need source books from the owner; no questions are written without material): Agroforestry (337 added; forest ecology/mensuration/wildlife and conservation still need a book), Ecology (106), Horticulture (839 added; medicinal and aromatic plants still thin), Seed and IPR (173), Economics and Extension (704 added; KVKs, NGOs, SHGs and socio-economic survey still need a book); Prelims Animal Science and Fisheries (98), Institutions and Regulation (123).
   - **Frontend:** exam label, search words, card art (green/wheat) and sidebar entry. Backup: `before_ta_agri_exam_20261222.dump`.
 
 - **2026-12-22 · README trimmed; research papers searched every 14 days.**
