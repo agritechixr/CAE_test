@@ -23,6 +23,7 @@ PUBLIC = {
     ("GET", "/api/v1/notices/all"),  # the public notifications page
     ("GET", "/api/v1/notices/{notice_id}"),  # one approved notification (404 for pending or hidden)
     ("GET", "/api/v1/current-affairs"),  # approved agriculture news by month
+    ("GET", "/api/v1/current-affairs/latest"),  # the newest approved news, for the home page
     ("GET", "/api/v1/email/weekly"),  # weekly-email links: a signed token per student, no login
     ("POST", "/api/v1/email/unsubscribe"),
     ("POST", "/api/v1/email/subscribe"),

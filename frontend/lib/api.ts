@@ -104,6 +104,8 @@ async function get<T>(path: string): Promise<T | null> {
   return res.json() as Promise<T>;
 }
 
+import type { PublicNews } from "@/lib/news";
+
 export const api = {
   examinations: () => get<ExaminationSummary[]>("/examinations").then((r) => r ?? []),
   categories: () => get<ExamCategory[]>("/exam-categories").then((r) => r ?? []),
@@ -114,5 +116,6 @@ export const api = {
   notices: () => get<PublicNotice[]>("/notices").then((r) => r ?? []),
   allNotices: (exam?: string) => get<PublicNotice[]>(`/notices/all${exam ? `?exam=${encodeURIComponent(exam)}` : ""}`).then((r) => r ?? []),
   notice: (id: number) => get<PublicNotice>(`/notices/${id}`),
+  latestNews: () => get<PublicNews[]>("/current-affairs/latest?limit=5").then((r) => r ?? []),
   reviews: () => get<PublicReview[]>("/reviews").then((r) => r ?? []),
 };

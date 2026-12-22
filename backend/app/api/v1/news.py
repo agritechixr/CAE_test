@@ -53,6 +53,14 @@ def current_affairs(month: str | None = Query(None, max_length=7), db: Session =
     return NewsMonthPage(month=month, months=months, items=items)
 
 
+@router.get("/current-affairs/latest", response_model=list[PublicNews])
+def latest_news(limit: int = Query(5, ge=1, le=10), db: Session = Depends(get_db)):
+    """The newest approved news, for the home page's daily feed."""
+    rows = db.scalars(select(NewsItem).where(NewsItem.status == "approved")
+                      .order_by(NewsItem.news_date.desc(), NewsItem.id.desc()).limit(limit))
+    return [_public(r) for r in rows]
+
+
 def _health(db: Session) -> list[SourceHealth]:
     states = {s.code: s for s in db.scalars(select(NoticeSource).where(NoticeSource.code.like(f"{fetch.HEALTH_PREFIX}%")))}
     now = clock.now()

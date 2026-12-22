@@ -123,6 +123,8 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+- **2026-12-22 · Home page: daily agriculture news feed.** A new "Daily agriculture news" section on the home page, below the exam notifications, shows the 5 newest approved current-affairs items. Each shows the date, category, headline (linking to the original in a new tab), our summary (up to 2 lines) and the source, with an "Updated daily" badge. "More news" opens `/current-affairs` in a new tab. Before anything is approved, a short placeholder is shown. New endpoint `GET /current-affairs/latest?limit=5` (public, approved items only; added to the security test's list). Files: `components/NewsFeed.tsx`, `app/page.tsx`, `lib/api.ts`, `globals.css`, `api/v1/news.py`, `tests/test_news.py`.
+
 - **2026-12-22 · Agriculture current affairs (daily news reader, admin approval, public page).**
   - **Reader:** the daily 7:30 job (`app.notices.fetch`) now also runs `app.news.fetch`. It reads ICAR news (icar.org.in home page, story links only), the FAO newsroom and Down To Earth's agriculture section (headlines and links only), with one request per source.
   - **Storage:** new headlines go to `news_items` (migration 0029) as pending. The read state is kept in `notice_sources` as `news-<code>`.

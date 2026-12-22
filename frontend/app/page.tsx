@@ -11,6 +11,8 @@ import HeroArt from "@/components/HeroArt";
 import Icon from "@/components/Icon";
 import DailyQuizCard from "@/components/DailyQuizCard";
 import ExamNotices from "@/components/ExamNotices";
+import NewsFeed from "@/components/NewsFeed";
+import type { PublicNews } from "@/lib/news";
 import OfferBanner, { rupees } from "@/components/OfferBanner";
 import NotifyButton from "@/components/NotifyButton";
 import StudentReviews from "@/components/StudentReviews";
@@ -37,11 +39,12 @@ export default async function Home() {
   const papers = tests.filter((t) => t.kind === "previous_year");
   const mocks = tests.filter((t) => t.kind !== "previous_year");
   const pyqQuestions = papers.reduce((n, t) => n + t.question_count, 0);
-  const [packs, offer, notices, reviews] = await Promise.all([
+  const [packs, offer, notices, reviews, news] = await Promise.all([
     api.packs().catch((): PublicPack[] => []),
     api.offer().catch((): LaunchOffer | null => null),
     api.notices().catch((): PublicNotice[] => []),
     api.reviews().catch((): PublicReview[] => []),
+    api.latestNews().catch((): PublicNews[] => []),
   ]);
 
   return (
@@ -80,6 +83,7 @@ export default async function Home() {
       <OfferBanner offer={offer} packs={packs} />
 
       <ExamNotices notices={notices} />
+      <NewsFeed items={news} />
       <NotifyButton />
 
       <DailyQuizCard />

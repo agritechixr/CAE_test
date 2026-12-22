@@ -53,3 +53,6 @@ def test_news_waits_for_approval_then_shows_by_month(admin, client):  # noqa: F8
     nov = client.get("/api/v1/current-affairs", params={"month": "2026-11"}).json()
     assert [i["source_name"] for i in nov["items"]] == ["Added by hand"]
     assert client.get("/api/v1/current-affairs", params={"month": "26-11"}).status_code == 422
+    latest = client.get("/api/v1/current-affairs/latest").json()
+    assert [i["news_date"] for i in latest] == ["2026-12-10", "2026-11-05"]  # newest first, approved only
+    assert len(client.get("/api/v1/current-affairs/latest", params={"limit": 1}).json()) == 1
