@@ -761,6 +761,31 @@ SUBJECTS = [
             "Hydraulic structures", "Drainage of irrigated and humid areas",
             "Salt balance and reclamation of saline and alkaline soils"]),
     ]),
+    # ICAR T-3/T-4 functional groups without a question bank yet: syllabus in the official PDF.
+    ("TA_ANSCI_MAINS", "Field/Farm and Laboratory Technician (Animal Science) - ICAR T-3/T-4 Mains", [],
+     "Functional group (B): full syllabus in the official PDF below. Mock tests for this group will be "
+     "added once study material for it is available."),
+    ("TA_FISH_MAINS", "Field/Farm and Laboratory Technician (Fisheries Science) - ICAR T-3/T-4 Mains", [],
+     "Functional group (C): full syllabus in the official PDF below. Mock tests for this group will be "
+     "added once study material for it is available."),
+    ("TA_HOMESCI_MAINS", "Field/Farm and Laboratory Technician (Home Science / Community Science) - ICAR T-3/T-4 Mains", [],
+     "Functional group (D): full syllabus in the official PDF below. Mock tests for this group will be "
+     "added once study material for it is available."),
+    ("TA_CIVIL_MAINS", "Workshop Staff (Civil Engineering) - ICAR T-3/T-4 Mains", [],
+     "Functional group (E): full syllabus in the official PDF below. Mock tests for this group will be "
+     "added once study material for it is available."),
+    ("TA_ELEC_MAINS", "Workshop Staff (Electrical Engineering) - ICAR T-3/T-4 Mains", [],
+     "Functional group (G): full syllabus in the official PDF below. Mock tests for this group will be "
+     "added once study material for it is available."),
+    ("TA_EIE_MAINS", "Workshop Staff (Electronics and Instrumentation Engineering) - ICAR T-3/T-4 Mains", [],
+     "Functional group (H): full syllabus in the official PDF below. Mock tests for this group will be "
+     "added once study material for it is available."),
+    ("TA_LIB_MAINS", "Library Information Science / Documentation Staff - ICAR T-3/T-4 Mains", [],
+     "Functional group (I): full syllabus in the official PDF below. Mock tests for this group will be "
+     "added once study material for it is available."),
+    ("TA_IT_MAINS", "Information Technology - ICAR T-3/T-4 Mains", [],
+     "Functional group (J): full syllabus in the official PDF below. Mock tests for this group will be "
+     "added once study material for it is available."),
 ]
 
 GATE_CORE = ["GA", "ENGG_MATH", "FARM_MACHINERY", "FARM_POWER", "SWCE", "IDE", "APE", "DFE"]
@@ -773,6 +798,21 @@ EXAM_CATEGORIES = [
      "description": "National examinations: GATE, ICAR, CWC and UPSC."},
     {"code": "STATE_AE", "name": "State AE examinations",
      "description": "Agricultural Engineering recruitment by state public service commissions."},
+]
+
+# ICAR T-3/T-4 Mains (Paper II) functional groups, (A) to (J) as in the official syllabus:
+# (subject code, group letter, group name). The Mains paper is the same format for every group.
+TA_GROUPS = [
+    ("TA_AGRI_MAINS", "A", "Field/Farm and Laboratory Technician (Agriculture)"),
+    ("TA_ANSCI_MAINS", "B", "Field/Farm and Laboratory Technician (Animal Science)"),
+    ("TA_FISH_MAINS", "C", "Field/Farm and Laboratory Technician (Fisheries Science)"),
+    ("TA_HOMESCI_MAINS", "D", "Field/Farm and Laboratory Technician (Home Science / Community Science)"),
+    ("TA_CIVIL_MAINS", "E", "Workshop Staff (Civil Engineering)"),
+    ("TA_AE_MAINS", "F", "Workshop Staff (Agricultural Engineering)"),
+    ("TA_ELEC_MAINS", "G", "Workshop Staff (Electrical Engineering)"),
+    ("TA_EIE_MAINS", "H", "Workshop Staff (Electronics and Instrumentation Engineering)"),
+    ("TA_LIB_MAINS", "I", "Library Information Science / Documentation Staff"),
+    ("TA_IT_MAINS", "J", "Information Technology"),
 ]
 
 # Examinations listed in the order they appear within their category. An exam
@@ -886,17 +926,16 @@ EXAMINATIONS = [
         }],
     },
     {
-        "code": "ICAR_TA_AE",
+        "code": "ICAR_T3_T4",
         "category": "GENERAL",
-        "name": "ICAR Technical Assistant (T-3) / Senior Technical Assistant (T-4) - Workshop Staff "
-                "(Agricultural Engineering)",
-        "short_name": "ICAR T-3/T-4 (AE)",
+        "name": "ICAR Technical Assistant (T-3) / Senior Technical Assistant (T-4)",
+        "short_name": "ICAR T-3/T-4",
         "conducting_body": "Agricultural Scientists Recruitment Board (ASRB) for ICAR",
         "description": "ASRB Centralized Combined Examination for Technical Assistant (T-3) in ICAR institutes and "
-                       "Senior Technical Assistant (T-4) in KVKs, functional group Workshop Staff (Agricultural "
-                       "Engineering). Prelims (Paper I) is qualifying; selection is on Mains (Paper II) only, "
-                       "with no interview.",
-        "subjects": ["TA_AE_MAINS"],
+                       "Senior Technical Assistant (T-4) in KVKs. Prelims (Paper I) is common to all functional "
+                       "groups and qualifying; Mains (Paper II) is set for the functional group you apply for, "
+                       "and selection is on Mains only, with no interview.",
+        "subjects": [code for code, _, _ in TA_GROUPS],
         "general_subjects": ["GEN_AWARENESS", "ENGLISH", "DATA_QUANT", "TA_GEN_AGRI"],
         "weightage": {},
         "patterns": [
@@ -923,104 +962,29 @@ EXAMINATIONS = [
                 },
                 "source_note": "ASRB notification F. No. 2(2)/2025-Exam dated 11.11.2026, Annexure VI: 100 questions "
                                "of 1 mark in 1 hour, 0.25 mark deducted per wrong answer, qualifying (UR 30%, "
-                               "EWS/OBC 25%, SC/ST/PwBD 20%); 1:15 shortlisting for Mains.",
+                               "EWS/OBC 25%, SC/ST/PwBD 20%); common to all functional groups; 1:15 shortlisting "
+                               "for Mains.",
             },
+        ] + [
             {
-                "name": "Mains (Paper II) - Workshop Staff (Agricultural Engineering)",
+                "name": f"Mains (Paper II) - {group}",
                 "effective_from_year": 2026,
                 "duration_minutes": 120,
                 "total_questions": 100,
                 "total_marks": 300,
                 "marking_scheme": "THIRD_NEGATIVE",
                 "blueprint": {
-                    "sections": [
-                        {"name": "Workshop Staff (Agricultural Engineering)", "questions": 100, "marks": 300,
-                         "subject_codes": ["TA_AE_MAINS"]},
-                    ],
+                    "sections": [{"name": group, "questions": 100, "marks": 300, "subject_codes": [code]}],
                     "question_types": ["MCQ"],
                     "mark_values": [3],
-                    "numerical_percent": 15,
-                },
-                "source_note": "ASRB notification F. No. 2(2)/2025-Exam dated 11.11.2026, Annexure VI: 100 questions "
-                               "of 3 marks (300 marks) in 2 hours, 1 mark deducted per wrong answer. The share of "
-                               "numerical questions is our estimate.",
-            },
-        ],
-        "syllabus_documents": [
-            {
-                "year": 2026,
-                "title": "ICAR T-3/T-4 syllabus for Prelims and Mains (all functional groups)",
-                "url": "/syllabus/ICAR_T3_T4_Syllabus_2026.pdf",
-                "source_note": "Official syllabus, ICAR OM TS-19(6)/2024-Estt.IV dated 28.09.2026 (asrb.gov.in).",
-            },
-            {
-                "year": 2026,
-                "title": "ASRB notification: Centralized Combined Examination 2026 for T-3 and T-4",
-                "url": "/syllabus/ASRB_T3_T4_Notification_2026.pdf",
-                "source_note": "Official notification F. No. 2(2)/2025-Exam dated 11.11.2026 (42 T-3 vacancies in "
-                               "Workshop Staff (Agricultural Engineering)).",
-            },
-        ],
-    },
-    {
-        "code": "ICAR_TA_AGRI",
-        "category": "GENERAL",
-        "name": "ICAR Technical Assistant (T-3) / Senior Technical Assistant (T-4) - Field/Farm and Laboratory "
-                "Technician (Agriculture)",
-        "short_name": "ICAR T-3/T-4 (Agri)",
-        "conducting_body": "Agricultural Scientists Recruitment Board (ASRB) for ICAR",
-        "description": "ASRB Centralized Combined Examination for Technical Assistant (T-3) in ICAR institutes and "
-                       "Senior Technical Assistant (T-4) in KVKs, functional group Field/Farm Technician and "
-                       "Laboratory Technician (Agriculture). Prelims (Paper I) is common to all groups and "
-                       "qualifying; selection is on Mains (Paper II) only, with no interview.",
-        "subjects": ["TA_AGRI_MAINS"],
-        "general_subjects": ["GEN_AWARENESS", "ENGLISH", "DATA_QUANT", "TA_GEN_AGRI"],
-        "weightage": {},
-        "patterns": [
-            {
-                "name": "Prelims (Paper I)",
-                "effective_from_year": 2026,
-                "duration_minutes": 60,
-                "total_questions": 100,
-                "total_marks": 100,
-                "marking_scheme": "QUARTER_NEGATIVE",
-                "blueprint": {
-                    "qualifying": True,
-                    "sections": [
-                        {"name": "General Knowledge", "questions": 25, "marks": 25,
-                         "subject_codes": ["GEN_AWARENESS"]},
-                        {"name": "General English", "questions": 25, "marks": 25, "subject_codes": ["ENGLISH"]},
-                        {"name": "Quantitative Aptitude", "questions": 25, "marks": 25,
-                         "subject_codes": ["DATA_QUANT"]},
-                        {"name": "General Agriculture", "questions": 25, "marks": 25,
-                         "subject_codes": ["TA_GEN_AGRI"]},
-                    ],
-                    "question_types": ["MCQ"],
-                    "mark_values": [1],
-                },
-                "source_note": "ASRB notification F. No. 2(2)/2025-Exam dated 11.11.2026, Annexure VI: 100 questions "
-                               "of 1 mark in 1 hour, 0.25 mark deducted per wrong answer, qualifying; common to all "
-                               "functional groups.",
-            },
-            {
-                "name": "Mains (Paper II) - Field/Farm and Laboratory Technician (Agriculture)",
-                "effective_from_year": 2026,
-                "duration_minutes": 120,
-                "total_questions": 100,
-                "total_marks": 300,
-                "marking_scheme": "THIRD_NEGATIVE",
-                "blueprint": {
-                    "sections": [
-                        {"name": "Field/Farm and Laboratory Technician (Agriculture)", "questions": 100,
-                         "marks": 300, "subject_codes": ["TA_AGRI_MAINS"]},
-                    ],
-                    "question_types": ["MCQ"],
-                    "mark_values": [3],
+                    **({"numerical_percent": 15} if code == "TA_AE_MAINS" else {}),
                 },
                 "source_note": "ASRB notification F. No. 2(2)/2025-Exam dated 11.11.2026, Annexure VI: 100 questions "
                                "of 3 marks (300 marks) in 2 hours, 1 mark deducted per wrong answer. Syllabus: "
-                               "functional group (A) of the ICAR OM dated 28.09.2026.",
-            },
+                               f"functional group ({letter}) of the ICAR OM dated 28.09.2026."
+                               + (" The share of numerical questions is our estimate." if code == "TA_AE_MAINS" else ""),
+            }
+            for code, letter, group in TA_GROUPS
         ],
         "syllabus_documents": [
             {
@@ -1033,8 +997,7 @@ EXAMINATIONS = [
                 "year": 2026,
                 "title": "ASRB notification: Centralized Combined Examination 2026 for T-3 and T-4",
                 "url": "/syllabus/ASRB_T3_T4_Notification_2026.pdf",
-                "source_note": "Official notification F. No. 2(2)/2025-Exam dated 11.11.2026 (699 T-3 vacancies in "
-                               "Field/Farm Technician (476) and Laboratory Technician (223), Agriculture).",
+                "source_note": "Official notification F. No. 2(2)/2025-Exam dated 11.11.2026.",
             },
         ],
     },

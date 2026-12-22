@@ -12,7 +12,7 @@ def test_health(client):
 
 def test_lists_only_active_examinations(client):
     codes = [e["code"] for e in client.get("/api/v1/examinations").json()]
-    assert codes == ["GATE_AG", "ICAR_PG", "CWC_MT_TECH", "ICAR_TA_AE", "BPSC_AE", "RPSC_AE", "UPPSC_AE"]
+    assert codes == ["GATE_AG", "ICAR_PG", "CWC_MT_TECH", "ICAR_T3_T4", "BPSC_AE", "RPSC_AE", "UPPSC_AE"]
 
 
 def test_gate_detail_has_pattern_and_syllabus_tree(client):
@@ -82,7 +82,7 @@ def test_exam_categories_group_general_and_state_exams(client):
     cats = client.get("/api/v1/exam-categories").json()
     grouped = {c["code"]: [e["code"] for e in c["examinations"]] for c in cats}
     assert list(grouped) == ["GENERAL", "STATE_AE"]
-    assert grouped["GENERAL"] == ["GATE_AG", "ICAR_PG", "CWC_MT_TECH", "ICAR_TA_AE"]  # UPSC inactive, so hidden
+    assert grouped["GENERAL"] == ["GATE_AG", "ICAR_PG", "CWC_MT_TECH", "ICAR_T3_T4"]  # UPSC inactive, so hidden
     assert grouped["STATE_AE"] == ["BPSC_AE", "RPSC_AE", "UPPSC_AE"]
 
 

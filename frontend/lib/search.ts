@@ -23,8 +23,7 @@ export type SearchItem = {
 export const EXAM_WORDS: Record<string, string> = {
   GATE_AG: "gate ag agricultural engineering iit",
   ICAR_PG: "icar pg aieea jrf icar-pg masters admission nta",
-  ICAR_TA_AE: "icar icarta ta t3 t4 technical assistant senior technical asrb workshop staff engineering ae",
-  ICAR_TA_AGRI: "icar icarta ta t3 t4 technical assistant senior technical asrb technician field farm laboratory lab agriculture agri",
+  ICAR_T3_T4: "icar icarta ta t3 t4 technical assistant senior technical asrb technician field farm laboratory lab agriculture agri workshop staff engineering ae animal science fisheries home community civil electrical electronics instrumentation library documentation information technology it",
   BPSC_AE: "bpsc bihar assistant engineer ae",
   RPSC_AE: "rpsc rajasthan aae assistant agriculture engineer",
   UPPSC_AE: "uppsc up uttar pradesh assistant engineer ae",

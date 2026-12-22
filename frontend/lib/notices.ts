@@ -21,7 +21,7 @@ export type NoticeIn = {
 export type NoticeChange = Partial<Pick<AdminNotice, "status" | "title" | "exam_code" | "published_on" | "show_until">>;
 
 export const EXAM_LABELS: Record<string, string> = {
-  BPSC_AE: "BPSC AE", BPSC_CCE: "BPSC CCE", CWC_MT_TECH: "CWC AM", GATE_AG: "GATE AG", ICAR_PG: "ICAR PG", ICAR_TA_AE: "ICAR T-3/T-4 (AE)", ICAR_TA_AGRI: "ICAR T-3/T-4 (Agri)",
+  BPSC_AE: "BPSC AE", BPSC_CCE: "BPSC CCE", CWC_MT_TECH: "CWC AM", GATE_AG: "GATE AG", ICAR_PG: "ICAR PG", ICAR_T3_T4: "ICAR T-3/T-4",
   RPSC_AE: "RPSC AAE", STATE_AE: "State AE", UPPSC_AE: "UPPSC AE", UPSC_IES: "UPSC",
 };
 
