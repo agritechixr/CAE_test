@@ -123,6 +123,12 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-22 — ICAR AIEEA PG subject papers 2019–2024 (in progress) and T-3/T-4 groups B, C, D syllabus
+- ICAR T-3/T-4 Mains groups B (Animal Science), C (Fisheries) and D (Home Science) now have their chapter trees from the official T-3/T-4 syllabus (11, 15 and 6 chapters with subtopics); they were empty before.
+- Horticulture papers 2019–2024 loaded as ICAR PG previous-year tests ("ICAR AIEEA PG Horticulture <year> paper": 160 questions in 2019, 120 in the other years, 760 in all). Answers and one-line explanations are our own (NTA's key not used). Each question sits on a T-3/T-4 syllabus topic and is also tagged for ICAR T-3/T-4 (2 statistics questions also for CWC).
+- Judgment calls noted in the solutions: 2019 Q76 (no listed option is fully right), 2020 Q12 (misprinted spacing read as 6.5 m), 2020 Q65 (options differing only in letter case get a short description), 2022 Q58 and 2023 Q60 (two options printed the same; one changed), 2023 Q2 (options printed out of order), 2023 Q7 (no exact option; nearest taken).
+- Still to do: Animal Biotechnology, Animal Sciences, Fisheries, Forestry, Home/Community Science, Physical Science, Social Science and Veterinary papers (2019–2024).
+
 ### 2026-12-22 — Food processing technology question bank and chapter practice tests
 - 802 new MCQs on food processing technology in 25 chapter sets (food properties, raw material preparation, size reduction, mixing, separation, fermentation, irradiation, non-thermal methods, blanching, pasteurisation, sterilisation/UHT, evaporation, extrusion, dehydration, baking, frying, dielectric/ohmic/IR heating, chilling, CA/MAP, freezing, freeze drying, coating, packaging, filling and sealing, handling and wastes). Written in our own words from user-supplied material and checked against the existing bank for near-duplicates; tagged for GATE AG, ICAR PG, BPSC AE, RPSC AAE, UPPSC AE, CWC AM (Technical) and ICAR T-3/T-4.
 - 183 chapter practice tests built ("Food processing: …") and added to each exam's pack: GATE 33, ICAR PG 33, BPSC 32, RPSC 25, UPPSC 8, CWC 26, ICAR T-3/T-4 26.

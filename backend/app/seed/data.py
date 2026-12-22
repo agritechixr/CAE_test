@@ -761,16 +761,79 @@ SUBJECTS = [
             "Hydraulic structures", "Drainage of irrigated and humid areas",
             "Salt balance and reclamation of saline and alkaline soils"]),
     ]),
-    # ICAR T-3/T-4 functional groups without a question bank yet: syllabus in the official PDF.
-    ("TA_ANSCI_MAINS", "Field/Farm and Laboratory Technician (Animal Science) - ICAR T-3/T-4 Mains", [],
-     "Functional group (B): full syllabus in the official PDF below. Mock tests for this group will be "
-     "added once study material for it is available."),
-    ("TA_FISH_MAINS", "Field/Farm and Laboratory Technician (Fisheries Science) - ICAR T-3/T-4 Mains", [],
-     "Functional group (C): full syllabus in the official PDF below. Mock tests for this group will be "
-     "added once study material for it is available."),
-    ("TA_HOMESCI_MAINS", "Field/Farm and Laboratory Technician (Home Science / Community Science) - ICAR T-3/T-4 Mains", [],
-     "Functional group (D): full syllabus in the official PDF below. Mock tests for this group will be "
-     "added once study material for it is available."),
+    # ICAR T-3/T-4 Mains functional groups B, C and D: chapters as in the official syllabus.
+    ("TA_ANSCI_MAINS", "Field/Farm and Laboratory Technician (Animal Science) - ICAR T-3/T-4 Mains", [
+        ("Animal Nutrition", [
+            "Food energy partitioning and calorimetry", "Protein nutrition and energy-protein relationships",
+            "Major and trace minerals", "Feed additives",
+            "Fodder conservation, feed storage and feed processing; anti-nutritional factors",
+            "Ruminant nutrition, nutrient requirements and balanced rations", "Swine nutrition", "Poultry nutrition"]),
+        ("Animal Physiology", [
+            "Blood and circulation", "Respiration", "Excretion", "Endocrine glands",
+            "Growth and animal production", "Physiology of milk production, reproduction and digestion",
+            "Environmental physiology and animal behaviour"]),
+        ("Animal Reproduction", [
+            "Reproductive physiology and oestrous cycle", "Semen quality, preservation and artificial insemination",
+            "Pregnancy, parturition and infertility"]),
+        ("Livestock Production and Management", [
+            "Commercial dairy farming and herd management", "Commercial meat, egg and wool production",
+            "Management under drought, flood and natural calamities"]),
+        ("Genetics and Animal Breeding", [
+            "Animal genetics and Mendelian inheritance", "Population genetics applied to animal breeding",
+            "Breeds of livestock and poultry; breeding systems and selection"]),
+        ("Animal Husbandry Extension", [
+            "Extension methods and transfer of technology", "Animal husbandry programmes for rural development"]),
+        ("Anatomy, Pharmacology and Hygiene", [
+            "Histology and histological techniques", "Embryology", "Bovine anatomy", "Anatomy of fowl",
+            "Pharmacology and therapeutics", "Veterinary hygiene: water, air and housing"]),
+        ("Animal Diseases", [
+            "Infectious diseases of livestock and poultry", "Deficiency diseases",
+            "Non-specific conditions and neurological disorders", "Immunization of animals",
+            "Anaesthesia and surgery", "Disease investigation techniques"]),
+        ("Veterinary Public Health", ["Zoonoses", "Epidemiology", "Veterinary jurisprudence"]),
+        ("Milk and Milk Products Technology", ["Market milk", "Milk products technology"]),
+        ("Meat Hygiene and Technology", [
+            "Meat hygiene, slaughter and inspection", "Meat technology and preservation",
+            "Slaughterhouse by-products", "Poultry products technology", "Rabbit and fur animal farming; wool"]),
+    ]),
+    ("TA_FISH_MAINS", "Field/Farm and Laboratory Technician (Fisheries Science) - ICAR T-3/T-4 Mains", [
+        ("Aquaculture", [
+            "Aquaculture systems and candidate species", "Freshwater, brackishwater and marine culture practices",
+            "Integrated, cage, sewage-fed and recirculating systems", "Farm design and pond management"]),
+        ("Fish Breeding and Seed Production", [
+            "Maturity, breeding seasons and broodstock", "Induced breeding and hatchery management",
+            "Nursery rearing, seed transport and live food"]),
+        ("Ornamental Fish Farming and Aquarium Management", []),
+        ("Fish Genetics and Biotechnology", []),
+        ("Fish Nutrition and Feed Technology", []),
+        ("Fish Diseases Management", []),
+        ("Inland Fisheries", []),
+        ("Marine Fisheries", []),
+        ("Aquatic Ecology and Plankton", []),
+        ("Soil and Water Chemistry", []),
+        ("Taxonomy of Finfishes and Shellfishes", []),
+        ("Fishery Biology", []),
+        ("Fishing Crafts and Gears", []),
+        ("Fish Processing, Products and By-products", []),
+        ("Fisheries Economics, Extension, Policy, Marketing and Trade", []),
+    ]),
+    ("TA_HOMESCI_MAINS", "Field/Farm and Laboratory Technician (Home Science / Community Science) - ICAR T-3/T-4 Mains", [
+        ("General Agriculture and Environment", []),
+        ("Human Nutrition and Food Science", [
+            "Food groups, nutrients and nutritive value of foods", "Food processing and preservation",
+            "Meal planning and diet therapy", "Community nutrition, food laws and programmes"]),
+        ("Child and Human Development", [
+            "Prenatal development and care of mother and new-born", "Childhood, adolescence and early childhood education",
+            "Marriage, family dynamics and family welfare programmes"]),
+        ("Family Resource Management and Housing", [
+            "Management process and work simplification", "Housing, interior design and home furnishing",
+            "Family finance and consumer education"]),
+        ("Clothing and Textiles", [
+            "Textile fibres, yarns and fabric manufacture", "Clothing construction",
+            "Dyeing, printing, finishing and traditional textiles"]),
+        ("Home Science Extension and Communication", [
+            "Communication and extension methods; audio-visual aids", "Programme planning, entrepreneurship and women's empowerment"]),
+    ]),
 ]
 
 GATE_CORE = ["GA", "ENGG_MATH", "FARM_MACHINERY", "FARM_POWER", "SWCE", "IDE", "APE", "DFE"]
