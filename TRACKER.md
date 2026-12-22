@@ -123,6 +123,8 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+- **2026-12-22 · Syllabus tab: one row for the Mains format, shorter group tiles.** With five T-3/T-4 functional groups, the syllabus tab repeated the same Mains row five times. Papers that share a name before " - " and the same questions, marks, time and marking are now one row ("Mains (Paper II)") with a line naming the groups. Subject tiles drop the " - <exam> Mains" suffix and mark each group by its branch (A, AS, FS, HS, AE). Other exams unchanged.
+
 - **2026-12-22 · ICAR T-3/T-4: only the agriculture-related functional groups kept.** At the owner's request, the Civil, Electrical, Electronics & Instrumentation Engineering workshop-staff groups and the Library/Documentation and Information Technology groups were removed from the merged exam: their Mains patterns and empty subjects were deleted (none had tests or questions) and their search words dropped. The exam now offers Prelims plus Mains for (A) Agriculture, (B) Animal Science, (C) Fisheries Science, (D) Home/Community Science and (F) Workshop Staff (Agricultural Engineering). DB backup: `before_t3t4_trim_20261222.dump`.
 
 - **2026-12-22 · ICAR T-3/T-4 merged into one exam with all 10 functional groups (`ICAR_T3_T4`).**
