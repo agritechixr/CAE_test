@@ -140,8 +140,10 @@ def read_all(db: Session, fetch: Callable[[str], str] = download) -> list[dict]:
 
 if __name__ == "__main__":
     from app.core.db import SessionLocal
+    from app.news import fetch as news  # the daily job also reads the agriculture news for Current affairs
     with SessionLocal() as session:
         results = read_all(session)
-    for r in results:
+        news_results = news.read_all(session)
+    for r in results + news_results:
         print(r)
     sys.exit(1 if all("error" in r for r in results) else 0)

@@ -123,6 +123,18 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+- **2026-12-22 · Agriculture current affairs (daily news reader, admin approval, public page).**
+  - **Reader:** the daily 7:30 job (`app.notices.fetch`) now also runs `app.news.fetch`. It reads ICAR news (icar.org.in home page, story links only), the FAO newsroom and Down To Earth's agriculture section (headlines and links only), with one request per source.
+  - **Storage:** new headlines go to `news_items` (migration 0029) as pending. The read state is kept in `notice_sources` as `news-<code>`.
+  - **Not readable automatically:** PIB refuses automated readers (403 from its firewall; not worked around), and the Department of Agriculture's site is built with JavaScript. Items from both are added by hand.
+  - **Admin → Current affairs:** shows the sources' health, Approve (with a one-line summary in our own words, a category and a date), Approve as it is, Hide, and "Add news by hand", which is shown at once.
+  - **Public page `/current-affairs`:** approved items by month and day, with category, headline, our summary and a link to the original. It is in the sidebar (More), search (aliases news, current, affairs, gk) and the sitemap.
+  - **Copyright:** we never store article text.
+  - **First read:** 44 headlines are waiting for approval.
+  - **Tests:** `tests/test_news.py`; the public endpoint was added to the security test's list. 273 passed.
+  - **Backup:** `before_news_items_20261222.dump`.
+  - **Next:** a monthly current-affairs quiz built from the approved items.
+
 - **2026-12-22 · NEP 2020 questions for ICAR T-3/T-4 General Agriculture (60).** The T-3/T-4 syllabus (Paper I, General Agriculture) lists the New Education Policy 2020. We wrote 60 MCQs in our own words from the policy text, code prefix `NEP`, subject General Agriculture (ICAR T-3/T-4), chapter "Agricultural Institutions, Extension and Regulation", subtopic NEP 2020. They are tagged for ICAR_TA_AE and published. Half cover the agriculture parts: agricultural education (para 20.2-20.3, Agricultural Technology Parks, the 9% / under 1% figures), ICAR as a Professional Standard Setting Body, the NRF and ICAR funding, AI in agriculture, natural farming under Indian Knowledge Systems, and vocational education. The other half cover the core facts: 5+3+3+4, GER targets, the HECI verticals, ABC, MERU, PARAKH, 6% of GDP. Answers are spread evenly over A-D. The source file and generator are kept private. Backup: `before_nep_load_20261222.dump`. A gap list of the agriculture group's syllabus against the bank was shared with the owner; the agriculture test series is not built yet.
 
 - **2026-12-21 · Left sidebar menu (like a chat app).** The top bar is replaced by a sidebar on the left. It holds the main links (Home, Free tests, Mock tests, Previous papers, Syllabus, Daily quiz, Test series), an Exams list (a student's own exams come first and are marked), More (guides, notifications, About, Contact), and search ("/" or Ctrl+K). The account sits at the bottom. On desktop a button collapses the sidebar to an icon rail, and the choice is remembered. On phones there is a slim top bar with a menu button that slides the sidebar in. The sidebar is hidden on the exam screen. Files: `SiteHeader.tsx`, `AuthNav.tsx` (side variant), `SiteSearch.tsx` (`openSearch()`), `Icon.tsx`, `layout.tsx`, `globals.css`.

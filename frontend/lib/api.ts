@@ -1,7 +1,7 @@
 import type { PublicReview } from "@/lib/insights";
 // Server components call the API over the internal Docker network when
 // API_INTERNAL_URL is set; browsers use NEXT_PUBLIC_API_URL.
-const API_URL =
+export const API_URL =
   process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export type Topic = { id: number; code: string; name: string; subtopics: Topic[] };

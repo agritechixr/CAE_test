@@ -7,6 +7,7 @@ from app.models.catalog import ExamCategory, Examination, ExaminationSubject, Ex
 from app.models.contact import ContactMessage
 from app.models.email_prefs import EmailPref
 from app.models.notices import ExamNotice, NoticeSource
+from app.models.news import NewsItem
 from app.models.commerce import (
     Coupon,
     Entitlement,
