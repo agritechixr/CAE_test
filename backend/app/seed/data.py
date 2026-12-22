@@ -643,6 +643,80 @@ SUBJECTS = [
             "New Education Policy 2020",
             "Seed Act 1966, PPV&FR Act 2001, Biodiversity Act 2002, Insecticides Act 1968, Plant Quarantine Order 2003"]),
     ]),
+    ("TA_AGRI_MAINS", "Field/Farm and Laboratory Technician (Agriculture) - ICAR T-3/T-4 Mains", [
+        ("Ecology, Environment and Climate Change", [
+            "Ecology, natural resources and their sustainable management",
+            "Physical and social environment, agro-ecology and crop distribution",
+            "Environmental pollution and hazards to crops, animals and humans",
+            "Climate change, greenhouse effect and international conventions",
+            "Remote sensing, GIS and drones in agriculture"]),
+        ("Agronomy, Cropping and Farming Systems", [
+            "Cropping patterns in agro-climatic zones and high-yielding varieties",
+            "Cropping and farming systems, organic and precision farming",
+            "Package of practices of cereals, pulses, oilseeds, fibre, sugar, commercial and fodder crops",
+            "Weeds and their management",
+            "Dryland agriculture and rainfed farming"]),
+        ("Agroforestry and Forestry", [
+            "Agroforestry systems and silviculture",
+            "Forest ecology, forest mensuration and wildlife management",
+            "Social forestry, plantations, forest products and propagation of forest plants",
+            "Conservation of forest flora and fauna"]),
+        ("Soil Science and Water Management", [
+            "Soil physical, chemical and biological properties; soil formation and soils of India",
+            "Essential plant nutrients, soil fertility, soil testing and fertilizer recommendation",
+            "Integrated nutrient management and biofertilizers",
+            "Nitrogen, phosphorus and potassium use efficiency",
+            "Problem soils and their reclamation; soil and greenhouse gas emission",
+            "Soil conservation and integrated watershed management",
+            "Water-use efficiency, irrigation scheduling, drip and sprinkler irrigation",
+            "Drainage of water-logged soils, irrigation water quality and irrigation projects in India"]),
+        ("Agricultural Economics and Extension", [
+            "Farm management, farm planning, resource use and budgeting",
+            "Agricultural marketing, price policy, co-operatives and crop insurance",
+            "Agricultural extension, evaluation and training programmes",
+            "Socio-economic survey; KVKs, NGOs and self-help groups"]),
+        ("Agricultural Engineering", [
+            "Farm power and machinery", "Soil and water conservation, irrigation and drainage engineering",
+            "Agricultural structures and food processing", "Renewable energy and agricultural automation"]),
+        ("Genetics, Plant Breeding and Biotechnology", [
+            "Cell structure, cell cycle and genetic material",
+            "Laws of heredity, linkage, crossing over and chromosomal aberrations",
+            "Polyploidy, mutation, sterility, incompatibility and cytoplasmic inheritance",
+            "History of plant breeding, origin of crops and genetic resources",
+            "Breeding methods, heterosis, wide hybridization and resistance breeding",
+            "Recombinant DNA, molecular markers, GM crops, CRISPR-Cas9 and genome editing",
+            "Doubled haploids, apomixis, genomic selection, speed breeding, tissue culture and bioinformatics"]),
+        ("Seed Science and Intellectual Property", [
+            "Seed production and processing", "Seed certification, testing and storage",
+            "DNA fingerprinting and seed registration; public and private seed sector",
+            "Intellectual property rights and WTO issues"]),
+        ("Plant Physiology and Biochemistry", [
+            "Plant nutrition, absorption and translocation; soil-water-plant relationship",
+            "Enzymes, plant pigments, photosynthesis (C3, C4, CAM) and respiration",
+            "Carbohydrate, protein and fat metabolism",
+            "Growth and development, photoperiodism, vernalization and plant growth substances",
+            "Seed development, germination and dormancy",
+            "Stress physiology: drought, salt and water logging"]),
+        ("Horticulture", [
+            "Fruits and plantation crops", "Vegetables and spices",
+            "Flower crops, commercial floriculture and landscaping",
+            "Protected cultivation and hi-tech horticulture",
+            "Post-harvest technology and value addition of fruits and vegetables",
+            "Medicinal and aromatic plants; fruits and vegetables in human nutrition"]),
+        ("Plant Protection", [
+            "Diagnosis and economic importance of pests and diseases",
+            "Classification of pests and diseases and their management; integrated pest and disease management",
+            "Storage pests and their management",
+            "Biological control, epidemiology and forecasting",
+            "Plant quarantine; pesticides, formulations and modes of action"]),
+        ("Food Science, Nutrition and Food Security", [
+            "Food science: physical, chemical and biological make-up of food",
+            "Food processing, preservation, packaging and quality control",
+            "Food microbiology, food chemistry and food safety",
+            "Functional foods, sustainability and AI in food systems",
+            "Food production and consumption trends, food security, PDS and food policies",
+            "Nutrition, malnutrition and national dietary guidelines"]),
+    ]),
     ("TA_AE_MAINS", "Workshop Staff (Agricultural Engineering) - ICAR T-3/T-4 Mains", [
         ("Engineering Mathematics", [
             "Elementary statistics and theory of probability", "Differential and integral calculus",
@@ -885,6 +959,82 @@ EXAMINATIONS = [
                 "url": "/syllabus/ASRB_T3_T4_Notification_2026.pdf",
                 "source_note": "Official notification F. No. 2(2)/2025-Exam dated 11.11.2026 (42 T-3 vacancies in "
                                "Workshop Staff (Agricultural Engineering)).",
+            },
+        ],
+    },
+    {
+        "code": "ICAR_TA_AGRI",
+        "category": "GENERAL",
+        "name": "ICAR Technical Assistant (T-3) / Senior Technical Assistant (T-4) - Field/Farm and Laboratory "
+                "Technician (Agriculture)",
+        "short_name": "ICAR T-3/T-4 (Agri)",
+        "conducting_body": "Agricultural Scientists Recruitment Board (ASRB) for ICAR",
+        "description": "ASRB Centralized Combined Examination for Technical Assistant (T-3) in ICAR institutes and "
+                       "Senior Technical Assistant (T-4) in KVKs, functional group Field/Farm Technician and "
+                       "Laboratory Technician (Agriculture). Prelims (Paper I) is common to all groups and "
+                       "qualifying; selection is on Mains (Paper II) only, with no interview.",
+        "subjects": ["TA_AGRI_MAINS"],
+        "general_subjects": ["GEN_AWARENESS", "ENGLISH", "DATA_QUANT", "TA_GEN_AGRI"],
+        "weightage": {},
+        "patterns": [
+            {
+                "name": "Prelims (Paper I)",
+                "effective_from_year": 2026,
+                "duration_minutes": 60,
+                "total_questions": 100,
+                "total_marks": 100,
+                "marking_scheme": "QUARTER_NEGATIVE",
+                "blueprint": {
+                    "qualifying": True,
+                    "sections": [
+                        {"name": "General Knowledge", "questions": 25, "marks": 25,
+                         "subject_codes": ["GEN_AWARENESS"]},
+                        {"name": "General English", "questions": 25, "marks": 25, "subject_codes": ["ENGLISH"]},
+                        {"name": "Quantitative Aptitude", "questions": 25, "marks": 25,
+                         "subject_codes": ["DATA_QUANT"]},
+                        {"name": "General Agriculture", "questions": 25, "marks": 25,
+                         "subject_codes": ["TA_GEN_AGRI"]},
+                    ],
+                    "question_types": ["MCQ"],
+                    "mark_values": [1],
+                },
+                "source_note": "ASRB notification F. No. 2(2)/2025-Exam dated 11.11.2026, Annexure VI: 100 questions "
+                               "of 1 mark in 1 hour, 0.25 mark deducted per wrong answer, qualifying; common to all "
+                               "functional groups.",
+            },
+            {
+                "name": "Mains (Paper II) - Field/Farm and Laboratory Technician (Agriculture)",
+                "effective_from_year": 2026,
+                "duration_minutes": 120,
+                "total_questions": 100,
+                "total_marks": 300,
+                "marking_scheme": "THIRD_NEGATIVE",
+                "blueprint": {
+                    "sections": [
+                        {"name": "Field/Farm and Laboratory Technician (Agriculture)", "questions": 100,
+                         "marks": 300, "subject_codes": ["TA_AGRI_MAINS"]},
+                    ],
+                    "question_types": ["MCQ"],
+                    "mark_values": [3],
+                },
+                "source_note": "ASRB notification F. No. 2(2)/2025-Exam dated 11.11.2026, Annexure VI: 100 questions "
+                               "of 3 marks (300 marks) in 2 hours, 1 mark deducted per wrong answer. Syllabus: "
+                               "functional group (A) of the ICAR OM dated 28.09.2026.",
+            },
+        ],
+        "syllabus_documents": [
+            {
+                "year": 2026,
+                "title": "ICAR T-3/T-4 syllabus for Prelims and Mains (all functional groups)",
+                "url": "/syllabus/ICAR_T3_T4_Syllabus_2026.pdf",
+                "source_note": "Official syllabus, ICAR OM TS-19(6)/2024-Estt.IV dated 28.09.2026 (asrb.gov.in).",
+            },
+            {
+                "year": 2026,
+                "title": "ASRB notification: Centralized Combined Examination 2026 for T-3 and T-4",
+                "url": "/syllabus/ASRB_T3_T4_Notification_2026.pdf",
+                "source_note": "Official notification F. No. 2(2)/2025-Exam dated 11.11.2026 (699 T-3 vacancies in "
+                               "Field/Farm Technician (476) and Laboratory Technician (223), Agriculture).",
             },
         ],
     },

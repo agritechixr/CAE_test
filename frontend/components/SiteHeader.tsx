@@ -27,7 +27,7 @@ const MAIN: { href: string; label: string; icon: IconName; extra?: string }[] = 
 ];
 
 const EXAMS: [string, string][] = [
-  ["GATE_AG", "GATE AG"], ["ICAR_PG", "ICAR PG"], ["ICAR_TA_AE", "ICAR T-3/T-4 (AE)"], ["CWC_MT_TECH", "CWC AM (Technical)"],
+  ["GATE_AG", "GATE AG"], ["ICAR_PG", "ICAR PG"], ["ICAR_TA_AE", "ICAR T-3/T-4 (AE)"], ["ICAR_TA_AGRI", "ICAR T-3/T-4 (Agri)"], ["CWC_MT_TECH", "CWC AM (Technical)"],
   ["BPSC_AE", "BPSC AE"], ["RPSC_AE", "RPSC AAE"], ["UPPSC_AE", "UPPSC AE"],
 ];
 

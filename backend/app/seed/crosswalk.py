@@ -269,6 +269,38 @@ CROSSWALK: dict[str, dict[str, list[str]]] = {
             "BASIC_AGRI/Distribution and Economic Scenario"],
         "Agricultural Institutions, Extension and Regulation": ["BASIC_AGRI/Agriculture Extension"],
     },
+    # ---- ICAR T-3/T-4 Mains: Field/Farm and Laboratory Technician (Agriculture) ----
+    "TA_AGRI_MAINS": {
+        "Ecology, Environment and Climate Change": ["AGRI_SCI/Environmental Science", "AGRI_SCI/Agrometeorology"],
+        "Agronomy, Cropping and Farming Systems": ["BASIC_AGRI/Principles of Crop Production"],
+        "Soil Science and Water Management": ["AGRI_SCI/Soil Science", "IDE/Soil-Water-Plant Relationship",
+                                              "SWCE/Watershed Management"],
+        "Agricultural Economics and Extension": ["BASIC_AGRI/Distribution and Economic Scenario",
+                                                 "BASIC_AGRI/Agriculture Extension"],
+        "Agricultural Engineering/Farm power and machinery": [
+            "FARM_MACHINERY/Farm Machinery", "FARM_POWER/Sources of Power", "FARM_POWER/Tractors and Power Tillers"],
+        "Agricultural Engineering/Soil and water conservation, irrigation and drainage engineering": [
+            "SWCE/Soil and Water Erosion", "IDE/Irrigation Water Conveyance and Application Methods",
+            "IDE/Agricultural Drainage"],
+        "Agricultural Engineering/Agricultural structures and food processing": [
+            "APE/Processing of Agricultural Produce", "APE/Storage Systems", "DFE/Preservation of Food"],
+        "Agricultural Engineering/Renewable energy and agricultural automation": [
+            "RE/Solar Energy", "RE/Biomass and Biogas", "RE/Wind Energy"],
+        "Genetics, Plant Breeding and Biotechnology": ["PLANT_SCI/Genetics", "PLANT_SCI/Plant Breeding",
+                                                        "BIOTECH/Genetic Engineering", "BIOTECH/Biotechnological Principles"],
+        "Seed Science and Intellectual Property": ["PLANT_SCI/Seed Science and Technology"],
+        "Plant Physiology and Biochemistry": ["PLANT_SCI/Plant Physiology", "PLANT_SCI/Biochemistry"],
+        "Horticulture": ["BASIC_AGRI/Horticulture", "BASIC_AGRI/Post-harvest Care"],
+        "Plant Protection": ["BASIC_AGRI/Crop Protection", "BASIC_AGRI/Grain Protection", "PLANT_SCI/Nematology",
+                             "BIOTECH/Pathogens and Control", "ENTOMOLOGY/Basic Entomology",
+                             "ENTOMOLOGY/Beneficial and Harmful Insects", "ENTOMOLOGY/Economic Entomology",
+                             "ENTOMOLOGY/Insect Pest Management", "ENTOMOLOGY/Integrated Pest Management (IPM)",
+                             "ENTOMOLOGY/Storage Entomology", "ENTOMOLOGY/Taxonomy", "ENTOMOLOGY/Vertebrate Pests"],
+        "Food Science, Nutrition and Food Security": [
+            "FOOD_SCI/Food Chemistry and Nutrition", "FOOD_SCI/Food Microbiology", "FOOD_SCI/Food Processing and Preservation",
+            "FOOD_SCI/Food Quality, Safety and Packaging", "FOOD_SCI/Technology of Food Products",
+            "BIOTECH/Microbes: Beneficial and Harmful"],
+    },
     # ---- ICAR T-3/T-4 Mains: Workshop Staff (Agricultural Engineering) ----
     "TA_AE_MAINS": {
         "Engineering Mathematics/Elementary statistics and theory of probability": [

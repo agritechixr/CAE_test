@@ -123,6 +123,12 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+- **2026-12-22 · New exam: ICAR T-3/T-4 Field/Farm and Laboratory Technician (Agriculture), `ICAR_TA_AGRI`.**
+  - **Subject `TA_AGRI_MAINS`** (Mains, Agriculture group) with the 12 syllabus chapters: Ecology, Environment and Climate Change; Agronomy, Cropping and Farming Systems; Agroforestry and Forestry; Soil Science and Water Management; Agricultural Economics and Extension; Agricultural Engineering; Genetics, Plant Breeding and Biotechnology; Seed Science and IPR; Plant Physiology and Biochemistry; Horticulture; Plant Protection; Food Science, Nutrition and Food Security. Subtopics follow the syllabus items.
+  - **Exam pattern:** Prelims as for the AE group (100 questions, 60 min, 1/4 negative, shared general sections incl. `TA_GEN_AGRI`, qualifying); Mains 100 questions, 300 marks, 120 min, 1/3 negative. Notification note: 699 T-3 posts (476 Field/Farm, 223 Laboratory).
+  - **Crosswalk:** Mains chapters linked to existing agriculture, plant science, biotech, entomology, food science and engineering topics, so 10,991 published questions already match. Gaps to write: Agroforestry (0), Ecology (106), Horticulture (127), Seed and IPR (173), Economics and Extension (181); Prelims Animal Science and Fisheries (98), Institutions and Regulation (123).
+  - **Frontend:** exam label, search words, card art (green/wheat) and sidebar entry. Backup: `before_ta_agri_exam_20261222.dump`.
+
 - **2026-12-22 · README trimmed; research papers searched every 14 days.**
   - **README:** the owner is the only developer and tester, so the README now keeps only the live site and page links, the licence note, the stack, the commands to run it locally and the scheduled jobs. Removed: Docker quick start, account and admin walkthroughs, question-bank, mock-test and payment details, the code layout, the weekly roadmap, deployment and the pre-sale checklist (these are in git history and in docs/).
   - **Research schedule:** the arXiv search in the daily 7:30 job now runs only when the last good search is 14 days old (`app/research/fetch.py` INTERVAL). It fetches up to 60 papers (was 30). "Search arXiv now" on the admin page and `python -m app.research.fetch --now` search at once. The admin page shows "every 14 days, next on …"; the missed-search warning now comes after 17 days. Next automatic search: 2027-01-05.

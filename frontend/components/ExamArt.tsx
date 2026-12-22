@@ -13,6 +13,7 @@ const THEMES: Record<string, Theme> = {
   UPPSC_AE: { from: "#115e59", to: "#2dd4bf", ink: "#ccfbf1", art: "drop" },
   CWC_MT_TECH: { from: "#44403c", to: "#a8a29e", ink: "#f5f5f4", art: "warehouse" },
   ICAR_TA_AE: { from: "#5b21b6", to: "#a78bfa", ink: "#ede9fe", art: "gear" },
+  ICAR_TA_AGRI: { from: "#3f6212", to: "#a3e635", ink: "#ecfccb", art: "wheat" },
   BPSC_CCE: { from: "#9f1239", to: "#fb7185", ink: "#ffe4e6", art: "book" },
   UPSC_IES: { from: "#1e293b", to: "#64748b", ink: "#e2e8f0", art: "gear" },
   STATE_AE: { from: "#14532d", to: "#86efac", ink: "#dcfce7", art: "wheat" },
