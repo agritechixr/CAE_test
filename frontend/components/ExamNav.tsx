@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Icon from "@/components/Icon";
+import TileArt, { type ArtName } from "@/components/TileArt";
 
 type IconName = Parameters<typeof Icon>[0]["name"];
 
@@ -20,6 +21,7 @@ export function Crumbs({ items }: { items: { label: string; href?: string }[] })
 export type TileItem = {
   href: string; title: string; meta?: string; note?: string; badge?: string;
   icon?: IconName; mark?: string; // a short mark (number or letters) when there is no icon
+  art?: ArtName; // a drawing across the top of the tile, in place of the mark
 };
 
 const TONES = 6;
@@ -29,8 +31,9 @@ export function Tiles({ items, big = false }: { items: TileItem[]; big?: boolean
   return (
     <div className={`tiles${big ? " big" : ""}`}>
       {items.map((t, i) => (
-        <Link key={t.href} href={t.href} className={`tile tone-${i % TONES}`}>
-          <span className="tile-mark" aria-hidden>{t.icon ? <Icon name={t.icon} size={big ? 26 : 22} /> : t.mark}</span>
+        <Link key={t.href} href={t.href} className={`tile tone-${i % TONES}${t.art ? " has-art" : ""}`}>
+          {t.art ? <TileArt name={t.art} />
+            : <span className="tile-mark" aria-hidden>{t.icon ? <Icon name={t.icon} size={big ? 26 : 22} /> : t.mark}</span>}
           <span className="tile-title">{t.title}</span>
           {t.note && <span className="tile-note">{t.note}</span>}
           <span className="tile-foot">

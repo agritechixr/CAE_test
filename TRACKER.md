@@ -123,6 +123,13 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-22 — Drawings on the Syllabus and Tests tiles
+
+- New `components/TileArt.tsx`: small inline SVG drawings (no image files) for the big tiles: Syllabus (open book with topic tree), Tests (answer sheet and pencil), Previous-year papers, Full mocks (sheet with stopwatch) and Chapter-wise tests (chapter cards and target).
+- Shown on every paper hub (Syllabus / Tests) and the Tests page (PYQ / Full / Chapter-wise), and on the two branch cards of the Help page. The drawings zoom a little on hover; this is off for reduced motion.
+- Help page: renamed its flow container so the old `.flow` list style no longer applies; fixed the heading gap on the help cards.
+- Phones: big tiles are now one per row.
+
 ### 2026-12-22 — Help page: how to use the site
 - New `/help` page ("Help: how it works" in the sidebar, the footer and on Exams). It draws the flow (exam → paper → group where there is one → Syllabus or Tests → PYQ / full mocks / chapter-wise) with a real example on every step (ICAR T-3/T-4 › Mains (Paper II) › Agriculture), each opening that page. Below it: what happens during a test (full screen, copy warning, Esc and pause, review marks, GATE calculator, Hindi switch, separately timed sections), after a test (score, rank, solutions, strong/weak subjects, saved questions), free tests and packs, and where to get help. The footer's old Syllabus / Previous papers / Mock tests links became one "Exams: syllabus & tests" link.
 

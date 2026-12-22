@@ -28,11 +28,11 @@ export default async function PaperTests({ params }: { params: Promise<{ code: s
   const span = years.length ? (Math.min(...years) === Math.max(...years) ? `${years[0]}` : `${Math.min(...years)}–${Math.max(...years)}`) : "";
   const freeOf = (l: typeof tests) => (l.some((t) => t.is_free) ? "Free" : undefined);
   const items: TileItem[] = [];
-  if (pyq.length) items.push({ href: `${base}/pyq`, icon: "scroll", title: "Previous-year papers (PYQ)",
+  if (pyq.length) items.push({ href: `${base}/pyq`, art: "pyq", title: "Previous-year papers (PYQ)",
     note: `Real papers${span ? ` from ${span}` : ""}, newest first, with solutions`, meta: plural(pyq.length, "paper"), badge: freeOf(pyq) });
-  if (full.length) items.push({ href: `${base}/full`, icon: "file", title: "Full-length mock tests",
+  if (full.length) items.push({ href: `${base}/full`, art: "full", title: "Full-length mock tests",
     note: "The whole paper in the real pattern and time, with rank", meta: plural(full.length, "mock"), badge: freeOf(full) });
-  if (chapter) items.push({ href: `${base}/chapter`, icon: "target", title: "Chapter-wise tests",
+  if (chapter) items.push({ href: `${base}/chapter`, art: "chapter", title: "Chapter-wise tests",
     note: `One topic at a time, in ${plural(areas.length, "broad topic")}`, meta: plural(chapter, "test"),
     badge: freeOf(areas.flatMap((a) => a.tests)) });
   const pack = tests.flatMap((t) => t.unlock_with).find((p) => !p.is_free);

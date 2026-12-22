@@ -74,9 +74,9 @@ export function PaperHub({ flow, paper, tests }: { flow: Flow; paper: Paper; tes
       )}
       {paper.pattern && <PatternPills p={paper.pattern} />}
       <Tiles big items={[
-        { href: `${base}/syllabus`, icon: "book", title: "Syllabus",
+        { href: `${base}/syllabus`, art: "syllabus", title: "Syllabus",
           note: "Topic by topic, with the exam pattern on top", meta: `${plural(paper.subjects.length, "subject")} · ${plural(topics, "topic")}` },
-        { href: `${base}/tests`, icon: "file", title: "Tests", note: "Previous-year papers, full mocks and chapter-wise tests",
+        { href: `${base}/tests`, art: "tests", title: "Tests", note: "Previous-year papers, full mocks and chapter-wise tests",
           meta: tests.length ? plural(tests.length, "test") : "Coming soon", badge: free(tests) },
       ]} />
     </>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Icon from "@/components/Icon";
+import TileArt from "@/components/TileArt";
 
 export const metadata: Metadata = {
   title: "Help: how to use AgriEngg",
@@ -32,7 +33,7 @@ export default function HelpPage() {
           ICAR T-3/T-4 › Mains (Paper II) › Agriculture.</p>
       </div>
 
-      <section className="flow" aria-label="How to find your syllabus and tests">
+      <section className="howto-flow" aria-label="How to find your syllabus and tests">
         {STEPS.map((s) => (
           <div key={s.n} className="flow-row">
             <div className="flow-step card">
@@ -54,7 +55,8 @@ export default function HelpPage() {
         </div>
         <span className="flow-arrow" aria-hidden>↓</span>
         <div className="flow-split">
-          <div className="flow-branch card">
+          <div className="flow-branch card tone-0">
+            <TileArt name="syllabus" />
             <h3><Icon name="book" size={20} className="accent" /> Syllabus</h3>
             <ul className="small">
               <li>The exam pattern on top: questions, marks, time and negative marking</li>
@@ -63,7 +65,8 @@ export default function HelpPage() {
             </ul>
             <Link className="flow-ex" href={`${PAPER}/syllabus`}>Agriculture syllabus →</Link>
           </div>
-          <div className="flow-branch card">
+          <div className="flow-branch card tone-1">
+            <TileArt name="tests" />
             <h3><Icon name="file" size={20} className="accent" /> Tests</h3>
             <ul className="small">
               <li><b>Previous-year papers (PYQ)</b>: real papers, newest first</li>
