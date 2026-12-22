@@ -12,12 +12,12 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
 }
 
 /** An exam's chapter tests: a tile for each area; each opens the area's chapters. */
-export default async function ChapterAreas({ params }: { params: Promise<{ code: string }> }) {
-  const { exam, split } = await loadExamTests((await params).code);
-  const { prev, next } = kindNeighbours(exam.code, split, "chapter");
+export default async function ChapterAreas({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ g?: string }> }) {
+  const { exam, group, q, split } = await loadExamTests((await params).code, (await searchParams).g);
+  const { prev, next } = kindNeighbours(exam.code, split, "chapter", q);
   const tile = ({ area, tests }: (typeof split.areas)[number]): TileItem => {
     const chapters = new Set(tests.map(chapterOf)).size;
-    return { href: `/mock-tests/${exam.code}/chapter/${area.key}`, title: area.label.replace(/ \(.*\)$/, ""),
+    return { href: `/mock-tests/${exam.code}/chapter/${area.key}${q}`, title: area.label.replace(/ \(.*\)$/, ""),
              note: /\(.*\)$/.test(area.label) ? area.label.match(/\((.*)\)$/)![1] : undefined, mark: initials(area.label),
              meta: `${tests.length} test${tests.length === 1 ? "" : "s"} · ${chapters} chapter${chapters === 1 ? "" : "s"}`,
              badge: tests.some((t) => t.is_free) ? "Free" : undefined };
@@ -26,9 +26,9 @@ export default async function ChapterAreas({ params }: { params: Promise<{ code:
   const gs = split.areas.filter((a) => a.area.gs);
   return (
     <>
-      <KindHead exam={exam} label="Chapter-wise tests" />
+      <KindHead exam={exam} label="Chapter-wise tests" group={group} />
       <div className="tiles-head"><h2>Chapter-wise tests</h2><span className="muted small">{split.chapter.length} tests</span></div>
-      {core.length > 0 && gs.length > 0 && <div className="tiles-head"><h3>Agricultural Engineering</h3></div>}
+      {core.length > 0 && gs.length > 0 && <div className="tiles-head"><h3>{group ? group.name : "Agricultural Engineering"}</h3></div>}
       {core.length > 0 && <Tiles items={core.map(tile)} />}
       {gs.length > 0 && <div className="tiles-head"><h3>General Studies, Hindi and English</h3></div>}
       {gs.length > 0 && <Tiles items={gs.map(tile)} />}

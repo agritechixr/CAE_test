@@ -64,6 +64,8 @@ export type PublicTest = {
   pyq_year: number | null;
   /** Which paper of the exam (previous-year tests), e.g. "Agronomy" for ICAR PG. */
   paper?: string | null;
+  /** Which paper of the exam's pattern the test is for (full mocks, unit tests). */
+  pattern?: string | null;
   subject: string | null;
   topic: string | null;
   demo: { slug: string; title: string; question_count: number; duration_minutes: number } | null;

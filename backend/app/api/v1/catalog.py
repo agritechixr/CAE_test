@@ -111,6 +111,9 @@ def _build_public_tests(db: Session, exam: str | None) -> list[PublicTestCard]:
              if engine.is_open(t)]
     exams = {e.id: e for e in db.scalars(select(Examination))}
     subjects = {s.id: s.name for s in db.scalars(select(Subject))}
+    pattern_ids = {t.exam_pattern_id for t in tests if t.exam_pattern_id}
+    patterns = ({p.id: p.name for p in db.scalars(select(ExamPattern).where(ExamPattern.id.in_(pattern_ids)))}
+                if pattern_ids else {})
     topic_ids = {t.topic_id for t in tests if t.topic_id}
     topics = {t.id: t.name for t in db.scalars(select(Topic).where(Topic.id.in_(topic_ids)))} if topic_ids else {}
     free_demos = demos.open_demos(db, [t.id for t in tests])
@@ -123,7 +126,7 @@ def _build_public_tests(db: Session, exam: str | None) -> list[PublicTestCard]:
             slug=t.slug, title=t.title, exam_code=exam_row.code, exam_name=exam_row.short_name, kind=t.kind,
             is_free=t.is_free, duration_minutes=t.duration_minutes, question_count=len(items),
             total_marks=sum((mq.marks for _, _, mq in items), Decimal(0)), pyq_year=t.pyq_year, paper=t.paper,
-            subject=subjects.get(t.subject_id), topic=topics.get(t.topic_id), demo=free_demos.get(t.id),
+            pattern=patterns.get(t.exam_pattern_id), subject=subjects.get(t.subject_id), topic=topics.get(t.topic_id), demo=free_demos.get(t.id),
             unlock_with=[UnlockOption(slug=s.slug, title=s.title, price_paise=s.price_paise, is_free=s.is_free)
                          for s in packs.get(t.id, [])],
             hindi=bool(items) and all(engine.hindi_of(exam_row.code, mq.snapshot or {}, t.kind) for _, _, mq in items)))

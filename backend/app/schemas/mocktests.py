@@ -234,6 +234,7 @@ class PublicTestCard(BaseModel):
     total_marks: Decimal
     pyq_year: int | None
     paper: str | None = None
+    pattern: str | None = None  # which paper of the exam's pattern, e.g. "Mains (Paper II) - Workshop Staff (...)"
     subject: str | None  # subject and topic tests
     topic: str | None
     demo: DemoInfo | None = None  # free demo of this test

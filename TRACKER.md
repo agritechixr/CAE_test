@@ -123,6 +123,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+- **2026-12-22 · Mock tests ask for the functional group first; "Syllabus & pattern" is one tab.**
+  - Exams with a separate paper per functional group (two or more patterns named "<paper> - <group>", now ICAR T-3/T-4) first show a grid of groups on the Mock tests tab. A group shows its own Mains tests plus the common Prelims and general-subject tests; groups without Mains tests yet say so and still offer the Prelims tests. The choice is kept as `?g=<group>` through the full-mock and chapter pages and the breadcrumbs, with a "Change group" link. The pack box shows only when the group has tests of its own.
+  - The public tests API (`/catalog/tests`) now gives each test's `pattern` (paper name) so tests can be matched to a group.
+  - For every exam, the "Syllabus" and "Exam pattern" tabs are now one tab, "Syllabus & pattern": the pattern first, then the subjects, with a link to the full pattern and official PDF (the overview page, which now highlights this tab). Other exams keep the same tiles and flow.
+
 - **2026-12-22 · Syllabus tab: one row for the Mains format, shorter group tiles.** With five T-3/T-4 functional groups, the syllabus tab repeated the same Mains row five times. Papers that share a name before " - " and the same questions, marks, time and marking are now one row ("Mains (Paper II)") with a line naming the groups. Subject tiles drop the " - <exam> Mains" suffix and mark each group by its branch (A, AS, FS, HS, AE). Other exams unchanged.
 
 - **2026-12-22 · ICAR T-3/T-4: only the agriculture-related functional groups kept.** At the owner's request, the Civil, Electrical, Electronics & Instrumentation Engineering workshop-staff groups and the Library/Documentation and Information Technology groups were removed from the merged exam: their Mains patterns and empty subjects were deleted (none had tests or questions) and their search words dropped. The exam now offers Prelims plus Mains for (A) Agriculture, (B) Animal Science, (C) Fisheries Science, (D) Home/Community Science and (F) Workshop Staff (Agricultural Engineering). DB backup: `before_t3t4_trim_20261222.dump`.

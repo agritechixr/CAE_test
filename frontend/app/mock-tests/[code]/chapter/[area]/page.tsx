@@ -14,17 +14,17 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
 }
 
 /** One area's chapter tests, chapter by chapter, with the previous and next area. */
-export default async function AreaPage({ params }: { params: Promise<{ code: string; area: string }> }) {
+export default async function AreaPage({ params, searchParams }: { params: Promise<{ code: string; area: string }>; searchParams: Promise<{ g?: string }> }) {
   const { code, area } = await params;
-  const { exam, split, names } = await loadExamTests(code);
+  const { exam, group, q, split, names } = await loadExamTests(code, (await searchParams).g);
   const i = split.areas.findIndex((a) => a.area.key === area);
   if (i < 0) notFound();
   const { area: a, tests } = split.areas[i];
-  const at = (x?: (typeof split.areas)[number]) => x && { href: `/mock-tests/${exam.code}/chapter/${x.area.key}`, label: x.area.label };
+  const at = (x?: (typeof split.areas)[number]) => x && { href: `/mock-tests/${exam.code}/chapter/${x.area.key}${q}`, label: x.area.label };
   const chapters = new Set(tests.map(chapterOf)).size;
   return (
     <>
-      <KindHead exam={exam} label="Chapter-wise tests" more={[{ label: a.label.replace(/ \(.*\)$/, "") }]} />
+      <KindHead exam={exam} label="Chapter-wise tests" group={group} more={[{ label: a.label.replace(/ \(.*\)$/, "") }]} />
       <div className={`sub-head tone-${i % 6}`}>
         <span className="tile-mark" aria-hidden>{initials(a.label)}</span>
         <div>

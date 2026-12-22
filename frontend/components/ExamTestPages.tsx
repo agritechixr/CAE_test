@@ -5,6 +5,7 @@ import { PaperRow, TestRow } from "@/components/PublicTests";
 import { numbered } from "@/components/ExamTests";
 import type { PublicTest } from "@/lib/api";
 import { loadExam } from "@/lib/examinfo";
+import { examGroups, type ExamGroup, groupQuery, pickGroup, testsForGroup } from "@/lib/groups";
 import { byArea, chapterOf } from "@/lib/testgroups";
 import { groupBy, natural, shortTitle } from "@/lib/testnames";
 
@@ -25,42 +26,49 @@ export function splitTests(tests: PublicTest[]) {
   return { pyq, full, chapter, areas: byArea(chapter) };
 }
 
-export async function loadExamTests(code: string) {
+/** An exam's tests; for an exam with functional groups, only those of the group in ?g= (common ones included). */
+export async function loadExamTests(code: string, g?: string | string[]) {
   const data = await loadExam(code);
   if (!data) notFound();
-  return { ...data, split: splitTests(data.tests), names: [data.exam.name, data.exam.short_name] };
+  const groups = examGroups(data.exam);
+  const group = pickGroup(groups, g);
+  const tests = group ? testsForGroup(data.tests, group, groups) : data.tests;
+  return { ...data, tests, groups, group, q: groupQuery(group), split: splitTests(tests),
+           names: [data.exam.name, data.exam.short_name] };
 }
 
 /** The three kinds as big tiles, with real counts; a kind with no test is left out. */
-export function kindTiles(code: string, s: ReturnType<typeof splitTests>): TileItem[] {
+export function kindTiles(code: string, s: ReturnType<typeof splitTests>, q = ""): TileItem[] {
   const years = s.pyq.map((t) => t.pyq_year).filter((y): y is number => !!y);
   const span = years.length ? (Math.min(...years) === Math.max(...years) ? `${years[0]}` : `${Math.min(...years)}–${Math.max(...years)}`) : "";
   const out: TileItem[] = [];
-  if (s.pyq.length) out.push({ href: `/mock-tests/${code}/pyq`, icon: "scroll", title: "Previous-year papers (PYQ)",
+  if (s.pyq.length) out.push({ href: `/mock-tests/${code}/pyq${q}`, icon: "scroll", title: "Previous-year papers (PYQ)",
     note: `Real papers${span ? ` from ${span}` : ""}, in exam time, with solutions`, meta: plural(s.pyq.length, "paper"),
     badge: s.pyq.some((t) => t.is_free) ? "Free" : undefined });
-  if (s.full.length) out.push({ href: `/mock-tests/${code}/full`, icon: "file", title: "Full-length mock tests",
+  if (s.full.length) out.push({ href: `/mock-tests/${code}/full${q}`, icon: "file", title: "Full-length mock tests",
     note: "The whole paper in the real pattern and time, with rank", meta: plural(s.full.length, "mock"),
     badge: s.full.some((t) => t.is_free) ? "Free" : undefined });
-  if (s.chapter.length) out.push({ href: `/mock-tests/${code}/chapter`, icon: "target", title: "Chapter-wise tests",
+  if (s.chapter.length) out.push({ href: `/mock-tests/${code}/chapter${q}`, icon: "target", title: "Chapter-wise tests",
     note: `One chapter at a time, in ${plural(s.areas.length, "area")}`, meta: plural(s.chapter.length, "test"),
     badge: s.chapter.some((t) => t.is_free) ? "Free" : undefined });
   return out;
 }
 
 /** Previous and next kinds that this exam has. */
-export function kindNeighbours(code: string, s: ReturnType<typeof splitTests>, key: KindKey) {
+export function kindNeighbours(code: string, s: ReturnType<typeof splitTests>, key: KindKey, q = "") {
   const have = KINDS.filter((k) => s[k.key as KindKey].length > 0);
   const i = have.findIndex((k) => k.key === key);
-  const at = (k?: (typeof KINDS)[number]) => k && { href: `/mock-tests/${code}/${k.key}`, label: k.label };
+  const at = (k?: (typeof KINDS)[number]) => k && { href: `/mock-tests/${code}/${k.key}${q}`, label: k.label };
   return { prev: at(have[i - 1]), next: at(have[i + 1]) };
 }
 
-export function KindHead({ exam, label, more }: { exam: { code: string; short_name: string; name: string }; label: string;
-                                                  more?: { label: string; href?: string }[] }) {
+export function KindHead({ exam, label, more, group }: { exam: { code: string; short_name: string; name: string }; label: string;
+                                                         more?: { label: string; href?: string }[]; group?: ExamGroup }) {
+  const q = groupQuery(group);
   return <ExamHead exam={exam} section="mock-tests" backLabel="All exams"
                    crumbs={[{ label: `${exam.short_name} mock tests`, href: `/mock-tests/${exam.code}` },
-                            ...(more ? [{ label, href: `/mock-tests/${exam.code}/chapter` }, ...more] : [{ label }])]} />;
+                            ...(group ? [{ label: group.name, href: `/mock-tests/${exam.code}${q}` }] : []),
+                            ...(more ? [{ label, href: `/mock-tests/${exam.code}/chapter${q}` }, ...more] : [{ label }])]} />;
 }
 
 export function PaperList({ tests }: { tests: PublicTest[] }) {

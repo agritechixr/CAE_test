@@ -29,8 +29,13 @@ export default async function ExamSyllabusPage({ params }: { params: Promise<{ c
     <>
       <ExamHead exam={exam} section="syllabus" backLabel="All exams" />
       {exam.subjects.length === 0 ? <p className="muted">The syllabus of {exam.short_name} is being added.</p>
-        : <><SyllabusBody exam={exam} subjects={[]} /><SyllabusTiles exam={exam} /></>}
-      <p className="exam-drop-links"><Link href={`/exams/${exam.code}`}>Full syllabus, pattern and official PDF →</Link></p>
+        : <>
+            <div className="tiles-head"><h2>Exam pattern</h2>
+              <Link className="small" href={`/exams/${exam.code}`}>Full pattern and official PDF →</Link></div>
+            <SyllabusBody exam={exam} subjects={[]} />
+            <div className="tiles-head"><h2>Syllabus</h2></div>
+            <SyllabusTiles exam={exam} />
+          </>}
     </>
   );
 }
