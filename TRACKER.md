@@ -123,10 +123,16 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+- **2026-12-22 · ICAR T-3/T-4 Agri: 337 Agroforestry and Forestry questions (`TAF-Q001`–`TAF-Q337`, published).**
+  - Written in our own words only from the source books the owner supplied (agroforestry FAQs and agroforestry models); no question was written without material.
+  - Coverage: agroforestry systems and silviculture (105); social forestry, plantations, forest products and propagation (232) — species biology, nurseries, spacing, rotation, intercrops, felling and transit rules, bamboo, homegardens, regional models.
+  - Balanced answer keys (A 84 / B 84 / C 85 / D 84); distractors rewritten so the key is not given away by length. Difficulty: easy 45, moderate 197, hard 95.
+  - Still no material: forest ecology, mensuration and wildlife management; conservation of forest flora and fauna. DB backup taken before the load.
+
 - **2026-12-22 · New exam: ICAR T-3/T-4 Field/Farm and Laboratory Technician (Agriculture), `ICAR_TA_AGRI`.**
   - **Subject `TA_AGRI_MAINS`** (Mains, Agriculture group) with the 12 syllabus chapters: Ecology, Environment and Climate Change; Agronomy, Cropping and Farming Systems; Agroforestry and Forestry; Soil Science and Water Management; Agricultural Economics and Extension; Agricultural Engineering; Genetics, Plant Breeding and Biotechnology; Seed Science and IPR; Plant Physiology and Biochemistry; Horticulture; Plant Protection; Food Science, Nutrition and Food Security. Subtopics follow the syllabus items.
   - **Exam pattern:** Prelims as for the AE group (100 questions, 60 min, 1/4 negative, shared general sections incl. `TA_GEN_AGRI`, qualifying); Mains 100 questions, 300 marks, 120 min, 1/3 negative. Notification note: 699 T-3 posts (476 Field/Farm, 223 Laboratory).
-  - **Crosswalk:** Mains chapters linked to existing agriculture, plant science, biotech, entomology, food science and engineering topics, so 10,991 published questions already match. Gaps (need source books from the owner; no questions are written without material): Agroforestry (0), Ecology (106), Horticulture (127), Seed and IPR (173), Economics and Extension (181); Prelims Animal Science and Fisheries (98), Institutions and Regulation (123).
+  - **Crosswalk:** Mains chapters linked to existing agriculture, plant science, biotech, entomology, food science and engineering topics, so 10,991 published questions already match. Gaps (need source books from the owner; no questions are written without material): Agroforestry (337 added; forest ecology/mensuration/wildlife and conservation still need a book), Ecology (106), Horticulture (127), Seed and IPR (173), Economics and Extension (181); Prelims Animal Science and Fisheries (98), Institutions and Regulation (123).
   - **Frontend:** exam label, search words, card art (green/wheat) and sidebar entry. Backup: `before_ta_agri_exam_20261222.dump`.
 
 - **2026-12-22 · README trimmed; research papers searched every 14 days.**
