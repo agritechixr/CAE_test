@@ -26,7 +26,9 @@ export default function NewsFeed({ items }: { items: PublicNews[] }) {
               </div>
               <a className="news-title" href={n.url} target="_blank" rel="noopener noreferrer nofollow">{n.title}</a>
               {n.summary && <p className="news-summary">{n.summary}</p>}
-              <span className="muted small">{sourceLabel(n)} ↗</span>
+              <span className="news-ref small">Reference:{" "}
+                <a href={n.url} target="_blank" rel="noopener noreferrer nofollow">{sourceLabel(n)} ↗</a>
+              </span>
             </li>
           ))}
         </ul>

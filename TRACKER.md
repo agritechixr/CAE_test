@@ -123,6 +123,16 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+- **2026-12-22 · First current-affairs review; reference links.**
+  - **Review:** the owner asked us to review the first 44 headlines (approval stays on). 21 were approved, each with our own summary, a category and the real date where the article gives one:
+    - 11 from ICAR: MAHARISHI fellows, the ACASA-India climate atlas, natural farming for Krishi Sakhis, AI training at RCER, aquafeed training at CIBA, CIAE's millet-soy milk plant, the Kashi Shreshth tomato, the Vitapat-1 jute variety, in-situ jute retting, kinnow at Abohar, CITH training;
+    - all 6 from FAO;
+    - 4 from Down To Earth: rabi sowing, WINDS, Bio-input Resource Centres, AgriStack.
+  - **Hidden:** 23 items (events, sports, cleanliness drives, opinion pieces, a duplicate, a September story, a video).
+  - **How the summaries were written:** the facts were read from each approved article once, and the text is in our own words. Backup: `before_news_review_20261222.dump`.
+  - **Reference links:** every item on the home feed and the Current affairs page now ends with "Reference: <source> ↗", linking to the original.
+  - **Fix:** the count on the selected month chip is now readable.
+
 - **2026-12-22 · Home page: daily agriculture news feed.** A new "Daily agriculture news" section on the home page, below the exam notifications, shows the 5 newest approved current-affairs items. Each shows the date, category, headline (linking to the original in a new tab), our summary (up to 2 lines) and the source, with an "Updated daily" badge. "More news" opens `/current-affairs` in a new tab. Before anything is approved, a short placeholder is shown. New endpoint `GET /current-affairs/latest?limit=5` (public, approved items only; added to the security test's list). Files: `components/NewsFeed.tsx`, `app/page.tsx`, `lib/api.ts`, `globals.css`, `api/v1/news.py`, `tests/test_news.py`.
 
 - **2026-12-22 · Agriculture current affairs (daily news reader, admin approval, public page).**

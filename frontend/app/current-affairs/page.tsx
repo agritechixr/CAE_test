@@ -53,9 +53,11 @@ export default async function CurrentAffairsPage({ searchParams }: { searchParam
                     {n.category && <span className="notice-exam">{n.category}</span>}
                     <b>{n.title}</b>
                     {n.summary && <p>{n.summary}</p>}
-                    <a className="small" href={n.url} target="_blank" rel="noopener noreferrer nofollow">
-                      Read at {n.source === "manual" ? new URL(n.url).hostname.replace(/^www\./, "") : n.source_name.replace(/ \(.*\)$|, .*$/, "")} ↗
-                    </a>
+                    <span className="news-ref small">Reference:{" "}
+                      <a href={n.url} target="_blank" rel="noopener noreferrer nofollow">
+                        {n.source === "manual" ? new URL(n.url).hostname.replace(/^www\./, "") : n.source_name.replace(/ \(.*\)$|, .*$/, "")} ↗
+                      </a>
+                    </span>
                   </li>
                 ))}
               </ul>

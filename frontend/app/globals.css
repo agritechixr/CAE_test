@@ -1478,3 +1478,6 @@ html.sidebar-collapsed { --sb: 68px; }
 .news-more { display: flex; justify-content: center; margin: 12px 0 22px; }
 .news-feed-head h2 { margin-bottom: 12px; }
 .news-more .button { display: inline-flex; align-items: center; gap: 6px; }
+.news-ref { display: block; color: var(--muted, #667); }
+.news-ref a { color: var(--accent); font-weight: 600; }
+.notice-filter a.active .muted { color: inherit; opacity: 0.85; }
