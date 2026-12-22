@@ -123,7 +123,10 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
-### 2026-12-22 — ICAR AIEEA PG subject papers 2019–2024 (in progress) and T-3/T-4 groups B, C, D syllabus
+### 2026-12-22 — ICAR T-3/T-4 Mains topic tests from ICAR PG questions
+- 139 topic tests (6,069 questions) added to the four Field/Farm and Laboratory Technician Mains groups, which had none: Agriculture 61, Animal Science 38, Fisheries Science 22, Home Science 18. Each test takes the ICAR AIEEA PG previous-year questions filed on one Mains topic (up to 50 a test, numbered 1, 2, …; papers and years mixed). They use the same format as the Workshop Staff (AE) Mains tests: the group's Mains pattern, 3 marks each with 1 deducted for a wrong answer, 72 seconds a question; published, not free, in the T-3/T-4 pack. Topics with fewer than 10 questions were left out for now (Agriculture: Agricultural Engineering 4, Food Science 6; Fisheries: Ornamental Fish 4). No question appears in two T-3/T-4 tests. DB backup: `before_t3t4_mains_topic_tests_20261222.dump`.
+
+### 2026-12-22 — ICAR AIEEA PG subject papers 2019–2024 and T-3/T-4 groups B, C, D syllabus
 - ICAR T-3/T-4 Mains groups B (Animal Science), C (Fisheries) and D (Home Science) now have their chapter trees from the official T-3/T-4 syllabus (11, 15 and 6 chapters with subtopics); they were empty before.
 - Horticulture papers 2019–2024 loaded as ICAR PG previous-year tests ("ICAR AIEEA PG Horticulture <year> paper": 160 questions in 2019, 120 in the other years, 760 in all). Answers and one-line explanations are our own (NTA's key not used). Each question sits on a T-3/T-4 syllabus topic and is also tagged for ICAR T-3/T-4 (2 statistics questions also for CWC).
 - Judgment calls noted in the solutions: 2019 Q76 (no listed option is fully right), 2020 Q12 (misprinted spacing read as 6.5 m), 2020 Q65 (options differing only in letter case get a short description), 2022 Q58 and 2023 Q60 (two options printed the same; one changed), 2023 Q2 (options printed out of order), 2023 Q7 (no exact option; nearest taken).
