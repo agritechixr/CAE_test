@@ -123,6 +123,10 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-22 — Food processing technology question bank and chapter practice tests
+- 802 new MCQs on food processing technology in 25 chapter sets (food properties, raw material preparation, size reduction, mixing, separation, fermentation, irradiation, non-thermal methods, blanching, pasteurisation, sterilisation/UHT, evaporation, extrusion, dehydration, baking, frying, dielectric/ohmic/IR heating, chilling, CA/MAP, freezing, freeze drying, coating, packaging, filling and sealing, handling and wastes). Written in our own words from user-supplied material and checked against the existing bank for near-duplicates; tagged for GATE AG, ICAR PG, BPSC AE, RPSC AAE, UPPSC AE, CWC AM (Technical) and ICAR T-3/T-4.
+- 183 chapter practice tests built ("Food processing: …") and added to each exam's pack: GATE 33, ICAR PG 33, BPSC 32, RPSC 25, UPPSC 8, CWC 26, ICAR T-3/T-4 26.
+
 - **2026-12-22 · Mock tests ask for the functional group first; "Syllabus & pattern" is one tab.**
   - Exams with a separate paper per functional group (two or more patterns named "<paper> - <group>", now ICAR T-3/T-4) first show a grid of groups on the Mock tests tab. A group shows its own Mains tests plus the common Prelims and general-subject tests; groups without Mains tests yet say so and still offer the Prelims tests. The choice is kept as `?g=<group>` through the full-mock and chapter pages and the breadcrumbs, with a "Change group" link. The pack box shows only when the group has tests of its own.
   - The public tests API (`/catalog/tests`) now gives each test's `pattern` (paper name) so tests can be matched to a group.
