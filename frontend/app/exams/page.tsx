@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import ExamCards, { type ExamCardItem } from "@/components/ExamCards";
 import Icon from "@/components/Icon";
 import { ContinueChip } from "@/components/LastVisit";
@@ -32,7 +33,8 @@ export default async function ExamsPage({ searchParams }: { searchParams: Promis
       <div className="list-head">
         <h1><Icon name="file" size={28} className="accent" /> Exams</h1>
         <p className="muted">Choose your exam, then your paper. Each paper has its syllabus, topic by topic, and its tests:
-          previous-year papers, full-length mocks and chapter-wise tests.</p>
+          previous-year papers, full-length mocks and chapter-wise tests.{" "}
+          <Link href="/help">How it works →</Link></p>
       </div>
       <ContinueChip />
       {!data ? <div className="notice">Exams could not be loaded just now. Please refresh the page in a minute.</div>

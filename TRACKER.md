@@ -123,6 +123,9 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-22 — Help page: how to use the site
+- New `/help` page ("Help: how it works" in the sidebar, the footer and on Exams). It draws the flow (exam → paper → group where there is one → Syllabus or Tests → PYQ / full mocks / chapter-wise) with a real example on every step (ICAR T-3/T-4 › Mains (Paper II) › Agriculture), each opening that page. Below it: what happens during a test (full screen, copy warning, Esc and pause, review marks, GATE calculator, Hindi switch, separately timed sections), after a test (score, rank, solutions, strong/weak subjects, saved questions), free tests and packs, and where to get help. The footer's old Syllabus / Previous papers / Mock tests links became one "Exams: syllabus & tests" link.
+
 ### 2026-12-22 — One flow for every exam: exam → paper → Syllabus or Tests
 - Every exam now works the same way, under `/exams/CODE`: choose the exam, then the paper (for ICAR T-3/T-4 Mains, then the functional group), then **Syllabus** or **Tests**. Tests open previous-year papers, full-length mocks or chapter-wise tests, and chapter-wise tests are grouped by the paper's own broad topics (one subject's paper: its syllabus topics, e.g. T-3/T-4 Agriculture: Horticulture, Soil Science…; a paper of several subjects: its subjects). Steps with one choice are skipped (GATE AG, ICAR PG and CWC go straight to Syllabus / Tests).
 - Papers come from the exam patterns; papers named "<paper> - <group>" are one step with a group to choose; subjects no paper covers form a "General subjects" paper (BPSC, RPSC). A test belongs to its pattern's paper, else to the papers that cover its subject (`frontend/lib/paperflow.ts`).

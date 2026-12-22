@@ -42,10 +42,8 @@ export default async function SiteFooter() {
           <h4>Explore</h4>
           <ul className="footer-links">
             <li><Link href="/demo">Free tests</Link></li>
-            <li><Link href="/syllabus">Syllabus</Link></li>
-            <li><Link href="/papers">Previous-year papers</Link></li>
-            <li><Link href="/mock-tests">Mock tests</Link></li>
-            <li><Link href="/exams">All examinations</Link></li>
+            <li><Link href="/exams">Exams: syllabus &amp; tests</Link></li>
+            <li><Link href="/help">Help: how it works</Link></li>
             <li><Link href="/guides">Preparation guides</Link></li>
             <li><Link href="/notices">Exam notifications</Link></li>
             <li><Link href="/series">Test series</Link></li>
