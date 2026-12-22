@@ -54,9 +54,11 @@ def _health(db: Session) -> list[SourceHealth]:
         warning = "Not searched yet: press “Search arXiv now”."
     elif s.last_error:
         warning = f"Last search failed: {s.last_error}"
-    elif s.last_ok_at is None or clock.now() - clock.aware(s.last_ok_at) > STALE_AFTER:
-        warning = "Not searched successfully for more than 3 days."
-    return [SourceHealth(code="arxiv", name=fetch.NAME, url="https://arxiv.org", warning=warning,
+    elif s.last_ok_at is None or clock.now() - clock.aware(s.last_ok_at) > fetch.INTERVAL + STALE_AFTER:
+        warning = f"Not searched successfully for more than {(fetch.INTERVAL + STALE_AFTER).days} days."
+    name = fetch.NAME + (f" · every {fetch.INTERVAL.days} days, next on "
+                         f"{(clock.aware(s.last_ok_at) + fetch.INTERVAL).date():%d %b %Y}" if s and s.last_ok_at else "")
+    return [SourceHealth(code="arxiv", name=name, url="https://arxiv.org", warning=warning,
                          last_run_at=clock.aware(s.last_run_at) if s else None,
                          last_ok_at=clock.aware(s.last_ok_at) if s else None, last_found=s.last_found if s else 0,
                          last_new=s.last_new if s else 0, last_error=s.last_error if s else None)]
@@ -116,5 +118,5 @@ def change_paper(paper_id: int, body: PaperChange, admin: UserRecord = Depends(r
 
 @router.post("/admin/research/read", response_model=dict)
 def search_now(admin: UserRecord = Depends(require_admin), db: Session = Depends(get_db)):
-    """Search arXiv now (the daily job does the same)."""
-    return fetch.read(db)
+    """Search arXiv now, whenever it was last searched (the daily job searches every 14 days)."""
+    return fetch.read(db, force=True)

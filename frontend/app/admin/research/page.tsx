@@ -131,8 +131,8 @@ export default function AdminResearchPage() {
   return (
     <>
       <h1>Research papers</h1>
-      <p className="muted">Every morning the site searches arXiv for new agriculture papers in AI, computer vision and
-        robotics and keeps them here. Nothing is shown until you approve it. Papers marked ★ appear in “Research and
+      <p className="muted">Every 14 days the site searches arXiv for new agriculture papers in AI, computer vision and
+        robotics and keeps them here (“Search arXiv now” searches at once). Nothing is shown until you approve it. Papers marked ★ appear in “Research and
         development” on the home page (featured first, then the newest).</p>
       {data && (
         <div className="card">

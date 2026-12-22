@@ -1,8 +1,10 @@
-"""Find new agriculture papers on arXiv, once a day, for the Research and development section.
+"""Find new agriculture papers on arXiv every 14 days, for the Research and development section.
 
-    python -m app.research.fetch        # search now and print what was found
+    python -m app.research.fetch         # search if 14 days have passed since the last search
+    python -m app.research.fetch --now   # search now
 
-One request to the arXiv API per run (their terms ask for no more than one request every 3 seconds): the newest
+The daily 7:30 job calls `read`, which searches only when the last good search is 14 days old (INTERVAL);
+"Search arXiv now" on the admin page searches at once. One request to the arXiv API per search (their terms ask for no more than one request every 3 seconds): the newest
 papers whose abstract mentions agriculture, in computer vision, AI, robotics, machine learning and image
 processing. New papers are stored as *pending* with a topic guessed from the title; an admin approves them
 (Admin -> Research papers), may correct the topic, write a note on why the paper matters and feature it on the
@@ -11,7 +13,7 @@ home page. Only the citation and the link are kept, never the abstract.
 import html
 import re
 import sys
-from datetime import date
+from datetime import date, timedelta
 from typing import Callable
 
 import httpx
@@ -23,7 +25,8 @@ from app.models import NoticeSource, ResearchPaper
 
 API = "https://export.arxiv.org/api/query"
 QUERY = ("abs:agricultur* AND (cat:cs.CV OR cat:cs.AI OR cat:cs.RO OR cat:cs.LG OR cat:eess.IV)")
-MAX_RESULTS = 30
+MAX_RESULTS = 60  # two weeks of new agriculture papers in these categories
+INTERVAL = timedelta(days=14)
 USER_AGENT = "AgriEnggTests-ResearchReader/1.0 (+https://agriengg-tests.in; once a day)"
 HEALTH_CODE = "research-arxiv"
 NAME = "arXiv (agriculture papers in AI, vision and robotics)"
@@ -83,10 +86,13 @@ def download(_: str = "") -> str:
         return r.text
 
 
-def read(db: Session, fetch: Callable[[str], str] = download) -> dict:
+def read(db: Session, fetch: Callable[[str], str] = download, force: bool = False) -> dict:
     state = db.get(NoticeSource, HEALTH_CODE) or NoticeSource(code=HEALTH_CODE)
     db.add(state)
     now = clock.now()
+    if not force and state.last_ok_at is not None and now - clock.aware(state.last_ok_at) < INTERVAL:
+        due = (clock.aware(state.last_ok_at) + INTERVAL).date()
+        return {"source": "arxiv", "skipped": f"next search on {due.isoformat()}"}
     state.last_run_at = now
     try:
         found = parse(fetch(API))
@@ -110,6 +116,6 @@ def read(db: Session, fetch: Callable[[str], str] = download) -> dict:
 if __name__ == "__main__":
     from app.core.db import SessionLocal
     with SessionLocal() as session:
-        result = read(session)
+        result = read(session, force="--now" in sys.argv)
     print(result)
     sys.exit(1 if "error" in result else 0)

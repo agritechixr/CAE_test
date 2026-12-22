@@ -14,7 +14,8 @@ FEED = """<feed><entry><id>http://arxiv.org/abs/2601.00001v2</id><published>2026
 def test_papers_wait_for_approval_and_featured_ones_reach_the_home_page(admin, client):  # noqa: F811
     db, c = admin["db"], admin["client"]
     assert fetch.read(db, lambda _: FEED) == {"source": "arxiv", "found": 2, "new": 2}
-    assert fetch.read(db, lambda _: FEED)["new"] == 0  # no duplicates
+    assert "skipped" in fetch.read(db, lambda _: FEED)  # the daily job waits 14 days between searches
+    assert fetch.read(db, lambda _: FEED, force=True)["new"] == 0  # no duplicates
     page = c.get("/api/v1/admin/research").json()
     assert page["counts"] == {"pending": 2, "approved": 0, "hidden": 0} and page["sources"][0]["warning"] is None
     vlm = next(p for p in page["items"] if "Vision" in p["title"])

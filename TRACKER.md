@@ -123,6 +123,10 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+- **2026-12-22 · README trimmed; research papers searched every 14 days.**
+  - **README:** the owner is the only developer and tester, so the README now keeps only the live site and page links, the licence note, the stack, the commands to run it locally and the scheduled jobs. Removed: Docker quick start, account and admin walkthroughs, question-bank, mock-test and payment details, the code layout, the weekly roadmap, deployment and the pre-sale checklist (these are in git history and in docs/).
+  - **Research schedule:** the arXiv search in the daily 7:30 job now runs only when the last good search is 14 days old (`app/research/fetch.py` INTERVAL). It fetches up to 60 papers (was 30). "Search arXiv now" on the admin page and `python -m app.research.fetch --now` search at once. The admin page shows "every 14 days, next on …"; the missed-search warning now comes after 17 days. Next automatic search: 2027-01-05.
+
 - **2026-12-22 · Research and development: agriculture research papers on the home page and at `/research`.**
   - **New table and data:** `research_papers` (migration 0030; backup `before_research_papers_20261222.dump`).
   - **Starting list (`app/research/curated.py`):** 27 papers, each checked against arXiv or Crossref (and the FAO site) on 2026-12-22, with authors, venue, year, link and our own one- or two-line note on why it matters. Topics:
