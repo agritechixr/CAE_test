@@ -137,7 +137,7 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
   - **Daily arXiv search:** `app/research/fetch.py` runs in the daily 7:30 job. It makes one arXiv API request for the newest papers whose abstract mentions agriculture (cs.CV, cs.AI, cs.RO, cs.LG, eess.IV), guesses a topic from the title and stores them as pending. The first run found 30 pending papers. Only the citation and link are kept, never abstracts.
   - **Admin → Research papers:** approve (with our note), approve as it is, hide, ★ show on the home page, edit the topic, add a paper by hand (journals, ICAR, Indian research).
   - **Navigation:** sidebar link "Research papers", search entry, sitemap. New icons: gear, eye, satellite, drop, sprout, chip, flask.
-  - **Tests:** `tests/test_research.py` (2); the security list was updated. 276 passed.
+  - **Tests:** `tests/test_research.py` (2); the security list was updated. 275 passed.
 
 - **2026-12-22 · First current-affairs review; reference links.**
   - **Review:** the owner asked us to review the first 44 headlines (approval stays on). 21 were approved, each with our own summary, a category and the real date where the article gives one:
