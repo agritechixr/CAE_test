@@ -1,31 +1,42 @@
-import Link from "next/link";
-import { api } from "@/lib/api";
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import ExamCards, { type ExamCardItem } from "@/components/ExamCards";
+import Icon from "@/components/Icon";
+import { ContinueChip } from "@/components/LastVisit";
+import { loadExams, pickExam } from "@/lib/examinfo";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Exams: syllabus, previous-year papers and mock tests",
+  description: "GATE AG, ICAR PG, ICAR T-3/T-4, CWC, BPSC AE, UPPSC AE and RPSC AAE: syllabus topic by topic, previous-year papers, full-length mocks and chapter-wise tests, with rank and percentile.",
+};
 
-export default async function ExamsPage() {
-  const categories = await api.categories();
+/** Step 1 of every exam: choose the exam. Each card opens the exam's papers (or, with one paper, its Syllabus / Tests). */
+export default async function ExamsPage({ searchParams }: { searchParams: Promise<{ exam?: string }> }) {
+  const data = await loadExams();
+  const asked = data ? pickExam(data.exams, (await searchParams).exam) : null;
+  if (asked) redirect(`/exams/${asked}`);
+
+  const items: ExamCardItem[] = (data?.exams ?? []).map((e) => {
+    const mine = data!.tests.filter((t) => t.exam_code === e.code);
+    const n = (kinds: string[]) => mine.filter((t) => kinds.includes(t.kind)).length;
+    return {
+      code: e.code, category: e.category, short: e.short_name, name: e.name,
+      chips: [[n(["previous_year"]), "PYQ"], [n(["full_length"]), "Full mocks"], [n(["topic_wise", "subject_wise"]), "Chapter"]],
+      empty: mine.length === 0,
+      packSlug: mine.flatMap((t) => t.unlock_with).find((p) => !p.is_free)?.slug ?? null,
+    };
+  });
   return (
     <>
-      <h1>Examinations</h1>
-      <p className="muted">Choose an examination to see its pattern and syllabus.</p>
-      {categories.map((c) => (
-        <section key={c.code}>
-          <h2>{c.name}</h2>
-          {c.description && <p className="muted">{c.description}</p>}
-          <div className="grid">
-            {c.examinations.map((e) => (
-              <div className="card" key={e.code}>
-                <Link className="stretch" href={`/exams/${e.code}`}>
-                  <h3>{e.short_name}</h3>
-                  <div className="muted">{e.name}</div>
-                  {e.conducting_body && <div className="muted">{e.conducting_body}</div>}
-                </Link>
-              </div>
-            ))}
-          </div>
-        </section>
-      ))}
+      <div className="list-head">
+        <h1><Icon name="file" size={28} className="accent" /> Exams</h1>
+        <p className="muted">Choose your exam, then your paper. Each paper has its syllabus, topic by topic, and its tests:
+          previous-year papers, full-length mocks and chapter-wise tests.</p>
+      </div>
+      <ContinueChip />
+      {!data ? <div className="notice">Exams could not be loaded just now. Please refresh the page in a minute.</div>
+        : <ExamCards items={items} base="/exams" action="Open" />}
     </>
   );
 }

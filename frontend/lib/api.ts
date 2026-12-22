@@ -34,7 +34,8 @@ export type ExamPattern = {
     separately_timed?: boolean;
     qualifying?: boolean;
     contents?: string[];
-    sections?: { name: string; questions: number; marks: number; duration_minutes?: number }[];
+    sections?: { name: string; questions: number; marks: number; duration_minutes?: number; subject_codes?: string[] }[];
+    subject_codes?: string[];
   };
   marking_scheme: { code: string; name: string; rules: Record<string, Record<string, string>> };
 };

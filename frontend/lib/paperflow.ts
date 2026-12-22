@@ -1,0 +1,167 @@
+/**
+ * The same path through every exam: exam → paper (→ functional group, where a paper is set per group) → Syllabus or
+ * Tests → PYQ / full mocks / chapter-wise (by broad topic).
+ *
+ * Papers come from the exam's patterns. Papers named "<paper> - <group>" with the same <paper> (ICAR T-3/T-4 Mains,
+ * one per functional group) are one step with a group to choose. Subjects that no paper covers become a "General
+ * subjects" paper. A test belongs to the paper of its pattern, else to every paper that covers its subject.
+ */
+import { notFound } from "next/navigation";
+import { slugify } from "@/components/ExamNav";
+import type { PublicTest, Topic } from "@/lib/api";
+import { type ExamInfo, loadExam } from "@/lib/examinfo";
+
+export type Subj = ExamInfo["subjects"][number];
+export type Pattern = ExamInfo["patterns"][number];
+
+export type Paper = {
+  key: string;
+  name: string;   // shown as the paper's title: "Prelims (Paper I)", "Agriculture"
+  head?: { key: string; name: string }; // the shared paper of a group's paper: "Mains (Paper II)"
+  kind?: string;  // the group's kind: "Field/Farm and Laboratory Technician"
+  pattern?: Pattern;
+  subjects: Subj[];
+};
+
+/** One tile of the paper step: a paper, or a shared paper whose groups are chosen next. */
+export type Choice = { key: string; name: string; papers: Paper[] };
+
+export type Flow = { exam: ExamInfo; tests: PublicTest[]; papers: Paper[]; choices: Choice[] };
+
+export function papersOf(exam: ExamInfo): { papers: Paper[]; choices: Choice[] } {
+  const heads = new Map<string, number>();
+  for (const p of exam.patterns) {
+    const i = p.name.indexOf(" - ");
+    if (i > 0) heads.set(p.name.slice(0, i), (heads.get(p.name.slice(0, i)) ?? 0) + 1);
+  }
+  const byCode = new Map(exam.subjects.map((s) => [s.code, s]));
+  const used = new Set<string>();
+  const papers: Paper[] = exam.patterns.map((p) => {
+    let subjects = (p.subjects ?? []).map((c) => byCode.get(c)).filter((s): s is Subj => Boolean(s));
+    if (subjects.length === 0 && exam.patterns.length === 1) subjects = exam.subjects;
+    subjects.forEach((s) => used.add(s.name));
+    const i = p.name.indexOf(" - ");
+    const head = i > 0 ? p.name.slice(0, i) : "";
+    if (head && (heads.get(head) ?? 0) > 1) {
+      const full = p.name.slice(i + 3);
+      const m = full.match(/^(.*?)\s*\(([^)]+)\)$/);
+      const group = m ? m[2] : full;
+      return { key: slugify(`${head} ${group}`), name: group, kind: m ? m[1] : undefined,
+               head: { key: slugify(head), name: head }, pattern: p, subjects };
+    }
+    return { key: slugify(p.name), name: p.name, pattern: p, subjects };
+  });
+  if (papers.length === 1 && !papers[0].head) papers[0].key = "paper"; // one paper: /exams/GATE_AG/paper/...
+  const rest = exam.subjects.filter((s) => !used.has(s.name));
+  if (rest.length) papers.push({ key: papers.length ? "general" : "syllabus", name: papers.length ? "General subjects" : "Syllabus", subjects: rest });
+
+  const choices: Choice[] = [];
+  for (const p of papers) {
+    if (p.head) {
+      const c = choices.find((x) => x.key === p.head!.key);
+      if (c) c.papers.push(p); else choices.push({ key: p.head.key, name: p.head.name, papers: [p] });
+    } else choices.push({ key: p.key, name: p.name, papers: [p] });
+  }
+  return { papers, choices };
+}
+
+/** The tests of one paper. */
+export function testsOf(paper: Paper, flow: Pick<Flow, "tests" | "papers">): PublicTest[] {
+  const patterns = new Set(flow.papers.map((p) => p.pattern?.name).filter(Boolean));
+  const covered = new Set(flow.papers.flatMap((p) => p.subjects.map((s) => s.name)));
+  const mine = new Set(paper.subjects.map((s) => s.name));
+  return flow.tests.filter((t) => {
+    if (t.pattern && patterns.has(t.pattern)) return t.pattern === paper.pattern?.name;
+    if (t.subject && covered.has(t.subject)) return mine.has(t.subject);
+    return true; // tied to no paper: shown with every paper
+  });
+}
+
+export async function loadFlow(code: string): Promise<Flow> {
+  const data = await loadExam(code);
+  if (!data) notFound();
+  return { ...data, ...papersOf(data.exam) };
+}
+
+/** The flow and the paper named in the address (404 if there is none). */
+export async function loadPaper(code: string, key: string) {
+  const flow = await loadFlow(code);
+  const paper = flow.papers.find((p) => p.key === key);
+  if (!paper) notFound();
+  return { flow, paper, tests: testsOf(paper, flow) };
+}
+
+// ---------- addresses and the breadcrumb ----------
+
+export const examPath = (code: string) => `/exams/${code}`;
+export const paperPath = (code: string, key: string) => `/exams/${code}/${key}`;
+export const onlyPaper = (flow: Pick<Flow, "papers">) => flow.papers.length === 1;
+
+export type Crumb = { label: string; href?: string };
+
+/** Exam › paper (› group) › …extra, for ExamHead (which adds "Exams" in front). The last crumb is not a link. */
+export function trail(flow: Flow, paper?: Paper, extra: Crumb[] = []): Crumb[] {
+  const code = flow.exam.code;
+  const items: Crumb[] = [{ label: flow.exam.short_name, href: examPath(code) }];
+  if (paper && !onlyPaper(flow)) {
+    if (paper.head) items.push({ label: paper.head.name, href: paperPath(code, paper.head.key) });
+    items.push({ label: paper.name, href: paperPath(code, paper.key) });
+  }
+  items.push(...extra);
+  const last = items[items.length - 1];
+  items[items.length - 1] = { label: last.label };
+  return items;
+}
+
+// ---------- broad topics of a paper's chapter tests ----------
+
+export type Area = { key: string; name: string; topic?: Topic; subject?: Subj; tests: PublicTest[] };
+
+const names = (t: Topic): string[] => [t.name, ...t.subtopics.flatMap(names)];
+
+/** One subject's paper: its broad topics; a paper of several subjects: its subjects. */
+const byTopic = (paper: Paper) => paper.subjects.length === 1 && (paper.subjects[0].tree?.length ?? 0) > 1;
+
+/** The paper's broad topics in syllabus order, each with its chapter tests; tests that fit none go last. */
+export function areasOf(paper: Paper, tests: PublicTest[]): Area[] {
+  const chapter = tests.filter((t) => t.kind === "topic_wise" || t.kind === "subject_wise");
+  const areas: Area[] = byTopic(paper)
+    ? paper.subjects[0].tree!.map((t) => ({ key: slugify(t.name), name: t.name, topic: t, tests: [] }))
+    : paper.subjects.map((s) => ({ key: slugify(s.name), name: s.name, subject: s, tests: [] }));
+  const other: Area = { key: "mixed", name: "Mixed practice", tests: [] };
+  for (const t of chapter) {
+    const a = areas.find((x) => x.topic ? Boolean(t.topic && names(x.topic).includes(t.topic)) : x.subject!.name === t.subject);
+    (a ?? other).tests.push(t);
+  }
+  return [...areas, other].filter((a) => a.tests.length > 0);
+}
+
+/** Within a broad topic: the chapter a test is on. */
+export const chapterIn = (a: Area, t: PublicTest) =>
+  (a.topic ? (t.topic && t.topic !== a.topic.name ? t.topic : a.topic.name) : t.topic) ?? t.subject ?? "Mixed practice";
+
+/** Where a syllabus topic's or subject's tests are, if it has any. */
+export function practiceKey(areas: Area[], topicOrSubject: string): string | null {
+  const key = slugify(topicOrSubject);
+  return areas.some((a) => a.key === key) ? key : null;
+}
+
+export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+// ---------- old addresses (/mock-tests/CODE..., /syllabus/CODE..., /papers/CODE) ----------
+
+/** Where an old exam address now lives: the paper it named (by ?g= group or subject), else the only paper, else the
+ *  exam's paper choice. */
+export async function legacyTarget(code: string, opts: { g?: string | string[]; subject?: string;
+                                                         section?: "tests" | "pyq" | "full" | "chapter" | "syllabus" } = {}) {
+  const flow = await loadFlow(code);
+  const g = Array.isArray(opts.g) ? opts.g[0] : opts.g;
+  const paper = (g && flow.papers.find((p) => p.head && slugify(p.name) === g))
+    || (opts.subject && flow.papers.find((p) => p.subjects.some((s) => slugify(s.name) === opts.subject)))
+    || (onlyPaper(flow) ? flow.papers[0] : undefined);
+  if (!paper) return examPath(flow.exam.code);
+  const base = paperPath(flow.exam.code, paper.key);
+  const s = opts.section;
+  if (!s) return onlyPaper(flow) ? examPath(flow.exam.code) : base;
+  return s === "syllabus" ? `${base}/syllabus` : s === "tests" ? `${base}/tests` : `${base}/tests/${s}`;
+}

@@ -19,9 +19,7 @@ import { useMine } from "@/lib/mine";
 const MAIN: { href: string; label: string; icon: IconName; extra?: string }[] = [
   { href: "/", label: "Home", icon: "home" },
   { href: "/demo", label: "Free tests", icon: "gift", extra: "side-free" },
-  { href: "/mock-tests", label: "Mock tests", icon: "file" },
-  { href: "/papers", label: "Previous papers", icon: "scroll" },
-  { href: "/syllabus", label: "Syllabus", icon: "book" },
+  { href: "/exams", label: "Exams: syllabus & tests", icon: "file" },
   { href: "/daily-quiz", label: "Daily quiz", icon: "target" },
   { href: "/series", label: "Test series", icon: "layers" },
 ];
@@ -109,7 +107,7 @@ export default function SiteHeader() {
 
           <div className="side-head">Exams</div>
           {exams.map(([code, name]) => (
-            <Link key={code} href={`/mock-tests/${code}`} className="side-link" aria-current={examHere(code)} title={name}>
+            <Link key={code} href={`/exams/${code}`} className="side-link" aria-current={examHere(code)} title={name}>
               <Icon name="folder" size={18} /><span>{name}</span>{own.has(code) && <i className="side-dot" title="Your exam" />}
             </Link>
           ))}

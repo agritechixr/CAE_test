@@ -27,7 +27,7 @@ const FEATURES = [
     text: "Every exam's official syllabus, topic by topic, with questions, marks, time and negative marking." },
   { icon: "scroll" as const, href: "/papers", title: "Previous-year papers (PYQ)",
     text: "Real past papers as timed tests in the exam's own pattern, with answers and worked solutions." },
-  { icon: "file" as const, href: "/mock-tests", title: "Mock tests",
+  { icon: "file" as const, href: "/exams", title: "Mock tests",
     text: "Full-length tests in the exam pattern, and short topic-wise tests to practise one subject at a time." },
   { icon: "chart" as const, href: "/student/performance", title: "Result and analysis",
     text: "Score, section-wise marks, strong and weak topics, progress over attempts, and a review of every question." },
@@ -117,7 +117,7 @@ export default async function Home() {
               const { chips, coming } = packChips(pack);
               return (
                 <div key={e.code} className="xc-card xc-link">
-                  <Link href={`/mock-tests/${e.code}`} className="xc-art" aria-label={`${e.short_name} tests`}>
+                  <Link href={`/exams/${e.code}`} className="xc-art" aria-label={`${e.short_name} tests`}>
                     <ExamArt code={e.code} label="" /><b>{e.short_name}</b>
                   </Link>
                   <span className="xc-body">
@@ -128,9 +128,7 @@ export default async function Home() {
                         {coming > 0 && <span className="xc-coming" title="Released week by week; included in the pack">+{coming} coming</span>}</span>
                     )}
                     <span className="xc-links">
-                      <Link href={`/syllabus/${e.code}`}>Syllabus</Link>
-                      <Link href={`/papers/${e.code}`}>Papers</Link>
-                      <Link href={`/mock-tests/${e.code}`}>Mock tests</Link>
+                      <Link href={`/exams/${e.code}`}>Syllabus &amp; tests →</Link>
                     </span>
                     {pack && (
                       <Link className="xc-foot xc-buy" href={`/series/${pack.slug}`}>

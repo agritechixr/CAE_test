@@ -1507,3 +1507,23 @@ html.sidebar-collapsed { --sb: 68px; }
 .paper-note { margin: 0; line-height: 1.5; font-size: 0.92rem; }
 .paper-cite { margin: auto 0 0; color: var(--muted, #667); padding-top: 4px; }
 .paper-card .news-ref a { color: var(--tone); }
+
+/* Exam → paper → Syllabus / Tests flow (app/exams/[code]/...) */
+.continue-chip { display: inline-flex; gap: 6px; align-items: baseline; background: var(--accent-soft); border: 1px solid var(--border);
+  border-radius: 999px; padding: 6px 14px; margin: 4px 0 14px; }
+.continue-chip a { text-decoration: none; }
+.progress-line { display: flex; align-items: center; gap: 12px; margin: 6px 0 14px; }
+.progress-bar { flex: 0 1 220px; height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; }
+.progress-bar span { display: block; height: 100%; background: var(--accent); }
+.pattern-card { margin-bottom: 18px; }
+.pattern-card h2 { margin-top: 0; font-size: 1.1rem; }
+.pattern-card table { margin-top: 10px; }
+.syl-subject { margin-bottom: 20px; }
+.syl-subject-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-bottom: 8px; }
+.syl-subject-head h3 { margin: 0; }
+.syl-topic-body { padding: 0 14px 12px 30px; }
+.syl-topic-body ul.topics { margin-top: 0; }
+a.practise { display: inline-block; margin-top: 8px; font-weight: 600; text-decoration: none; }
+.syl-subject-head a.practise { margin-top: 0; margin-left: auto; }
+.pills.jump { margin: 4px 0 14px; }
+.pills.jump .pill { text-decoration: none; color: inherit; }

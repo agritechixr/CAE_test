@@ -1,4 +1,4 @@
-import { api, type ExaminationDetail, type PublicTest } from "@/lib/api";
+import { api, type ExaminationDetail, type PublicTest, type Topic } from "@/lib/api";
 
 /** What the public pages need to know about one exam (trimmed on the server). */
 export type ExamInfo = {
@@ -7,22 +7,34 @@ export type ExamInfo = {
   name: string;
   conducting_body: string | null;
   category: string;
-  patterns: { name: string; duration: number; questions: number | null; marks: number | null; marking: string }[];
-  subjects: { name: string; general: boolean; weightage: number | null; topics: string[] }[];
+  description?: string | null;
+  patterns: { name: string; duration: number; questions: number | null; marks: number | null; marking: string;
+              qualifying?: boolean; sections?: { name: string; questions: number; marks: number; duration_minutes?: number }[];
+              subjects?: string[] /* subject codes the paper covers */ }[];
+  subjects: { name: string; general: boolean; weightage: number | null; topics: string[];
+              code?: string; tree?: Topic[] /* topics with their subtopics */; description?: string | null }[];
+  docs?: { title: string; url: string }[];
 };
 
 function trim(e: ExaminationDetail, category: string): ExamInfo {
   return {
     code: e.code, short_name: e.short_name, name: e.name, conducting_body: e.conducting_body, category,
+    description: e.description,
     patterns: e.patterns.map((p) => ({
       name: p.name, duration: p.duration_minutes, questions: p.total_questions,
       marks: p.total_marks != null ? Number(p.total_marks) : null, marking: p.marking_scheme.name,
+      qualifying: Boolean(p.blueprint?.qualifying),
+      sections: (p.blueprint?.sections ?? []).map(({ name, questions, marks, duration_minutes }) => ({ name, questions, marks, duration_minutes })),
+      subjects: [...new Set([...(p.blueprint?.subject_codes ?? []),
+                             ...(p.blueprint?.sections ?? []).flatMap((x) => x.subject_codes ?? [])])],
     })),
     subjects: e.subject_links.map((l) => ({
       name: l.subject.name, general: l.is_general,
       weightage: l.weightage_percent != null ? Number(l.weightage_percent) : null,
       topics: l.subject.topics.map((t) => t.name),
+      code: l.subject.code, tree: l.subject.topics, description: l.subject.description,
     })),
+    docs: e.syllabus_documents.map((d) => ({ title: d.title, url: d.url })),
   };
 }
 
