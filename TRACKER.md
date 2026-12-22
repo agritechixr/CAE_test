@@ -123,12 +123,14 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+- **2026-12-22 · ICAR T-3/T-4: only the agriculture-related functional groups kept.** At the owner's request, the Civil, Electrical, Electronics & Instrumentation Engineering workshop-staff groups and the Library/Documentation and Information Technology groups were removed from the merged exam: their Mains patterns and empty subjects were deleted (none had tests or questions) and their search words dropped. The exam now offers Prelims plus Mains for (A) Agriculture, (B) Animal Science, (C) Fisheries Science, (D) Home/Community Science and (F) Workshop Staff (Agricultural Engineering). DB backup: `before_t3t4_trim_20261222.dump`.
+
 - **2026-12-22 · ICAR T-3/T-4 merged into one exam with all 10 functional groups (`ICAR_T3_T4`).**
   - The official syllabus has one Prelims for everyone and a separate Mains (Paper II) for each of 10 functional groups, (A) to (J). Before this, the site had two separate exams (`ICAR_TA_AE`, `ICAR_TA_AGRI`) and the T-3/T-4 page showed only one group.
   - Now there is a single exam, `ICAR_T3_T4` (the old AE exam, renamed so its 221 tests, pack and URLs carry over). It has Prelims (Paper I) and 10 Mains (Paper II) patterns with the same format (100 MCQs, 300 marks, 2 hours, −1). The groups are Agriculture, Animal Science, Fisheries Science, Home/Community Science, Civil, Agricultural, Electrical and Electronics & Instrumentation Engineering workshop staff, Library/Documentation and Information Technology. Each group is listed as a Mains subject; the 8 groups with no study material show a note pointing to the official PDF.
   - `ICAR_TA_AGRI` is deactivated by the seed and its 1,980 question tags were copied to the merged exam. Old URLs (`/exams`, `/syllabus`, `/guides`, `/mock-tests`, `/papers` + either old code) redirect permanently to `ICAR_T3_T4`. Header, search, notice labels and exam art are updated.
   - Test titles retitled: Prelims tests are now "ICAR T-3/T-4 Prelims ..." (common to all groups); Mains tests are "... Workshop Staff (AE) ...". No tests had attempts. DB backup: `before_t3t4_merge_20261222.dump`.
-  - **To do:** tests for the Agriculture group (bank ready, tests not built); questions for groups B, C, D, E, G, H, I, J need source books.
+  - **To do:** tests for the Agriculture group (bank ready, tests not built); questions for groups B, C and D need source books.
 
 - **2026-12-22 · ICAR T-3/T-4 Agri: 100 more Economics and Extension questions (`TAE-Q705`–`TAE-Q804`, published; 804 in all).**
   - Written in our own words only from the agricultural extension course book the owner supplied (extension concepts and principles, pre- and post-independence programmes, community development and Panchayati Raj, IADP/IAAP/HYVP, IVLP, NATP and ATMA, watershed schemes, SFDA, IRDP, SGSY, TRYSEM, JRY, IAY, DWCRA, ICDS, micro-finance and women's credit, T and V and broad-based extension).

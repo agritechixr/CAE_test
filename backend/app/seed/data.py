@@ -771,21 +771,6 @@ SUBJECTS = [
     ("TA_HOMESCI_MAINS", "Field/Farm and Laboratory Technician (Home Science / Community Science) - ICAR T-3/T-4 Mains", [],
      "Functional group (D): full syllabus in the official PDF below. Mock tests for this group will be "
      "added once study material for it is available."),
-    ("TA_CIVIL_MAINS", "Workshop Staff (Civil Engineering) - ICAR T-3/T-4 Mains", [],
-     "Functional group (E): full syllabus in the official PDF below. Mock tests for this group will be "
-     "added once study material for it is available."),
-    ("TA_ELEC_MAINS", "Workshop Staff (Electrical Engineering) - ICAR T-3/T-4 Mains", [],
-     "Functional group (G): full syllabus in the official PDF below. Mock tests for this group will be "
-     "added once study material for it is available."),
-    ("TA_EIE_MAINS", "Workshop Staff (Electronics and Instrumentation Engineering) - ICAR T-3/T-4 Mains", [],
-     "Functional group (H): full syllabus in the official PDF below. Mock tests for this group will be "
-     "added once study material for it is available."),
-    ("TA_LIB_MAINS", "Library Information Science / Documentation Staff - ICAR T-3/T-4 Mains", [],
-     "Functional group (I): full syllabus in the official PDF below. Mock tests for this group will be "
-     "added once study material for it is available."),
-    ("TA_IT_MAINS", "Information Technology - ICAR T-3/T-4 Mains", [],
-     "Functional group (J): full syllabus in the official PDF below. Mock tests for this group will be "
-     "added once study material for it is available."),
 ]
 
 GATE_CORE = ["GA", "ENGG_MATH", "FARM_MACHINERY", "FARM_POWER", "SWCE", "IDE", "APE", "DFE"]
@@ -800,19 +785,15 @@ EXAM_CATEGORIES = [
      "description": "Agricultural Engineering recruitment by state public service commissions."},
 ]
 
-# ICAR T-3/T-4 Mains (Paper II) functional groups, (A) to (J) as in the official syllabus:
+# ICAR T-3/T-4 Mains (Paper II) functional groups related to agriculture (letters as in the official syllabus;
+# Civil, Electrical, Electronics, Library and IT groups are not offered on this site):
 # (subject code, group letter, group name). The Mains paper is the same format for every group.
 TA_GROUPS = [
     ("TA_AGRI_MAINS", "A", "Field/Farm and Laboratory Technician (Agriculture)"),
     ("TA_ANSCI_MAINS", "B", "Field/Farm and Laboratory Technician (Animal Science)"),
     ("TA_FISH_MAINS", "C", "Field/Farm and Laboratory Technician (Fisheries Science)"),
     ("TA_HOMESCI_MAINS", "D", "Field/Farm and Laboratory Technician (Home Science / Community Science)"),
-    ("TA_CIVIL_MAINS", "E", "Workshop Staff (Civil Engineering)"),
     ("TA_AE_MAINS", "F", "Workshop Staff (Agricultural Engineering)"),
-    ("TA_ELEC_MAINS", "G", "Workshop Staff (Electrical Engineering)"),
-    ("TA_EIE_MAINS", "H", "Workshop Staff (Electronics and Instrumentation Engineering)"),
-    ("TA_LIB_MAINS", "I", "Library Information Science / Documentation Staff"),
-    ("TA_IT_MAINS", "J", "Information Technology"),
 ]
 
 # Examinations listed in the order they appear within their category. An exam
