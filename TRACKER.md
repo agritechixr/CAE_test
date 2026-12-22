@@ -123,6 +123,9 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-22 — ICAR T-3/T-4 Mains (Paper II) full-length mocks for the Field/Farm groups
+- 20 Mains (Paper II) full-length mock tests added, 5 each for Field/Farm and Laboratory Technician (Agriculture), (Animal Science), (Fisheries Science) and (Home Science); Workshop Staff (AE) already had 12. Official pattern: 100 MCQs, 3 marks each, 1 deducted for a wrong answer, 2 hours. Questions come from the T-3/T-4-tagged questions on the group's Mains topics; each topic's share grows with the square root of the questions it has, so every topic appears and the largest ones (Horticulture, Agricultural Economics and Extension, Animal Diseases) do not swamp the paper. No question repeats within a group's 5 mocks. Mock 1 is free; all are in the T-3/T-4 pack. DB backup: `before_t3t4_mains_mocks_20261222.dump`.
+
 ### 2026-12-22 — ICAR T-3/T-4 Mains topic tests from ICAR PG questions
 - 139 topic tests (6,069 questions) added to the four Field/Farm and Laboratory Technician Mains groups, which had none: Agriculture 61, Animal Science 38, Fisheries Science 22, Home Science 18. Each test takes the ICAR AIEEA PG previous-year questions filed on one Mains topic (up to 50 a test, numbered 1, 2, …; papers and years mixed). They use the same format as the Workshop Staff (AE) Mains tests: the group's Mains pattern, 3 marks each with 1 deducted for a wrong answer, 72 seconds a question; published, not free, in the T-3/T-4 pack. Topics with fewer than 10 questions were left out for now (Agriculture: Agricultural Engineering 4, Food Science 6; Fisheries: Ornamental Fish 4). No question appears in two T-3/T-4 tests. DB backup: `before_t3t4_mains_topic_tests_20261222.dump`.
 
