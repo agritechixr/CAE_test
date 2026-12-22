@@ -42,6 +42,13 @@ const PATHS = {
   login: <><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4" /><path d="M14 16l4-4-4-4M18 12H8" /></>,
   search: <><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></>,
   history: <><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" /><path d="M3 4v4h4" /><path d="M12 8v4l3 2" /></>,
+  gear: <><circle cx="12" cy="12" r="3" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" /><circle cx="12" cy="12" r="6.5" /></>,
+  eye: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>,
+  satellite: <><path d="m8.5 12.5 4-4 3 3-4 4z" /><path d="M10.5 10.5 6 6l-2 2 4.5 4.5M14.5 14.5 19 19l-2 2-4.5-4.5" /><path d="M16 8l2.5-2.5" /><path d="M4 16a4 4 0 0 0 4 4" /></>,
+  drop: <><path d="M12 3s-6 6.5-6 11a6 6 0 0 0 12 0c0-4.5-6-11-6-11z" /><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5" /></>,
+  sprout: <><path d="M7 20h10M12 20v-9" /><path d="M12 11c0-3-2-5.5-6.5-5.5 0 3.2 2.3 5.5 6.5 5.5z" /><path d="M12 14c0-3 2-5.5 6.5-5.5 0 3.2-2.3 5.5-6.5 5.5z" /></>,
+  chip: <><rect x="6.5" y="6.5" width="11" height="11" rx="2" /><rect x="9.5" y="9.5" width="5" height="5" rx="1" /><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21" /></>,
+  flask: <><path d="M9 3h6M10 3v6l-5.3 9.4A1.7 1.7 0 0 0 6.2 21h11.6a1.7 1.7 0 0 0 1.5-2.6L14 9V3" /><path d="M7.5 15h9" /></>,
 } as const;
 
 export type IconName = keyof typeof PATHS;

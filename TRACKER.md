@@ -123,6 +123,22 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+- **2026-12-22 · Research and development: agriculture research papers on the home page and at `/research`.**
+  - **New table and data:** `research_papers` (migration 0030; backup `before_research_papers_20261222.dump`).
+  - **Starting list (`app/research/curated.py`):** 27 papers, each checked against arXiv or Crossref (and the FAO site) on 2026-12-22, with authors, venue, year, link and our own one- or two-line note on why it matters. Topics:
+    - farm machinery and robotics (4);
+    - computer vision (5: PlantVillage, Mohanty et al., PlantDoc, DeepWeeds, GWHD);
+    - vision-language and AI models (5: AgroGPT, AgroBench, AgriBench, AgEval, LLMs in smart agriculture);
+    - satellite and remote sensing (5: Agriculture-Vision, Prithvi, SatMAE, BreizhCrops, PASTIS);
+    - irrigation (4: FAO-56, DRLIC, IrrMap, smallholder irrigation detection);
+    - soil and water conservation (3: Borrelli et al. 2017, the Pan-European erosion map, MIS-ME);
+    - review (1: Kamilaris).
+  - **Home page:** six papers are featured, one per topic, in a "Research and development" section of colour-coded cards. Each card shows topic, year, title, note, citation and "Reference: arXiv/DOI/fao.org ↗". "All research papers" opens `/research` (topic filter chips) in a new tab.
+  - **Daily arXiv search:** `app/research/fetch.py` runs in the daily 7:30 job. It makes one arXiv API request for the newest papers whose abstract mentions agriculture (cs.CV, cs.AI, cs.RO, cs.LG, eess.IV), guesses a topic from the title and stores them as pending. The first run found 30 pending papers. Only the citation and link are kept, never abstracts.
+  - **Admin → Research papers:** approve (with our note), approve as it is, hide, ★ show on the home page, edit the topic, add a paper by hand (journals, ICAR, Indian research).
+  - **Navigation:** sidebar link "Research papers", search entry, sitemap. New icons: gear, eye, satellite, drop, sprout, chip, flask.
+  - **Tests:** `tests/test_research.py` (2); the security list was updated. 276 passed.
+
 - **2026-12-22 · First current-affairs review; reference links.**
   - **Review:** the owner asked us to review the first 44 headlines (approval stays on). 21 were approved, each with our own summary, a category and the real date where the article gives one:
     - 11 from ICAR: MAHARISHI fellows, the ACASA-India climate atlas, natural farming for Krishi Sakhis, AI training at RCER, aquafeed training at CIBA, CIAE's millet-soy milk plant, the Kashi Shreshth tomato, the Vitapat-1 jute variety, in-situ jute retting, kinnow at Abohar, CITH training;

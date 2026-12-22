@@ -17,6 +17,7 @@ const TABS = [
   { href: "/admin/daily-post", label: "Daily post" },
   { href: "/admin/notices", label: "📢 Notifications" },
   { href: "/admin/current-affairs", label: "📰 Current affairs" },
+  { href: "/admin/research", label: "🔬 Research papers" },
   { href: "/admin/tests", label: "Tests" },
   { href: "/admin/series", label: "Test series" },
   { href: "/admin/sales", label: "Sales" },

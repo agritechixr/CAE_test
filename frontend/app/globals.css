@@ -1481,3 +1481,29 @@ html.sidebar-collapsed { --sb: 68px; }
 .news-ref { display: block; color: var(--muted, #667); }
 .news-ref a { color: var(--accent); font-weight: 600; }
 .notice-filter a.active .muted { color: inherit; opacity: 0.85; }
+
+/* Research and development */
+.research-lead { margin: -4px 0 14px; max-width: 70ch; }
+.paper-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+.paper-card { --tone: #2f7d4f; --tone-soft: #eaf4ee; position: relative; display: flex; flex-direction: column; gap: 6px;
+  background: var(--surface, #fff); border: 1px solid var(--border); border-radius: 14px; padding: 16px 16px 14px;
+  border-top: 3px solid var(--tone); transition: box-shadow .15s, transform .15s; }
+.paper-card:hover { box-shadow: 0 8px 24px rgba(20, 40, 30, 0.08); transform: translateY(-1px); }
+.paper-card.tone-amber { --tone: #b4690e; --tone-soft: #fdf1e2; }
+.paper-card.tone-violet { --tone: #6d4fc2; --tone-soft: #f0ecfb; }
+.paper-card.tone-blue { --tone: #2a6bbf; --tone-soft: #e8f0fb; }
+.paper-card.tone-teal { --tone: #0f8a8a; --tone-soft: #e3f5f4; }
+.paper-card.tone-brown { --tone: #8a5a2b; --tone-soft: #f5ece2; }
+.paper-card.tone-slate { --tone: #52606d; --tone-soft: #eef1f4; }
+.paper-top { display: flex; align-items: center; gap: 8px; }
+.paper-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 9px;
+  background: var(--tone-soft); color: var(--tone); }
+.paper-topic { font-size: 0.78rem; font-weight: 700; color: var(--tone); text-transform: uppercase; letter-spacing: .03em; }
+.paper-year { margin-left: auto; font-size: 0.8rem; font-weight: 600; color: var(--muted, #667); background: var(--tone-soft);
+  padding: 1px 8px; border-radius: 999px; }
+.paper-title { font-size: 1rem; line-height: 1.4; margin: 2px 0 0; }
+.paper-title a { color: var(--text, inherit); text-decoration: none; }
+.paper-title a:hover { color: var(--tone); text-decoration: underline; }
+.paper-note { margin: 0; line-height: 1.5; font-size: 0.92rem; }
+.paper-cite { margin: auto 0 0; color: var(--muted, #667); padding-top: 4px; }
+.paper-card .news-ref a { color: var(--tone); }

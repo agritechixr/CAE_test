@@ -144,6 +144,8 @@ if __name__ == "__main__":
     with SessionLocal() as session:
         results = read_all(session)
         news_results = news.read_all(session)
+        from app.research import fetch as research  # ... and new agriculture papers on arXiv
+        news_results.append(research.read(session))
     for r in results + news_results:
         print(r)
     sys.exit(1 if all("error" in r for r in results) else 0)
