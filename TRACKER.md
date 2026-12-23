@@ -123,14 +123,20 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
-### 2026-12-23 — Plain-English wording for our own questions (in progress)
+### 2026-12-23 — Answer keys fixed in 13 questions
 
-- Some question wording was bookish or hard to read. Rewriting our own questions in plain English. The meaning stays the same, and options, answers, numbers and formulas are not changed. Official previous-year questions are left exactly as printed.
+- Found while checking the plain-English work: an earlier pass (2026-12-20, "options rewritten to similar lengths") moved the right answer's text into a different option but left the answer mark on the old option. 13 questions were affected: 8317, 11064, 11159, 11429, 17159, 19191, 19421, 19577, 19578, 19614, 20222, 20451, 20642.
+- Each one was checked by hand against its previous version, and the mark was moved to the option that now holds the right answer. Saved as a new question version with the note "Answer key fixed". 52 test copies were refreshed; none of these questions was in a test that students have attempted.
+- The other 1,229 questions from that pass, and the 204 from the "correct option shortened" pass, were checked and their keys are right.
+- Backup before the fix: `before_key_fix_20261223.dump`.
+
+### 2026-12-23 — Plain-English wording for our own questions
+
+- Some question wording was bookish or hard to read. Rewrote our own questions in plain English. The meaning stays the same, and options, answers, numbers and formulas are not changed. Official previous-year questions are left exactly as printed.
 - Pass 1: replaced hard words with simple ones in 211 questions (172 by rule, 39 by hand).
-- Pass 2: turned unfinished-sentence stems ("X is used to …") into direct questions ("What is X used for?"). Long setups are split into a short statement plus the question. Done so far: Farm Machinery 474, Farm Power 659, Irrigation and Drainage 659, Soil and Water Conservation 892, Professional Knowledge (warehousing and food) 2,147, Agricultural Process Engineering 1,227.
-- About 6,150 questions so far. Each change is saved as a new question version with the note "Plain English: simpler wording, same meaning", so it can be undone. Test copies are refreshed, except in tests that students have already attempted.
+- Pass 2: turned unfinished-sentence stems ("X is used to …") into direct questions ("What is X used for?"). Long setups are split into a short statement plus the question. Questions whose options only make sense as the end of the stem's sentence were left as they were. Per subject: Professional Knowledge (warehousing and food) 2,147; Agricultural Process Engineering 1,227; Dairy and Food Engineering 927; Soil and Water Conservation 892; Renewable Energy 847; Farm Power 659; Irrigation and Drainage 659; Farm Machinery 474; Basic Agriculture 316; General Aptitude 247; Engineering Mathematics 246; Reasoning and Computer Aptitude 235; General Awareness 195; Farm Electrification and Rural Housing 117; smaller subjects (seed technology, biotechnology, strength of materials, dairy science, mechatronics, land levelling, tractors) 169.
+- 9,416 questions changed in all. Each change is saved as a new question version with the note "Plain English: simpler wording, same meaning", so it can be undone. Test copies are refreshed, except in tests that students have already attempted.
 - Database backup taken before the work: `before_plain_english_20261223.dump`.
-- Still to do: Dairy and Food Engineering, Renewable Energy, Basic Agriculture, aptitude, reasoning, mathematics, general awareness and the smaller subjects.
 
 ### 2026-12-23 — Site check; ICAR T-3/T-4 pack renamed
 
