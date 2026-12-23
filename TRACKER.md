@@ -123,6 +123,15 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-23 — Plain-English wording for our own questions (in progress)
+
+- Some question wording was bookish or hard to read. Rewriting our own questions in plain English. The meaning stays the same, and options, answers, numbers and formulas are not changed. Official previous-year questions are left exactly as printed.
+- Pass 1: replaced hard words with simple ones in 211 questions (172 by rule, 39 by hand).
+- Pass 2: turned unfinished-sentence stems ("X is used to …") into direct questions ("What is X used for?"). Long setups are split into a short statement plus the question. Done so far: Farm Machinery 474, Farm Power 659, Irrigation and Drainage 659, Soil and Water Conservation 892, Professional Knowledge (warehousing and food) 2,147, Agricultural Process Engineering 1,227.
+- About 6,150 questions so far. Each change is saved as a new question version with the note "Plain English: simpler wording, same meaning", so it can be undone. Test copies are refreshed, except in tests that students have already attempted.
+- Database backup taken before the work: `before_plain_english_20261223.dump`.
+- Still to do: Dairy and Food Engineering, Renewable Energy, Basic Agriculture, aptitude, reasoning, mathematics, general awareness and the smaller subjects.
+
 ### 2026-12-23 — Site check; ICAR T-3/T-4 pack renamed
 
 - Checked 18 live pages on a computer and a phone screen: all load, old links send you to the new pages, and nothing runs off the screen on a phone.
