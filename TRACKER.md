@@ -123,6 +123,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-23 — Site check; ICAR T-3/T-4 pack renamed
+
+- Checked 18 live pages on a computer and a phone screen: all load, old links send you to the new pages, and nothing runs off the screen on a phone.
+- The single ICAR T-3/T-4 pack (all 406 tests, every group) was named "Workshop Staff (AE) complete pack", which showed on the Agriculture, Animal Science, Fisheries and Home Science Tests pages. Renamed it "ICAR T-3/T-4 complete pack" and updated its description to list every group; the link address is unchanged. Backup: `before_t3t4_pack_rename_20261223.dump`.
+
 ### 2026-12-22 — Drawings on the Syllabus and Tests tiles
 
 - New `components/TileArt.tsx`: small inline SVG drawings (no image files) for the big tiles: Syllabus (open book with topic tree), Tests (answer sheet and pencil), Previous-year papers, Full mocks (sheet with stopwatch) and Chapter-wise tests (chapter cards and target).
