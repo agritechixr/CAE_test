@@ -123,6 +123,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-25 — Telegram poster: month only, papers listed
+
+- Posters and captions no longer show an exam's day or a countdown, only the month ("Exam in December 2026").
+- Each poster and caption now lists what is on the site: ICAR T-3/T-4 Paper I (Prelims) and Paper II (Mains) with every subject (Agriculture, Agricultural Engineering, Animal Science, Fisheries Science, Home Science); BPSC AE Paper 1 and Paper 2 with their main subjects, plus General Hindi and chapter-wise tests; GATE and CWC their kinds of tests. Content is centred on the poster.
+
 ### 2026-12-25 — Daily free-test poster on Telegram
 
 - New `app/promo.py`: every day at the 8:00 Telegram run the bot posts a 1080×1080 poster with a caption to the channel: one exam in turn (GATE AG, CWC AM, ICAR T-3/T-4, BPSC AE), one of its free full mocks or previous-year papers in turn, the exam's date (CWC: countdown to 29 December; GATE: February 2027; ICAR T-3/T-4 and BPSC: applications closed, exam coming up), a direct "Start free" link, and links to the other three exams' free tests. Links carry `utm_campaign=promo`, so the owner dashboard shows the visits.

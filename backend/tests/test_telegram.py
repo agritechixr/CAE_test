@@ -115,7 +115,6 @@ def test_daily_free_test_poster_goes_out_once_a_day(bank, db, tick):
 
     # the countdown, and an exam whose date has passed drops out
     cwc = promo.FEATURED[1]
-    assert promo.when(cwc, date(2026, 12, 25)) == "Exam on 29 Dec · 4 days left"
-    assert promo.when(cwc, date(2026, 12, 29)).startswith("Exam today")
+    assert promo.when(cwc, date(2026, 12, 25)) == "Exam in December 2026"  # the month only, never the day
     post = promo.pick(db, date(2027, 1, 5))
     assert post.exam.code == "GATE_AG" and post.others == []  # only GATE has a free test here

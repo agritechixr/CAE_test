@@ -25,18 +25,26 @@ class Featured:
     code: str
     short: str            # big on the poster
     name: str             # small, under it
-    exam_on: date | None  # the exam day, when announced: a countdown, and the exam drops out after it
+    exam_on: date | None  # the exam day, when announced: shown as its month only; the exam drops out after it
     status: str           # shown when there is no date yet
+    covers: tuple[tuple[str, str], ...] = ()  # what is on the site, as rows: ("Paper II", "Agriculture · …")
 
 
 FEATURED = [
-    Featured("GATE_AG", "GATE AG", "GATE Agricultural Engineering", None, "Exam in February 2027"),
+    Featured("GATE_AG", "GATE AG", "GATE Agricultural Engineering", None, "Exam in February 2027",
+             (("Tests", "Previous-year papers · full mocks · chapter-wise tests"),)),
     Featured("CWC_MT_TECH", "CWC AM", "Central Warehousing Corporation · Assistant Manager (Technical)",
-             date(2026, 12, 29), ""),
+             date(2026, 12, 29), "", (("Tests", "Full mocks · General Awareness · chapter-wise tests"),)),
     Featured("ICAR_T3_T4", "ICAR T-3/T-4", "ICAR Technical Assistant / Senior Technical Assistant", None,
-             "Applications closed · exam coming up"),
+             "Applications closed · exam coming up",
+             (("Paper I", "Prelims: full-length mocks"),
+              ("Paper II", "Mains, every subject: Agriculture · Agricultural Engineering · Animal Science · "
+                           "Fisheries Science · Home Science"))),
     Featured("BPSC_AE", "BPSC AE", "Bihar Agriculture Service · Agricultural Engineering", None,
-             "Applications closed · exam coming up"),
+             "Applications closed · exam coming up",
+             (("Paper 1", "Soil and water, irrigation, hydrology, surveying"),
+              ("Paper 2", "Farm machinery, food and dairy processing"),
+              ("Also", "General Hindi and chapter-wise tests"))),
 ]
 
 KIND_LABEL = {MockTestKind.FULL_LENGTH: "Full-length mock test", MockTestKind.PREVIOUS_YEAR: "Previous-year paper"}
@@ -60,12 +68,8 @@ class Post:
 
 
 def when(f: Featured, day: date) -> str:
-    """'Exam on 29 Dec · 4 days left', 'Exam today', or the status line."""
-    if f.exam_on is None:
-        return f.status
-    left = (f.exam_on - day).days
-    on = f"{f.exam_on.day} {f.exam_on:%b}"
-    return "Exam today · all the best!" if left == 0 else f"Exam on {on} · {left} day{'s' if left != 1 else ''} left"
+    """'Exam in December 2026' (the month only, never the day), or the status line."""
+    return f"Exam in {f.exam_on:%B %Y}" if f.exam_on else f.status
 
 
 def free_tests(db: Session, code: str) -> list[FreeTest]:
@@ -103,6 +107,8 @@ def caption(post: Post, link) -> str:
              f"{t.questions} questions · {t.minutes} min · answers, solutions and your rank",
              f"👉 Start free: {escape(link(f'/student/tests/{t.slug}', 'promo'))}",
              f"⏳ {escape(when(f, post.day))}"]
+    if f.covers:
+        lines += ["", "<b>On the site:</b>"] + [f"✅ <b>{escape(a)}</b>: {escape(b)}" for a, b in f.covers]
     if post.others:
         lines += ["", "<b>Also free:</b>"]
         lines += [f"• {escape(o.short)} ({escape(when(o, post.day))}): {escape(link(f'/mock-tests/{o.code}', 'promo'))}"
@@ -179,45 +185,58 @@ def poster(post: Post, site: str) -> bytes:
     d.rounded_rectangle([W - pad - rw - 48, 64, W - pad, 124], radius=30, fill=GOLD)
     d.text((W - pad - rw - 24, 74), rib, font=rf, fill=INK)
 
-    # the exam
-    ef = fit(d, post.exam.short, BLACK, 150, W - 2 * pad)
-    d.text((pad, 210), post.exam.short, font=ef, fill=(255, 255, 255))
-    nf = font(REGULAR, 32)
-    y = 210 + ef.size + 30
-    for line in wrap(d, post.exam.name, nf, W - 2 * pad, 2):
-        d.text((pad, y), line, font=nf, fill=(215, 232, 215))
-        y += 42
+    def content(d, y0: float) -> float:
+        """The exam, what is on the site, the test card and the exam month, from y0; returns where it ends."""
+        # the exam
+        ef = fit(d, post.exam.short, BLACK, 124, W - 2 * pad)
+        d.text((pad, y0), post.exam.short, font=ef, fill=(255, 255, 255))
+        nf = font(REGULAR, 30)
+        y = y0 + ef.size + 22
+        for line in wrap(d, post.exam.name, nf, W - 2 * pad, 2):
+            d.text((pad, y), line, font=nf, fill=(215, 232, 215))
+            y += 40
 
-    # the test card
-    top = max(y + 30, 500)
-    d.rounded_rectangle([pad, top, W - pad, top + 300], radius=28, fill=CREAM)
-    kf = font(BOLD, 28)
-    d.text((pad + 40, top + 32), KIND_LABEL.get(post.test.kind, "Free test").upper(), font=kf, fill=GREEN)
-    tf = font(BOLD, 44)
-    text = post.test.title
-    if len(wrap(d, text, tf, W - 2 * pad - 80, 3)) > 2:  # too long: drop the exam's name, already big above
-        for prefix in (post.exam.short, "ICAR T-3/T-4", "CWC Assistant Manager (Technical)"):
-            if text.startswith(prefix + " "):
-                text = text[len(prefix) + 1:]
-                text = text[0].upper() + text[1:]
-                break
-    title = wrap(d, text, tf, W - 2 * pad - 80, 2)
-    ty = top + 78 + (28 if len(title) == 1 else 0)
-    for line in title:
-        d.text((pad + 40, ty), line, font=tf, fill=INK)
-        ty += 56
-    d.text((pad + 40, top + 232), f"{post.test.questions} questions  ·  {post.test.minutes} min  ·  solutions + rank",
-           font=font(REGULAR, 30), fill=(70, 80, 72))
+        # what is on the site: "Paper I  Prelims: full-length mocks"
+        y += 18
+        lf, cf_ = font(BOLD, 29), font(REGULAR, 29)
+        col = pad + max((d.textlength(a, font=lf) for a, _ in post.exam.covers), default=0) + 28
+        for label, text in post.exam.covers:
+            d.ellipse([pad, y + 11, pad + 12, y + 23], fill=GOLD)
+            d.text((pad + 24, y), label, font=lf, fill=GOLD)
+            for line in wrap(d, text, cf_, W - pad - col - 24, 2):
+                d.text((col + 24, y), line, font=cf_, fill=(255, 255, 255))
+                y += 38
+            y += 8
 
-    # exam date
-    wf = font(BOLD, 38)
-    label = when(post.exam, post.day)
-    if post.exam.exam_on:  # a countdown: as a gold pill
-        lw = d.textlength(label, font=wf)
-        d.rounded_rectangle([pad, top + 326, pad + lw + 48, top + 386], radius=30, fill=GOLD)
-        d.text((pad + 24, top + 334), label, font=wf, fill=INK)
-    else:
-        d.text((pad, top + 336), label, font=wf, fill=GOLD)
+        # the test card
+        top = y + 18
+        d.rounded_rectangle([pad, top, W - pad, top + 236], radius=28, fill=CREAM)
+        kf = font(BOLD, 26)
+        d.text((pad + 40, top + 26), ("FREE TODAY · " + KIND_LABEL.get(post.test.kind, "Free test")).upper(), font=kf, fill=GREEN)
+        tf = font(BOLD, 40)
+        text = post.test.title
+        if len(wrap(d, text, tf, W - 2 * pad - 80, 3)) > 2:  # too long: drop the exam's name, already big above
+            for prefix in (post.exam.short, "ICAR T-3/T-4", "CWC Assistant Manager (Technical)"):
+                if text.startswith(prefix + " "):
+                    text = text[len(prefix) + 1:]
+                    text = text[0].upper() + text[1:]
+                    break
+        title = wrap(d, text, tf, W - 2 * pad - 80, 2)
+        ty = top + 68 + (24 if len(title) == 1 else 0)
+        for line in title:
+            d.text((pad + 40, ty), line, font=tf, fill=INK)
+            ty += 50
+        d.text((pad + 40, top + 182), f"{post.test.questions} questions  ·  {post.test.minutes} min  ·  solutions + rank",
+               font=font(REGULAR, 28), fill=(70, 80, 72))
+
+        # exam month or status
+        d.text((pad, top + 258), when(post.exam, post.day), font=font(BOLD, 36), fill=GOLD)
+        return top + 300
+
+    # centred between the header and the button: measure on a scratch image, then draw
+    scratch = ImageDraw.Draw(Image.new("RGB", (W, W)))
+    height = content(scratch, 0)
+    content(d, 180 + max(0, (W - 170 - 180 - height) / 2))
 
     # call to action
     cy = W - 150
