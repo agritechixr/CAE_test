@@ -36,6 +36,9 @@ class UserRecord:
     # Examinations the student prepares for, e.g. "GATE_AG;CWC_MT_TECH", and the main one.
     exam_codes: str = ""
     primary_exam: str = ""
+    # The paper page the student chose as theirs ("/exams/ICAR_T3_T4/mains-paper-ii") and its name, shown as "Your paper".
+    home_path: str = ""
+    home_label: str = ""
     # Bumped on password change/reset or deactivation: older login cookies stop working.
     session_version: int = 0
 

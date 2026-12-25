@@ -1,0 +1,28 @@
+# Checks the live site from outside every 15 minutes. If the computer that runs it is off or offline, the run
+# fails and GitHub emails the repository owner (Settings › Notifications › Actions: "only failed workflows").
+# Problems on that computer itself are handled by the watchdog there (backend/app/watchdog.py).
+name: uptime
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Website and backend answer
+        run: |
+          for url in https://agriengg-tests.in/ https://agriengg-tests.in/api/health; do
+            ok=""
+            for try in 1 2 3; do
+              if curl -fsS -o /dev/null --max-time 30 -A "uptime-check" "$url"; then ok=1; break; fi
+              sleep 60
+            done
+            if [ -z "$ok" ]; then echo "::error::$url did not answer after 3 tries"; exit 1; fi
+            echo "$url ok"
+          done

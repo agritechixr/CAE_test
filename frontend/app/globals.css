@@ -1512,6 +1512,8 @@ html.sidebar-collapsed { --sb: 68px; }
 .continue-chip { display: inline-flex; gap: 6px; align-items: baseline; background: var(--accent-soft); border: 1px solid var(--border);
   border-radius: 999px; padding: 6px 14px; margin: 4px 0 14px; }
 .continue-chip a { text-decoration: none; }
+.my-paper { margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+.my-paper-on { color: var(--accent); font-weight: 600; }
 .progress-line { display: flex; align-items: center; gap: 12px; margin: 6px 0 14px; }
 .progress-bar { flex: 0 1 220px; height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; }
 .progress-bar span { display: block; height: 100%; background: var(--accent); }
@@ -1583,3 +1585,12 @@ a.practise { display: inline-block; margin-top: 8px; font-weight: 600; text-deco
   .tiles.big { grid-template-columns: 1fr; }
   .tile-art { margin: -14px -14px 4px; height: 112px; }
 }
+
+/* First-visit "how it works" note */
+.first-visit { position: relative; background: var(--accent-soft); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px 40px 12px 16px; margin: 0 0 18px; }
+.first-visit p { margin: 0; }
+.first-visit-actions { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 10px !important; }
+.first-visit-x { position: absolute; top: 6px; right: 8px; background: none; border: 0; font-size: 1.4rem; line-height: 1;
+  color: var(--muted); cursor: pointer; padding: 4px 8px; }
+.first-visit-x:hover { color: var(--text, inherit); }

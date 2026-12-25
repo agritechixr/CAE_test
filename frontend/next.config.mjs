@@ -22,10 +22,12 @@ const nextConfig = {
   poweredByHeader: false,
   // The two ICAR T-3/T-4 pages were merged into one exam covering every functional group.
   async redirects() {
-    return ["ICAR_TA_AE", "ICAR_TA_AGRI"].flatMap((old) => [
+    // Short addresses people type by hand: every exam's tests start from the Exams page.
+    const typed = ["/tests", "/test", "/mock", "/mocks"].map((source) => ({ source, destination: "/exams", permanent: false }));
+    return typed.concat(["ICAR_TA_AE", "ICAR_TA_AGRI"].flatMap((old) => [
       { source: `/:section(exams|syllabus|guides|mock-tests|papers)/${old}`, destination: "/:section/ICAR_T3_T4", permanent: true },
       { source: `/:section(exams|syllabus|guides|mock-tests|papers)/${old}/:rest*`, destination: "/:section/ICAR_T3_T4/:rest*", permanent: true },
-    ]);
+    ]));
   },
   async headers() {
     return [

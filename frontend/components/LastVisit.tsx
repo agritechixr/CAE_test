@@ -2,7 +2,9 @@
 
 /** Where the student was last (exam, paper, group), kept in this browser, so the next visit opens there. */
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { announceAuthChange, auth } from "@/lib/auth";
 import { useMine } from "@/lib/mine";
 
 const KEY = "agri:last-paper";
@@ -20,15 +22,64 @@ export function Remember({ code, label, href }: Last) {
   return null;
 }
 
-/** "Continue: ICAR T-3/T-4 › Agriculture →", for the exam given (or any exam when none is given). */
+/** "Your paper: ICAR T-3/T-4 › Mains →" (saved on the account), or else "Last time you were on …" (this browser).
+ *  Given an exam, it shows only for that exam. */
 export function ContinueChip({ code }: { code?: string }) {
+  const mine = useMine();
   const [last, setLast] = useState<Last | null>(null);
   useEffect(() => { setLast(read()); }, []);
+  const home = mine?.home;
+  if (home && (!code || home.path === `/exams/${code}` || home.path.startsWith(`/exams/${code}/`))) {
+    return (
+      <p className="continue-chip">
+        <span className="muted small">Your paper</span>{" "}
+        <Link href={home.path}><b>{home.label}</b> →</Link>
+      </p>
+    );
+  }
   if (!last || (code && last.code !== code)) return null;
   return (
     <p className="continue-chip">
       <span className="muted small">Last time you were on</span>{" "}
       <Link href={last.href}><b>{last.label}</b> →</Link>
+    </p>
+  );
+}
+
+/** On a paper's page: keep it as the student's own paper, saved on their account for every device. */
+export function MakeMyPaper({ href, label }: { href: string; label: string }) {
+  const mine = useMine();
+  const pathname = usePathname();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  if (!mine) return null;
+  if (!mine.loggedIn) {
+    return (
+      <p className="my-paper muted small">
+        <Link href={`/login?next=${encodeURIComponent(pathname)}`}>Log in</Link> to keep this as your paper.
+      </p>
+    );
+  }
+  const isMine = mine.home?.path === href;
+  async function change(save: boolean) {
+    setBusy(true); setError(false);
+    try { await (save ? auth.setHome(href, label) : auth.clearHome()); announceAuthChange(); }
+    catch { setError(true); }
+    finally { setBusy(false); }
+  }
+  return (
+    <p className="my-paper small">
+      {isMine ? (
+        <>
+          <span className="my-paper-on">★ This is your paper</span>{" "}
+          <button type="button" className="link" disabled={busy} onClick={() => change(false)}>Remove</button>
+        </>
+      ) : (
+        <button type="button" className="button small secondary" disabled={busy} onClick={() => change(true)}>
+          ☆ Make this my paper
+        </button>
+      )}
+      {error && <span className="error"> Could not save just now. Please try again.</span>}
     </p>
   );
 }

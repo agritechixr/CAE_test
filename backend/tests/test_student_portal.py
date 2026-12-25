@@ -148,6 +148,31 @@ def test_select_exams_validation(env):
 
 # --- roles and admin ---
 
+# --- "Your paper" ---
+
+def test_home_paper_saved_on_the_account(env):
+    signup_and_login(env)
+    c = env["client"]
+    assert c.get("/api/v1/me").json()["home_path"] is None
+    r = c.put("/api/v1/me/home", json={"path": "/exams/ICAR_T3_T4/mains-paper-ii", "label": "  ICAR T-3/T-4 ›  Mains "})
+    assert r.status_code == 200, r.text
+    assert r.json()["home_path"] == "/exams/ICAR_T3_T4/mains-paper-ii"
+    assert r.json()["home_label"] == "ICAR T-3/T-4 › Mains"
+    assert env["store"].find(email="asha@example.com").home_path == "/exams/ICAR_T3_T4/mains-paper-ii"
+    assert c.delete("/api/v1/me/home").json()["home_path"] is None
+
+
+def test_home_paper_only_takes_paths_on_this_site(env):
+    signup_and_login(env)
+    c = env["client"]
+    for path in ["https://evil.example/exams/X", "//evil.example", "/exams/GATE_AG/../admin", "/admin", "/exams/gate_ag",
+                 "/exams/GATE_AG/a/b/c"]:
+        assert c.put("/api/v1/me/home", json={"path": path, "label": "x"}).status_code == 422, path
+    assert c.put("/api/v1/me/home", json={"path": "/exams/GATE_AG", "label": "   "}).status_code == 422
+    c.post("/api/v1/auth/logout")
+    assert c.put("/api/v1/me/home", json={"path": "/exams/GATE_AG", "label": "GATE"}).status_code == 401
+
+
 def make_admin(env, email):
     user = env["store"].find(email=email)
     env["store"].update(user.id, role="admin")

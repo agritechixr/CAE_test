@@ -123,6 +123,18 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-25 — Site alerts, "Your paper", Hindi help, first-visit note, /tests link, clearer answer options
+
+- **Down alerts:** a watchdog on the server checks the website, the API and the public address every 5 minutes. On a failure it restarts the broken service once, and emails the inbox if the site is still down on the next check; it sends a "working again" email when it recovers. It also warns when free disk space is under 5 GB or when the off-site backup has failed or is more than 36 hours old (once a day).
+- **Outside check:** a GitHub Actions job opens the home page and /api/health every 15 minutes, so GitHub emails the owner if the whole computer is off.
+- **Off-site backup:** the nightly upload to Google Drive has been failing since 23 December because the Drive sign-in expired. Local nightly backups are fine. The Drive sign-in must be renewed (`python -m app.gdrive_auth data/google_client_secret.json`).
+- **Answer options:** 14 correct options that had been cut down to a fragment ("obligate", "above the critical", "traditional") now read as complete answers, still no longer than they need to be. Backup taken first: `before_fragment_options_20261225.dump`.
+- **Report a question:** already on the test and results pages (no change).
+- **First visit:** new visitors see a short note: choose your exam, then your paper, then Syllabus or Tests, with links to the help page in English and Hindi. It shows once per browser.
+- **Your paper:** on any paper page a logged-in student can press "Make this my paper". It is saved on their account (`PUT/DELETE /api/v1/me/home`), shown on their student page and as "Your paper" on the exam pages, on any device.
+- **Hindi help:** new page /help/hi, linked from /help and in the sitemap.
+- **/tests:** /tests, /test, /mock and /mocks now open the Exams page.
+
 ### 2026-12-23 — Answer keys fixed in 13 questions
 
 - Found while checking the plain-English work: an earlier pass (2026-12-20, "options rewritten to similar lengths") moved the right answer's text into a different option but left the answer mark on the old option. 13 questions were affected: 8317, 11064, 11159, 11429, 17159, 19191, 19421, 19577, 19578, 19614, 20222, 20451, 20642.

@@ -23,6 +23,7 @@ from app.core.config import Settings, get_settings
 from app.core.db import get_db
 from app.models import Examination
 from app.schemas.auth import (
+    HomePaperIn,
     ContactChangeRequestIn,
     ContactOtpIn,
     ExamSelectionIn,
@@ -71,6 +72,21 @@ def update_profile(
     store: CsvUserStore = Depends(get_user_store),
 ):
     return to_out(store.update(user.id, name=body.name))
+
+
+@router.put("/home", response_model=UserOut)
+def set_home_paper(
+    body: HomePaperIn,
+    user: UserRecord = Depends(get_current_user),
+    store: CsvUserStore = Depends(get_user_store),
+):
+    """Keep a paper page as the student's own ("Your paper"), on every device they log in from."""
+    return to_out(store.update(user.id, home_path=body.path, home_label=body.label))
+
+
+@router.delete("/home", response_model=UserOut)
+def clear_home_paper(user: UserRecord = Depends(get_current_user), store: CsvUserStore = Depends(get_user_store)):
+    return to_out(store.update(user.id, home_path="", home_label=""))
 
 
 @router.post("/password", response_model=UserOut)

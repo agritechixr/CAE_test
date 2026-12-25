@@ -2,7 +2,7 @@
 import Link from "next/link";
 import ExamHead from "@/components/ExamHead";
 import { initials, type TileItem, Tiles } from "@/components/ExamNav";
-import { Remember } from "@/components/LastVisit";
+import { MakeMyPaper, Remember } from "@/components/LastVisit";
 import type { PublicTest } from "@/lib/api";
 import { type Choice, type Crumb, type Flow, type Paper, type Pattern, paperPath, plural, testsOf, trail } from "@/lib/paperflow";
 
@@ -63,6 +63,7 @@ export function PaperHub({ flow, paper, tests }: { flow: Flow; paper: Paper; tes
   return (
     <>
       <Remember code={flow.exam.code} label={label} href={flow.papers.length > 1 ? base : `/exams/${flow.exam.code}`} />
+      <MakeMyPaper label={label} href={flow.papers.length > 1 ? base : `/exams/${flow.exam.code}`} />
       {flow.papers.length > 1 && (
         <div className="sub-head tone-0">
           <span className="tile-mark" aria-hidden>{initials(paper.name)}</span>

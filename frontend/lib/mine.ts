@@ -10,9 +10,11 @@ export type Mine = {
   cards: Map<string, TestCard>;
   exams: string[];
   primary: string | null;
+  /** The paper page the student keeps as theirs, saved on the account. */
+  home: { path: string; label: string } | null;
 };
 
-const NOBODY: Mine = { loggedIn: false, cards: new Map(), exams: [], primary: null };
+const NOBODY: Mine = { loggedIn: false, cards: new Map(), exams: [], primary: null, home: null };
 let cache: Promise<Mine> | null = null;
 
 function load(): Promise<Mine> {
@@ -28,6 +30,7 @@ function load(): Promise<Mine> {
         cards: new Map(cards.map((c) => [c.slug, c])),
         exams: exams.examinations.map((e) => e.code),
         primary: exams.primary_exam,
+        home: user.home_path && user.home_label ? { path: user.home_path, label: user.home_label } : null,
       };
     })
     .catch(() => NOBODY);

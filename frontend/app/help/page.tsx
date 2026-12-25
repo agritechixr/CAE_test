@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Help: how to use AgriEngg",
   description: "How to find your exam's syllabus and tests: choose the exam, the paper (and group), then Syllabus or Tests. "
     + "What happens during and after a test, and how free tests and packs work.",
+  alternates: { languages: { en: "/help", hi: "/help/hi" } },
 };
 
 // The example path is a real one, so every box opens the page it describes.
@@ -31,6 +32,7 @@ export default function HelpPage() {
         <p className="muted">Every exam works the same way: pick the exam, then the paper, then read the syllabus or
           take tests. The <span className="flow-ex-key">green boxes</span> below open a real example:
           ICAR T-3/T-4 › Mains (Paper II) › Agriculture.</p>
+        <p className="small"><Link href="/help/hi" lang="hi">हिंदी में पढ़ें →</Link></p>
       </div>
 
       <section className="howto-flow" aria-label="How to find your syllabus and tests">
@@ -77,7 +79,9 @@ export default function HelpPage() {
           </div>
         </div>
         <p className="small muted flow-note">A breadcrumb at the top of every page (Exams › ICAR T-3/T-4 › Mains (Paper II) ›
-          Agriculture › Tests) takes you back to any step. Next time, the site offers to open the paper you used last.</p>
+          Agriculture › Tests) takes you back to any step. Next time, the site offers to open the paper you used last.
+          Logged in, press <b>Make this my paper</b> on your paper&apos;s page: it then opens straight from the Exams page and
+          your dashboard, on every device.</p>
       </section>
 
       <div className="grid help-grid">

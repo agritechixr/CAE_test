@@ -59,6 +59,15 @@ export default function StudentDashboard() {
           </p>
         </div>
       </div>
+      {user.home_path && user.home_label ? (
+        <p className="continue-chip">
+          <span className="muted small">Your paper</span>{" "}
+          <Link href={user.home_path}><b>{user.home_label}</b> →</Link>
+        </p>
+      ) : (
+        <p className="muted small">Tip: open your paper on the <Link href="/exams">Exams</Link> page and press
+          {" "}<b>Make this my paper</b>. It will then open from here on every device.</p>
+      )}
 
       {unverified.length > 0 && (
         <div className="notice">

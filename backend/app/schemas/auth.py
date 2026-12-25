@@ -50,6 +50,8 @@ class UserOut(BaseModel):
     phone_verified: bool
     exam_codes: list[str] = []
     primary_exam: str | None = None
+    home_path: str | None = None
+    home_label: str | None = None
     created_at: str = ""
 
 
@@ -132,6 +134,19 @@ class ExamSelectionIn(BaseModel):
                 raise ValueError("The main examination must be one of the selected examinations.")
         elif self.exam_codes:
             self.primary_exam = self.exam_codes[0]
+        return self
+
+
+class HomePaperIn(BaseModel):
+    """The paper page a student keeps as theirs: a path on this site, never an outside link."""
+    path: str = Field(max_length=120, pattern=r"^/exams/[A-Z0-9_]{2,40}(/[a-z0-9-]{1,60}){0,2}$")
+    label: str = Field(min_length=1, max_length=100)
+
+    @model_validator(mode="after")
+    def _clean(self) -> "HomePaperIn":
+        self.label = " ".join(self.label.split())
+        if not self.label:
+            raise ValueError("The paper needs a name.")
         return self
 
 

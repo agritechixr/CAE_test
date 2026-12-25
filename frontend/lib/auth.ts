@@ -10,6 +10,8 @@ export type User = {
   phone_verified: boolean;
   exam_codes: string[];
   primary_exam: string | null;
+  home_path?: string | null;
+  home_label?: string | null;
   created_at: string;
 };
 
@@ -86,6 +88,10 @@ export const auth = {
   myExams: () => call<MyExams>("/me/exams"),
   selectExams: (exam_codes: string[], primary_exam: string | null) =>
     call<MyExams>("/me/exams", { method: "PUT", body: JSON.stringify({ exam_codes, primary_exam }) }),
+
+  setHome: (path: string, label: string) =>
+    call<User>("/me/home", { method: "PUT", body: JSON.stringify({ path, label }) }),
+  clearHome: () => call<User>("/me/home", { method: "DELETE" }),
 
   adminUsers: (q = "") => call<AdminUser[]>(`/admin/users?q=${encodeURIComponent(q)}`),
   adminUpdateUser: (id: string, changes: { is_active?: boolean; role?: "student" | "admin" }) =>

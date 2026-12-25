@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import FirstVisit from "@/components/FirstVisit";
 import InstallApp from "@/components/InstallApp";
 import OneOpen from "@/components/OneOpen";
 import OfferStrip from "@/components/OfferStrip";
@@ -48,7 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         {strip && <OfferStrip {...strip} />}
         <SiteHeader />
-        <main>{children}</main>
+        <main><FirstVisit />{children}</main>
         <SiteFooter />
         <OneOpen />
         <Tracker />
