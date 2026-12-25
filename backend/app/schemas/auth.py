@@ -169,4 +169,4 @@ class AdminUserOut(UserOut):
 
 class AdminUserUpdateIn(BaseModel):
     is_active: bool | None = None
-    role: Literal["student", "admin"] | None = None
+    role: Literal["student", "tester", "admin"] | None = None

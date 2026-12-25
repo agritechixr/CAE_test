@@ -1,11 +1,14 @@
 // Browser-side calls to the auth API (through the /api proxy).
 
+/** student: the default; tester: opens every test free to check it; admin: also runs the site. */
+export type Role = "student" | "tester" | "admin";
+
 export type User = {
   id: string;
   name: string;
   email: string;
   phone: string;
-  role: string;
+  role: Role | string;
   email_verified: boolean;
   phone_verified: boolean;
   exam_codes: string[];
@@ -94,7 +97,7 @@ export const auth = {
   clearHome: () => call<User>("/me/home", { method: "DELETE" }),
 
   adminUsers: (q = "") => call<AdminUser[]>(`/admin/users?q=${encodeURIComponent(q)}`),
-  adminUpdateUser: (id: string, changes: { is_active?: boolean; role?: "student" | "admin" }) =>
+  adminUpdateUser: (id: string, changes: { is_active?: boolean; role?: Role }) =>
     call<AdminUser>(`/admin/users/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(changes) }),
 };
 

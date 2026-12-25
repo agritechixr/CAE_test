@@ -87,6 +87,27 @@ def test_admin_sees_every_test_open_without_buying(shop):
     assert slug_of(s, "Full mock 1")["locked"]  # students still need the pack
 
 
+def test_admin_can_make_any_account_a_tester(shop):
+    s = student(shop, STUDENTS[1])
+    a = shop["client"]  # an admin
+    me = a.get(f"/api/v1/admin/users?q={STUDENTS[1]['email']}").json()[0]
+    assert s.patch(f"/api/v1/admin/users/{me['id']}", json={"role": "tester"}).status_code == 403  # not by themselves
+    r = a.patch(f"/api/v1/admin/users/{me['id']}", json={"role": "tester"})
+    assert r.status_code == 200 and r.json()["role"] == "tester"
+    assert [u["role"] for u in a.get("/api/v1/admin/users?role=tester").json()] == ["tester"]
+
+    paid = slug_of(s, "Full mock 1")
+    assert not paid["locked"]  # a tester opens every test without buying
+    assert s.post(f"/api/v1/tests/{paid['slug']}/start").status_code == 200
+    assert s.get(f"/api/v1/series/{shop['series']['slug']}").json()["admin_view"] is True
+    assert s.get("/api/v1/admin/users").status_code == 403  # but no admin pages
+    assert s.get("/api/v1/admin/tests").status_code == 403
+
+    assert a.patch(f"/api/v1/admin/users/{me['id']}", json={"role": "student"}).json()["role"] == "student"
+    assert slug_of(s, "Full mock 1")["locked"]  # back to a student: locked again
+    assert a.patch(f"/api/v1/admin/users/{me['id']}", json={"role": "owner"}).status_code == 422
+
+
 def test_buy_with_fake_gateway_unlocks_the_series(shop):
     s = student(shop, STUDENTS[0])
     checkout = buy(s, shop["series"]["slug"])

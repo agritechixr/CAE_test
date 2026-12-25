@@ -54,6 +54,11 @@ def get_current_user(
     return user
 
 
+def opens_every_test(user: UserRecord) -> bool:
+    """Admins and testers open every test without buying a pack (testers check tests as students see them)."""
+    return user.role in ("admin", "tester")
+
+
 def require_admin(user: UserRecord = Depends(get_current_user)) -> UserRecord:
     if user.role != "admin":
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Admins only.")

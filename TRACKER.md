@@ -123,6 +123,13 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-25 — Tester role instead of a shared testing account
+
+- New role **tester**, next to student and admin. In Admin → Users each account now has the buttons for the other two roles (Make student / Make tester / Make admin), each with a confirmation; testers are marked in the list and can be filtered (`GET /admin/users?role=tester`).
+- A tester opens every test without buying a pack (pack pages say "Admin / tester: every test is open to you") but cannot open any admin page. Testers are left out of the owner's visitor and sales figures like admins. Command line: `python -m app.auth.manage make-tester <email>`.
+- **The shared testing account is removed:** its row in the accounts file, its 6 pack grants and its 1 test attempt. Its on-screen login code setting was taken out of the backend service, so no account sees its code on screen any more; everyone logs in with the code sent by email. Backups first: the accounts file, the backend service file and `before_tester_removal_20261225.dump`.
+- 1 new backend test (an admin makes a student a tester: tests unlock, admin pages stay closed, back to student locks them again); 282 pass.
+
 ### 2026-12-25 — Syllabus and Mock tests as separate menu entries
 
 - The menu's single "Exams: syllabus & tests" entry is now two: **Syllabus** (/syllabus) and **Mock tests** (/mock-tests).

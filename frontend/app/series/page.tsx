@@ -66,7 +66,7 @@ function SeriesTile({ s }: { s: SeriesCard }) {
         </span>
         <span className="xc-foot">
           {s.access?.active ? <span className="xc-price owned"><Icon name="check" size={14} /> Active · {daysLeft(s.access.valid_until)} days left</span>
-            : s.admin_view ? <span className="xc-price owned">Admin: all open</span>
+            : s.admin_view ? <span className="xc-price owned">All open to you</span>
             : s.is_free ? <span className="xc-price">Free</span>
             : <span className="xc-price">
                 {s.offer_price_paise != null && <s>{rupees(s.price_paise)}</s>}

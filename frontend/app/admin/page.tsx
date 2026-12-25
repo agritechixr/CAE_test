@@ -2,12 +2,19 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { ApiError, auth, type AdminUser } from "@/lib/auth";
+import { ApiError, auth, type AdminUser, type Role } from "@/lib/auth";
 import { useRequireUser } from "@/lib/useUser";
 
 function when(iso: string) {
   return iso ? new Date(iso).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "—";
 }
+
+const ROLE_BUTTON: Record<Role, string> = { student: "Make student", tester: "Make tester", admin: "Make admin" };
+const ROLE_ASK: Record<Role, (name: string) => string> = {
+  student: (n) => `Make ${n} a student? Tests outside their packs lock again.`,
+  tester: (n) => `Make ${n} a tester? They can open every test free, to check it, but not the admin pages.`,
+  admin: (n) => `Give ${n} admin access? They can change questions, tests, users and payments.`,
+};
 
 export default function AdminPage() {
   const { user } = useRequireUser();
@@ -30,7 +37,7 @@ export default function AdminPage() {
     else load("");
   }, [user, router, load]);
 
-  async function change(target: AdminUser, changes: { is_active?: boolean; role?: "student" | "admin" }, confirmText: string) {
+  async function change(target: AdminUser, changes: { is_active?: boolean; role?: Role }, confirmText: string) {
     if (!window.confirm(confirmText)) return;
     setError(null);
     try {
@@ -69,7 +76,7 @@ export default function AdminPage() {
                       {u.email} {u.email_verified ? "✓" : <span className="muted">(unverified)</span>}<br />
                       {u.phone} {u.phone_verified ? "✓" : <span className="muted">(unverified)</span>}
                     </td>
-                    <td>{u.role}</td>
+                    <td>{u.role === "tester" ? <span className="badge ok">tester</span> : u.role}</td>
                     <td>{u.is_active ? "Active" : <span className="error">Disabled</span>}</td>
                     <td>{u.exam_codes.join(", ") || "—"}</td>
                     <td>{when(u.created_at)}</td>
@@ -81,10 +88,11 @@ export default function AdminPage() {
                             u.is_active ? `Disable ${u.name}? They will be logged out.` : `Enable ${u.name}?`)}>
                             {u.is_active ? "Disable" : "Enable"}
                           </button>
-                          <button className="link" onClick={() => change(u, { role: u.role === "admin" ? "student" : "admin" },
-                            u.role === "admin" ? `Make ${u.name} a student?` : `Give ${u.name} admin access?`)}>
-                            {u.role === "admin" ? "Make student" : "Make admin"}
-                          </button>
+                          {(["student", "tester", "admin"] as const).filter((r) => r !== u.role).map((r) => (
+                            <button key={r} className="link" onClick={() => change(u, { role: r }, ROLE_ASK[r](u.name))}>
+                              {ROLE_BUTTON[r]}
+                            </button>
+                          ))}
                         </>
                       )}
                     </td>

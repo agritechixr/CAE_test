@@ -1,6 +1,7 @@
 """Account admin from the command line.
 
     python -m app.auth.manage make-admin student@example.com
+    python -m app.auth.manage make-tester student@example.com   (opens every test free; no admin pages)
     python -m app.auth.manage list
 """
 import sys
@@ -14,13 +15,13 @@ from app.core.config import get_settings
 def main(argv: list[str]) -> int:
     settings = get_settings()
     store = CsvUserStore(settings.users_csv_path)
-    if len(argv) == 2 and argv[0] in ("make-admin", "make-student"):
+    if len(argv) == 2 and argv[0] in ("make-admin", "make-tester", "make-student"):
         kind, value = parse_identifier(argv[1])
         user = store.find(email=value) if kind == "email" else store.find(phone=value)
         if user is None:
             print(f"No account for {argv[1]}: sign up on the website first.")
             return 1
-        role = "admin" if argv[0] == "make-admin" else "student"
+        role = argv[0].removeprefix("make-")
         store.update(user.id, role=role)
         CsvAuditLog(settings.audit_csv_path).record("cli", "admin.user.update", user.id, {"role": role})
         print(f"{user.name} <{user.email}> is now {role}.")

@@ -133,7 +133,7 @@ export default function SeriesPage() {
 
       <div className="card buy-box">
         {admin && !active ? (
-          <p><span className="badge ok">Admin</span> Every test in this pack is open to you without buying, so you
+          <p><span className="badge ok">Admin / tester</span> Every test in this pack is open to you without buying, so you
             can check it as students see it.</p>
         ) : active ? (
           <>

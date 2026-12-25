@@ -50,7 +50,7 @@ export type SeriesCard = {
   coming?: number;
   offer_code: string | null;
   offer_price_paise: number | null;
-  admin_view?: boolean; // an admin is viewing: every test is open without buying
+  admin_view?: boolean; // an admin or tester is viewing: every test is open without buying
 };
 
 export type SeriesTest = {

@@ -55,6 +55,8 @@ one Linux server with Docker and Caddy (`docker-compose.prod.yml`, `deploy/`).
 ## Roles
 
 - **Student:** signs up with email and OTP, takes tests, sees results, saves "Your paper".
+- **Tester:** any account an admin marks as tester (Admin → Users → Make tester). Opens every test free to check
+  it as students see it; no admin pages; not counted in visitor and sales figures.
 - **Admin:** edits questions and tests, approves notices, handles reported questions, manages coupons.
 - **Owner:** a separate dashboard for visitors and revenue.
 

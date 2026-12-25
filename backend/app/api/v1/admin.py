@@ -17,7 +17,7 @@ def to_admin_out(user: UserRecord) -> AdminUserOut:
 @router.get("/users", response_model=list[AdminUserOut])
 def list_users(
     q: str = Query("", max_length=100, description="Search name, email or phone"),
-    role: str | None = Query(None, pattern="^(student|admin)$"),
+    role: str | None = Query(None, pattern="^(student|tester|admin)$"),
     admin: UserRecord = Depends(require_admin),
     store: CsvUserStore = Depends(get_user_store),
 ):

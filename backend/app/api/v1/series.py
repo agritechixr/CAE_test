@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.auth.audit import CsvAuditLog
 from app.auth.csv_store import UserRecord
-from app.auth.deps import get_audit_log, get_current_user, get_optional_user
+from app.auth.deps import get_audit_log, get_current_user, get_optional_user, opens_every_test
 from app.commerce import gateway as gateways
 from app.commerce import service
 from app.core import clock
@@ -81,7 +81,7 @@ def _card(db: Session, series: TestSeries, exam: Examination, user: UserRecord |
                access=_access(db, user, series), contents=_contents(items),
                open_contents=_open_tests(db, exam), coming=_coming(items),
                offer_code=offer.code if off else None, offer_price_paise=series.price_paise - off if off else None,
-               admin_view=bool(user and user.role == "admin"), **extra)
+               admin_view=bool(user and opens_every_test(user)), **extra)
 
 
 @router.get("/offer", response_model=LaunchOffer | None)

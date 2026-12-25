@@ -22,7 +22,7 @@ export default function PackBox({ slug, counts }: { slug: string; counts: string
   const href = `/series/${pack.slug}`;
   const year = Math.round(pack.validity_days / 30.4) >= 12 ? "1 year" : `${pack.validity_days} days`;
   if (pack.admin_view && !pack.access?.active) {
-    return <div className="pack-box owned"><Icon name="check" size={18} /> <span><b>Admin view:</b> every test is open to you.</span></div>;
+    return <div className="pack-box owned"><Icon name="check" size={18} /> <span><b>Admin / tester:</b> every test is open to you.</span></div>;
   }
   if (pack.access?.active) {
     return (
