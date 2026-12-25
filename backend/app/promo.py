@@ -296,6 +296,64 @@ def poster(post: Post, site: str, ribbon: str = "DAILY FREE TEST", status: str |
     return out.getvalue()
 
 
+ALL_LINES = {  # one line per exam on the all-exams poster: what is free
+    "GATE_AG": "Free full mock every day, 10 AM to midnight",
+    "CWC_MT_TECH": "Free full mock + General Awareness test",
+    "ICAR_T3_T4": "Paper I + Paper II, all 5 subjects",
+    "BPSC_AE": "Paper 1 + Paper 2 + General Hindi",
+}
+
+
+def all_exams_poster(site: str, day: date) -> bytes:
+    """One 1080×1350 poster with all four exams: each with its month or status and what is free."""
+    from PIL import Image, ImageDraw
+    W, H, pad = 1080, 1350, 64
+    img = Image.new("RGB", (W, H), DARK)
+    d = ImageDraw.Draw(img)
+    for y in range(H):
+        k = y / H
+        d.line([(0, y), (W, y)], fill=tuple(int(DARK[i] + (GREEN[i] - DARK[i]) * k) for i in range(3)))
+    for cx, cy, r in ((1040, 60, 200), (60, 1290, 220)):
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(72, 130, 82), width=3)
+    d.text((pad, 56), "AgriEngg", font=font(BLACK, 46), fill=CREAM)
+    d.text((pad, 116), "Mock tests for agricultural engineering exams", font=font(REGULAR, 26), fill=(200, 220, 200))
+    rib, rf = "FREE MOCK TESTS", font(BLACK, 32)
+    rw = d.textlength(rib, font=rf)
+    d.rounded_rectangle([W - pad - rw - 44, 56, W - pad, 112], radius=28, fill=GOLD)
+    d.text((W - pad - rw - 22, 65), rib, font=rf, fill=INK)
+
+    d.text((pad, 190), "4 exams. Real pattern.", font=font(BLACK, 66), fill=(255, 255, 255))
+    d.text((pad, 282), "Score, solutions and your all-India rank", font=font(REGULAR, 32), fill=(215, 232, 215))
+
+    y, card = 340, 196
+    nf, sf, lf = font(BLACK, 50), font(BOLD, 27), font(REGULAR, 30)
+    for f in FEATURED:
+        d.rounded_rectangle([pad, y, W - pad, y + card - 18], radius=26, fill=CREAM)
+        d.text((pad + 36, y + 22), f.short, font=nf, fill=GREEN)
+        d.text((pad + 36, y + 86), when(f, day), font=sf, fill=(150, 110, 20))
+        d.text((pad + 36, y + 124), ALL_LINES.get(f.code, ""), font=lf, fill=INK)
+        y += card
+
+    cy = H - 150
+    d.rounded_rectangle([pad, cy, W - pad, cy + 96], radius=48, fill=(255, 255, 255))
+    cta = f"SIGN UP FREE  ·  {site}"
+    cf = fit(d, cta, BLACK, 46, W - 2 * pad - 60)
+    d.text(((W - d.textlength(cta, font=cf)) / 2, cy + (96 - cf.size) / 2 - 4), cta, font=cf, fill=GREEN)
+    out = BytesIO()
+    img.save(out, "PNG", optimize=True)
+    return out.getvalue()
+
+
+def all_exams_caption(link, day: date) -> str:
+    lines = ["🎯 <b>Free mock tests for 4 agricultural engineering exams</b>", ""]
+    for f in FEATURED:
+        lines.append(f"✅ <b>{escape(f.short)}</b> ({escape(when(f, day))}): {escape(ALL_LINES.get(f.code, ''))}")
+        lines.append(f"👉 {escape(link('/signup?next=' + quote(f'/mock-tests/{f.code}', safe=''), 'allexams'))}")
+    lines += ["", "Real exam pattern · score, solutions and your all-India rank. Free account, 1 minute.",
+              "📢 Share with friends preparing for these exams."]
+    return "\n".join(lines)
+
+
 def main(argv: list[str]) -> int:
     from app.core.config import get_settings
     from app.core.db import SessionLocal
