@@ -99,7 +99,14 @@ def pick(db: Session, day: date) -> Post | None:
     return Post(exam, test, [f for f, _ in live if f is not exam], day)
 
 
-def caption(post: Post, link) -> str:
+def visible_length(html: str) -> int:
+    """Length as Telegram counts a caption: without tags, with entities as one character."""
+    import re
+    from html import unescape
+    return len(unescape(re.sub(r"<[^>]+>", "", html)))
+
+
+def caption(post: Post, link, covers: bool = True) -> str:
     """Telegram HTML caption (under 1024 characters). `link(path, campaign)` makes a tracked site link."""
     t, f = post.test, post.exam
     lines = [f"🎯 <b>Free {escape(f.short)} test today</b>",
@@ -107,14 +114,16 @@ def caption(post: Post, link) -> str:
              f"{t.questions} questions · {t.minutes} min · answers, solutions and your rank",
              f"👉 Start free: {escape(link(f'/student/tests/{t.slug}', 'promo'))}",
              f"⏳ {escape(when(f, post.day))}"]
-    if f.covers:
+    if f.covers and covers:
         lines += ["", "<b>On the site:</b>"] + [f"✅ <b>{escape(a)}</b>: {escape(b)}" for a, b in f.covers]
     if post.others:
-        lines += ["", "<b>Also free:</b>"]
-        lines += [f"• {escape(o.short)} ({escape(when(o, post.day))}): {escape(link(f'/mock-tests/{o.code}', 'promo'))}"
-                  for o in post.others]
+        names = " · ".join(escape(o.short) for o in post.others)
+        lines += ["", f"<b>Also free:</b> {names}", f"👉 {escape(link('/mock-tests', 'promo'))}"]
     lines += ["", "📢 Share with friends preparing for these exams."]
-    return "\n".join(lines)[:1024]
+    text = "\n".join(lines)
+    if visible_length(text) > 1024:  # Telegram's caption limit: leave out the list of what is on the site
+        return caption(Post(post.exam, post.test, post.others, post.day), link, covers=False)
+    return text
 
 
 # ---------------- the poster ----------------

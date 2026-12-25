@@ -118,3 +118,16 @@ def test_daily_free_test_poster_goes_out_once_a_day(bank, db, tick):
     assert promo.when(cwc, date(2026, 12, 25)) == "Exam in December 2026"  # the month only, never the day
     post = promo.pick(db, date(2027, 1, 5))
     assert post.exam.code == "GATE_AG" and post.others == []  # only GATE has a free test here
+
+
+def test_every_caption_fits_telegram(bank, db):
+    from datetime import date
+
+    from app import promo
+    t = build_test(bank, title="GATE AG full-length mock test 1 " + "with a very long name " * 6)
+    publish(bank, t)
+    post = promo.pick(db, date(2027, 1, 5))
+    for f in promo.FEATURED:
+        text = promo.caption(promo.Post(f, post.test, promo.FEATURED, post.day),
+                             lambda p, c: "https://agriengg-tests.in" + p + "?utm_source=telegram&utm_campaign=" + c)
+        assert promo.visible_length(text) <= 1024 and text.endswith("these exams.")
