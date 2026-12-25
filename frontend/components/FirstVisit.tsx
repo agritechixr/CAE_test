@@ -26,8 +26,8 @@ export default function FirstVisit() {
   return (
     <aside className="first-visit" aria-label="How this site works">
       <p>
-        <b>New here?</b> Choose your <b>exam</b>, then your <b>paper</b>, then open its <b>Syllabus</b> or{" "}
-        <b>Tests</b> (previous-year papers, full mocks and chapter-wise tests).
+        <b>New here?</b> Open <b>Syllabus</b> or <b>Mock tests</b> in the menu, then choose your <b>exam</b> and your{" "}
+        <b>paper</b>. Tests include previous-year papers, full mocks and chapter-wise tests.
       </p>
       <p className="first-visit-actions">
         <Link href="/help" className="button small" onClick={close}>How it works</Link>

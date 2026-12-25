@@ -32,6 +32,8 @@ export default function HelpPage() {
         <p className="muted">Every exam works the same way: pick the exam, then the paper, then read the syllabus or
           take tests. The <span className="flow-ex-key">green boxes</span> below open a real example:
           ICAR T-3/T-4 › Mains (Paper II) › Agriculture.</p>
+        <p className="small">Shortcut: the <Link href="/syllabus">Syllabus</Link> and <Link href="/mock-tests">Mock tests</Link> entries
+          in the menu go the same way and open straight to one or the other.</p>
         <p className="small"><Link href="/help/hi" lang="hi">हिंदी में पढ़ें →</Link></p>
       </div>
 

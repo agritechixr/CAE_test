@@ -55,6 +55,33 @@ export function GroupTiles({ flow, choice }: { flow: Flow; choice: Choice }) {
   );
 }
 
+/** The Syllabus or Mock tests menu entry, step 2: the exam's papers, each opening straight to its syllabus or its
+ *  tests. A paper set per functional group shows its groups under its name. */
+export function SectionPapers({ flow, section }: { flow: Flow; section: "syllabus" | "tests" }) {
+  const tile = (p: Paper, title: string): TileItem => {
+    const tests = testsOf(p, flow);
+    const topics = p.subjects.reduce((n, s) => n + s.topics.length, 0);
+    return { href: `${paperPath(flow.exam.code, p.key)}/${section}`, title, mark: initials(p.name),
+             note: section === "tests" ? short(p.pattern) ?? p.kind : p.kind ?? short(p.pattern),
+             meta: section === "tests" ? (tests.length ? plural(tests.length, "test") : "Tests coming soon")
+                                       : `${plural(p.subjects.length, "subject")} · ${plural(topics, "topic")}`,
+             badge: section === "tests" ? free(tests) : undefined };
+  };
+  const single = flow.choices.filter((c) => c.papers.length === 1);
+  const groups = flow.choices.filter((c) => c.papers.length > 1);
+  return (
+    <>
+      {single.length > 0 && <Tiles big items={single.map((c) => tile(c.papers[0], c.papers[0].name))} />}
+      {groups.map((c) => (
+        <section key={c.key}>
+          <div className="tiles-head"><h2>{c.name}: choose your functional group</h2></div>
+          <Tiles items={c.papers.map((p) => tile(p, p.name))} />
+        </section>
+      ))}
+    </>
+  );
+}
+
 /** A paper's home: its pattern, then the two ways in: Syllabus and Tests. */
 export function PaperHub({ flow, paper, tests }: { flow: Flow; paper: Paper; tests: PublicTest[] }) {
   const base = paperPath(flow.exam.code, paper.key);

@@ -32,6 +32,8 @@ export default function HelpPageHindi() {
         <p className="muted">हर परीक्षा एक ही तरह से काम करती है: परीक्षा चुनें, फिर पेपर, फिर सिलेबस पढ़ें या टेस्ट दें।
           नीचे के <span className="flow-ex-key">हरे बॉक्स</span> एक असली उदाहरण खोलते हैं:
           ICAR T-3/T-4 › Mains (Paper II) › Agriculture।</p>
+        <p className="small">शॉर्टकट: मेनू में <Link href="/syllabus">Syllabus</Link> और <Link href="/mock-tests">Mock tests</Link>{" "}
+          इसी रास्ते से सीधे सिलेबस या टेस्ट खोलते हैं।</p>
         <p className="small"><Link href="/help" lang="en">Read in English →</Link></p>
       </div>
 

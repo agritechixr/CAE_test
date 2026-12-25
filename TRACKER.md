@@ -123,6 +123,13 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-25 — Syllabus and Mock tests as separate menu entries
+
+- The menu's single "Exams: syllabus & tests" entry is now two: **Syllabus** (/syllabus) and **Mock tests** (/mock-tests).
+- Each goes exam → paper (→ functional group) and lands straight on that paper's syllabus or its tests; an exam with one paper skips the paper step. Each page still links to the other ("Go to mock tests →", "See the syllabus →").
+- /mock-tests is a real page again (exam cards with PYQ / full mock / chapter counts and price); /tests now opens it. /exams and every old address keep working.
+- First-visit note, help pages (English and Hindi), home page tile and sitemap updated.
+
 ### 2026-12-25 — Project notes: ARCHITECTURE.md and AGENTS.md
 
 - `ARCHITECTURE.md`: one page on how the site fits together (website, API, database, tunnel, scheduled jobs, roles, content flow).

@@ -19,7 +19,8 @@ import { useMine } from "@/lib/mine";
 const MAIN: { href: string; label: string; icon: IconName; extra?: string }[] = [
   { href: "/", label: "Home", icon: "home" },
   { href: "/demo", label: "Free tests", icon: "gift", extra: "side-free" },
-  { href: "/exams", label: "Exams: syllabus & tests", icon: "file" },
+  { href: "/syllabus", label: "Syllabus", icon: "book" },
+  { href: "/mock-tests", label: "Mock tests", icon: "file" },
   { href: "/daily-quiz", label: "Daily quiz", icon: "target" },
   { href: "/series", label: "Test series", icon: "layers" },
 ];

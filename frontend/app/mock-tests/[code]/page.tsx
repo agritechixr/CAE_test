@@ -1,11 +1,18 @@
-import { permanentRedirect } from "next/navigation";
-import { legacyTarget } from "@/lib/paperflow";
+import type { Metadata } from "next";
+import { loadExam } from "@/lib/examinfo";
+import { SectionExam } from "@/lib/sectionpage";
+import { examYear } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-/** Old address: the exam's pages now live under /exams/CODE (see lib/paperflow.ts). */
-export default async function Old({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ g?: string }> }) {
-  const p = await params;
-  const { g } = await searchParams;
-  permanentRedirect(await legacyTarget(p.code, { g, section: g ? "tests" : undefined }));
+export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
+  const data = await loadExam((await params).code, false);
+  if (!data) return { title: "Exam not found" };
+  return { title: `${data.exam.short_name} mock tests ${examYear()}`,
+           description: `${data.exam.name}: previous-year papers, full-length mock tests and chapter-wise tests for each paper, with rank and percentile.` };
+}
+
+/** Mock tests menu entry, step 2: the exam's papers, each opening its tests. */
+export default async function MockTestsExam({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ g?: string }> }) {
+  return <SectionExam code={(await params).code} g={(await searchParams).g} section="tests" />;
 }

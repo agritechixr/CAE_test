@@ -27,7 +27,7 @@ const FEATURES = [
     text: "Every exam's official syllabus, topic by topic, with questions, marks, time and negative marking." },
   { icon: "scroll" as const, href: "/papers", title: "Previous-year papers (PYQ)",
     text: "Real past papers as timed tests in the exam's own pattern, with answers and worked solutions." },
-  { icon: "file" as const, href: "/exams", title: "Mock tests",
+  { icon: "file" as const, href: "/mock-tests", title: "Mock tests",
     text: "Full-length tests in the exam pattern, and short topic-wise tests to practise one subject at a time." },
   { icon: "chart" as const, href: "/student/performance", title: "Result and analysis",
     text: "Score, section-wise marks, strong and weak topics, progress over attempts, and a review of every question." },

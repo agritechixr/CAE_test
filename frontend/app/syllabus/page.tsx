@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import Icon from "@/components/Icon";
 import SyllabusBrowser from "@/components/SyllabusBrowser";
 import { loadExams, pickExam } from "@/lib/examinfo";
@@ -17,7 +18,7 @@ export default async function SyllabusPage({ searchParams }: { searchParams: Pro
     <>
       <div className="list-head">
         <h1><Icon name="book" size={28} className="accent" /> Syllabus</h1>
-        <p className="muted">The official syllabus of each exam, subject by subject. Choose an exam to see its syllabus, or search a topic.</p>
+        <p className="muted">The official syllabus of each exam, subject by subject. Choose an exam to see its syllabus, or search a topic. <Link href="/mock-tests">Go to mock tests →</Link></p>
       </div>
       {!data ? (
         <div className="notice">The syllabus could not be loaded just now. Please refresh the page in a minute.</div>
