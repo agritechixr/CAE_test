@@ -321,24 +321,24 @@ def post_promo(db: Session, settings: Settings, bot: Telegram, state: dict, slot
     key = f"{now.date().isoformat()}/{slot}"
     if not settings.telegram_promo or key in state.get("promo_slots", []):
         return []
-    post = promo.pick(db, now.date(), slot)
     posted = []
-    if post:
-        png = promo.poster(post, settings.site_url.split("//")[-1].rstrip("/"))
-        text = promo.caption(post, lambda path, campaign: link(settings, path, campaign))
+    site = settings.site_url.split("//")[-1].rstrip("/")
+    daily_test = daily.for_day(db, now.date()) if slot == 0 else None
+    if daily_test:  # 10:00: today's free GATE AG mock has just opened: its poster is the morning post
+        dp = promo.daily_mock_post(daily_test, len(engine.items(daily_test)), now.date())
+        png = promo.poster(dp, site, promo.DAILY_RIBBON, promo.DAILY_STATUS)
+        text = promo.daily_caption(dp, lambda path, campaign: link(settings, path, campaign))
         for chat in targets(settings, state):
             bot.photo(chat, png, text)
-        posted.append(f"free test poster {key} {post.exam.code} {post.test.slug}")
-    if slot == 0:  # 10:00: today's free GATE AG mock has just opened
-        t = daily.for_day(db, now.date())
-        if t:
-            msg = (f"🆓 <b>Today's free GATE AG mock is open now</b>, till midnight:\n{escape(t.title)}\n"
-                   f"{len(engine.items(t))} questions · {t.duration_minutes} min · with your rank\n"
-                   f"👉 {escape(link(settings, f'/student/tests/{t.slug}', 'dailymock'))}\n"
-                   "Tomorrow at 10 AM: a new one.")
+        posted.append(f"daily GATE mock poster {key} {daily_test.slug}")
+    else:  # 21:00 (or no daily mock): one exam in turn; GATE AG already has its poster every morning
+        post = promo.pick(db, now.date(), slot, skip=("GATE_AG",) if daily.for_day(db, now.date()) else ())
+        if post:
+            png = promo.poster(post, site)
+            text = promo.caption(post, lambda path, campaign: link(settings, path, campaign))
             for chat in targets(settings, state):
-                bot.message(chat, msg)
-            posted.append(f"daily GATE mock {t.slug}")
+                bot.photo(chat, png, text)
+            posted.append(f"free test poster {key} {post.exam.code} {post.test.slug}")
     if slot == 1 and now.weekday() == 6:  # Sunday night: the week's top scorers (real results only)
         if users is None:
             from app.auth.csv_store import CsvUserStore

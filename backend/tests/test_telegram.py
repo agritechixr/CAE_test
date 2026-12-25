@@ -209,3 +209,22 @@ def test_weekly_top_scorers_use_first_names_only():
     assert telegram.first_name("Ravi Kumar Singh") == "Ravi S." and telegram.first_name("Meena") == "Meena"
     text = telegram.toppers_post([("Ravi S.", "GATE AG", "GATE AG mock 1", 72.5)], SETTINGS)
     assert "🥇 <b>Ravi S.</b>: 72.5% in GATE AG mock 1 (GATE AG)" in text
+
+
+def test_morning_post_is_the_daily_gate_mock_poster_with_a_signup_link(bank, db, tick, monkeypatch):
+    from app.mocktests import daily
+    monkeypatch.setattr(daily, "EXAM", "GATE_AG")
+    t = build_test(bank, title="GATE AG full mock paid", is_free=False)
+    publish(bank, t)
+    rec = Recorder()
+    on = Settings(telegram_bot_token="123:abc", telegram_chats="@agri_channel", site_url="https://site.example",
+                  telegram_promo=True)
+    posted = telegram.post_promo(db, on, rec.bot(), {}, slot=0)
+    assert len(posted) == 1 and posted[0].startswith("daily GATE mock poster")
+    photo = [r for r in rec.calls if r[0] == "sendPhoto"]
+    assert len(photo) == 1  # one morning post, not two GATE posters
+
+
+def test_poster_links_open_signup_then_the_test():
+    from app import promo
+    assert promo.signup_path("gate-mock-1") == "/signup?next=%2Fstudent%2Ftests%2Fgate-mock-1"

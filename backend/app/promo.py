@@ -11,6 +11,7 @@ import sys
 from dataclasses import dataclass
 from datetime import date
 from html import escape
+from urllib.parse import quote
 from io import BytesIO
 from pathlib import Path
 
@@ -97,10 +98,10 @@ def free_tests(db: Session, code: str) -> list[FreeTest]:
     return out
 
 
-def pick(db: Session, day: date, slot: int = 0) -> Post | None:
+def pick(db: Session, day: date, slot: int = 0, skip: tuple[str, ...] = ()) -> Post | None:
     """The exam for this post (in turn among those still to come that have a free test) and its free test (in turn
     too). Two posts a day (slot 0 morning, 1 night) feature different exams."""
-    live = [(f, tests) for f in FEATURED
+    live = [(f, tests) for f in FEATURED if f.code not in skip
             for tests in [free_tests(db, f.code)] if tests]
     if not live:
         return None
@@ -117,13 +118,18 @@ def visible_length(html: str) -> int:
     return len(unescape(re.sub(r"<[^>]+>", "", html)))
 
 
+def signup_path(slug: str) -> str:
+    """Sign-up page that opens the test straight after (an account already signed in goes straight to the test)."""
+    return "/signup?next=" + quote(f"/student/tests/{slug}", safe="")
+
+
 def caption(post: Post, link, covers: bool = True) -> str:
     """Telegram HTML caption (under 1024 characters). `link(path, campaign)` makes a tracked site link."""
     t, f = post.test, post.exam
     lines = [f"🎯 <b>Free {escape(f.short)} test today</b>",
              f"{escape(t.title)}",
              f"{t.questions} questions · {t.minutes} min · answers, solutions and your rank",
-             f"👉 Start free: {escape(link(f'/student/tests/{t.slug}', 'promo'))}",
+             f"👉 Sign up free and start (1 minute): {escape(link(signup_path(t.slug), 'promo'))}",
              f"{'📚' if over(f, post.day) else '⏳'} {escape(when(f, post.day))}"]
     if f.covers and covers:
         lines += ["", "<b>On the site:</b>"] + [f"✅ <b>{escape(a)}</b>: {escape(b)}" for a, b in f.covers]
@@ -135,6 +141,26 @@ def caption(post: Post, link, covers: bool = True) -> str:
     if visible_length(text) > 1024:  # Telegram's caption limit: leave out the list of what is on the site
         return caption(Post(post.exam, post.test, post.others, post.day), link, covers=False)
     return text
+
+
+def daily_mock_post(test, questions: int, day: date) -> Post:
+    """Today's free GATE AG mock (app/mocktests/daily.py) as a Post for the poster."""
+    gate = next(f for f in FEATURED if f.code == "GATE_AG")
+    return Post(gate, FreeTest(test.slug, test.title, test.kind, questions, test.duration_minutes), [], day)
+
+
+DAILY_RIBBON, DAILY_STATUS = "FREE TODAY ONLY", "Open 10 AM to midnight · a new mock tomorrow"
+
+
+def daily_caption(post: Post, link) -> str:
+    t = post.test
+    return "\n".join([
+        "🆓 <b>Today's free GATE AG mock is open</b>, 10 AM to midnight",
+        escape(t.title),
+        f"{t.questions} questions · {t.minutes} min · score, solutions and your all-India rank",
+        f"👉 Sign up free (or log in) and start: {escape(link(signup_path(t.slug), 'dailymock'))}",
+        "Tomorrow at 10 AM: a new one.",
+        "", "📢 Share with friends preparing for GATE AG."])
 
 
 # ---------------- the poster ----------------
@@ -183,7 +209,7 @@ def fit(draw, text: str, names: list[str], size: int, width: int):
     return f
 
 
-def poster(post: Post, site: str) -> bytes:
+def poster(post: Post, site: str, ribbon: str = "DAILY FREE TEST", status: str | None = None) -> bytes:
     """A 1080×1080 PNG: brand, DAILY FREE TEST, the exam, the test, the exam date and the site address."""
     from PIL import Image, ImageDraw
     W = 1080
@@ -199,7 +225,7 @@ def poster(post: Post, site: str) -> bytes:
     # brand and the ribbon
     d.text((pad, 64), "AgriEngg", font=font(BLACK, 48), fill=CREAM)
     d.text((pad, 128), "Mock tests for agricultural engineering exams", font=font(REGULAR, 26), fill=(200, 220, 200))
-    rib = "DAILY FREE TEST"
+    rib = ribbon
     rf = font(BLACK, 34)
     rw = d.textlength(rib, font=rf)
     d.rounded_rectangle([W - pad - rw - 48, 64, W - pad, 124], radius=30, fill=GOLD)
@@ -250,7 +276,7 @@ def poster(post: Post, site: str) -> bytes:
                font=font(REGULAR, 28), fill=(70, 80, 72))
 
         # exam month or status
-        d.text((pad, top + 258), when(post.exam, post.day), font=font(BOLD, 36), fill=GOLD)
+        d.text((pad, top + 258), status or when(post.exam, post.day), font=font(BOLD, 36), fill=GOLD)
         return top + 300
 
     # centred between the header and the button: measure on a scratch image, then draw
@@ -261,7 +287,7 @@ def poster(post: Post, site: str) -> bytes:
     # call to action
     cy = W - 150
     d.rounded_rectangle([pad, cy, W - pad, cy + 92], radius=46, fill=(255, 255, 255))
-    cta = f"FREE  ·  {site}"
+    cta = f"SIGN UP FREE  ·  {site}"
     cf = fit(d, cta, BLACK, 44, W - 2 * pad - 60)
     d.text(((W - d.textlength(cta, font=cf)) / 2, cy + (92 - cf.size) / 2 - 4), cta, font=cf, fill=GREEN)
 

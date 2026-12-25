@@ -123,6 +123,13 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-25 — Telegram posters open sign-up; daily GATE mock poster; posting paused for approval
+
+- Every poster link now opens the sign-up page, which goes straight to the test after signing up (or at once if already logged in): `/signup?next=/student/tests/<test>`. The poster's button reads "SIGN UP FREE · agriengg-tests.in".
+- 10:00 post: a poster of today's free GATE AG mock ("FREE TODAY ONLY", open 10 AM to midnight), with the sign-up link. 21:00 post: the rotating poster, taking turns among CWC AM, ICAR T-3/T-4 and BPSC AE (GATE AG has its poster every morning).
+- The daily mock card on the site tells signed-out visitors that a free account is needed, with "Sign up free and start" and "Log in" buttons that open the mock afterwards.
+- Automatic posters and the pinned list are **paused** (`TELEGRAM_PROMO=false`) until the owner approves the new posters; the 8:00 daily quiz post continues.
+
 ### 2026-12-25 — Daily free GATE mock, try 10 questions, previous-year question pages, Telegram groups, pinned list, weekly top scorers
 
 - **Free GATE AG mock every day** (`app/mocktests/daily.py`): each day one paid GATE AG full mock or previous-year paper (44 take turns) is free for every signed-in student from 10:00 to midnight India time; the next day it is another one. An attempt started before midnight can still be finished. Card "Today's free GATE AG mock" on the home page, Free tests and Mock tests (`GET /api/v1/daily-mock`); the 10:00 Telegram run announces it.
