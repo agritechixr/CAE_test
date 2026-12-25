@@ -74,7 +74,7 @@ NO_MAIL_DOMAINS = ("@example.com", "@example.org", "@example.net")  # test accou
 
 
 def recipients(users: CsvUserStore) -> list[UserRecord]:
-    return [u for u in users.all() if u.role == "student" and u.is_active and u.email and u.email_verified_at
+    return [u for u in users.all() if u.role in ("student", "tester") and u.is_active and u.email and u.email_verified_at
             and not u.email.lower().endswith(NO_MAIL_DOMAINS)]
 
 

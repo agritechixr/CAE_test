@@ -123,6 +123,10 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-25 — Testers count in the figures
+
+- Testers are counted like students in the owner's visitor and sales figures, the daily summary and the weekly email (the site is given free to early users through this role). Only admins and the owner stay out.
+
 ### 2026-12-25 — Tester role instead of a shared testing account
 
 - New role **tester**, next to student and admin. In Admin → Users each account now has the buttons for the other two roles (Make student / Make tester / Make admin), each with a confirmation; testers are marked in the list and can be filtered (`GET /admin/users?role=tester`).

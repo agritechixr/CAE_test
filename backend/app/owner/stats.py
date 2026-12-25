@@ -50,7 +50,7 @@ def staff_ids(users: list[UserRecord], settings: Settings) -> set[str]:
     digits = lambda s: "".join(ch for ch in s if ch.isdigit())[-10:]
     tester_phones = {digits(t) for t in testers if digits(t)}
     return {u.id for u in users
-            if u.role in ("admin", "tester") or settings.is_owner(u.email) or u.email.lower() in testers
+            if u.role == "admin" or settings.is_owner(u.email) or u.email.lower() in testers
             or (digits(u.phone) and digits(u.phone) in tester_phones)}
 
 

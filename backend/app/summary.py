@@ -52,7 +52,7 @@ def collect(db: Session, users: CsvUserStore, now: datetime | None = None) -> Su
     since = now - timedelta(hours=24)
     s = Summary(since=since)
     people = users.all()
-    students = [u for u in people if u.role == "student"]
+    students = [u for u in people if u.role in ("student", "tester")]  # testers are early users: counted
     s.total_students = len(students)
     s.signups = [f"{u.name}" + (f" ({u.primary_exam or u.exam_codes.split(';')[0]})" if u.exam_codes else "")
                  for u in students if _iso_after(u.created_at, since)]
