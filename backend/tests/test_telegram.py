@@ -113,9 +113,16 @@ def test_daily_free_test_poster_goes_out_once_a_day(bank, db, tick):
     assert telegram.run(db, on, b, {"quiz_day": telegram.practice.today().isoformat()}) == []  # not in the 8:00 run
     assert telegram.post_promo(db, SETTINGS, bot()[1], {}, slot=0) == []  # off by default
 
-    # an exam whose date has passed drops out
+    # the month only, never the day; once the exam is over, the date goes
     cwc = promo.FEATURED[1]
-    assert promo.when(cwc, date(2026, 12, 25)) == "Exam in December 2026"  # the month only, never the day
+    assert promo.when(cwc, date(2026, 12, 25)) == "Exam in December 2026"
+    assert promo.when(cwc, date(2026, 12, 29)) == "Exam in December 2026"  # the exam day itself
+    assert promo.when(cwc, date(2026, 12, 30)) == promo.DONE
+    assert promo.when(promo.FEATURED[0], date(2027, 3, 1)) == promo.DONE  # GATE, after February
+    over = promo.Post(cwc, promo.pick(db, date(2027, 1, 5)).test, [], date(2027, 1, 5))
+    text = promo.caption(over, lambda p, c: p)
+    assert "December" not in text and promo.DONE in text
+    assert b"PNG" in promo.poster(over, "site.example")[:8]
     post = promo.pick(db, date(2027, 1, 5))
     assert post.exam.code == "GATE_AG" and post.others == []  # only GATE has a free test here
 

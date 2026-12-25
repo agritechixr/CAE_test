@@ -123,6 +123,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-25 — Telegram poster updates itself when an exam is over
+
+- Once an exam's last day has passed, its poster and caption drop the month and say "Exam over · start early for the next one" (📚 instead of ⏳). The exam stays in the rotation, so its free tests keep being shared for the next round.
+- GATE AG now has its month as a date too (end of February 2027), so it switches by itself after February; CWC switches after 29 December. ICAR T-3/T-4 and BPSC AE keep "Applications closed · exam coming up" until their exam month is added to `FEATURED` in `app/promo.py`.
+
 ### 2026-12-25 — Free-test poster twice a day: 10:00 and 21:00
 
 - The poster now goes out twice a day at 10:00 and 21:00 (new LaunchAgent `com.agriengg.promo` running `python -m app.telegram promo`), no longer with the 8:00 quiz run.

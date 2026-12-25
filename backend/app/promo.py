@@ -1,8 +1,9 @@
-"""The daily free-test post for Telegram: a poster (PNG) and its caption.
+"""The free-test post for Telegram: a poster (PNG) and its caption.
 
-Twice a day (10:00 and 21:00) one exam is featured in turn (GATE AG, CWC, ICAR T-3/T-4, BPSC AE): one of its free full mocks or
-previous-year papers, with the exam's date. The caption also links the other exams' free tests. An exam whose
-date has passed drops out by itself. Edit FEATURED when dates are announced.
+Twice a day (10:00 and 21:00) one exam is featured in turn (GATE AG, CWC, ICAR T-3/T-4, BPSC AE): one of its free
+full mocks or previous-year papers, with the exam's month. The caption also links the other exams' free tests. Once an
+exam's last day has passed, its poster says "Exam over · start early for the next one" instead of the month, by
+itself. Edit FEATURED when new dates are announced.
 
     python -m app.promo [YYYY-MM-DD]      write that day's poster to data/promo/ and print the caption (no posting)
 """
@@ -25,13 +26,13 @@ class Featured:
     code: str
     short: str            # big on the poster
     name: str             # small, under it
-    exam_on: date | None  # the exam day, when announced: shown as its month only; the exam drops out after it
+    exam_on: date | None  # the last exam day, when known: shown as its month only; after it, "next exam" instead
     status: str           # shown when there is no date yet
     covers: tuple[tuple[str, str], ...] = ()  # what is on the site, as rows: ("Paper II", "Agriculture · …")
 
 
 FEATURED = [
-    Featured("GATE_AG", "GATE AG", "GATE Agricultural Engineering", None, "Exam in February 2027",
+    Featured("GATE_AG", "GATE AG", "GATE Agricultural Engineering", date(2027, 2, 28), "",
              (("Tests", "Previous-year papers · full mocks · chapter-wise tests"),)),
     Featured("CWC_MT_TECH", "CWC AM", "Central Warehousing Corporation · Assistant Manager (Technical)",
              date(2026, 12, 29), "", (("Tests", "Full mocks · General Awareness · chapter-wise tests"),)),
@@ -67,9 +68,18 @@ class Post:
     day: date
 
 
+DONE = "Exam over · start early for the next one"
+
+
+def over(f: Featured, day: date) -> bool:
+    return f.exam_on is not None and day > f.exam_on
+
+
 def when(f: Featured, day: date) -> str:
-    """'Exam in December 2026' (the month only, never the day), or the status line."""
-    return f"Exam in {f.exam_on:%B %Y}" if f.exam_on else f.status
+    """'Exam in December 2026' (the month only, never the day); once it is over, DONE; else the status line."""
+    if f.exam_on is None:
+        return f.status
+    return DONE if over(f, day) else f"Exam in {f.exam_on:%B %Y}"
 
 
 def free_tests(db: Session, code: str) -> list[FreeTest]:
@@ -90,7 +100,7 @@ def free_tests(db: Session, code: str) -> list[FreeTest]:
 def pick(db: Session, day: date, slot: int = 0) -> Post | None:
     """The exam for this post (in turn among those still to come that have a free test) and its free test (in turn
     too). Two posts a day (slot 0 morning, 1 night) feature different exams."""
-    live = [(f, tests) for f in FEATURED if f.exam_on is None or f.exam_on >= day
+    live = [(f, tests) for f in FEATURED
             for tests in [free_tests(db, f.code)] if tests]
     if not live:
         return None
@@ -114,7 +124,7 @@ def caption(post: Post, link, covers: bool = True) -> str:
              f"{escape(t.title)}",
              f"{t.questions} questions · {t.minutes} min · answers, solutions and your rank",
              f"👉 Start free: {escape(link(f'/student/tests/{t.slug}', 'promo'))}",
-             f"⏳ {escape(when(f, post.day))}"]
+             f"{'📚' if over(f, post.day) else '⏳'} {escape(when(f, post.day))}"]
     if f.covers and covers:
         lines += ["", "<b>On the site:</b>"] + [f"✅ <b>{escape(a)}</b>: {escape(b)}" for a, b in f.covers]
     if post.others:
