@@ -123,6 +123,16 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-25 — Daily free GATE mock, try 10 questions, previous-year question pages, Telegram groups, pinned list, weekly top scorers
+
+- **Free GATE AG mock every day** (`app/mocktests/daily.py`): each day one paid GATE AG full mock or previous-year paper (44 take turns) is free for every signed-in student from 10:00 to midnight India time; the next day it is another one. An attempt started before midnight can still be finished. Card "Today's free GATE AG mock" on the home page, Free tests and Mock tests (`GET /api/v1/daily-mock`); the 10:00 Telegram run announces it.
+- **Try 10 questions without signing up** (`/try`, `/try/CODE`; `app/freebies.py`): ten MCQs a day from the exam's free tests, checked on the server (rate-limited), then an invitation to sign up for a full test with rank. Linked from the login page, Free tests and every question page.
+- **Previous-year question pages** for search engines (`/pyq`, `/pyq/CODE/YEAR`, `/pyq/q/ID`): 2,423 questions of GATE AG, ICAR PG (Agricultural Engineering), BPSC AE and RPSC AAE, one page each with the answer and our solution where written, question-and-answer structured data, previous/next links and the way to the timed paper. All in the sitemap. Official question text kept; answers and solutions are ours.
+- **Telegram groups:** any group whose admins add the bot is found by itself at each run and gets the same posts (quiz, posters, daily mock, notices); it stops when they remove the bot. `python -m app.telegram chats` lists them.
+- **Pinned "Everything free" message** in the channel: posted and pinned once, then edited in place when the list of free tests changes (8:00 run).
+- **Sunday 21:00: the week's top scorers** (best first attempt per student, top five, real results only, admins left out), first name and last initial only. Privacy policy updated (and how to be left out).
+- Tests: 9 new backend tests; 291 pass.
+
 ### 2026-12-25 — Telegram poster updates itself when an exam is over
 
 - Once an exam's last day has passed, its poster and caption drop the month and say "Exam over · start early for the next one" (📚 instead of ⏳). The exam stays in the rotation, so its free tests keep being shared for the next round.

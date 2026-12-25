@@ -91,3 +91,10 @@ def env(tmp_path, db):
     yield {"client": TestClient(app), "store": store, "clock": clock, "sender": sender, "settings": settings,
            "audit": audit}
     app.dependency_overrides.clear()
+
+
+@pytest.fixture(autouse=True)
+def _no_daily_free_mock(monkeypatch):
+    """Today's free GATE AG mock would unlock a paid test in every test that makes one; tests about it turn it on."""
+    from app.mocktests import daily
+    monkeypatch.setattr(daily, "EXAM", "__none__")

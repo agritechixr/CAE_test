@@ -133,6 +133,8 @@ export const PAGES: SearchItem[] = [
   { t: "Previous-year papers (PYQ)", s: "All exams", h: "/papers", g: "Pages", k: "pyq previous papers old question", p: 8 },
   { t: "Syllabus", s: "All exams", h: "/syllabus", g: "Pages", k: "syllabus topics", p: 8 },
   { t: "Daily quiz", s: "5 previous-year questions a day, free", h: "/daily-quiz", g: "Pages", k: "quiz daily today", p: 7 },
+  { t: "Try 10 questions", s: "No sign-up needed", h: "/try", g: "Pages", k: "try free sample questions without login demo", p: 7 },
+  { t: "Previous-year questions with answers", s: "One page per question, with solution", h: "/pyq", g: "Pages", k: "pyq answer key solution previous year question", p: 7 },
   { t: "Test series (packs and prices)", h: "/series", g: "Pages", k: "pack price buy series fees", p: 7 },
   { t: "All exams: pattern and marking", h: "/exams", g: "Pages", k: "exams pattern marking", p: 6 },
   { t: "Preparation guides", h: "/guides", g: "Pages", k: "guide strategy tips books", p: 6 },

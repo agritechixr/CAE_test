@@ -60,7 +60,8 @@ def accessible_test_ids(db: Session, user_id: str) -> set[int]:
 
 
 def can_take(db: Session, test: MockTest, user_id: str) -> bool:
-    return test.is_free or test.id in accessible_test_ids(db, user_id)
+    from app.mocktests import daily  # today's free GATE AG mock (10:00 to midnight)
+    return test.is_free or test.id in accessible_test_ids(db, user_id) or daily.open_now(db, test)
 
 
 def series_offering(db: Session, test_ids: list[int]) -> dict[int, list[TestSeries]]:

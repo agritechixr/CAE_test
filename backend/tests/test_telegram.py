@@ -110,7 +110,8 @@ def test_daily_free_test_poster_goes_out_once_a_day(bank, db, tick):
     sent.clear()
     assert telegram.post_promo(db, on, b, state, slot=0) == [] and sent == []  # each slot once
     assert len(telegram.post_promo(db, on, b, state, slot=1)) == 1  # the night post
-    assert telegram.run(db, on, b, {"quiz_day": telegram.practice.today().isoformat()}) == []  # not in the 8:00 run
+    in_run = telegram.run(db, on, b, {"quiz_day": telegram.practice.today().isoformat()})
+    assert not [p for p in in_run if "poster" in p]  # not in the 8:00 run
     assert telegram.post_promo(db, SETTINGS, bot()[1], {}, slot=0) == []  # off by default
 
     # the month only, never the day; once the exam is over, the date goes
@@ -149,3 +150,62 @@ def test_morning_and_night_posts_feature_different_exams(bank, db):
         publish(bank, t)
     day = date(2027, 1, 5)
     assert promo.pick(db, day, 0).exam.code != promo.pick(db, day, 1).exam.code
+
+
+class Recorder:
+    """A fake Telegram that answers like the real one: sendMessage gives a message id; getUpdates gives `updates`."""
+    def __init__(self, updates=()):
+        self.calls, self.updates, self.next_id = [], list(updates), 100
+
+    def handler(self, request: httpx.Request) -> httpx.Response:
+        import json
+        method = request.url.path.rsplit("/", 1)[-1]
+        body = json.loads(request.content) if request.headers.get("content-type", "").startswith("application/json") else {}
+        self.calls.append((method, body))
+        if method == "getUpdates":
+            out = [u for u in self.updates if u["update_id"] >= body.get("offset", 0)]
+            return httpx.Response(200, json={"ok": True, "result": out})
+        if method == "sendMessage":
+            self.next_id += 1
+            return httpx.Response(200, json={"ok": True, "result": {"message_id": self.next_id}})
+        return httpx.Response(200, json={"ok": True, "result": True})
+
+    def bot(self):
+        return telegram.Telegram("123:abc", client=httpx.Client(transport=httpx.MockTransport(self.handler)))
+
+
+def member(update_id, chat_id, status, title="AE aspirants"):
+    return {"update_id": update_id, "my_chat_member": {"chat": {"id": chat_id, "type": "supergroup", "title": title},
+                                                        "new_chat_member": {"status": status}}}
+
+
+def test_groups_that_add_the_bot_get_the_posts_until_they_remove_it():
+    rec = Recorder([member(1, -1001, "member"), member(2, -1002, "administrator", "Other")])
+    state = {}
+    assert len(telegram.discover_groups(rec.bot(), state)) == 2
+    assert telegram.targets(SETTINGS, state) == ["@agri_channel", "-100200", "-1001", "-1002"]
+    rec.updates.append(member(3, -1001, "kicked"))
+    assert telegram.discover_groups(rec.bot(), state) == ["left group AE aspirants"]
+    assert "-1001" not in telegram.targets(SETTINGS, state) and state["update_offset"] == 4
+
+
+def test_free_list_is_pinned_once_then_edited_in_place(bank, db):
+    on = Settings(telegram_bot_token="123:abc", telegram_chats="@agri_channel", site_url="https://site.example",
+                  telegram_promo=True)
+    rec = Recorder()
+    state = {}
+    assert telegram.pin_free_list(db, on, rec.bot(), state) == ["pinned list posted in @agri_channel"]
+    assert [m for m, _ in rec.calls] == ["sendMessage", "pinChatMessage"]
+    assert rec.calls[1][1]["message_id"] == state["pinned"]["@agri_channel"]["id"]
+    rec.calls.clear()
+    assert telegram.pin_free_list(db, on, rec.bot(), state) == [] and rec.calls == []  # nothing changed
+    t = build_test(bank, title="A new free mock")
+    publish(bank, t)
+    assert telegram.pin_free_list(db, on, rec.bot(), state) == ["pinned list updated in @agri_channel"]
+    assert [m for m, _ in rec.calls] == ["editMessageText"] and "A new free mock" in rec.calls[0][1]["text"]
+
+
+def test_weekly_top_scorers_use_first_names_only():
+    assert telegram.first_name("Ravi Kumar Singh") == "Ravi S." and telegram.first_name("Meena") == "Meena"
+    text = telegram.toppers_post([("Ravi S.", "GATE AG", "GATE AG mock 1", 72.5)], SETTINGS)
+    assert "🥇 <b>Ravi S.</b>: 72.5% in GATE AG mock 1 (GATE AG)" in text

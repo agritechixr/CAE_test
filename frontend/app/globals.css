@@ -1594,3 +1594,16 @@ a.practise { display: inline-block; margin-top: 8px; font-weight: 600; text-deco
 .first-visit-x { position: absolute; top: 6px; right: 8px; background: none; border: 0; font-size: 1.4rem; line-height: 1;
   color: var(--muted); cursor: pointer; padding: 4px 8px; }
 .first-visit-x:hover { color: var(--text, inherit); }
+
+/* Today's free GATE AG mock; previous-year question pages */
+.daily-mock { border: 2px solid var(--accent); }
+.daily-mock h2 { margin: 6px 0 4px; display: flex; align-items: center; gap: 6px; }
+.daily-mock p { margin: 4px 0; }
+.try-score p { margin: 8px 0 0; }
+.pyq-years { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pyq-years a { display: inline-block; border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; }
+.pyq-exam h2 { margin: 0; }
+.pyq-list { padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.pyq-list a { display: block; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; color: inherit; }
+.pyq-list a:hover { border-color: var(--accent); }
+.pyq-question h1 { margin: 0 0 8px; font-weight: 600; }

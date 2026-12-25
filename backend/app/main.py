@@ -4,7 +4,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.api.v1 import (
-    admin, admin_catalog, admin_commerce, admin_documents, admin_questions, admin_reports, admin_tests, auth, catalog, contact, email_prefs, insights, me, media, news, notices, owner, research, practice,
+    admin, admin_catalog, admin_commerce, admin_documents, admin_questions, admin_reports, admin_tests, auth, catalog, contact, email_prefs, insights, me, media, news, notices, owner, research, practice, free,
     series, student_tests,
 )
 from app.core.config import get_settings
@@ -51,6 +51,7 @@ app.include_router(news.router, prefix="/api/v1")
 app.include_router(research.router, prefix="/api/v1")
 app.include_router(email_prefs.router, prefix="/api/v1")
 app.include_router(practice.router, prefix="/api/v1")
+app.include_router(free.router, prefix="/api/v1")
 app.include_router(owner.router, prefix="/api/v1")
 app.include_router(insights.router, prefix="/api/v1")
 

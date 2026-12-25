@@ -77,6 +77,7 @@ function LoginPageInner() {
       )}
       <p className="muted">
         New here? <Link href="/signup">Create an account</Link> · <Link href="/forgot-password">Forgot password?</Link>
+        <br />Not ready yet? <Link href="/try">Try 10 questions without an account →</Link>
       </p>
     </div>
   );

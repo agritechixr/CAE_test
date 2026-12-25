@@ -20,7 +20,7 @@ from app.core.config import Settings, get_settings
 from app.core.db import get_db
 from app.models import Attempt, Examination, MarkingScheme, MockTest, MockTestSection, Question, Subject, Topic
 from app.models.enums import AttemptStatus, PublishStatus
-from app.mocktests import analytics, demo as demos, engine
+from app.mocktests import analytics, daily, demo as demos, engine
 from app.questions import reports
 from app.schemas.reports import MyReport, ReportIn
 from app.schemas.mocktests import (
@@ -52,6 +52,9 @@ def _lock_info(db: Session, tests: list[MockTest], user: UserRecord) -> dict[int
         return {}
     # Admins and testers can open every test (to check it as students see it) without buying a pack.
     unlocked = set(paid) if opens_every_test(user) else commerce.accessible_test_ids(db, user.id)
+    today_free = daily.open_id(db)  # today's free GATE AG mock, 10:00 to midnight
+    if today_free in paid:
+        unlocked.add(today_free)
     offers = commerce.series_offering(db, paid)
     return {tid: {"locked": tid not in unlocked,
                   "unlock_with": [UnlockOption(slug=s.slug, title=s.title, price_paise=s.price_paise, is_free=s.is_free)

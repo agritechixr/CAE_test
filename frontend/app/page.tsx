@@ -9,6 +9,7 @@ import ExamArt from "@/components/ExamArt";
 import { packChips } from "@/lib/packchips";
 import HeroArt from "@/components/HeroArt";
 import Icon from "@/components/Icon";
+import DailyMockCard from "@/components/DailyMockCard";
 import DailyQuizCard from "@/components/DailyQuizCard";
 import ExamNotices from "@/components/ExamNotices";
 import NewsFeed from "@/components/NewsFeed";
@@ -90,6 +91,7 @@ export default async function Home() {
       <ResearchSection papers={research} />
       <NotifyButton />
 
+      <DailyMockCard />
       <DailyQuizCard />
 
       <section>

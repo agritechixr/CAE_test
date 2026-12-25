@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import BackToTop from "@/components/BackToTop";
+import DailyMockCard from "@/components/DailyMockCard";
 import DemoBrowser from "@/components/DemoBrowser";
+import Link from "next/link";
 import { api, type PublicPack, type PublicTest } from "@/lib/api";
 import Icon from "@/components/Icon";
 
@@ -35,6 +37,8 @@ export default async function DemoPage() {
           <li><span>3</span>Unlock every other test of your exam with one pack</li>
         </ol>
       </section>
+      <DailyMockCard />
+      <p className="small">No account yet? <Link href="/try">Try 10 questions without signing up →</Link></p>
       {failed ? (
         <div className="notice">Tests could not be loaded just now. Please refresh the page in a minute.</div>
       ) : (

@@ -34,7 +34,10 @@ export default async function Privacy() {
       <ul>
         <li>To create your account, let you log in (including sending login codes) and keep the account secure.</li>
         <li>To run your tests, mark them and show results, ranks, percentiles and progress over time. Ranks compare
-          scores only; other students never see your name or contact details.</li>
+          scores only; other students never see your name or contact details on the site.</li>
+        <li>Each Sunday our Telegram channel may list the week&apos;s top five scores: <b>first name and the initial of the
+          last name only</b> (for example &quot;Ravi K.&quot;), with the test and the percentage; never contact details.
+          Write to us and we will leave you out.</li>
         <li>To give access to packs you buy, keep payment records required by law, and handle refunds.</li>
         <li>To answer your messages and question reports, and to improve the questions and the site.</li>
         <li>To tell you about packs and offers by email, phone or WhatsApp. You can ask us to stop at any time.</li>

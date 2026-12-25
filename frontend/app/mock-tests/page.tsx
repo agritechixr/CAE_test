@@ -4,6 +4,7 @@ import Link from "next/link";
 import ExamCards, { type ExamCardItem } from "@/components/ExamCards";
 import Icon from "@/components/Icon";
 import { ContinueChip } from "@/components/LastVisit";
+import DailyMockCard from "@/components/DailyMockCard";
 import { loadExams, pickExam } from "@/lib/examinfo";
 
 export const dynamic = "force-dynamic";
@@ -36,6 +37,7 @@ export default async function MockTestsPage({ searchParams }: { searchParams: Pr
           <Link href="/syllabus">Looking for the syllabus? →</Link></p>
       </div>
       <ContinueChip />
+      <DailyMockCard />
       {!data ? <div className="notice">Tests could not be loaded just now. Please refresh the page in a minute.</div>
         : <ExamCards items={items} base="/mock-tests" action="View tests" />}
     </>

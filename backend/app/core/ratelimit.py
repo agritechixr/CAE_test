@@ -24,6 +24,7 @@ RULES = [
     ("push", "POST", re.compile(r"^/api/v1/push/"), 10, 600),
     ("review", "PUT", re.compile(r"^/api/v1/me/review$"), 5, 600),
     ("quiz", "POST", re.compile(r"^/api/v1/daily-quiz/answers$"), 20, 60),
+    ("try", "POST", re.compile(r"^/api/v1/try/[A-Za-z0-9_]+/answers$"), 20, 60),
     ("upload", "POST", re.compile(r"^/api/v1/admin/(documents|media|questions-import)"), 30, 60),
 ]
 

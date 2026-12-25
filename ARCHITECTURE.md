@@ -67,6 +67,7 @@ one Linux server with Docker and Caddy (`docker-compose.prod.yml`, `deploy/`).
 | backup | 03:00 daily | `pg_dump` + data folder, kept 14 days locally, encrypted copy to Google Drive |
 | watchdog | every 5 min | `app.watchdog`: checks site, API and tunnel; restarts once; emails if still down, disk low or backup failing |
 | notices | 07:30 daily | `app.notices.fetch`: exam notices, news, research papers (wait for approval) |
+| promo | 10:00 and 21:00 | `app.telegram promo`: free-test poster (different exam each time); at 10:00 also today's free GATE AG mock; Sunday night the week's top scorers |
 | telegram, push, summary, weekly | scheduled | channel posts, browser notifications, daily summary and weekly emails |
 
 Outside check: `.github/workflows/uptime.yml` opens the site every 15 minutes, so GitHub emails the owner

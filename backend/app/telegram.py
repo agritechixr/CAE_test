@@ -26,6 +26,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import practice, promo
+from app.mocktests import daily, engine
 from app.core import clock
 from app.core.config import Settings, get_settings
 from app.core.db import SessionLocal
@@ -153,7 +154,123 @@ def save_state(state: dict) -> None:
 
 
 def chats(settings: Settings) -> list[str]:
+    """The chats set in backend/.env (the site's own channel)."""
     return [c.strip() for c in settings.telegram_chats.split(",") if c.strip()]
+
+
+def targets(settings: Settings, state: dict) -> list[str]:
+    """The site's channel, and every group whose admins have added the bot (found by discover_groups)."""
+    own = chats(settings)
+    return own + [g for g in state.get("groups", {}) if g not in own]
+
+
+def discover_groups(bot: Telegram, state: dict) -> list[str]:
+    """Note the groups the bot was added to or removed from since the last run (Telegram keeps these for 24 hours,
+    and the runs are at most 13 hours apart). Returns what changed."""
+    changes = []
+    updates = bot.call("getUpdates", offset=state.get("update_offset", 0), allowed_updates=["my_chat_member"])
+    groups = state.setdefault("groups", {})
+    for u in updates:
+        state["update_offset"] = u["update_id"] + 1
+        m = u.get("my_chat_member") or {}
+        chat = m.get("chat") or {}
+        if chat.get("type") not in ("group", "supergroup"):
+            continue
+        cid, status = str(chat["id"]), (m.get("new_chat_member") or {}).get("status")
+        if status in ("member", "administrator") and cid not in groups:
+            groups[cid] = chat.get("title") or ""
+            changes.append(f"joined group {groups[cid]}")
+        elif status in ("left", "kicked") and cid in groups:
+            changes.append(f"left group {groups.pop(cid)}")
+    return changes
+
+
+def free_list(db: Session, settings: Settings) -> str:
+    """The pinned message: every way to practise free, and each exam's free tests."""
+    rows = db.execute(select(MockTest.title, Examination.code, Examination.short_name)
+                      .join(Examination, Examination.id == MockTest.examination_id)
+                      .where(MockTest.status == PublishStatus.PUBLISHED, MockTest.is_free, MockTest.demo_of_id.is_(None),
+                             Examination.is_active)
+                      .order_by(Examination.display_order, Examination.short_name, MockTest.kind, MockTest.title)).all()
+    L = lambda path: escape(link(settings, path, "pinned"))  # noqa: E731
+    lines = ["📌 <b>Everything free on AgriEngg</b>", "",
+             f"🆓 <b>Free GATE AG mock every day</b>, 10 AM to midnight (a new one daily): {L('/demo')}",
+             f"✍️ <b>Try 10 questions, no sign-up</b>: {L('/try')}",
+             f"🧠 <b>Daily quiz</b>, 5 previous-year questions: {L('/daily-quiz')}",
+             f"📄 <b>Previous-year questions with answers</b>: {L('/pyq')}", ""]
+    exams: dict[str, tuple[str, list[str]]] = {}
+    for title, code, short_name in rows:
+        exams.setdefault(code, (short_name, []))[1].append(title)
+    for code, (short_name, titles) in exams.items():
+        lines.append(f"<b>{escape(short_name)}</b>: {L(f'/mock-tests/{code}')}")
+        lines += [f"• {escape(t)}" for t in titles]
+        lines.append("")
+    lines.append("Free tests need a free account. Share with friends preparing for these exams.")
+    text = "\n".join(lines)
+    return text if len(text) <= 4000 else text[:3990].rsplit("\n", 1)[0] + "\n…"
+
+
+def pin_free_list(db: Session, settings: Settings, bot: Telegram, state: dict) -> list[str]:
+    """Keep one pinned "everything free" message in the site's channel: posted and pinned once, then edited in place
+    when the list changes (no new message each time)."""
+    text = free_list(db, settings)
+    pinned = state.setdefault("pinned", {})
+    done = []
+    for chat in chats(settings):
+        mine = pinned.get(chat)
+        if mine and mine.get("text") == text:
+            continue
+        try:
+            if mine:
+                bot.call("editMessageText", chat_id=chat, message_id=mine["id"], text=text, parse_mode="HTML",
+                         link_preview_options={"is_disabled": True})
+                done.append(f"pinned list updated in {chat}")
+            else:
+                sent = bot.call("sendMessage", chat_id=chat, text=text, parse_mode="HTML",
+                                link_preview_options={"is_disabled": True}, disable_notification=True)
+                bot.call("pinChatMessage", chat_id=chat, message_id=sent.get("message_id"), disable_notification=True)
+                done.append(f"pinned list posted in {chat}")
+            pinned[chat] = {"id": mine["id"] if mine else sent.get("message_id"), "text": text}
+        except RuntimeError as e:  # e.g. the bot may not pin there, or the message was deleted
+            if mine and "not found" in str(e).lower():
+                pinned.pop(chat, None)  # posted again next run
+            done.append(f"pinned list failed in {chat}: {e}")
+    return done
+
+
+def first_name(full: str) -> str:
+    """"Ravi Kumar" -> "Ravi K." (never a full name in public)."""
+    parts = full.split()
+    return f"{parts[0]} {parts[-1][0]}." if len(parts) > 1 else (parts[0] if parts else "A student")
+
+
+def weekly_toppers(db: Session, users, now: datetime, top: int = 5) -> list[tuple[str, str, str, float]]:
+    """The week's best first attempts (one per student, admins left out): (name, exam, test, percent)."""
+    from app.models import Attempt
+    from app.models.enums import AttemptStatus
+    rows = db.execute(select(Attempt, MockTest.title, Examination.short_name)
+                      .join(MockTest, MockTest.id == Attempt.mock_test_id)
+                      .join(Examination, Examination.id == MockTest.examination_id)
+                      .where(Attempt.status != AttemptStatus.IN_PROGRESS, Attempt.attempt_number == 1,
+                             Attempt.submitted_at >= now - timedelta(days=7), Attempt.max_score > 0,
+                             Attempt.score.is_not(None))).all()
+    best: dict[str, tuple[str, str, str, float]] = {}
+    for a, title, exam in rows:
+        u = users.get(str(a.user_id))
+        if u is None or u.role == "admin":
+            continue
+        pct = round(float(a.score) / float(a.max_score) * 100, 1)
+        if pct > 0 and (str(a.user_id) not in best or pct > best[str(a.user_id)][3]):
+            best[str(a.user_id)] = (first_name(u.name), exam, title, pct)
+    return sorted(best.values(), key=lambda x: -x[3])[:top]
+
+
+def toppers_post(rows, settings: Settings) -> str:
+    medals = ["🥇", "🥈", "🥉", "4.", "5."]
+    lines = ["🏆 <b>This week's top scorers on AgriEngg</b>", ""]
+    lines += [f"{medals[i]} <b>{escape(n)}</b>: {p:g}% in {escape(t)} ({escape(e)})" for i, (n, e, t, p) in enumerate(rows)]
+    lines += ["", f"Your name could be here next Sunday. Take a free test: {escape(link(settings, '/demo', 'toppers'))}"]
+    return "\n".join(lines)
 
 
 def run(db: Session, settings: Settings, bot: Telegram, state: dict) -> list[str]:
@@ -161,12 +278,14 @@ def run(db: Session, settings: Settings, bot: Telegram, state: dict) -> list[str
     now = clock.now()
     since = datetime.fromisoformat(state["last_run"]) if state.get("last_run") else now - timedelta(days=1)
     posted: list[str] = []
-    targets = chats(settings)
+    targets_ = targets(settings, state)
+    if settings.telegram_promo:
+        posted += pin_free_list(db, settings, bot, state)
 
     day = practice.today()
     if state.get("quiz_day") != day.isoformat():
         poll, size = daily_quiz_post(db, day)
-        for chat in targets:
+        for chat in targets_:
             if poll:
                 bot.quiz(chat, *poll)
             bot.message(chat, f"🧠 <b>Today's quiz</b>: {size} previous-year questions with worked solutions, free.\n"
@@ -178,14 +297,14 @@ def run(db: Session, settings: Settings, bot: Telegram, state: dict) -> list[str
         exam = f"[{escape(n.exam_code.replace('_', ' '))}] " if n.exam_code else ""
         text = (f"📢 <b>Exam notice</b> {exam}{escape(n.title)}\nOfficial: {escape(n.url)}\n"
                 f"Details: {escape(link(settings, notice_path(n), 'notice'))}")
-        for chat in targets:
+        for chat in targets_:
             bot.message(chat, text)
         posted.append(f"notice {n.id}")
 
     for t, exam in opened_mocks(db, since, now):
         text = (f"🆕 <b>New full mock open</b>: {escape(t.title)} ({escape(exam)})\n"
                 f"{escape(link(settings, f'/student/tests/{t.slug}', 'mock'))}")
-        for chat in targets:
+        for chat in targets_:
             bot.message(chat, text)
         posted.append(f"mock {t.slug}")
 
@@ -193,7 +312,8 @@ def run(db: Session, settings: Settings, bot: Telegram, state: dict) -> list[str
     return posted
 
 
-def post_promo(db: Session, settings: Settings, bot: Telegram, state: dict, slot: int | None = None) -> list[str]:
+def post_promo(db: Session, settings: Settings, bot: Telegram, state: dict, slot: int | None = None,
+               users=None) -> list[str]:
     """The free-test poster: twice a day (slot 0 = the 10:00 run, 1 = the 21:00 run), a different exam each time.
     Each slot posts once; a run the Mac missed while asleep posts for the slot of the hour it runs at."""
     now = clock.now().astimezone(practice.IST)
@@ -206,9 +326,28 @@ def post_promo(db: Session, settings: Settings, bot: Telegram, state: dict, slot
     if post:
         png = promo.poster(post, settings.site_url.split("//")[-1].rstrip("/"))
         text = promo.caption(post, lambda path, campaign: link(settings, path, campaign))
-        for chat in chats(settings):
+        for chat in targets(settings, state):
             bot.photo(chat, png, text)
         posted.append(f"free test poster {key} {post.exam.code} {post.test.slug}")
+    if slot == 0:  # 10:00: today's free GATE AG mock has just opened
+        t = daily.for_day(db, now.date())
+        if t:
+            msg = (f"🆓 <b>Today's free GATE AG mock is open now</b>, till midnight:\n{escape(t.title)}\n"
+                   f"{len(engine.items(t))} questions · {t.duration_minutes} min · with your rank\n"
+                   f"👉 {escape(link(settings, f'/student/tests/{t.slug}', 'dailymock'))}\n"
+                   "Tomorrow at 10 AM: a new one.")
+            for chat in targets(settings, state):
+                bot.message(chat, msg)
+            posted.append(f"daily GATE mock {t.slug}")
+    if slot == 1 and now.weekday() == 6:  # Sunday night: the week's top scorers (real results only)
+        if users is None:
+            from app.auth.csv_store import CsvUserStore
+            users = CsvUserStore(settings.users_csv_path)
+        rows = weekly_toppers(db, users, clock.now())
+        if rows:
+            for chat in targets(settings, state):
+                bot.message(chat, toppers_post(rows, settings))
+            posted.append(f"weekly top scorers ({len(rows)})")
     state["promo_slots"] = (state.get("promo_slots", []) + [key])[-20:]
     return posted
 
@@ -231,6 +370,8 @@ def main(argv: list[str]) -> int:
                     seen[chat["id"]] = f"{chat['type']}: {chat.get('title')} {('@' + chat['username']) if chat.get('username') else ''}"
         for cid, what in seen.items():
             print(f"{cid}  {what}")
+        for cid, title in load_state().get("groups", {}).items():
+            print(f"{cid}  group (posting there): {title}")
         if not seen:
             print("No groups or channels yet: add the bot to your channel (as an administrator) or a group, post a "
                   "message there, then run this again.")
@@ -246,7 +387,11 @@ def main(argv: list[str]) -> int:
     state = load_state()
     db = SessionLocal()
     try:
-        posted = post_promo(db, settings, bot, state) if cmd == "promo" else run(db, settings, bot, state)
+        try:
+            found = discover_groups(bot, state)
+        except (RuntimeError, httpx.HTTPError) as e:
+            found = [f"could not check groups: {e}"]
+        posted = found + (post_promo(db, settings, bot, state) if cmd == "promo" else run(db, settings, bot, state))
     finally:
         db.close()
         save_state(state)

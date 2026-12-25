@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import ExamCards, { type ExamCardItem } from "@/components/ExamCards";
 import { byYear } from "@/components/ExamPapers";
+import Link from "next/link";
 import Icon from "@/components/Icon";
 import { loadExams, pickExam } from "@/lib/examinfo";
 
@@ -40,7 +41,7 @@ export default async function PapersPage({ searchParams }: { searchParams: Promi
         <h1><Icon name="scroll" size={28} className="accent" /> Previous-year papers</h1>
         <p className="muted">
           Real past papers as timed tests in the exam&apos;s own pattern, with answers and worked solutions.
-          Choose your exam.
+          Choose your exam. Looking for one question&apos;s answer? <Link href="/pyq">Every question with its answer →</Link>
         </p>
       </div>
       {!data ? (

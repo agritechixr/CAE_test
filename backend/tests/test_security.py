@@ -36,6 +36,13 @@ PUBLIC = {
     ("GET", "/api/v1/daily-quiz/days"),  # the dates of the kept quizzes
     ("GET", "/api/v1/daily-quiz"),  # five free previous-year questions a day, without answers
     ("POST", "/api/v1/daily-quiz/answers"),  # answers to those five only (rate-limited)
+    ("GET", "/api/v1/daily-mock"),  # which GATE AG mock is free today (the test itself needs a login)
+    ("GET", "/api/v1/try/{code}"),  # ten questions from the exam's free tests, without answers
+    ("POST", "/api/v1/try/{code}/answers"),  # answers to those ten only (rate-limited)
+    ("GET", "/api/v1/pyq"),  # previous-year question pages: exams and years
+    ("GET", "/api/v1/pyq/ids"),
+    ("GET", "/api/v1/pyq/paper/{code}/{year}"),
+    ("GET", "/api/v1/pyq/q/{public_id}"),  # one previous-year question with its answer and solution
 }
 
 
