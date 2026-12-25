@@ -1,6 +1,6 @@
 """The daily free-test post for Telegram: a poster (PNG) and its caption.
 
-Each day one exam is featured in turn (GATE AG, CWC, ICAR T-3/T-4, BPSC AE): one of its free full mocks or
+Twice a day (10:00 and 21:00) one exam is featured in turn (GATE AG, CWC, ICAR T-3/T-4, BPSC AE): one of its free full mocks or
 previous-year papers, with the exam's date. The caption also links the other exams' free tests. An exam whose
 date has passed drops out by itself. Edit FEATURED when dates are announced.
 
@@ -87,13 +87,14 @@ def free_tests(db: Session, code: str) -> list[FreeTest]:
     return out
 
 
-def pick(db: Session, day: date) -> Post | None:
-    """The day's exam (in turn among those still to come that have a free test) and its free test (in turn too)."""
+def pick(db: Session, day: date, slot: int = 0) -> Post | None:
+    """The exam for this post (in turn among those still to come that have a free test) and its free test (in turn
+    too). Two posts a day (slot 0 morning, 1 night) feature different exams."""
     live = [(f, tests) for f in FEATURED if f.exam_on is None or f.exam_on >= day
             for tests in [free_tests(db, f.code)] if tests]
     if not live:
         return None
-    n = day.toordinal()
+    n = day.toordinal() * 2 + slot
     exam, tests = live[n % len(live)]
     test = tests[(n // len(live)) % len(tests)]
     return Post(exam, test, [f for f, _ in live if f is not exam], day)

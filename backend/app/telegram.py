@@ -1,5 +1,5 @@
-"""Telegram posts: the site's own bot shares the daily quiz, a daily free-test poster (TELEGRAM_PROMO=true, see
-app/promo.py), approved exam notices and newly opened full mocks.
+"""Telegram posts: the site's own bot shares the daily quiz, a free-test poster twice a day (TELEGRAM_PROMO=true,
+see app/promo.py), approved exam notices and newly opened full mocks.
 
 The bot posts only where it has been added: the site's own channel (bot made an administrator) and groups whose
 admins added it. Nothing is ever sent to people one by one. Set in backend/.env (never in the repo):
@@ -11,6 +11,7 @@ Run once a day (a LaunchAgent at 8:00 on the Mac, or cron on a server):
     python -m app.telegram            post what is new (each thing once: state in data/telegram_state.json)
     python -m app.telegram chats      list the groups and channels the bot has been added to, with their ids
     python -m app.telegram test       send a short test message to every chat
+    python -m app.telegram promo      the free-test poster (a LaunchAgent at 10:00 and 21:00; TELEGRAM_PROMO=true)
 """
 import json
 import re
@@ -173,16 +174,6 @@ def run(db: Session, settings: Settings, bot: Telegram, state: dict) -> list[str
         state["quiz_day"] = day.isoformat()
         posted.append(f"daily quiz {day} ({'poll + link' if poll else 'link only'})")
 
-    if settings.telegram_promo and state.get("promo_day") != day.isoformat():
-        post = promo.pick(db, day)
-        if post:
-            png = promo.poster(post, settings.site_url.split("//")[-1].rstrip("/"))
-            text = promo.caption(post, lambda path, campaign: link(settings, path, campaign))
-            for chat in targets:
-                bot.photo(chat, png, text)
-            posted.append(f"free test poster {post.exam.code} {post.test.slug}")
-        state["promo_day"] = day.isoformat()
-
     for n in new_notices(db, since):
         exam = f"[{escape(n.exam_code.replace('_', ' '))}] " if n.exam_code else ""
         text = (f"📢 <b>Exam notice</b> {exam}{escape(n.title)}\nOfficial: {escape(n.url)}\n"
@@ -199,6 +190,26 @@ def run(db: Session, settings: Settings, bot: Telegram, state: dict) -> list[str
         posted.append(f"mock {t.slug}")
 
     state["last_run"] = now.isoformat()
+    return posted
+
+
+def post_promo(db: Session, settings: Settings, bot: Telegram, state: dict, slot: int | None = None) -> list[str]:
+    """The free-test poster: twice a day (slot 0 = the 10:00 run, 1 = the 21:00 run), a different exam each time.
+    Each slot posts once; a run the Mac missed while asleep posts for the slot of the hour it runs at."""
+    now = clock.now().astimezone(practice.IST)
+    slot = (0 if now.hour < 15 else 1) if slot is None else slot
+    key = f"{now.date().isoformat()}/{slot}"
+    if not settings.telegram_promo or key in state.get("promo_slots", []):
+        return []
+    post = promo.pick(db, now.date(), slot)
+    posted = []
+    if post:
+        png = promo.poster(post, settings.site_url.split("//")[-1].rstrip("/"))
+        text = promo.caption(post, lambda path, campaign: link(settings, path, campaign))
+        for chat in chats(settings):
+            bot.photo(chat, png, text)
+        posted.append(f"free test poster {key} {post.exam.code} {post.test.slug}")
+    state["promo_slots"] = (state.get("promo_slots", []) + [key])[-20:]
     return posted
 
 
@@ -235,7 +246,7 @@ def main(argv: list[str]) -> int:
     state = load_state()
     db = SessionLocal()
     try:
-        posted = run(db, settings, bot, state)
+        posted = post_promo(db, settings, bot, state) if cmd == "promo" else run(db, settings, bot, state)
     finally:
         db.close()
         save_state(state)

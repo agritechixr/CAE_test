@@ -123,6 +123,12 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-25 — Free-test poster twice a day: 10:00 and 21:00
+
+- The poster now goes out twice a day at 10:00 and 21:00 (new LaunchAgent `com.agriengg.promo` running `python -m app.telegram promo`), no longer with the 8:00 quiz run.
+- Morning and night feature different exams, so all four exams appear every two days, each time with its next free test. Each slot posts once; a run missed while the Mac slept posts when it wakes, for the slot of that hour.
+- 1 new backend test; Telegram tests 6 pass.
+
 ### 2026-12-25 — Telegram poster: month only, papers listed
 
 - Posters and captions no longer show an exam's day or a countdown, only the month ("Exam in December 2026").

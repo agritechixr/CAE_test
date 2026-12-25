@@ -102,18 +102,18 @@ def test_daily_free_test_poster_goes_out_once_a_day(bank, db, tick):
     b = telegram.Telegram("123:abc", client=httpx.Client(transport=httpx.MockTransport(handler)))
     on = Settings(telegram_bot_token="123:abc", telegram_chats="@agri_channel", site_url="https://site.example",
                   telegram_promo=True)
-    state = {"quiz_day": telegram.practice.today().isoformat()}  # the quiz is not what this test is about
-    posted = telegram.run(db, on, b, state)
-    assert [p for p in posted if p.startswith("free test poster GATE_AG")]
+    state = {}
+    posted = telegram.post_promo(db, on, b, state, slot=0)
+    assert len(posted) == 1 and "free test poster" in posted[0] and " GATE_AG " in posted[0]
     photos = [body for m, body in sent if m == "sendPhoto"]
     assert len(photos) == 1 and b"\x89PNG" in photos[0] and b"utm_campaign=promo" in photos[0]
     sent.clear()
-    assert not [p for p in telegram.run(db, on, b, state) if p.startswith("free test poster")]  # once a day
-    assert not [m for m, _ in sent if m == "sendPhoto"]
-    # off by default
-    assert telegram.run(db, SETTINGS, bot()[1], {"quiz_day": state["quiz_day"]}) == []
+    assert telegram.post_promo(db, on, b, state, slot=0) == [] and sent == []  # each slot once
+    assert len(telegram.post_promo(db, on, b, state, slot=1)) == 1  # the night post
+    assert telegram.run(db, on, b, {"quiz_day": telegram.practice.today().isoformat()}) == []  # not in the 8:00 run
+    assert telegram.post_promo(db, SETTINGS, bot()[1], {}, slot=0) == []  # off by default
 
-    # the countdown, and an exam whose date has passed drops out
+    # an exam whose date has passed drops out
     cwc = promo.FEATURED[1]
     assert promo.when(cwc, date(2026, 12, 25)) == "Exam in December 2026"  # the month only, never the day
     post = promo.pick(db, date(2027, 1, 5))
@@ -131,3 +131,14 @@ def test_every_caption_fits_telegram(bank, db):
         text = promo.caption(promo.Post(f, post.test, promo.FEATURED, post.day),
                              lambda p, c: "https://agriengg-tests.in" + p + "?utm_source=telegram&utm_campaign=" + c)
         assert promo.visible_length(text) <= 1024 and text.endswith("these exams.")
+
+
+def test_morning_and_night_posts_feature_different_exams(bank, db):
+    from datetime import date
+
+    from app import promo
+    for code in ("GATE_AG", "BPSC_AE"):
+        t = build_test(bank, title=f"{code} mock", exam_code=code)
+        publish(bank, t)
+    day = date(2027, 1, 5)
+    assert promo.pick(db, day, 0).exam.code != promo.pick(db, day, 1).exam.code
