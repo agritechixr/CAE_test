@@ -159,9 +159,24 @@ def chats(settings: Settings) -> list[str]:
 
 
 def targets(settings: Settings, state: dict) -> list[str]:
-    """The site's channel, and every group whose admins have added the bot (found by discover_groups)."""
-    own = chats(settings)
-    return own + [g for g in state.get("groups", {}) if g not in own]
+    """The site's channel, the groups named in TELEGRAM_GROUPS, and every group whose admins have added the bot
+    (found by discover_groups). Only the site's channel gets the pinned list."""
+    out = chats(settings)
+    for g in [g.strip() for g in settings.telegram_groups.split(",") if g.strip()] + list(state.get("groups", {})):
+        if g not in out:
+            out.append(g)
+    return out
+
+
+def each(chats_: list[str], send) -> list[str]:
+    """Send to every chat; a chat that refuses (the bot not added yet, or removed) is noted and the rest still get it."""
+    failed = []
+    for chat in chats_:
+        try:
+            send(chat)
+        except (RuntimeError, httpx.HTTPError) as e:
+            failed.append(f"not sent to {chat}: {e}")
+    return failed
 
 
 def discover_groups(bot: Telegram, state: dict) -> list[str]:
@@ -285,11 +300,12 @@ def run(db: Session, settings: Settings, bot: Telegram, state: dict) -> list[str
     day = practice.today()
     if state.get("quiz_day") != day.isoformat():
         poll, size = daily_quiz_post(db, day)
-        for chat in targets_:
+        def quiz_post(chat):
             if poll:
                 bot.quiz(chat, *poll)
             bot.message(chat, f"🧠 <b>Today's quiz</b>: {size} previous-year questions with worked solutions, free.\n"
                               f"{escape(link(settings, '/daily-quiz', 'quiz'))}")
+        posted += each(targets_, quiz_post)
         state["quiz_day"] = day.isoformat()
         posted.append(f"daily quiz {day} ({'poll + link' if poll else 'link only'})")
 
@@ -297,15 +313,13 @@ def run(db: Session, settings: Settings, bot: Telegram, state: dict) -> list[str
         exam = f"[{escape(n.exam_code.replace('_', ' '))}] " if n.exam_code else ""
         text = (f"📢 <b>Exam notice</b> {exam}{escape(n.title)}\nOfficial: {escape(n.url)}\n"
                 f"Details: {escape(link(settings, notice_path(n), 'notice'))}")
-        for chat in targets_:
-            bot.message(chat, text)
+        posted += each(targets_, lambda chat: bot.message(chat, text))
         posted.append(f"notice {n.id}")
 
     for t, exam in opened_mocks(db, since, now):
         text = (f"🆕 <b>New full mock open</b>: {escape(t.title)} ({escape(exam)})\n"
                 f"{escape(link(settings, f'/student/tests/{t.slug}', 'mock'))}")
-        for chat in targets_:
-            bot.message(chat, text)
+        posted += each(targets_, lambda chat: bot.message(chat, text))
         posted.append(f"mock {t.slug}")
 
     state["last_run"] = now.isoformat()
@@ -328,16 +342,14 @@ def post_promo(db: Session, settings: Settings, bot: Telegram, state: dict, slot
         dp = promo.daily_mock_post(daily_test, len(engine.items(daily_test)), now.date())
         png = promo.poster(dp, site, promo.DAILY_RIBBON, promo.DAILY_STATUS)
         text = promo.daily_caption(dp, lambda path, campaign: link(settings, path, campaign))
-        for chat in targets(settings, state):
-            bot.photo(chat, png, text)
+        posted += each(targets(settings, state), lambda chat: bot.photo(chat, png, text))
         posted.append(f"daily GATE mock poster {key} {daily_test.slug}")
     else:  # 21:00 (or no daily mock): one exam in turn; GATE AG already has its poster every morning
         post = promo.pick(db, now.date(), slot, skip=("GATE_AG",) if daily.for_day(db, now.date()) else ())
         if post:
             png = promo.poster(post, site)
             text = promo.caption(post, lambda path, campaign: link(settings, path, campaign))
-            for chat in targets(settings, state):
-                bot.photo(chat, png, text)
+            posted += each(targets(settings, state), lambda chat: bot.photo(chat, png, text))
             posted.append(f"free test poster {key} {post.exam.code} {post.test.slug}")
     if slot == 1 and now.weekday() == 6:  # Sunday night: the week's top scorers (real results only)
         if users is None:
@@ -345,8 +357,7 @@ def post_promo(db: Session, settings: Settings, bot: Telegram, state: dict, slot
             users = CsvUserStore(settings.users_csv_path)
         rows = weekly_toppers(db, users, clock.now())
         if rows:
-            for chat in targets(settings, state):
-                bot.message(chat, toppers_post(rows, settings))
+            posted += each(targets(settings, state), lambda chat: bot.message(chat, toppers_post(rows, settings)))
             posted.append(f"weekly top scorers ({len(rows)})")
     state["promo_slots"] = (state.get("promo_slots", []) + [key])[-20:]
     return posted

@@ -123,6 +123,13 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-25 — Telegram: two more groups; automatic posting back on
+
+- New setting `TELEGRAM_GROUPS` (backend/.env): groups that get the same posts as the channel (daily quiz, 10:00 and 21:00 posters, notices, Sunday top scorers; no pinned list). Set to the two agricultural engineering groups the owner named. They receive posts once their admins add the bot; until then they are skipped.
+- A chat that refuses a post (bot not added, or removed) no longer stops the others: each failure is written to the log and the rest still get the post.
+- Automatic posting turned back on (`TELEGRAM_PROMO=true`) after the owner approved the posters: from 26 December, 8:00 pinned list (channel), 10:00 daily GATE AG mock poster, 21:00 rotating poster.
+- 1 new backend test.
+
 ### 2026-12-25 — All-exams poster
 
 - New `promo.all_exams_poster` / `all_exams_caption`: one tall poster (1080×1350) with GATE AG, CWC AM, ICAR T-3/T-4 and BPSC AE, each with its month or status and what is free, and a caption with a sign-up link per exam (`utm_campaign=allexams`). For sharing in other channels and groups by hand.

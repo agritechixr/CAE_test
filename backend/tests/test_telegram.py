@@ -228,3 +228,26 @@ def test_morning_post_is_the_daily_gate_mock_poster_with_a_signup_link(bank, db,
 def test_poster_links_open_signup_then_the_test():
     from app import promo
     assert promo.signup_path("gate-mock-1") == "/signup?next=%2Fstudent%2Ftests%2Fgate-mock-1"
+
+
+def test_a_group_that_has_not_added_the_bot_does_not_stop_the_others(bank, db, tick):
+    t = build_test(bank, title="GATE AG full-length mock test 1")
+    publish(bank, t)
+    sent = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        import json
+        body = json.loads(request.content) if request.headers.get("content-type", "").startswith("application/json") else {}
+        chat = body.get("chat_id") or ("@notyet" if b"@notyet" in request.content else "@agri_channel")
+        if chat == "@notyet":
+            return httpx.Response(400, json={"ok": False, "description": "Bad Request: chat not found"})
+        sent.append(chat)
+        return httpx.Response(200, json={"ok": True, "result": {"message_id": 1}})
+
+    b = telegram.Telegram("123:abc", client=httpx.Client(transport=httpx.MockTransport(handler)))
+    on = Settings(telegram_bot_token="123:abc", telegram_chats="@agri_channel", telegram_groups="@notyet",
+                  site_url="https://site.example", telegram_promo=True)
+    assert telegram.targets(on, {}) == ["@agri_channel", "@notyet"]
+    posted = telegram.post_promo(db, on, b, {}, slot=1)
+    assert any(p.startswith("not sent to @notyet") for p in posted) and any("poster" in p for p in posted)
+    assert "@agri_channel" in sent

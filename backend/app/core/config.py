@@ -87,6 +87,9 @@ class Settings(BaseSettings):
     # (set in backend/.env, never in the repo; see app/telegram.py). Blank token: Telegram is off.
     telegram_bot_token: str = ""
     telegram_chats: str = ""
+    # Groups to post to as well (usernames or ids, comma-separated): they get the posts once their admins have added
+    # the bot; until then they are skipped. No pinned list there.
+    telegram_groups: str = ""
     # Post the daily free-test poster (app/promo.py) with the daily run.
     telegram_promo: bool = False
 
