@@ -123,6 +123,10 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-25 — All-exams poster
+
+- New `promo.all_exams_poster` / `all_exams_caption`: one tall poster (1080×1350) with GATE AG, CWC AM, ICAR T-3/T-4 and BPSC AE, each with its month or status and what is free, and a caption with a sign-up link per exam (`utm_campaign=allexams`). For sharing in other channels and groups by hand.
+
 ### 2026-12-25 — Telegram posters open sign-up; daily GATE mock poster; posting paused for approval
 
 - Every poster link now opens the sign-up page, which goes straight to the test after signing up (or at once if already logged in): `/signup?next=/student/tests/<test>`. The poster's button reads "SIGN UP FREE · agriengg-tests.in".
