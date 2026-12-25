@@ -123,6 +123,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-25 — Project notes: ARCHITECTURE.md and AGENTS.md
+
+- `ARCHITECTURE.md`: one page on how the site fits together (website, API, database, tunnel, scheduled jobs, roles, content flow).
+- `AGENTS.md`: commands and standing rules for AI coding assistants; `CLAUDE.md` points Claude Code to it. No secrets or personal details in either.
+
 ### 2026-12-25 — Site alerts, "Your paper", Hindi help, first-visit note, /tests link, clearer answer options
 
 - **Down alerts:** a watchdog on the server checks the website, the API and the public address every 5 minutes. On a failure it restarts the broken service once, and emails the inbox if the site is still down on the next check; it sends a "working again" email when it recovers. It also warns when free disk space is under 5 GB or when the off-site backup has failed or is more than 36 hours old (once a day).
