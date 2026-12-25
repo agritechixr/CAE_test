@@ -123,6 +123,13 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-25 — Daily free-test poster on Telegram
+
+- New `app/promo.py`: every day at the 8:00 Telegram run the bot posts a 1080×1080 poster with a caption to the channel: one exam in turn (GATE AG, CWC AM, ICAR T-3/T-4, BPSC AE), one of its free full mocks or previous-year papers in turn, the exam's date (CWC: countdown to 29 December; GATE: February 2027; ICAR T-3/T-4 and BPSC: applications closed, exam coming up), a direct "Start free" link, and links to the other three exams' free tests. Links carry `utm_campaign=promo`, so the owner dashboard shows the visits.
+- An exam drops out by itself after its exam day; dates are edited in `FEATURED` at the top of `app/promo.py`.
+- Turned on with `TELEGRAM_PROMO=true` in `backend/.env` (off by default). Preview without posting: `python -m app.promo [YYYY-MM-DD]` writes the poster to `backend/data/promo/` and prints the caption.
+- Pillow added to the backend requirements (draws the poster). 1 new backend test; 283 pass.
+
 ### 2026-12-25 — Testers count in the figures
 
 - Testers are counted like students in the owner's visitor and sales figures, the daily summary and the weekly email (the site is given free to early users through this role). Only admins and the owner stay out.

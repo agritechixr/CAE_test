@@ -85,3 +85,37 @@ def test_approved_notices_and_opened_mocks_are_posted_once(bank, db, tick):
     assert any("Full mock 9" in t for t in texts) and not any("Waiting" in t for t in texts)
     fake.sent.clear()
     assert telegram.run(db, SETTINGS, b, state) == []  # nothing twice
+
+
+def test_daily_free_test_poster_goes_out_once_a_day(bank, db, tick):
+    from datetime import date
+
+    from app import promo
+    t = build_test(bank, title="GATE AG full-length mock test 1")
+    publish(bank, t)
+    sent = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sent.append((request.url.path.rsplit("/", 1)[-1], request.content))
+        return httpx.Response(200, json={"ok": True, "result": {}})
+
+    b = telegram.Telegram("123:abc", client=httpx.Client(transport=httpx.MockTransport(handler)))
+    on = Settings(telegram_bot_token="123:abc", telegram_chats="@agri_channel", site_url="https://site.example",
+                  telegram_promo=True)
+    state = {"quiz_day": telegram.practice.today().isoformat()}  # the quiz is not what this test is about
+    posted = telegram.run(db, on, b, state)
+    assert [p for p in posted if p.startswith("free test poster GATE_AG")]
+    photos = [body for m, body in sent if m == "sendPhoto"]
+    assert len(photos) == 1 and b"\x89PNG" in photos[0] and b"utm_campaign=promo" in photos[0]
+    sent.clear()
+    assert not [p for p in telegram.run(db, on, b, state) if p.startswith("free test poster")]  # once a day
+    assert not [m for m, _ in sent if m == "sendPhoto"]
+    # off by default
+    assert telegram.run(db, SETTINGS, bot()[1], {"quiz_day": state["quiz_day"]}) == []
+
+    # the countdown, and an exam whose date has passed drops out
+    cwc = promo.FEATURED[1]
+    assert promo.when(cwc, date(2026, 12, 25)) == "Exam on 29 Dec · 4 days left"
+    assert promo.when(cwc, date(2026, 12, 29)).startswith("Exam today")
+    post = promo.pick(db, date(2027, 1, 5))
+    assert post.exam.code == "GATE_AG" and post.others == []  # only GATE has a free test here

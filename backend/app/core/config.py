@@ -87,6 +87,8 @@ class Settings(BaseSettings):
     # (set in backend/.env, never in the repo; see app/telegram.py). Blank token: Telegram is off.
     telegram_bot_token: str = ""
     telegram_chats: str = ""
+    # Post the daily free-test poster (app/promo.py) with the daily run.
+    telegram_promo: bool = False
 
     def is_owner(self, email: str) -> bool:
         owners = {e.strip().lower() for e in self.owner_emails.split(",") if e.strip()}

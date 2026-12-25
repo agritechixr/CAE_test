@@ -1,4 +1,5 @@
-"""Telegram posts: the site's own bot shares the daily quiz, approved exam notices and newly opened full mocks.
+"""Telegram posts: the site's own bot shares the daily quiz, a daily free-test poster (TELEGRAM_PROMO=true, see
+app/promo.py), approved exam notices and newly opened full mocks.
 
 The bot posts only where it has been added: the site's own channel (bot made an administrator) and groups whose
 admins added it. Nothing is ever sent to people one by one. Set in backend/.env (never in the repo):
@@ -23,7 +24,7 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import practice
+from app import practice, promo
 from app.core import clock
 from app.core.config import Settings, get_settings
 from app.core.db import SessionLocal
@@ -51,6 +52,14 @@ class Telegram:
 
     def message(self, chat: str, html: str) -> None:
         self.call("sendMessage", chat_id=chat, text=html, parse_mode="HTML", link_preview_options={"is_disabled": True})
+
+    def photo(self, chat: str, png: bytes, caption_html: str) -> None:
+        r = self.http.post(API.format(token=self.token, method="sendPhoto"),
+                           data={"chat_id": chat, "caption": caption_html, "parse_mode": "HTML"},
+                           files={"photo": ("free-test.png", png, "image/png")})
+        data = r.json()
+        if not data.get("ok"):
+            raise RuntimeError(f"Telegram sendPhoto: {data.get('description', r.status_code)}")
 
     def quiz(self, chat: str, question: str, options: list[str], correct: int, explanation: str) -> None:
         self.call("sendPoll", chat_id=chat, question=question, options=[{"text": o} for o in options],
@@ -163,6 +172,16 @@ def run(db: Session, settings: Settings, bot: Telegram, state: dict) -> list[str
                               f"{escape(link(settings, '/daily-quiz', 'quiz'))}")
         state["quiz_day"] = day.isoformat()
         posted.append(f"daily quiz {day} ({'poll + link' if poll else 'link only'})")
+
+    if settings.telegram_promo and state.get("promo_day") != day.isoformat():
+        post = promo.pick(db, day)
+        if post:
+            png = promo.poster(post, settings.site_url.split("//")[-1].rstrip("/"))
+            text = promo.caption(post, lambda path, campaign: link(settings, path, campaign))
+            for chat in targets:
+                bot.photo(chat, png, text)
+            posted.append(f"free test poster {post.exam.code} {post.test.slug}")
+        state["promo_day"] = day.isoformat()
 
     for n in new_notices(db, since):
         exam = f"[{escape(n.exam_code.replace('_', ' '))}] " if n.exam_code else ""
