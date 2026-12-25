@@ -123,6 +123,15 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-25 — Admin Statistics tab
+
+- New Admin → 📈 Statistics tab (first tab), backed by `GET /api/v1/admin/stats?days=7|30|90` (admins only).
+- Tiles with change versus the previous period: online now, visitors (new and returning), pages opened, logged-in students, new sign-ups, tests started and finished.
+- Charts: day-by-day bars with a metric switch, visit-to-test funnel, where visitors came from (with Telegram posts), hour of day (India time), day of the week, site sections, exams, first page seen, most opened pages, phone or computer, country. Each chart has a table view.
+- Staff accounts and their browsers are not counted. The page refreshes every 2 minutes.
+- Telegram links now report which post brought the visitor (`utm_source` sent as `telegram:campaign`).
+- Backend: `app/owner/traffic.py`, `tests/test_traffic.py`.
+
 ### 2026-12-25 — Telegram: two more groups; automatic posting back on
 
 - New setting `TELEGRAM_GROUPS` (backend/.env): groups that get the same posts as the channel (daily quiz, 10:00 and 21:00 posters, notices, Sunday top scorers; no pinned list). Set to the two agricultural engineering groups the owner named. They receive posts once their admins add the bot; until then they are skipped.

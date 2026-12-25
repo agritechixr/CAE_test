@@ -28,7 +28,9 @@ export default function Tracker() {
       body: JSON.stringify({
         visitor_id: id, path,
         referrer: first ? document.referrer || null : null,
-        utm_source: params.get("utm_source"),
+        // "telegram:promo": the source and which post (campaign) the visitor came from
+        utm_source: params.get("utm_source")
+          ? [params.get("utm_source"), params.get("utm_campaign")].filter(Boolean).join(":") : null,
       }),
     }).catch(() => {});
   }, [path]);

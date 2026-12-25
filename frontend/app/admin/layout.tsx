@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { useRequireUser } from "@/lib/useUser";
 
 const TABS = [
+  { href: "/admin/stats", label: "📈 Statistics" },
   { href: "/admin/overview", label: "📊 Overview" },
   { href: "/admin/people", label: "👥 People" },
   { href: "/admin", label: "Users" },

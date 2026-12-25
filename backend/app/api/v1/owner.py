@@ -13,11 +13,11 @@ from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
 from app.auth.csv_store import CsvUserStore, UserRecord
-from app.auth.deps import get_optional_user, get_user_store, require_owner
+from app.auth.deps import get_optional_user, get_user_store, require_admin, require_owner
 from app.core.config import Settings, get_settings
 from app.core.db import get_db
 from app.models import PageView
-from app.owner import stats
+from app.owner import stats, traffic
 
 router = APIRouter(tags=["owner"])
 
@@ -56,7 +56,7 @@ def track(body: TrackIn, request: Request, db: Session = Depends(get_db),
         return Response(status_code=204)
     own_host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or "").split(":")[0].lower()
     country = (request.headers.get("cf-ipcountry") or "").upper()
-    utm = re.sub(r"[^\w.\- ]", "", body.utm_source or "")[:80] or None
+    utm = re.sub(r"[^\w.\-: ]", "", body.utm_source or "")[:80] or None  # "telegram:promo" = source:campaign
     db.add(PageView(visitor_id=body.visitor_id, user_id=uuid.UUID(user.id) if user else None, path=path,
                     referrer=referrer_site(body.referrer, own_host), utm_source=utm, device=device_of(ua),
                     country=country if re.fullmatch(r"[A-Z]{2}", country) and country not in ("XX", "T1") else None))
@@ -64,6 +64,14 @@ def track(body: TrackIn, request: Request, db: Session = Depends(get_db),
         db.execute(delete(PageView).where(PageView.created_at < datetime.now(timezone.utc) - timedelta(days=KEEP_DAYS)))
     db.commit()
     return Response(status_code=204)
+
+
+@router.get("/admin/stats")
+def admin_stats(days: int = Query(30, ge=1, le=90), admin: UserRecord = Depends(require_admin),
+                db: Session = Depends(get_db), users: CsvUserStore = Depends(get_user_store),
+                settings: Settings = Depends(get_settings)):
+    """Admin → Statistics: visits, sources, pages, sign-ups and tests (counts only, staff left out)."""
+    return traffic.traffic(db, users.all(), settings, days)
 
 
 @router.get("/admin/owner/overview")

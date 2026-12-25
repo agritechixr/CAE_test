@@ -232,7 +232,7 @@ def overview(db: Session, users: list[UserRecord], settings: Settings, days: int
     sources = Counter()
     for vid in ids:
         first_ref = next((v for v in views if v.visitor_id == vid), None)
-        src = (first_ref.utm_source or first_ref.referrer) if first_ref else None
+        src = ((first_ref.utm_source or "").split(":")[0] or first_ref.referrer) if first_ref else None
         sources[src or "Direct / typed"] += 1
     pages = Counter(v.path for v in views)
 
