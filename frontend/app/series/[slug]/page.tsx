@@ -179,7 +179,7 @@ export default function SeriesPage() {
             )}
           </div>
         )}
-        {admin ? null : s.is_free ? (
+        {admin || (!active && !s.is_free && early && early.left > 0) ? null : s.is_free ? (
           !active && (user ? (
             <button className="button" disabled={busy} onClick={enroll}>{busy ? "Enrolling…" : "Enrol free"}</button>
           ) : <Link className="button" href={loginHref}>Log in to enrol free</Link>)

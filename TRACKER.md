@@ -123,6 +123,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-26 — Pack page: no price while the first-50 offer is open
+
+- While free places are left, a pack page shows only the free offer (sign up / log in / get it free), not the
+  launch price and buy button under it.
+
 ### 2026-12-26 — Free for the first 50 students; one combined Telegram poster
 
 - The first 50 students get every paid exam pack free for 12 months (the pack's normal validity), with nothing
