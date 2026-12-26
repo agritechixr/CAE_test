@@ -123,6 +123,26 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-26 — 530 agro-processing questions (drafts for the 1 January release)
+
+- 530 new questions (LV4) with worked solutions, in our own words and numbers, from an agro-processing handbook
+  volume the owner supplied, every chapter and sub-chapter: grain quality, drying and storage; tropical root and
+  tuber crops (potato, onion, cassava, yam, aroids); fruit and vegetable quality, maturity, respiration and
+  ethylene; handling, impact damage and packing; cold stores and controlled atmosphere; fruit and vegetable
+  processing; wine, olive oil and coffee processing; effluent treatment (winery and olive-mill effluents,
+  activated sludge, filter beds, lagoons, anaerobic digestion, evaporation, reverse osmosis, composting).
+- 165 fit reference subjects and so reach every exam: agricultural processing (148), dairy and food
+  engineering (13), biogas (4).
+- Filed under each exam's own subject as well: ICAR T3/T4 agriculture mains (117) and agricultural engineering
+  mains (93, including 52 on waste management), BPSC AE paper 2 (85), CWC grain storage (43), RPSC AE processing
+  (25) and renewable energy (1), home science mains (1).
+- Per exam: ICAR T3/T4 376, BPSC AE 250, CWC MT Tech 208, RPSC AE 191, GATE AG 165, ICAR PG 165.
+- Every numerical answer is computed and checked by the build script; tables whose units or arithmetic did not
+  agree were recomputed in our own numbers or left out, as were country production statistics. Checked for
+  near-duplicates against the 13,700 existing questions in the same subjects (two reworded); no brand, author or
+  institution names.
+- Loaded as drafts (not published); database backed up first.
+
 ### 2026-12-26 — 898 farm power and machinery questions (drafts for the 1 January release)
 
 - 898 new questions (LV3) with worked solutions, in our own words and numbers, from a farm power and machinery
