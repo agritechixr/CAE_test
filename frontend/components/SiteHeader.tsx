@@ -109,7 +109,7 @@ export default function SiteHeader() {
 
           <div className="side-head">Exams</div>
           {exams.map(([code, name]) => (
-            <Link key={code} href={`/exams/${code}`} className="side-link" aria-current={examHere(code)} title={name}>
+            <Link key={code} href={`/mock-tests/${code}`} className="side-link" aria-current={examHere(code)} title={name}>
               <Icon name="folder" size={18} /><span>{name}</span>{own.has(code) && <i className="side-dot" title="Your exam" />}
             </Link>
           ))}

@@ -3,9 +3,10 @@ import ExamArt from "@/components/ExamArt";
 import { Crumbs } from "@/components/ExamNav";
 import type { ExamInfo } from "@/lib/examinfo";
 
-// Everything about an exam (papers, syllabus, tests) is under /exams/CODE; the guide is its own page.
+// An exam's three sections, each its own page: syllabus, mock tests and the preparation guide.
 const TABS = [
-  { key: "exams", label: "Syllabus & tests", href: (c: string) => `/exams/${c}` },
+  { key: "syllabus", label: "Syllabus", href: (c: string) => `/syllabus/${c}` },
+  { key: "tests", label: "Mock tests", href: (c: string) => `/mock-tests/${c}` },
   { key: "guides", label: "Preparation guide", href: (c: string) => `/guides/${c}` },
 ] as const;
 
@@ -21,8 +22,8 @@ export default function ExamHead({ exam, section, backLabel, back, crumbs }: {
   return (
     <>
       {crumbs
-        ? <Crumbs items={[{ label: backLabel, href: back ?? `/${tab?.key ?? "exams"}` }, ...crumbs]} />
-        : <p className="breadcrumb"><Link href={back ?? `/${tab?.key ?? "exams"}`}>← {backLabel}</Link></p>}
+        ? <Crumbs items={[{ label: backLabel, href: back ?? "/exams" }, ...crumbs]} />
+        : <p className="breadcrumb"><Link href={back ?? "/exams"}>← {backLabel}</Link></p>}
       <div className={`exam-hero${crumbs ? " compact" : ""}`}>
         <ExamArt code={exam.code} label="" wide />
         <div className="exam-hero-text">

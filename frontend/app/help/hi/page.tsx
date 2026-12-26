@@ -13,15 +13,16 @@ export const metadata: Metadata = {
 // The same real example as the English page, so every box opens the page it describes.
 const EX = "/exams/ICAR_T3_T4";
 const PAPER = `${EX}/mains-paper-ii-agriculture`;
+const TESTS = "/mock-tests/ICAR_T3_T4"; // the exam's Mock tests tab: its papers, and the Mains groups
 
 type Step = { n: number; title: string; text: string; example: string; href: string; skip?: string };
 const STEPS: Step[] = [
   { n: 1, title: "अपनी परीक्षा चुनें", text: "हर परीक्षा का एक कार्ड है: ICAR PG, GATE AG, ICAR T-3/T-4, CWC, BPSC, RPSC, UPPSC।",
     example: "ICAR T-3/T-4", href: "/exams" },
-  { n: 2, title: "अपना पेपर चुनें", text: "Prelims, Paper 1, Paper 2, सामान्य विषय …: हर पेपर का अपना सिलेबस और अपने टेस्ट हैं।",
-    example: "Mains (Paper II)", href: EX, skip: "जिस परीक्षा में एक ही पेपर है (GATE AG, ICAR PG, CWC), वहाँ यह चरण नहीं आता।" },
+  { n: 2, title: "अपना पेपर चुनें", text: "परीक्षा का Syllabus या Mock tests टैब खोलें, फिर पेपर चुनें: Prelims, Paper 1, Paper 2, सामान्य विषय …",
+    example: "Mains (Paper II)", href: TESTS, skip: "जिस परीक्षा में एक ही पेपर है (GATE AG, ICAR PG, CWC), वहाँ यह चरण नहीं आता।" },
   { n: 3, title: "अपना ग्रुप चुनें", text: "केवल वहाँ, जहाँ पेपर हर functional group के लिए अलग होता है।",
-    example: "Agriculture", href: `${EX}/mains-paper-ii`, skip: "ग्रुप केवल ICAR T-3/T-4 Mains में हैं।" },
+    example: "Agriculture", href: TESTS, skip: "ग्रुप केवल ICAR T-3/T-4 Mains में हैं।" },
 ];
 
 export default function HelpPageHindi() {

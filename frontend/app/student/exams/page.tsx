@@ -73,7 +73,7 @@ export default function ChooseExamsPage() {
                       Main examination
                     </label>
                   )}
-                  <p className="small" style={{ margin: "8px 0 0" }}><Link href={`/exams/${e.code}`}>Pattern and syllabus →</Link></p>
+                  <p className="small" style={{ margin: "8px 0 0" }}><Link href={`/syllabus/${e.code}`}>Pattern and syllabus →</Link></p>
                 </div>
               );
             })}

@@ -9,15 +9,13 @@ import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-/** Every page of one exam's flow: each paper (and its group step), its syllabus, tests and broad topics. */
+/** Every page of one exam's flow: each paper's syllabus, tests and broad topics. */
 function flowPages(e: ExamInfo, tests: PublicTest[]): [string, number][] {
   const flow = { exam: e, tests, ...papersOf(e) };
   const out: [string, number][] = [];
-  if (flow.papers.length > 1) for (const c of flow.choices) if (c.papers.length > 1) out.push([paperPath(e.code, c.key), 0.7]);
   for (const p of flow.papers) {
     const base = paperPath(e.code, p.key);
     const own = testsOf(p, flow);
-    if (flow.papers.length > 1) out.push([base, 0.7]);
     out.push([`${base}/syllabus`, 0.7]);
     if (own.length) out.push([`${base}/tests`, 0.7]);
     if (own.some((t) => t.kind === "previous_year")) out.push([`${base}/tests/pyq`, 0.7]);
@@ -44,7 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     api.allNotices().catch(() => []), loadExams(true).catch(() => null), pyq.exams().catch(() => []), pyq.ids().catch(() => [])]);
   return [
     ...pages,
-    ...exams.map((e) => page(`/exams/${encodeURIComponent(e.code)}`, 0.8)),
+    ...exams.flatMap((e) => [page(`/mock-tests/${encodeURIComponent(e.code)}`, 0.8), page(`/syllabus/${encodeURIComponent(e.code)}`, 0.8)]),
     ...exams.map((e) => page(`/guides/${encodeURIComponent(e.code)}`, 0.8)),
     ...(info?.exams ?? []).flatMap((e) => flowPages(e, info!.tests.filter((t) => t.exam_code === e.code)).map(([p, w]) => page(p, w))),
     ...packs.map((p) => page(`/series/${encodeURIComponent(p.slug)}`, 0.7)),

@@ -1,15 +1,21 @@
-/** Pieces of the exam → paper → Syllabus / Tests pages (lib/paperflow.ts). */
+/** Pieces of the exam → paper → Syllabus / Mock tests pages (lib/paperflow.ts). */
 import Link from "next/link";
 import ExamHead from "@/components/ExamHead";
 import { initials, type TileItem, Tiles } from "@/components/ExamNav";
 import { MakeMyPaper, Remember } from "@/components/LastVisit";
 import type { PublicTest } from "@/lib/api";
-import { type Choice, type Crumb, type Flow, type Paper, type Pattern, paperPath, plural, testsOf, trail } from "@/lib/paperflow";
+import { type Crumb, examPath, type Flow, type Paper, type Pattern, paperPath, plural, type Section, testsOf, trail } from "@/lib/paperflow";
 
-/** The exam's banner with the trail: Exams › exam › paper › … */
-export function FlowHead({ flow, paper, extra }: { flow: Flow; paper?: Paper; extra?: Crumb[] }) {
-  if (!paper && !extra) return <ExamHead exam={flow.exam} section="exams" backLabel="Exams" back="/exams" />;
-  return <ExamHead exam={flow.exam} section="exams" backLabel="Exams" back="/exams" crumbs={trail(flow, paper, extra)} />;
+/** The exam's banner with the trail: Exams › exam › paper › …, on the Syllabus or the Mock tests tab. */
+export function FlowHead({ flow, paper, extra, section = "tests" }: { flow: Flow; paper?: Paper; extra?: Crumb[]; section?: Section }) {
+  return <ExamHead exam={flow.exam} section={section} backLabel="Exams" back="/exams" crumbs={trail(flow, paper, extra, section)} />;
+}
+
+/** On a paper's syllabus or tests page: remember it ("Last time you were on …") and offer "keep as your paper". */
+export function PaperKeep({ flow, paper }: { flow: Flow; paper: Paper }) {
+  const label = [flow.exam.short_name, paper.head?.name, flow.papers.length > 1 ? paper.name : undefined].filter(Boolean).join(" › ");
+  const href = flow.papers.length > 1 ? paperPath(flow.exam.code, paper.key) : examPath(flow.exam.code);
+  return <><Remember code={flow.exam.code} label={label} href={href} /><MakeMyPaper label={label} href={href} /></>;
 }
 
 /** "100 questions · 300 marks · 120 min · 1 deducted for a wrong answer" as pills. */
@@ -27,33 +33,6 @@ export function PatternPills({ p }: { p: Pattern }) {
 
 const short = (p?: Pattern) => p ? [p.questions != null && `${p.questions} Q`, p.marks != null && `${p.marks} marks`, `${p.duration} min`].filter(Boolean).join(" · ") : undefined;
 const free = (tests: PublicTest[]) => (tests.some((t) => t.is_free) ? "Free" : undefined);
-
-/** Step 3: a tile per paper; a paper set per functional group is one tile that leads to the groups. */
-export function ChoiceTiles({ flow }: { flow: Flow }) {
-  const tile = (c: Choice): TileItem => {
-    if (c.papers.length > 1) {
-      const n = c.papers.reduce((sum, p) => sum + testsOf(p, flow).length, 0);
-      return { href: paperPath(flow.exam.code, c.key), title: c.name, mark: initials(c.name),
-               note: `One paper per functional group (${c.papers.length}): choose yours next`, meta: plural(n, "test") };
-    }
-    const p = c.papers[0];
-    const tests = testsOf(p, flow);
-    return { href: paperPath(flow.exam.code, p.key), title: p.name, mark: initials(p.name),
-             note: short(p.pattern) ?? `${plural(p.subjects.length, "subject")}`, meta: plural(tests.length, "test"), badge: free(tests) };
-  };
-  return <Tiles big items={flow.choices.map(tile)} />;
-}
-
-/** A shared paper's functional groups as tiles. */
-export function GroupTiles({ flow, choice }: { flow: Flow; choice: Choice }) {
-  return (
-    <Tiles items={choice.papers.map((p) => {
-      const tests = testsOf(p, flow);
-      return { href: paperPath(flow.exam.code, p.key), title: p.name, note: p.kind, mark: initials(p.name),
-               meta: tests.length ? plural(tests.length, "test") : "Tests coming soon", badge: free(tests) };
-    })} />
-  );
-}
 
 /** The Syllabus or Mock tests menu entry, step 2: the exam's papers, each opening straight to its syllabus or its
  *  tests. A paper set per functional group shows its groups under its name. */
@@ -78,35 +57,6 @@ export function SectionPapers({ flow, section }: { flow: Flow; section: "syllabu
           <Tiles items={c.papers.map((p) => tile(p, p.name))} />
         </section>
       ))}
-    </>
-  );
-}
-
-/** A paper's home: its pattern, then the two ways in: Syllabus and Tests. */
-export function PaperHub({ flow, paper, tests }: { flow: Flow; paper: Paper; tests: PublicTest[] }) {
-  const base = paperPath(flow.exam.code, paper.key);
-  const topics = paper.subjects.reduce((n, s) => n + s.topics.length, 0);
-  const label = [flow.exam.short_name, paper.head?.name, flow.papers.length > 1 ? paper.name : undefined].filter(Boolean).join(" › ");
-  return (
-    <>
-      <Remember code={flow.exam.code} label={label} href={flow.papers.length > 1 ? base : `/exams/${flow.exam.code}`} />
-      <MakeMyPaper label={label} href={flow.papers.length > 1 ? base : `/exams/${flow.exam.code}`} />
-      {flow.papers.length > 1 && (
-        <div className="sub-head tone-0">
-          <span className="tile-mark" aria-hidden>{initials(paper.name)}</span>
-          <div>
-            <h2>{paper.head ? `${paper.head.name}: ${paper.name}` : paper.name}</h2>
-            {paper.kind && <span className="muted small">{paper.kind}</span>}
-          </div>
-        </div>
-      )}
-      {paper.pattern && <PatternPills p={paper.pattern} />}
-      <Tiles big items={[
-        { href: `${base}/syllabus`, art: "syllabus", title: "Syllabus",
-          note: "Topic by topic, with the exam pattern on top", meta: `${plural(paper.subjects.length, "subject")} · ${plural(topics, "topic")}` },
-        { href: `${base}/tests`, art: "tests", title: "Tests", note: "Previous-year papers, full mocks and chapter-wise tests",
-          meta: tests.length ? plural(tests.length, "test") : "Coming soon", badge: free(tests) },
-      ]} />
     </>
   );
 }

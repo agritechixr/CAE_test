@@ -30,10 +30,11 @@ export async function GET() {
     const split = splitTests(data.tests.filter((t) => t.exam_code === e.code));
     const flow = { exam: e, tests: data.tests.filter((t) => t.exam_code === e.code), ...papersOf(e) };
     const one = flow.papers.length === 1;
-    const home = `/exams/${e.code}`;
+    const home = `/mock-tests/${e.code}`;
 
-    add({ t: `${short}: syllabus and tests`, s: e.name, h: home, k: "mock tests all syllabus pattern", p: 6 });
-    add({ t: `${short} exam pattern`, s: "Questions, marks, time, negative marking", h: one ? `${paperPath(e.code, flow.papers[0].key)}/syllabus` : home, k: "pattern marking", p: 4 });
+    add({ t: `${short} mock tests`, s: e.name, h: home, k: "mock tests all papers", p: 6 });
+    add({ t: `${short} syllabus`, s: "Topic by topic, for each paper", h: one ? `${paperPath(e.code, flow.papers[0].key)}/syllabus` : `/syllabus/${e.code}`, k: "syllabus topics", p: 5 });
+    add({ t: `${short} exam pattern`, s: "Questions, marks, time, negative marking", h: one ? `${paperPath(e.code, flow.papers[0].key)}/syllabus` : `/syllabus/${e.code}`, k: "pattern marking", p: 4 });
     add({ t: `${short} preparation guide`, h: `/guides/${e.code}`, k: "guide strategy tips books", p: 4 });
     add({ t: `${short} notifications`, s: "Official dates, forms, admit cards, results", h: `/notices?exam=${e.code}`, k: "notifications", p: 3 });
     const pack = packs.find((p) => p.exam_code === e.code && !p.is_free && p.price_paise > 0);
@@ -47,7 +48,7 @@ export async function GET() {
       const full = tests.filter((t) => t.kind === "full_length").length;
       const areas = areasOf(paper, tests);
       const chapter = areas.reduce((n, a) => n + a.tests.length, 0);
-      if (!one) add({ t: name, s: "Syllabus and tests", h: base, k: `paper ${paper.name} ${paper.kind ?? ""}`, p: 5 });
+      if (!one) add({ t: name, s: "Mock tests", h: `${base}/tests`, k: `paper ${paper.name} ${paper.kind ?? ""}`, p: 5 });
       add({ t: `${name} syllabus`, s: `${paper.subjects.reduce((n, x) => n + x.topics.length, 0)} topics, with the exam pattern`, h: `${base}/syllabus`,
             k: `syllabus topics ${paper.subjects.flatMap((x) => x.topics).join(" ")}`, p: 5 });
       if (pyq) add({ t: `${name} previous-year papers`, s: `${pyq} papers`, h: `${base}/tests/pyq`, k: "pyq previous papers", p: 5 });

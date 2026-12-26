@@ -97,15 +97,22 @@ export const examPath = (code: string) => `/exams/${code}`;
 export const paperPath = (code: string, key: string) => `/exams/${code}/${key}`;
 export const onlyPaper = (flow: Pick<Flow, "papers">) => flow.papers.length === 1;
 
+/** Syllabus and Mock tests are separate: each exam has /syllabus/CODE and /mock-tests/CODE, each paper …/syllabus and …/tests. */
+export type Section = "syllabus" | "tests";
+export const sectionExamPath = (code: string, section: Section) => section === "syllabus" ? `/syllabus/${code}` : `/mock-tests/${code}`;
+export const sectionPaperPath = (code: string, key: string, section: Section) => `${paperPath(code, key)}/${section}`;
+
 export type Crumb = { label: string; href?: string };
 
 /** Exam › paper (› group) › …extra, for ExamHead (which adds "Exams" in front). The last crumb is not a link. */
-export function trail(flow: Flow, paper?: Paper, extra: Crumb[] = []): Crumb[] {
+export function trail(flow: Flow, paper?: Paper, extra: Crumb[] = [], section: Section = "tests"): Crumb[] {
   const code = flow.exam.code;
-  const items: Crumb[] = [{ label: flow.exam.short_name, href: examPath(code) }];
+  const items: Crumb[] = [{ label: flow.exam.short_name, href: sectionExamPath(code, section) }];
   if (paper && !onlyPaper(flow)) {
-    if (paper.head) items.push({ label: paper.head.name, href: paperPath(code, paper.head.key) });
-    items.push({ label: paper.name, href: paperPath(code, paper.key) });
+    if (paper.head) items.push({ label: paper.head.name, href: sectionExamPath(code, section) });
+    items.push({ label: paper.name, href: sectionPaperPath(code, paper.key, section) });
+    // the paper's crumb already opens its syllabus or tests, so a "Syllabus" / "Tests" crumb would repeat it
+    extra = extra.filter((c) => c.label !== (section === "syllabus" ? "Syllabus" : "Tests"));
   }
   items.push(...extra);
   const last = items[items.length - 1];

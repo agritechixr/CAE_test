@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FlowHead, FlowLinks, PatternPills } from "@/components/PaperPages";
+import { FlowHead, FlowLinks, PaperKeep, PatternPills } from "@/components/PaperPages";
 import type { Topic } from "@/lib/api";
-import { areasOf, examPath, loadPaper, onlyPaper, paperPath, practiceKey, plural } from "@/lib/paperflow";
+import { areasOf, loadPaper, onlyPaper, paperPath, practiceKey, plural, sectionExamPath } from "@/lib/paperflow";
 import { examYear } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +34,8 @@ export default async function PaperSyllabus({ params }: { params: Promise<{ code
   const p = paper.pattern;
   return (
     <>
-      <FlowHead flow={flow} paper={paper} extra={[{ label: "Syllabus" }]} />
+      <FlowHead flow={flow} paper={paper} extra={[{ label: "Syllabus" }]} section="syllabus" />
+      <PaperKeep flow={flow} paper={paper} />
       {p && (
         <section className="card pattern-card">
           <h2>Exam pattern</h2>
@@ -85,7 +86,7 @@ export default async function PaperSyllabus({ params }: { params: Promise<{ code
         </section>
       )}
       <FlowLinks links={[{ href: `${base}/tests`, label: "Go to tests", primary: true },
-                         { href: onlyPaper(flow) ? examPath(flow.exam.code) : base, label: "Back" }]} />
+                         { href: onlyPaper(flow) ? "/syllabus" : sectionExamPath(flow.exam.code, "syllabus"), label: "Back" }]} />
     </>
   );
 }

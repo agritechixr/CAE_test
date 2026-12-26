@@ -123,6 +123,15 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-26 — Syllabus and Mock tests separate on every exam
+
+- Exam tabs are now Syllabus | Mock tests | Preparation guide (was "Syllabus & tests").
+- The combined pages redirect: /exams/CODE opens /mock-tests/CODE; a paper's /exams/CODE/PAPER opens its tests; a paper set per group opens the exam's Mock tests tab.
+- The Mock tests tab carries the free tests list, the "Your paper" chip and the course data for search engines; the paper's syllabus and tests pages remember the paper and offer "keep as your paper".
+- Breadcrumbs stay on the tab you are on; "Back" goes to that tab's paper list.
+- Sidebar exams, home page cards, footer, search, sitemap, help pages (English and Hindi) and "Your exams" now link to the separate pages.
+- Fixed extra space above "Exam pattern" on syllabus pages.
+
 ### 2026-12-25 — Admin Statistics tab
 
 - New Admin → 📈 Statistics tab (first tab), backed by `GET /api/v1/admin/stats?days=7|30|90` (admins only).

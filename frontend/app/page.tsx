@@ -68,7 +68,7 @@ export default async function Home() {
             </div>
             {exams.length > 0 && (
               <ul className="hero-exams" aria-label="Exams covered">
-                {exams.map((e) => <li key={e.code}><Link href={`/exams/${e.code}`}>{e.short_name}</Link></li>)}
+                {exams.map((e) => <li key={e.code}><Link href={`/mock-tests/${e.code}`}>{e.short_name}</Link></li>)}
               </ul>
             )}
           </div>
@@ -119,7 +119,7 @@ export default async function Home() {
               const { chips, coming } = packChips(pack);
               return (
                 <div key={e.code} className="xc-card xc-link">
-                  <Link href={`/exams/${e.code}`} className="xc-art" aria-label={`${e.short_name} tests`}>
+                  <Link href={`/mock-tests/${e.code}`} className="xc-art" aria-label={`${e.short_name} tests`}>
                     <ExamArt code={e.code} label="" /><b>{e.short_name}</b>
                   </Link>
                   <span className="xc-body">
@@ -130,7 +130,8 @@ export default async function Home() {
                         {coming > 0 && <span className="xc-coming" title="Released week by week; included in the pack">+{coming} coming</span>}</span>
                     )}
                     <span className="xc-links">
-                      <Link href={`/exams/${e.code}`}>Syllabus &amp; tests →</Link>
+                      <Link href={`/mock-tests/${e.code}`}>Mock tests →</Link>{" "}
+                      <Link href={`/syllabus/${e.code}`}>Syllabus →</Link>
                     </span>
                     {pack && (
                       <Link className="xc-foot xc-buy" href={`/series/${pack.slug}`}>

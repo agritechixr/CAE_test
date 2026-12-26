@@ -13,15 +13,16 @@ export const metadata: Metadata = {
 // The example path is a real one, so every box opens the page it describes.
 const EX = "/exams/ICAR_T3_T4";
 const PAPER = `${EX}/mains-paper-ii-agriculture`;
+const TESTS = "/mock-tests/ICAR_T3_T4"; // the exam's Mock tests tab: its papers, and the Mains groups
 
 type Step = { n: number; title: string; text: string; example: string; href: string; skip?: string };
 const STEPS: Step[] = [
   { n: 1, title: "Choose your exam", text: "Every exam is a card: ICAR PG, GATE AG, ICAR T-3/T-4, CWC, BPSC, RPSC, UPPSC.",
     example: "ICAR T-3/T-4", href: "/exams" },
-  { n: 2, title: "Choose your paper", text: "Prelims, Paper 1, Paper 2, General subjects …: each paper has its own syllabus and tests.",
-    example: "Mains (Paper II)", href: EX, skip: "Skipped when the exam has only one paper (GATE AG, ICAR PG, CWC)." },
+  { n: 2, title: "Choose your paper", text: "Open the exam's Syllabus or Mock tests tab, then pick the paper: Prelims, Paper 1, Paper 2, General subjects …",
+    example: "Mains (Paper II)", href: TESTS, skip: "Skipped when the exam has only one paper (GATE AG, ICAR PG, CWC)." },
   { n: 3, title: "Choose your group", text: "Only where a paper is set separately for each functional group.",
-    example: "Agriculture", href: `${EX}/mains-paper-ii`, skip: "Only ICAR T-3/T-4 Mains has groups." },
+    example: "Agriculture", href: TESTS, skip: "Only ICAR T-3/T-4 Mains has groups." },
 ];
 
 export default function HelpPage() {

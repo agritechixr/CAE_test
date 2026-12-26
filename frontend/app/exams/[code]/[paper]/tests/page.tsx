@@ -3,8 +3,8 @@ import { type TileItem, Tiles } from "@/components/ExamNav";
 import { testCounts } from "@/components/ExamTests";
 import { Progress } from "@/components/LastVisit";
 import PackBox from "@/components/PackBox";
-import { FlowHead, FlowLinks } from "@/components/PaperPages";
-import { areasOf, examPath, loadPaper, onlyPaper, paperPath, plural } from "@/lib/paperflow";
+import { FlowHead, FlowLinks, PaperKeep } from "@/components/PaperPages";
+import { areasOf, loadPaper, onlyPaper, paperPath, plural, sectionExamPath } from "@/lib/paperflow";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +39,7 @@ export default async function PaperTests({ params }: { params: Promise<{ code: s
   return (
     <>
       <FlowHead flow={flow} paper={paper} extra={[{ label: "Tests" }]} />
+      <PaperKeep flow={flow} paper={paper} />
       {tests.length === 0 ? <p className="muted">Tests for this paper are being prepared.</p> : (
         <>
           {pack && <PackBox slug={pack.slug} counts={testCounts(tests)} />}
@@ -47,7 +48,7 @@ export default async function PaperTests({ params }: { params: Promise<{ code: s
         </>
       )}
       <FlowLinks links={[{ href: `${paperPath(flow.exam.code, paper.key)}/syllabus`, label: "See the syllabus" },
-                         { href: onlyPaper(flow) ? examPath(flow.exam.code) : paperPath(flow.exam.code, paper.key), label: "Back" }]} />
+                         { href: onlyPaper(flow) ? "/mock-tests" : sectionExamPath(flow.exam.code, "tests"), label: "Back" }]} />
     </>
   );
 }
