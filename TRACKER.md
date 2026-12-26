@@ -123,6 +123,16 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-26 — Daily merge into main at 01:00
+
+- Work goes on the `develop` branch during the day; nothing is merged into `main` and nothing waits for the
+  GitHub checks until night.
+- `deploy/nightly-merge.sh` (LaunchAgent `com.agriengg.nightly`, 01:00, installed by `deploy/install-nightly.sh`):
+  one pull request `develop` -> `main`, merged when the checks pass with a confidence of 75 or more, then the site is
+  deployed (database backup and migrations when there are new ones, new dependencies, website build, restarts,
+  health check). A failing check leaves the pull request open and deploys nothing.
+- AGENTS.md rule 1 rewritten for this.
+
 ### 2026-12-26 — Monthly release on the 1st; scheduled mocks moved onto the 1sts
 
 - New tests open only on the 1st of each month at 10:00 IST; between releases the questions and the number of

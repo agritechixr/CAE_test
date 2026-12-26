@@ -110,7 +110,7 @@ jobs:
           title="${pr:-$(git log -1 --format=%s)}"
           { echo "Merged into main: **${title}**"; echo; cat "$RESULTS/report.md"; echo
             echo "### Changes"; git log --format='- %s (%h)' "${{ github.event.before }}..$GITHUB_SHA" 2>/dev/null | grep -v '^- Co-Authored-By' | head -30
-            echo; echo "Deploy it on the server: \`git pull\` on main, then the deploy commands in AGENTS.md."; } > notes.md
+            echo; echo "The nightly job (deploy/nightly-merge.sh) deploys it to the live site after the merge."; } > notes.md
           gh release create "$tag" --target "$GITHUB_SHA" --title "$tag · confidence ${{ steps.score.outputs.score }}/100 · $title" --notes-file notes.md
 
       - name: Fail if a check failed
