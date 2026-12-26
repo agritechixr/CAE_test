@@ -123,6 +123,21 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-26 — 787 soil and water conservation structures questions (drafts for the 1 January release)
+
+- New set SCD (787 questions, loaded as drafts, nothing published), read chapter by chapter: erosion types, causes
+  and effects; water erosion mechanics, gully classes and control measures; soil loss estimation (USLE and its
+  factors, RUSLE, MUSLE, curve number and rational method, plots and process models); terraces and bunds
+  (types, spacing, cross-sections, earthwork); vegetated waterways; gully control and temporary check dams,
+  specific energy and hydraulic jump; drop, drop-inlet and chute spillways (hydrologic, hydraulic and structural
+  design, ogee crests, stilling basins); wind erosion (WEQ, RWEQ, windbreaks and shelterbelts); earthen
+  embankments (seepage, phreatic line, filters, failures) and farm ponds (capacity, dimensions, sealing and
+  linings); remote sensing and GIS; climate and land use change and soil erosion.
+- Per exam: BPSC AE 550, ICAR T3/T4 517, RPSC AE 514, UPPSC AE 448, GATE AG 414, ICAR PG 414. Answer letters
+  balanced (A 196, B 197, C 197, D 197); 180 difficult, 412 moderate, 195 easy; every question has a worked
+  solution and every numerical answer is checked in the build script.
+- Checked against each other and against existing questions; four duplicates dropped. Database backed up first.
+
 ### 2026-12-26 — 429 energy and biomass questions (drafts for the 1 January release)
 
 - New set LV5 (429 questions, loaded as drafts, nothing published): natural energy and energy analysis in
