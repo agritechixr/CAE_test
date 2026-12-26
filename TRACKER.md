@@ -123,6 +123,22 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-26 — 44 chapter-wise aptitude tests (open with the 1 January release)
+
+- The 196 general-aptitude questions (GAQ4) are published and built into 11 chapter practice tests for each exam
+  with an aptitude paper: GATE AG, CWC AM (Technical), RPSC AAE and UPPSC AE (44 tests). BPSC AE has no aptitude
+  paper, so it gets none.
+- Chapters: numbers and series (24 questions); algebra, permutations and probability (24); averages, ages and
+  mixtures (15); percentages and ratio (18); profit, loss and interest (19); time and work, speed and distance
+  (19); geometry and mensuration (15); data interpretation (14); blood relations, coding and operations (18);
+  directions, ranking, puzzles and spatial (21); syllogisms and Venn diagrams (9). Each question is used once per
+  exam.
+- Filed under each exam's own aptitude chapter (GATE General Aptitude; CWC Quantitative Aptitude, Data Analysis and
+  Reasoning; RPSC and UPPSC Elementary Mathematics and Logical Reasoning), with the exam's own marking (1 mark;
+  GATE, RPSC and UPPSC ⅓ negative, CWC ¼), not free, added to each exam's pack.
+- Scheduled with `release_at` = 1 January 2027, 10:00 IST (rule 11): nothing opens early. Database backed up
+  first. The builder script is private.
+
 ### 2026-12-26 — 530 agro-processing questions (drafts for the 1 January release)
 
 - 530 new questions (LV4) with worked solutions, in our own words and numbers, from an agro-processing handbook
