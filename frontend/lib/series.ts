@@ -7,7 +7,7 @@ export type OrderStatus = "created" | "paid" | "failed" | "refunded";
 
 export const SOURCE_LABEL: Record<EntitlementSource, string> = {
   purchase: "Purchased",
-  free: "Free enrolment",
+  free: "Free access",
   admin_grant: "Given by admin",
 };
 
@@ -119,6 +119,8 @@ const json = (method: string, body: unknown): RequestInit => ({ method, body: JS
 export const series = {
   list: (exam?: string) => call<SeriesCard[]>(`/series${exam ? `?exam=${encodeURIComponent(exam)}` : ""}`),
   get: (slug: string) => call<SeriesDetail>(`/series/${slug}`),
+  earlyOffer: () => call<{ total: number; left: number } | null>("/early-offer"),
+  claimEarly: () => call<string[]>("/early-offer/claim", { method: "POST" }),
   enroll: (slug: string) => call<MyAccess>(`/series/${slug}/enroll`, { method: "POST" }),
   quote: (slug: string, coupon_code: string | null) => call<Quote>(`/series/${slug}/quote`, json("POST", { coupon_code })),
   order: (slug: string, coupon_code: string | null, idempotency_key: string) =>

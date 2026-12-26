@@ -27,6 +27,7 @@ export default function SeriesPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [early, setEarly] = useState<{ total: number; left: number } | null>(null);
   // One key per purchase attempt: a double click or retry re-uses the same order.
   const idem = useRef(newKey());
 
@@ -36,7 +37,26 @@ export default function SeriesPage() {
   useEffect(() => {
     load();
     auth.me().then(setUser).catch(() => setUser(null));
+    api.earlyOffer().then(setEarly).catch(() => setEarly(null));
   }, [load]);
+
+  async function claimEarly() {
+    setBusy(true);
+    setError(null);
+    try {
+      const opened = await api.claimEarly();
+      await load();
+      if (opened.length) setMessage("Done: every exam pack is open to you, free for 12 months.");
+      else {
+        setEarly(null);
+        setError("Sorry, all the free places have just been taken.");
+      }
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not open the free access. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   // The launch offer applies by itself for logged-in students (they can still type another code).
   const tried = useRef(false);
@@ -147,13 +167,25 @@ export default function SeriesPage() {
           <p><span className="badge warn">Expired</span> Your access ended on {dateIN(s.access.valid_until)}.</p>
         ) : null}
 
+        {!admin && !active && !s.is_free && early && early.left > 0 && (
+          <div className="offer-note">
+            <p><Icon name="tag" size={16} /> <b>Free for the first {early.total} students:</b> this pack and every other
+              exam pack, for 12 months. <b>{early.left}</b> places left.</p>
+            {user ? (
+              <button className="button" disabled={busy} onClick={claimEarly}>{busy ? "Please wait…" : "Get it free"}</button>
+            ) : (
+              <p className="actions"><Link className="button" href={`/signup?next=${encodeURIComponent(pathname)}`}>Sign up free</Link>{" "}
+                <Link className="button secondary" href={loginHref}>Log in</Link></p>
+            )}
+          </div>
+        )}
         {admin ? null : s.is_free ? (
           !active && (user ? (
             <button className="button" disabled={busy} onClick={enroll}>{busy ? "Enrolling…" : "Enrol free"}</button>
           ) : <Link className="button" href={loginHref}>Log in to enrol free</Link>)
         ) : (
           <>
-            {s.offer_price_paise != null && !(quote && quote.discount_paise > 0) && (
+            {s.offer_price_paise != null && !(quote && quote.discount_paise > 0) && !(early && early.left > 0) && (
               <p className="offer-note"><Icon name="tag" size={16} /> <b>Launch offer:</b> {rupees(s.offer_price_paise)} instead of {rupees(s.price_paise)} for
                 the first students. {user ? "Applying it…" : "Log in to get it: it is applied automatically."}</p>
             )}

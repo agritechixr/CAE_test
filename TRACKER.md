@@ -123,6 +123,22 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-26 — Free for the first 50 students; one combined Telegram poster
+
+- The first 50 students get every paid exam pack free for 12 months (the pack's normal validity), with nothing
+  to pay or type: a place is taken at login (`app/commerce/early.py`, setting `EARLY_FREE_STUDENTS`, default 50;
+  0 ends it for new students). A student with a place also gets packs added later; a pack already bought is left
+  as it is; admins and testers take no place. `python -m app.commerce.early backfill` gives places to students
+  who signed up before the offer.
+- API: `GET /early-offer` (places left, or null) and `POST /early-offer/claim` (for a session from before the
+  offer).
+- Website: a "100% FREE" strip at the top of the home page and a free offer banner with the places left; the
+  site-wide strip and the pack pages show the free offer instead of the launch price while places are left.
+- Telegram: the morning and night posts are now one combined poster for GATE AG, ICAR T-3/T-4 and BPSC AE,
+  with "free for the first 50 students" and the places left; no single-exam posters. The morning caption links
+  today's free GATE AG mock.
+- Tests: `tests/test_early_free.py`, updated Telegram tests.
+
 ### 2026-12-26 — 149 dryland-agriculture questions and 7 ICAR T-3/T-4 practice tests
 
 - New set `DRY` (149 questions, AI-generated source, each with a solution) written in our own words from dryland-agriculture study notes the owner supplied: dry, dryland and rainfed farming; research institutes; moisture index; drought types and IMD categories; drought escape, avoidance and tolerance; mulches and plastic mulch colours; anti-transpirants; in-situ moisture conservation; evapotranspiration, crop coefficient and ET methods; watershed sizes, structures and aquifers; traditional water harvesting of Rajasthan; watershed programmes; weather aberrations, mid-season correction and contingency cropping; PMFBY and weather-based insurance.

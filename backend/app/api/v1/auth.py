@@ -1,5 +1,6 @@
 """Signup, OTP login, forgot/reset password and logout."""
 from fastapi import APIRouter, Depends, HTTPException, Response, status
+from sqlalchemy.orm import Session
 
 from app.auth.audit import CsvAuditLog
 from app.auth.csv_store import CsvUserStore, DuplicateUserError, UserRecord, now_iso
@@ -9,7 +10,9 @@ from app.auth.otp import OtpService
 from app.auth.security import SESSION_COOKIE, SessionSigner, hash_password
 from app.auth.service import check_otp, send_otp, set_session_cookie, to_out
 from app.auth.validation import parse_identifier
+from app.commerce import early
 from app.core.config import Settings, get_settings
+from app.core.db import get_db
 from app.schemas.auth import (
     OtpRequestIn,
     OtpRequestOut,
@@ -70,6 +73,7 @@ def verify_login_otp(
     signer: SessionSigner = Depends(get_session_signer),
     settings: Settings = Depends(get_settings),
     audit: CsvAuditLog = Depends(get_audit_log),
+    db: Session = Depends(get_db),
 ):
     kind, user = find_by_identifier(body.identifier, store)
     result = check_otp(purpose="login", user=user, code=body.otp, otp=otp)
@@ -83,6 +87,13 @@ def verify_login_otp(
     set_session_cookie(response, user, settings, signer, via="email" if kind == "email" else "phone")
     if settings.is_owner(user.email):
         audit.record(user.id, "owner.login", user.id, {"via": kind})
+    try:  # free for the first students; a problem here must not stop the login
+        given = early.give(db, user, settings.early_free_students)
+        if given:
+            db.commit()
+            audit.record(user.id, "early.free", user.id, {"packs": given})
+    except Exception:  # noqa: BLE001
+        db.rollback()
     return to_out(user)
 
 

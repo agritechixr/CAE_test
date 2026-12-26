@@ -36,6 +36,7 @@ PUBLIC = {
     ("GET", "/api/v1/daily-quiz/days"),  # the dates of the kept quizzes
     ("GET", "/api/v1/daily-quiz"),  # five free previous-year questions a day, without answers
     ("POST", "/api/v1/daily-quiz/answers"),  # answers to those five only (rate-limited)
+    ("GET", "/api/v1/early-offer"),  # how many of the first-students free places are left (a count only)
     ("GET", "/api/v1/daily-mock"),  # which GATE AG mock is free today (the test itself needs a login)
     ("GET", "/api/v1/try/{code}"),  # ten questions from the exam's free tests, without answers
     ("POST", "/api/v1/try/{code}/answers"),  # answers to those ten only (rate-limited)

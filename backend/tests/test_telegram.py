@@ -104,9 +104,11 @@ def test_daily_free_test_poster_goes_out_once_a_day(bank, db, tick):
                   telegram_promo=True)
     state = {}
     posted = telegram.post_promo(db, on, b, state, slot=0)
-    assert len(posted) == 1 and "free test poster" in posted[0] and " GATE_AG " in posted[0]
+    assert len(posted) == 1 and posted[0].startswith("exams poster ")  # one combined poster, no single-exam one
     photos = [body for m, body in sent if m == "sendPhoto"]
-    assert len(photos) == 1 and b"\x89PNG" in photos[0] and b"utm_campaign=promo" in photos[0]
+    assert len(photos) == 1 and b"\x89PNG" in photos[0] and b"utm_campaign=allexams" in photos[0]
+    for name in ("GATE AG", "ICAR T-3/T-4", "BPSC AE"):
+        assert name.encode() in photos[0]
     sent.clear()
     assert telegram.post_promo(db, on, b, state, slot=0) == [] and sent == []  # each slot once
     assert len(telegram.post_promo(db, on, b, state, slot=1)) == 1  # the night post
@@ -220,9 +222,9 @@ def test_morning_post_is_the_daily_gate_mock_poster_with_a_signup_link(bank, db,
     on = Settings(telegram_bot_token="123:abc", telegram_chats="@agri_channel", site_url="https://site.example",
                   telegram_promo=True)
     posted = telegram.post_promo(db, on, rec.bot(), {}, slot=0)
-    assert len(posted) == 1 and posted[0].startswith("daily GATE mock poster")
+    assert len(posted) == 1 and "with daily GATE mock" in posted[0]  # the combined poster links today's mock
     photo = [r for r in rec.calls if r[0] == "sendPhoto"]
-    assert len(photo) == 1  # one morning post, not two GATE posters
+    assert len(photo) == 1  # one morning post
 
 
 def test_poster_links_open_signup_then_the_test():
@@ -251,3 +253,17 @@ def test_a_group_that_has_not_added_the_bot_does_not_stop_the_others(bank, db, t
     posted = telegram.post_promo(db, on, b, {}, slot=1)
     assert any(p.startswith("not sent to @notyet") for p in posted) and any("poster" in p for p in posted)
     assert "@agri_channel" in sent
+
+
+def test_combined_poster_shows_the_free_places_and_fits_telegram():
+    from datetime import date
+
+    from app import promo
+    L = lambda p, c: "https://agriengg-tests.in" + p + ("&" if "?" in p else "?") + "utm_source=telegram&utm_campaign=" + c  # noqa: E731
+    day = date(2026, 12, 26)
+    text = promo.all_exams_caption(L, day, promo.Early(46, 50), "gate-ag-daily-mock-" + "x" * 40)
+    assert "first 50 students" in text and "46 of 50" in text and promo.visible_length(text) <= 1024
+    assert "first 50" not in promo.all_exams_caption(L, day)  # places all taken: no offer line
+    assert [f.code for f in promo.poster_exams()] == ["GATE_AG", "ICAR_T3_T4", "BPSC_AE"]
+    for early in (promo.Early(46, 50), None):
+        assert promo.all_exams_poster("site.example", day, early)[:8] == b"\x89PNG\r\n\x1a\n"
