@@ -123,6 +123,23 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-26 — 511 livestock-housing and aquacultural-engineering questions (drafts for the 1 January release)
+
+- 511 new questions (LV2) with worked solutions, in our own words and numbers, from a handbook volume the owner
+  supplied on animal production and aquacultural engineering (building materials, animal environment and
+  ventilation, housing for cattle, sheep, pigs and poultry, feeding and milk-cooling equipment, forage handling,
+  manure management and biogas, draught animals, aquaculture systems, ponds, raceways and tanks, feeders, pumps,
+  harvesting gear, monitoring, biofilters, solids removal and carbon dioxide stripping).
+- Filed under each exam's own subject: ICAR T3/T4 fisheries (179), animal science (63) and agricultural engineering
+  (46) mains; RPSC AE rural housing (85); BPSC AE paper 1 (20) and paper 2 (35).
+- 83 fit reference subjects and so reach every exam (GATE AG, ICAR PG, ICAR T3/T4, BPSC AE, RPSC AE): pumps (21),
+  animal power (20), heat transfer and refrigeration (18), psychrometry, conveying and storage (12), biogas (6),
+  stress and strain (3), open-channel flow (3).
+- Per exam: ICAR T3/T4 371, RPSC AE 168, BPSC AE 138, GATE AG 83, ICAR PG 83.
+- Every numerical answer is computed and checked by the build script. Equations the source printed illegibly were
+  left out rather than guessed.
+- Loaded as drafts (not published); database backed up first.
+
 ### 2026-12-26 — 497 land and water engineering questions for all exams (drafts for the 1 January release)
 
 - 497 new questions (LW1) with worked solutions, in our own words and numbers, from a land and water engineering
