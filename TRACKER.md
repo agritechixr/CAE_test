@@ -123,6 +123,30 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-26 — 219 renewable energy sources questions (drafts for the 1 February release)
+
+- New set RES (219 questions, loaded as drafts, nothing published), our own questions and numbers on the topics
+  of two documents the owner supplied (renewable energy lecture notes and a chapter on wind energy). Two other
+  files in the same folder are copies of material already used for the RE and RN sets and were skipped.
+- Topics: solar spectrum, solar constant and its yearly variation, radiometers and sunshine recorder, tilt
+  factors; sensible, latent, chemical and plastic crystal heat storage; flat-plate, evacuated-tube and
+  concentrating collectors; solar water heater types, dryers and greenhouses; BOD/COD, aerobic, anoxic and
+  anaerobic digestion; fixed-dome and floating-drum biogas designs; geothermal plants (dry steam, flash, binary,
+  combined); OTEC (closed, Kalina, open, lift and hybrid cycles); tidal barrages, turbines and operating modes;
+  wave energy devices; Carnot cycle, thermoelectric effects, MHD and fuel cells; wind rotor momentum theory,
+  thrust, torque coefficient, lift and drag, solidity and blade number; wind data, siting, WECS components,
+  generating schemes (CSCF, VSCF, VSVF), generator control, storage, safety and environmental effects.
+- Aimed at topics the bank had little or nothing on (thermoelectric effects, Kalina and lift-cycle OTEC,
+  geothermal plant types, tidal turbines, wind generating schemes, heat storage materials). 30 draft questions
+  that repeated facts already in the bank were dropped before loading.
+- Formats per the style guide: 199 multiple-choice (including formula and 10 statement questions, 6 match, 6
+  assertion-reason and 1 labelled-diagram question on our own closed-cycle OTEC drawing), 6 multiple-select and
+  14 numerical-answer. Every number is computed and checked in the build script. Claims in the notes that are
+  doubtful or outdated (the earth nearest the sun in summer, wave energy as 1000 times the kinetic energy of wind,
+  MHD as cheaper than conventional generators) are not used.
+- Filed under the reference Renewable Energy subject (all six engineering exams) and the BPSC, RPSC and UPPSC
+  syllabus topics. Database backed up before the load.
+
 ### 2026-12-26 — 258 surface water hydrology and watershed management questions (drafts for the 1 February release)
 
 - New set SWH (258 questions, loaded as drafts, nothing published), our own questions and numbers on the topics
