@@ -123,6 +123,23 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-26 — 258 surface water hydrology and watershed management questions (drafts for the 1 February release)
+
+- New set SWH (258 questions, loaded as drafts, nothing published), our own questions and numbers on the topics
+  of lecture notes the owner supplied: forms and measurement of precipitation, rain gauge networks, mean areal
+  rainfall, Weibull probability and return period, DAD and IDF relations, phi- and W-index, stream gauging
+  (current meters, mid-section and slope-area methods), runoff components and kinds of streams, rainfall-runoff
+  regression, hydrologic soil groups, hydrographs and base flow separation, unit hydrographs (superposition,
+  S-curve, Snyder and SCS triangular synthetic unit hydrographs, IUH), reservoir routing by the modified Puls
+  method, watershed management and treatments, physiographic parameters and evaluation of treatment effects.
+- Fills thin parts of the bank: unit hydrograph theory (+80), infiltration indices (+19) and flood routing (+17).
+- Formats per the style guide: 230 multiple-choice (including formula, statement, 7 match, 7 assertion-reason and
+  2 labelled-diagram questions on our own hydrograph drawing), 10 multiple-select and 18 numerical-answer.
+  Every number is computed and checked in the build script. Some worked examples in the notes have misprints (a
+  catchment length, a reservoir storage value, length units); none of their numbers is used.
+- Filed under the reference Soil and Water Engineering subject, so all six engineering exams get them. Three
+  near-repeats of questions already in the bank were dropped. Database backed up first.
+
 ### 2026-12-26 — 3,888 questions published and 343 chapter practice tests for the 1 January release
 
 - The draft sets waiting for the release are published (owner's go-ahead): strength of materials (BSM 142),
