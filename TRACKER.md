@@ -123,6 +123,18 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-27 — 196 general-aptitude questions (drafts for the 1 January release)
+
+- 196 new questions (GAQ4) with worked solutions, in our own words and numbers, from the question types of a
+  reasoning-and-aptitude study book: number system, averages, ratio, percentages, profit and loss, interest, time
+  and work, speed and distance, ages, mixtures, surds and logarithms, series, permutations and probability,
+  geometry, mensuration; blood relations, coding, symbol operations, directions, ranking, puzzles, calendars and
+  clocks, Venn diagrams, syllogisms, cubes and dice; data interpretation from tables, bar, pie and line data.
+- Every numerical answer is computed and checked in the source script; none repeats a question already in the
+  bank (one clock question that did was changed).
+- Filed under General Aptitude for GATE AG, CWC, BPSC AE, RPSC AAE and UPPSC AE. Loaded as drafts (rule 11): they
+  reach students with the 1 January release.
+
 ### 2026-12-26 — Daily merge into main at 01:00
 
 - Work goes on the `develop` branch during the day; nothing is merged into `main` and nothing waits for the
