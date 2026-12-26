@@ -123,6 +123,14 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-26 — 149 dryland-agriculture questions and 7 ICAR T-3/T-4 practice tests
+
+- New set `DRY` (149 questions, AI-generated source, each with a solution) written in our own words from dryland-agriculture study notes the owner supplied: dry, dryland and rainfed farming; research institutes; moisture index; drought types and IMD categories; drought escape, avoidance and tolerance; mulches and plastic mulch colours; anti-transpirants; in-situ moisture conservation; evapotranspiration, crop coefficient and ET methods; watershed sizes, structures and aquifers; traditional water harvesting of Rajasthan; watershed programmes; weather aberrations, mid-season correction and contingency cropping; PMFBY and weather-based insurance.
+- Filed in the ICAR T-3/T-4 Mains (Agriculture) syllabus: Dryland agriculture and rainfed farming (97), Soil conservation and integrated watershed management (24), Water-use efficiency (14), Stress physiology: drought (14). All published.
+- Doubtful points in the notes were left out rather than used (moisture availability index at 50% probability, location of NCMRWF, zing-terrace slope, kaolin concentration, LGP week limits, some crop water requirements, dryland area statistics); programme years are worded as "adopted the watershed approach" where the programme itself is older.
+- Seven chapter practice tests for ICAR T-3/T-4 (14 to 30 questions, Mains marking: 3 marks, 1 deducted), published and added to the T-3/T-4 pack.
+- Database backed up first (`before_dry_dryland_20261226.dump`).
+
 ### 2026-12-26 — 181 computer-awareness questions and 6 CWC practice tests
 
 - New set `GCB` (181 questions, AI-generated source, each with a solution) written in our own words from a computer-awareness question collection the owner supplied (previous-year questions of state-level general exams). Topics: history and generations, hardware and memory, operating systems, MS Word and Excel, e-mail, internet protocols, networking, DNS, IoT, printers, digital payments, e-governance, cyber security, AI and machine learning, big data, cloud, mobile and wireless.
