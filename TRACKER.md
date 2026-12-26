@@ -123,6 +123,16 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-26 — Test rows open the test for admins, testers and pack holders on every exam; spam note on signup
+
+- The rows on the public exam pages showed "Locked" with an Unlock button (to the pack page) for any test outside
+  the account's own chosen exams, even for an admin or tester, or a student holding that exam's pack: the page
+  asked the server only for the account's own exams. It now asks for every exam (`GET /tests?all=true`), so the
+  rows match the test page: Start test for admins, testers and pack holders, Unlock only for students without
+  the pack. New backend test covers all four accounts.
+- Sign-up form: a note above the button that the 6-digit code may land in Spam, Promotions, Updates or another
+  mail folder; the code screen's note now names the Updates folder too.
+
 ### 2026-12-26 — 151 ocean, tidal, MHD, hydrogen and small hydro questions (drafts for the 1 February release)
 
 - New set RPS (151 questions, loaded as drafts, nothing published), our own questions and numbers on the topics
