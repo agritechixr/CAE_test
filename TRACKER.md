@@ -123,6 +123,21 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-26 — 429 energy and biomass questions (drafts for the 1 January release)
+
+- New set LV5 (429 questions, loaded as drafts, nothing published): natural energy and energy analysis in
+  agriculture, energy and environment, solar radiation and solar air heaters and dryers, photovoltaics (cells,
+  modules, solar home systems, PV pumping and drives), greenhouse heat storage and control, wind energy (resource,
+  siting, machine types, mechanical and wind-electric pumping), small hydro, ethanol and methanol, vegetable oils
+  and biodiesel, methane fermentation, pyrolysis and gasification, solid biofuels (fuel wood, charcoal, residues,
+  energy crops), green manures, and bio-oil and chemicals from biomass.
+- Per exam: RPSC AE 263, ICAR T3/T4 260, BPSC AE 177, UPPSC AE 143, GATE AG 138, ICAR PG 138. Answer letters
+  balanced (A 107, B 107, C 107, D 108); every question has a worked solution; numerical answers checked in the
+  build script.
+- Filed under each exam's own renewable-energy, farm-power, biofuel, pump, oilseed-processing, agroforestry and
+  soil-fertility chapters. Checked against existing questions for near-duplicates (two reworded).
+- Database backed up first.
+
 ### 2026-12-26 — 44 chapter-wise aptitude tests (open with the 1 January release)
 
 - The 196 general-aptitude questions (GAQ4) are published and built into 11 chapter practice tests for each exam
