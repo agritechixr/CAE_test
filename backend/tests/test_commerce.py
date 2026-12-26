@@ -108,6 +108,23 @@ def test_admin_can_make_any_account_a_tester(shop):
     assert a.patch(f"/api/v1/admin/users/{me['id']}", json={"role": "owner"}).status_code == 422
 
 
+def test_public_pages_see_every_exams_tests_with_the_right_lock(shop):
+    """The public exam pages show any exam, so ?all=true lists tests outside the account's own exams, with the
+    same lock as the test page: open for admins, testers and students with the pack; locked for other students."""
+    a = shop["client"]
+    s, t, buyer = (student(shop, d) for d in STUDENTS)
+    me = a.get(f"/api/v1/admin/users?q={STUDENTS[1]['email']}").json()[0]
+    assert a.patch(f"/api/v1/admin/users/{me['id']}", json={"role": "tester"}).status_code == 200
+    pay(buyer, buy(buyer, shop["series"]["slug"]))
+    for c in (a, s, t, buyer):  # everyone's own exam is BPSC AE; the test is a GATE AG one
+        assert c.put("/api/v1/me/exams", json={"exam_codes": ["BPSC_AE"], "primary_exam": "BPSC_AE"}).status_code == 200
+        assert "Full mock 1" not in [x["title"] for x in c.get("/api/v1/tests").json()]
+    def locked(c):
+        return next(x for x in c.get("/api/v1/tests?all=true").json() if x["title"] == "Full mock 1")["locked"]
+    assert not locked(a) and not locked(t) and not locked(buyer)
+    assert locked(s)
+
+
 def test_buy_with_fake_gateway_unlocks_the_series(shop):
     s = student(shop, STUDENTS[0])
     checkout = buy(s, shop["series"]["slug"])

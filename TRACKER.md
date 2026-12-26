@@ -123,6 +123,266 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-26 — Spam-folder note made easier to see
+
+- The sign-up form and the code screen now open their note with a bold "Check your Spam folder" line at normal
+  text size (it was small print), so students look in Spam, Promotions or Updates when the code is not in
+  their Inbox.
+
+### 2026-12-26 — Test rows open the test for admins, testers and pack holders on every exam; spam note on signup
+
+- The rows on the public exam pages showed "Locked" with an Unlock button (to the pack page) for any test outside
+  the account's own chosen exams, even for an admin or tester, or a student holding that exam's pack: the page
+  asked the server only for the account's own exams. It now asks for every exam (`GET /tests?all=true`), so the
+  rows match the test page: Start test for admins, testers and pack holders, Unlock only for students without
+  the pack. New backend test covers all four accounts.
+- Sign-up form: a note above the button that the 6-digit code may land in Spam, Promotions, Updates or another
+  mail folder; the code screen's note now names the Updates folder too.
+
+### 2026-12-26 — 151 ocean, tidal, MHD, hydrogen and small hydro questions (drafts for the 1 February release)
+
+- New set RPS (151 questions, loaded as drafts, nothing published), our own questions and numbers on the topics
+  of a two-part lecture course and a practical question sheet on renewable energy that the owner added. The
+  course is the same one behind earlier sets, so only facts the bank did not yet cover were used; one of the
+  four files is an older copy of another and was skipped.
+- Topics: conventional and non-conventional sources; OTEC (Anderson cycle, open-cycle flash evaporation, direct
+  contact condensers, working fluids, heat exchanger materials, siting); tidal barrage components and operation,
+  single and double basin energy and power; MHD generator voltage, internal resistance and matched-load power,
+  magnets, preheating, duct and electrode materials, closed-cycle and liquid-metal systems; hydrogen production
+  (tank and filter-press electrolysers, hybrid thermochemical cycles, biological and photo methods) and
+  storage; fuel cell types, electrolytes and ions, reforming, cell voltage, polarization losses; small hydro
+  classes, intake weirs, desilting tanks, forebay and surge tank sizing, tube, bulb and rim-generator turbines.
+- Formats per the style guide: 136 multiple-choice (including formula, 4 statement, 5 match, 1 assertion-reason
+  and 1 labelled-diagram question on our own small hydro layout drawing), 7 multiple-select and 8
+  numerical-answer. Every number is computed and checked in the build script. Dated capacity and potential
+  figures are left out; where the notes give two head classifications for small hydro, the standard one is used.
+- Filed under the reference Renewable Energy subject (all six engineering exams) and the BPSC syllabus topic.
+  Database backed up before the load.
+
+### 2026-12-26 — 219 renewable energy sources questions (drafts for the 1 February release)
+
+- New set RES (219 questions, loaded as drafts, nothing published), our own questions and numbers on the topics
+  of two documents the owner supplied (renewable energy lecture notes and a chapter on wind energy). Two other
+  files in the same folder are copies of material already used for the RE and RN sets and were skipped.
+- Topics: solar spectrum, solar constant and its yearly variation, radiometers and sunshine recorder, tilt
+  factors; sensible, latent, chemical and plastic crystal heat storage; flat-plate, evacuated-tube and
+  concentrating collectors; solar water heater types, dryers and greenhouses; BOD/COD, aerobic, anoxic and
+  anaerobic digestion; fixed-dome and floating-drum biogas designs; geothermal plants (dry steam, flash, binary,
+  combined); OTEC (closed, Kalina, open, lift and hybrid cycles); tidal barrages, turbines and operating modes;
+  wave energy devices; Carnot cycle, thermoelectric effects, MHD and fuel cells; wind rotor momentum theory,
+  thrust, torque coefficient, lift and drag, solidity and blade number; wind data, siting, WECS components,
+  generating schemes (CSCF, VSCF, VSVF), generator control, storage, safety and environmental effects.
+- Aimed at topics the bank had little or nothing on (thermoelectric effects, Kalina and lift-cycle OTEC,
+  geothermal plant types, tidal turbines, wind generating schemes, heat storage materials). 30 draft questions
+  that repeated facts already in the bank were dropped before loading.
+- Formats per the style guide: 199 multiple-choice (including formula and 10 statement questions, 6 match, 6
+  assertion-reason and 1 labelled-diagram question on our own closed-cycle OTEC drawing), 6 multiple-select and
+  14 numerical-answer. Every number is computed and checked in the build script. Claims in the notes that are
+  doubtful or outdated (the earth nearest the sun in summer, wave energy as 1000 times the kinetic energy of wind,
+  MHD as cheaper than conventional generators) are not used.
+- Filed under the reference Renewable Energy subject (all six engineering exams) and the BPSC, RPSC and UPPSC
+  syllabus topics. Database backed up before the load.
+
+### 2026-12-26 — 258 surface water hydrology and watershed management questions (drafts for the 1 February release)
+
+- New set SWH (258 questions, loaded as drafts, nothing published), our own questions and numbers on the topics
+  of lecture notes the owner supplied: forms and measurement of precipitation, rain gauge networks, mean areal
+  rainfall, Weibull probability and return period, DAD and IDF relations, phi- and W-index, stream gauging
+  (current meters, mid-section and slope-area methods), runoff components and kinds of streams, rainfall-runoff
+  regression, hydrologic soil groups, hydrographs and base flow separation, unit hydrographs (superposition,
+  S-curve, Snyder and SCS triangular synthetic unit hydrographs, IUH), reservoir routing by the modified Puls
+  method, watershed management and treatments, physiographic parameters and evaluation of treatment effects.
+- Fills thin parts of the bank: unit hydrograph theory (+80), infiltration indices (+19) and flood routing (+17).
+- Formats per the style guide: 230 multiple-choice (including formula, statement, 7 match, 7 assertion-reason and
+  2 labelled-diagram questions on our own hydrograph drawing), 10 multiple-select and 18 numerical-answer.
+  Every number is computed and checked in the build script. Some worked examples in the notes have misprints (a
+  catchment length, a reservoir storage value, length units); none of their numbers is used.
+- Filed under the reference Soil and Water Engineering subject, so all six engineering exams get them. Three
+  near-repeats of questions already in the bank were dropped. Database backed up first.
+
+### 2026-12-26 — 3,888 questions published and 343 chapter practice tests for the 1 January release
+
+- The draft sets waiting for the release are published (owner's go-ahead): strength of materials (BSM 142),
+  livestock housing and aquacultural engineering (LV2 511), farm power and machinery (LV3 898), agro-processing
+  (LV4 530), energy and biomass (LV5 429), land and water engineering (LW1 497), soil and water conservation
+  structures (SCD 787) and its exam-style formats (SCF 94). A published question reaches students only inside
+  an open test, so nothing shows early.
+- 343 chapter practice tests built from them, filed under each exam's own syllabus chapters through the crosswalk
+  (same rule as the earlier chapter tests): GATE AG 52, ICAR PG 58, BPSC AE 69, RPSC AAE 60, UPPSC AE 17,
+  ICAR T-3/T-4 82, CWC AM (Technical) 5 (MCQ only). Long chapters are split into numbered tests of up to 50
+  questions; small leftovers of several sets in one chapter make one "<chapter>: more practice test".
+  Questions with no matching chapter in an exam (or too few for a test) are left out of that exam's tests.
+- Marking as before: GATE style for the engineering exams (MCQ 1 mark, ⅓ negative; NAT and MSQ 2 marks, no
+  negative), ICAR T-3/T-4 Mains style (3 marks, 1 deducted), CWC 1 mark with ¼ negative. Not free; added to each
+  exam's pack.
+- All scheduled with `release_at` = 1 January 2027, 10:00 IST (rule 11); checked that none is listed on the live
+  site yet. The full mocks already scheduled for that release are unchanged.
+- Four agro-processing drafts had lost their solutions on loading; they were restored from the source before
+  publishing. Database backed up first. The builder script is private.
+
+### 2026-12-26 — 94 soil and water conservation questions in exam-style formats (drafts for the 1 January release)
+
+- New set SCF (94 questions, loaded as drafts, nothing published), using the same study material as SCD but in
+  the formats of the commission and GATE papers: 17 match-the-list, 17 assertion–reason, 14 statement
+  questions ("which is/are correct"), 10 multiple-select, 15 numerical-answer (each value checked in the
+  source script), 18 formula questions written in LaTeX, and 5 labelled-diagram questions.
+- The three diagrams (drop spillway, earthen embankment, bench terraces) are our own drawings, uploaded as
+  question media; nothing is copied from the source figures.
+- First multiple-select questions in the bank. Answer positions balanced (A 18, B 18, C 17, D 16).
+- A private style guide for future question sets now records this mix of formats, so later books get them as
+  well.
+
+### 2026-12-26 — 787 soil and water conservation structures questions (drafts for the 1 January release)
+
+- New set SCD (787 questions, loaded as drafts, nothing published), read chapter by chapter: erosion types, causes
+  and effects; water erosion mechanics, gully classes and control measures; soil loss estimation (USLE and its
+  factors, RUSLE, MUSLE, curve number and rational method, plots and process models); terraces and bunds
+  (types, spacing, cross-sections, earthwork); vegetated waterways; gully control and temporary check dams,
+  specific energy and hydraulic jump; drop, drop-inlet and chute spillways (hydrologic, hydraulic and structural
+  design, ogee crests, stilling basins); wind erosion (WEQ, RWEQ, windbreaks and shelterbelts); earthen
+  embankments (seepage, phreatic line, filters, failures) and farm ponds (capacity, dimensions, sealing and
+  linings); remote sensing and GIS; climate and land use change and soil erosion.
+- Per exam: BPSC AE 550, ICAR T3/T4 517, RPSC AE 514, UPPSC AE 448, GATE AG 414, ICAR PG 414. Answer letters
+  balanced (A 196, B 197, C 197, D 197); 180 difficult, 412 moderate, 195 easy; every question has a worked
+  solution and every numerical answer is checked in the build script.
+- Checked against each other and against existing questions; four duplicates dropped. Database backed up first.
+
+### 2026-12-26 — 429 energy and biomass questions (drafts for the 1 January release)
+
+- New set LV5 (429 questions, loaded as drafts, nothing published): natural energy and energy analysis in
+  agriculture, energy and environment, solar radiation and solar air heaters and dryers, photovoltaics (cells,
+  modules, solar home systems, PV pumping and drives), greenhouse heat storage and control, wind energy (resource,
+  siting, machine types, mechanical and wind-electric pumping), small hydro, ethanol and methanol, vegetable oils
+  and biodiesel, methane fermentation, pyrolysis and gasification, solid biofuels (fuel wood, charcoal, residues,
+  energy crops), green manures, and bio-oil and chemicals from biomass.
+- Per exam: RPSC AE 263, ICAR T3/T4 260, BPSC AE 177, UPPSC AE 143, GATE AG 138, ICAR PG 138. Answer letters
+  balanced (A 107, B 107, C 107, D 108); every question has a worked solution; numerical answers checked in the
+  build script.
+- Filed under each exam's own renewable-energy, farm-power, biofuel, pump, oilseed-processing, agroforestry and
+  soil-fertility chapters. Checked against existing questions for near-duplicates (two reworded).
+- Database backed up first.
+
+### 2026-12-26 — 44 chapter-wise aptitude tests (open with the 1 January release)
+
+- The 196 general-aptitude questions (GAQ4) are published and built into 11 chapter practice tests for each exam
+  with an aptitude paper: GATE AG, CWC AM (Technical), RPSC AAE and UPPSC AE (44 tests). BPSC AE has no aptitude
+  paper, so it gets none.
+- Chapters: numbers and series (24 questions); algebra, permutations and probability (24); averages, ages and
+  mixtures (15); percentages and ratio (18); profit, loss and interest (19); time and work, speed and distance
+  (19); geometry and mensuration (15); data interpretation (14); blood relations, coding and operations (18);
+  directions, ranking, puzzles and spatial (21); syllogisms and Venn diagrams (9). Each question is used once per
+  exam.
+- Filed under each exam's own aptitude chapter (GATE General Aptitude; CWC Quantitative Aptitude, Data Analysis and
+  Reasoning; RPSC and UPPSC Elementary Mathematics and Logical Reasoning), with the exam's own marking (1 mark;
+  GATE, RPSC and UPPSC ⅓ negative, CWC ¼), not free, added to each exam's pack.
+- Scheduled with `release_at` = 1 January 2027, 10:00 IST (rule 11): nothing opens early. Database backed up
+  first. The builder script is private.
+
+### 2026-12-26 — 530 agro-processing questions (drafts for the 1 January release)
+
+- 530 new questions (LV4) with worked solutions, in our own words and numbers, from an agro-processing handbook
+  volume the owner supplied, every chapter and sub-chapter: grain quality, drying and storage; tropical root and
+  tuber crops (potato, onion, cassava, yam, aroids); fruit and vegetable quality, maturity, respiration and
+  ethylene; handling, impact damage and packing; cold stores and controlled atmosphere; fruit and vegetable
+  processing; wine, olive oil and coffee processing; effluent treatment (winery and olive-mill effluents,
+  activated sludge, filter beds, lagoons, anaerobic digestion, evaporation, reverse osmosis, composting).
+- 165 fit reference subjects and so reach every exam: agricultural processing (148), dairy and food
+  engineering (13), biogas (4).
+- Filed under each exam's own subject as well: ICAR T3/T4 agriculture mains (117) and agricultural engineering
+  mains (93, including 52 on waste management), BPSC AE paper 2 (85), CWC grain storage (43), RPSC AE processing
+  (25) and renewable energy (1), home science mains (1).
+- Per exam: ICAR T3/T4 376, BPSC AE 250, CWC MT Tech 208, RPSC AE 191, GATE AG 165, ICAR PG 165.
+- Every numerical answer is computed and checked by the build script; tables whose units or arithmetic did not
+  agree were recomputed in our own numbers or left out, as were country production statistics. Checked for
+  near-duplicates against the 13,700 existing questions in the same subjects (two reworded); no brand, author or
+  institution names.
+- Loaded as drafts (not published); database backed up first.
+
+### 2026-12-26 — 898 farm power and machinery questions (drafts for the 1 January release)
+
+- 898 new questions (LV3) with worked solutions, in our own words and numbers, from a farm power and machinery
+  handbook volume the owner supplied, every chapter and sub-chapter: human and animal power, engines, two-wheel
+  tractors, tractors, tillage, seeders and planters, fertiliser distributors, plant protection, grain harvesting,
+  forage, root crops, fruit and vegetables, tropical crops (sugarcane, cotton, groundnut, cassava), transport and
+  handling, greenhouse machinery, forest machinery, standards, operations research (LP, CPM/PERT, queuing,
+  simulation), mechanisation strategy and technology transfer, field machinery management and cost analysis,
+  sustainable engineering and precision farming.
+- 417 fit reference subjects and so reach every exam (GATE AG, ICAR PG, ICAR T3/T4, BPSC AE, RPSC AE): farm power
+  (211), farm machinery (190), probability (16).
+- Filed under each exam's own subject as well: BPSC AE paper 2 (169), RPSC AE farm power and machinery (120), ICAR
+  T3/T4 agricultural engineering mains (86), agriculture mains (82) and general agriculture (24).
+- Per exam: ICAR T3/T4 609, BPSC AE 586, RPSC AE 537, GATE AG 417, ICAR PG 417.
+- Every numerical answer is computed and checked by the build script; equations the source printed illegibly or
+  inconsistently were left out or replaced by our own worked numbers. Checked for near-duplicates against the
+  7,650 existing questions in the same subjects (two reworded); no brand, author or institution names.
+- Loaded as drafts (not published); database backed up first.
+
+### 2026-12-26 — 511 livestock-housing and aquacultural-engineering questions (drafts for the 1 January release)
+
+- 511 new questions (LV2) with worked solutions, in our own words and numbers, from a handbook volume the owner
+  supplied on animal production and aquacultural engineering (building materials, animal environment and
+  ventilation, housing for cattle, sheep, pigs and poultry, feeding and milk-cooling equipment, forage handling,
+  manure management and biogas, draught animals, aquaculture systems, ponds, raceways and tanks, feeders, pumps,
+  harvesting gear, monitoring, biofilters, solids removal and carbon dioxide stripping).
+- Filed under each exam's own subject: ICAR T3/T4 fisheries (179), animal science (63) and agricultural engineering
+  (46) mains; RPSC AE rural housing (85); BPSC AE paper 1 (20) and paper 2 (35).
+- 83 fit reference subjects and so reach every exam (GATE AG, ICAR PG, ICAR T3/T4, BPSC AE, RPSC AE): pumps (21),
+  animal power (20), heat transfer and refrigeration (18), psychrometry, conveying and storage (12), biogas (6),
+  stress and strain (3), open-channel flow (3).
+- Per exam: ICAR T3/T4 371, RPSC AE 168, BPSC AE 138, GATE AG 83, ICAR PG 83.
+- Every numerical answer is computed and checked by the build script. Equations the source printed illegibly were
+  left out rather than guessed.
+- Loaded as drafts (not published); database backed up first.
+
+### 2026-12-26 — 497 land and water engineering questions for all exams (drafts for the 1 January release)
+
+- 497 new questions (LW1) with worked solutions, in our own words and numbers, from a land and water engineering
+  handbook the owner supplied (land reclamation, erosion and its control, crop water requirements, soil water,
+  irrigation scheduling, irrigation methods, crop water management, drainage, conveyance and water quality).
+- Filed under the reference subjects so they reach every exam through the crosswalk: Irrigation and Drainage
+  (369) and Soil and Water Conservation (128). Tagged GATE AG, ICAR PG, ICAR T3/T4, BPSC AE and RPSC AE; the 109 on
+  hydrology, erosion and watershed topics are also tagged UPPSC AE.
+- Gaps filled: irrigation water infiltration (17, none before), design and evaluation of irrigation methods
+  (17, 6 before), drainage water quality and reuse (37, 3 before), irrigation scheduling (25, 10 before).
+- Every numerical answer is computed and checked by the build script. Where the source printed a formula wrongly
+  (soil water stress threshold, effective saturation, Horton decay sign, travelling-gun and sprinkler
+  application-rate units), the questions use the correct form and the solution says so.
+- Loaded as drafts (not published); database backed up first.
+
+### 2026-12-27 — 142 strength-of-materials questions for BPSC AE (drafts for the 1 January release)
+
+- 142 new questions (BSM) with worked solutions, in our own words and numbers, on the theory and results of a
+  strength-of-materials textbook, using only the chapters that match the BPSC AE syllabus.
+- Paper 1, Strength of Materials: types of loads and stresses (54: stress and strain, elastic constants,
+  principal stresses, strain energy, direct and bending stresses, thin cylinders, dams); shear distribution (19:
+  S.F. and B.M., shear stresses in beams); trusses and beams (39: bending stresses, perfect frames, deflection,
+  propped, fixed and continuous beams). Paper 1, earth pressure: 5 (Rankine).
+- Paper 2: moment of inertia (12), equilibrium of forces (3), types of welding (10: butt and fillet welds).
+- Every numerical answer is computed and checked in the source script; the loader found no duplicates. Loaded as
+  drafts (rule 11), so they reach students with the 1 January release. Database backed up first.
+
+### 2026-12-27 — 196 general-aptitude questions (drafts for the 1 January release)
+
+- 196 new questions (GAQ4) with worked solutions, in our own words and numbers, from the question types of a
+  reasoning-and-aptitude study book: number system, averages, ratio, percentages, profit and loss, interest, time
+  and work, speed and distance, ages, mixtures, surds and logarithms, series, permutations and probability,
+  geometry, mensuration; blood relations, coding, symbol operations, directions, ranking, puzzles, calendars and
+  clocks, Venn diagrams, syllogisms, cubes and dice; data interpretation from tables, bar, pie and line data.
+- Every numerical answer is computed and checked in the source script; none repeats a question already in the
+  bank (one clock question that did was changed).
+- Filed under General Aptitude for GATE AG, CWC, BPSC AE, RPSC AAE and UPPSC AE. Loaded as drafts (rule 11): they
+  reach students with the 1 January release.
+
+### 2026-12-26 — Daily merge into main at 01:00
+
+- Work goes on the `develop` branch during the day; nothing is merged into `main` and nothing waits for the
+  GitHub checks until night.
+- `deploy/nightly-merge.sh` (LaunchAgent `com.agriengg.nightly`, 01:00, installed by `deploy/install-nightly.sh`):
+  one pull request `develop` -> `main`, merged when the checks pass with a confidence of 75 or more, then the site is
+  deployed (database backup and migrations when there are new ones, new dependencies, website build, restarts,
+  health check). A failing check leaves the pull request open and deploys nothing.
+- AGENTS.md rule 1 rewritten for this.
+
 ### 2026-12-26 — Monthly release on the 1st; scheduled mocks moved onto the 1sts
 
 - New tests open only on the 1st of each month at 10:00 IST; between releases the questions and the number of

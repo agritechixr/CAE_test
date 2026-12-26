@@ -88,6 +88,10 @@ function SignupPageInner() {
               {error} {error.includes("already exists") && <Link href="/login">Log in instead</Link>}
             </p>
           )}
+          <p className="notice">
+            <b>📩 Check your Spam folder.</b> We email you a 6-digit code to confirm your account. It sometimes lands in <b>Spam</b>, <b>Promotions</b>,
+            <b> Updates</b> or another mail folder, so look there too if it is not in your Inbox within a minute.
+          </p>
           <button type="submit" className="button" disabled={busy}>{busy ? "Creating…" : "Sign up"}</button>
         </form>
       ) : (

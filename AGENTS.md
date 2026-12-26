@@ -32,15 +32,22 @@ curl -s -o /dev/null -w '%{http_code}\n' https://agriengg-tests.in/api/health
 
 ## Rules
 
-1. **Work on a branch, merge through a pull request.** Never commit straight to `main`.
-   - `git checkout main && git pull`, then `git checkout -b <short-name>` (for example `fix/login-text`).
+1. **Work on `develop`; it goes to `main` once a day, at 01:00.** Never commit straight to `main`, and do not open
+   pull requests to `main` during the day (each one waits several minutes for the checks).
+   - `git checkout develop && git pull`. Commit there, or on a feature branch (`git checkout -b fix/login-text
+     develop`) merged back into `develop` locally. `git push origin develop`.
+   - Before each commit run the backend tests and the website type check locally (commands above).
    - Log every change in `TRACKER.md`: a new `### YYYY-MM-DD — title` entry with bullets, right after `## Change log`.
-   - Commit, `git push -u origin <branch>`, then `gh pr create --base main --fill`.
-   - The **checks** workflow (`.github/workflows/checks.yml`) runs the backend tests, the website type check and
-     build, and a smoke test of the main pages, and comments a **confidence score** on the pull request.
-   - Merge only when the checks pass and the score is 75 or more: `gh pr merge --squash --delete-branch`.
-     The merge into `main` runs the checks again and publishes a GitHub release with the score; GitHub emails it.
-   - Then deploy from `main`: `git checkout main && git pull`, then the deploy commands above.
+   - At 01:00 the LaunchAgent `com.agriengg.nightly` runs `deploy/nightly-merge.sh` (installed by
+     `deploy/install-nightly.sh`): it opens one pull request `develop` -> `main`, waits for the **checks** workflow
+     (backend tests, type check, build, smoke test, **confidence score**), merges it when the checks pass with a
+     score of 75 or more, then deploys (migrations with a backup first, build, restarts) and leaves `develop` level
+     with `main`. The merge publishes a GitHub release with the score; GitHub emails it. Log:
+     `~/agriengg-server/logs/nightly.log`. A failed check leaves the pull request open and deploys nothing.
+   - So changes reach the live site the next night. Database content work (question loads, test schedules) is
+     not code and is not held by this; it follows rule 11.
+   - Urgent fix only when the owner asks: a pull request from `develop` to `main` by hand, merged with
+     `gh pr merge --merge` after the checks pass, then the deploy commands above.
 2. **Never commit private material:** `paper/`, `books/`, `backend/data/`, `private_documents/`,
    `backups/`, any `.env` file, OAuth tokens, keys, LaunchAgent files. The repository is public.
    Before each commit, check the staged file list and the added lines for secrets, personal emails and

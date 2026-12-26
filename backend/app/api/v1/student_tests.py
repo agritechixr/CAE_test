@@ -82,11 +82,12 @@ def _my_attempts(db: Session, user: UserRecord, test_ids: list[int]) -> dict[int
 @router.get("/tests", response_model=list[TestCard])
 def list_tests(
     exam: str | None = Query(None, max_length=40, description="Exam code; default: the student's exams"),
+    all_exams: bool = Query(False, alias="all", description="Every exam's tests (the public pages show any exam)"),
     user: UserRecord = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     engine.finalize_expired(db, user_id=user.id)
-    codes = [exam.upper()] if exam else user.exam_code_list
+    codes = [exam.upper()] if exam else [] if all_exams else user.exam_code_list
     # Demos are offered on their full test's card, not listed on their own.
     query = select(MockTest).where(MockTest.status == PublishStatus.PUBLISHED, MockTest.demo_of_id.is_(None)).options(
         selectinload(MockTest.sections).selectinload(MockTestSection.questions))
