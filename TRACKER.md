@@ -123,6 +123,21 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-26 — 497 land and water engineering questions for all exams (drafts for the 1 January release)
+
+- 497 new questions (LW1) with worked solutions, in our own words and numbers, from a land and water engineering
+  handbook the owner supplied (land reclamation, erosion and its control, crop water requirements, soil water,
+  irrigation scheduling, irrigation methods, crop water management, drainage, conveyance and water quality).
+- Filed under the reference subjects so they reach every exam through the crosswalk: Irrigation and Drainage
+  (369) and Soil and Water Conservation (128). Tagged GATE AG, ICAR PG, ICAR T3/T4, BPSC AE and RPSC AE; the 109 on
+  hydrology, erosion and watershed topics are also tagged UPPSC AE.
+- Gaps filled: irrigation water infiltration (17, none before), design and evaluation of irrigation methods
+  (17, 6 before), drainage water quality and reuse (37, 3 before), irrigation scheduling (25, 10 before).
+- Every numerical answer is computed and checked by the build script. Where the source printed a formula wrongly
+  (soil water stress threshold, effective saturation, Horton decay sign, travelling-gun and sprinkler
+  application-rate units), the questions use the correct form and the solution says so.
+- Loaded as drafts (not published); database backed up first.
+
 ### 2026-12-27 — 142 strength-of-materials questions for BPSC AE (drafts for the 1 January release)
 
 - 142 new questions (BSM) with worked solutions, in our own words and numbers, on the theory and results of a
