@@ -12,7 +12,7 @@ from app.auth.audit import CsvAuditLog
 from app.auth.csv_store import UserRecord
 from app.auth.deps import get_audit_log, get_current_user, get_optional_user, opens_every_test
 from app.commerce import gateway as gateways
-from app.commerce import service
+from app.commerce import early, service
 from app.core import clock
 from app.contact import notice, send_notice
 from app.core.config import Settings, get_settings
@@ -21,7 +21,7 @@ from app.models import ContactMessage, Coupon, Entitlement, Examination, MockTes
 from app.models.enums import CouponKind, EntitlementSource, OrderStatus, PublishStatus
 from app.mocktests import engine
 from app.schemas.commerce import (
-    LaunchOffer,
+    EarlyOffer, LaunchOffer,
     Access, Checkout, MyAccess, OrderIn, OrderOut, Quote, QuoteIn, SeriesCard, SeriesDetail, SeriesTest, UpiClaimIn, UpiClaimOut, VerifyIn,
 )
 
@@ -94,6 +94,26 @@ def current_offer(db: Session = Depends(get_db), settings: Settings = Depends(ge
                        discount_paise=c.value if c.kind != CouponKind.PERCENT else None,
                        left=None if c.max_redemptions is None else c.max_redemptions - c.redemptions,
                        total=c.max_redemptions, valid_until=c.valid_until)
+
+
+@router.get("/early-offer", response_model=EarlyOffer | None)
+def early_offer(db: Session = Depends(get_db), settings: Settings = Depends(get_settings)):
+    """Free for the first students: places left, or null once they are all taken."""
+    total = settings.early_free_students
+    left = early.places_left(db, total) if total > 0 else 0
+    return EarlyOffer(total=total, left=left) if left else None
+
+
+@router.post("/early-offer/claim", response_model=list[str])
+def claim_early_offer(user: UserRecord = Depends(get_current_user), db: Session = Depends(get_db),
+                      settings: Settings = Depends(get_settings), audit: CsvAuditLog = Depends(get_audit_log)):
+    """A logged-in student takes a place (login does this by itself; this is for a session from before the offer).
+    Returns the packs opened now."""
+    given = early.give(db, user, settings.early_free_students)
+    if given:
+        db.commit()
+        audit.record(user.id, "early.free", user.id, {"packs": given})
+    return given
 
 
 @router.get("/series", response_model=list[SeriesCard])

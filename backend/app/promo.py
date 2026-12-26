@@ -1,9 +1,10 @@
 """The free-test post for Telegram: a poster (PNG) and its caption.
 
-Twice a day (10:00 and 21:00) one exam is featured in turn (GATE AG, CWC, ICAR T-3/T-4, BPSC AE): one of its free
-full mocks or previous-year papers, with the exam's month. The caption also links the other exams' free tests. Once an
-exam's last day has passed, its poster says "Exam over · start early for the next one" instead of the month, by
-itself. Edit FEATURED when new dates are announced.
+Twice a day (10:00 and 21:00) one combined poster: GATE AG, ICAR T-3/T-4 and BPSC AE (POSTER_EXAMS), each with
+its month or status and what is on the site, and, while places are left, "free for the first 50 students" at the
+top. The caption links each exam and, in the morning, today's free GATE AG mock. Once an exam's last day has
+passed, it says "Exam over · start early for the next one" instead of the month, by itself. Edit FEATURED when new
+dates are announced. (The single-exam poster below is kept for the tests and one-off use; it is no longer posted.)
 
     python -m app.promo [YYYY-MM-DD]      write that day's poster to data/promo/ and print the caption (no posting)
 """
@@ -296,16 +297,37 @@ def poster(post: Post, site: str, ribbon: str = "DAILY FREE TEST", status: str |
     return out.getvalue()
 
 
-ALL_LINES = {  # one line per exam on the all-exams poster: what is free
-    "GATE_AG": "Free full mock every day, 10 AM to midnight",
-    "CWC_MT_TECH": "Free full mock + General Awareness test",
-    "ICAR_T3_T4": "Paper I + Paper II, all 5 subjects",
-    "BPSC_AE": "Paper 1 + Paper 2 + General Hindi",
+ALL_LINES = {  # one line per exam on the combined poster: what is on the site
+    "GATE_AG": "PYQs · full mocks · a free full mock every day",
+    "CWC_MT_TECH": "Full mocks · General Awareness · chapter-wise tests",
+    "ICAR_T3_T4": "Paper I + Paper II (all 5 subjects) · chapter-wise",
+    "BPSC_AE": "Paper 1 + Paper 2 + General Hindi · chapter-wise",
 }
 
+# The exams on the combined poster, the only poster posted now (morning and night): no single-exam posters.
+POSTER_EXAMS = ("GATE_AG", "ICAR_T3_T4", "BPSC_AE")
 
-def all_exams_poster(site: str, day: date) -> bytes:
-    """One 1080×1350 poster with all four exams: each with its month or status and what is free."""
+
+@dataclass
+class Early:
+    """Free for the first students (app/commerce/early.py): places left of total."""
+    left: int
+    total: int
+
+
+def places(early: Early) -> str:
+    if early.left >= early.total:
+        return f"{early.total} places · first come, first served"
+    return f"Only {early.left} of {early.total} places left"
+
+
+def poster_exams() -> list[Featured]:
+    return [f for code in POSTER_EXAMS for f in FEATURED if f.code == code]
+
+
+def all_exams_poster(site: str, day: date, early: Early | None = None) -> bytes:
+    """One 1080×1350 poster with GATE AG, ICAR T-3/T-4 and BPSC AE: each with its month or status and what is on
+    the site; at the top, the free-for-the-first-students offer while places are left."""
     from PIL import Image, ImageDraw
     W, H, pad = 1080, 1350, 64
     img = Image.new("RGB", (W, H), DARK)
@@ -313,26 +335,42 @@ def all_exams_poster(site: str, day: date) -> bytes:
     for y in range(H):
         k = y / H
         d.line([(0, y), (W, y)], fill=tuple(int(DARK[i] + (GREEN[i] - DARK[i]) * k) for i in range(3)))
-    for cx, cy, r in ((1040, 60, 200), (60, 1290, 220)):
+    for cx, cy, r in ((1120, 20, 170), (60, 1290, 220)):
         d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(72, 130, 82), width=3)
     d.text((pad, 56), "AgriEngg", font=font(BLACK, 46), fill=CREAM)
     d.text((pad, 116), "Mock tests for agricultural engineering exams", font=font(REGULAR, 26), fill=(200, 220, 200))
-    rib, rf = "FREE MOCK TESTS", font(BLACK, 32)
+    rib, rf = ("100% FREE" if early else "FREE MOCK TESTS"), font(BLACK, 32)
     rw = d.textlength(rib, font=rf)
     d.rounded_rectangle([W - pad - rw - 44, 56, W - pad, 112], radius=28, fill=GOLD)
     d.text((W - pad - rw - 22, 65), rib, font=rf, fill=INK)
 
-    d.text((pad, 190), "4 exams. Real pattern.", font=font(BLACK, 66), fill=(255, 255, 255))
-    d.text((pad, 282), "Score, solutions and your all-India rank", font=font(REGULAR, 32), fill=(215, 232, 215))
-
-    y, card = 340, 196
-    nf, sf, lf = font(BLACK, 50), font(BOLD, 27), font(REGULAR, 30)
-    for f in FEATURED:
-        d.rounded_rectangle([pad, y, W - pad, y + card - 18], radius=26, fill=CREAM)
-        d.text((pad + 36, y + 22), f.short, font=nf, fill=GREEN)
-        d.text((pad + 36, y + 86), when(f, day), font=sf, fill=(150, 110, 20))
-        d.text((pad + 36, y + 124), ALL_LINES.get(f.code, ""), font=lf, fill=INK)
+    exams = poster_exams()
+    if early:
+        head = f"FREE for the first {early.total} students"
+        d.text((pad, 180), head, font=fit(d, head, BLACK, 66, W - 2 * pad), fill=GOLD)
+        d.text((pad, 268), "Every test of every exam · 12 months · no payment", font=font(BOLD, 32),
+               fill=(255, 255, 255))
+        pill, pf = places(early), font(BOLD, 28)
+        pw = d.textlength(pill, font=pf)
+        d.rounded_rectangle([pad, 322, pad + pw + 44, 372], radius=25, outline=GOLD, width=3)
+        d.text((pad + 22, 330), pill, font=pf, fill=GOLD)
+        y = 404
+    else:
+        d.text((pad, 190), f"{len(exams)} exams. Real pattern.", font=font(BLACK, 66), fill=(255, 255, 255))
+        d.text((pad, 282), "Score, solutions and your all-India rank", font=font(REGULAR, 32), fill=(215, 232, 215))
+        y = 360
+    card = 214
+    nf, sf, lf = font(BLACK, 54), font(BOLD, 28), font(REGULAR, 29)
+    for f in exams:
+        d.rounded_rectangle([pad, y, W - pad, y + card - 20], radius=26, fill=CREAM)
+        d.text((pad + 36, y + 26), f.short, font=nf, fill=GREEN)
+        d.text((pad + 36, y + 94), when(f, day), font=sf, fill=(150, 110, 20))
+        d.text((pad + 36, y + 136), ALL_LINES.get(f.code, ""), font=fit(d, ALL_LINES.get(f.code, ""), REGULAR, 29,
+                                                                           W - 2 * pad - 72), fill=INK)
         y += card
+    note = "Previous-year papers · full mocks · chapter-wise tests · solutions + rank"
+    d.text(((W - d.textlength(note, font=font(REGULAR, 27))) / 2, y + 14), note, font=font(REGULAR, 27),
+           fill=(215, 232, 215))
 
     cy = H - 150
     d.rounded_rectangle([pad, cy, W - pad, cy + 96], radius=48, fill=(255, 255, 255))
@@ -344,12 +382,23 @@ def all_exams_poster(site: str, day: date) -> bytes:
     return out.getvalue()
 
 
-def all_exams_caption(link, day: date) -> str:
-    lines = ["🎯 <b>Free mock tests for 4 agricultural engineering exams</b>", ""]
-    for f in FEATURED:
+def all_exams_caption(link, day: date, early: Early | None = None, daily_slug: str | None = None) -> str:
+    """The combined poster's caption: the offer, each exam with a sign-up link, today's free GATE AG mock."""
+    exams = poster_exams()
+    names = ", ".join(f.short for f in exams[:-1]) + f" and {exams[-1].short}"
+    if early:
+        lines = [f"🎁 <b>FREE for the first {early.total} students</b>: every test of {escape(names)}, "
+                 f"for 12 months. No payment, no coupon.",
+                 f"⏳ {escape(places(early))}.", ""]
+    else:
+        lines = [f"🎯 <b>Mock tests for {escape(names)}</b>", ""]
+    for f in exams:
         lines.append(f"✅ <b>{escape(f.short)}</b> ({escape(when(f, day))}): {escape(ALL_LINES.get(f.code, ''))}")
-        lines.append(f"👉 {escape(link('/signup?next=' + quote(f'/mock-tests/{f.code}', safe=''), 'allexams'))}")
-    lines += ["", "Real exam pattern · score, solutions and your all-India rank. Free account, 1 minute.",
+    lines += ["", f"👉 <b>Sign up free</b> (1 minute): {escape(link('/signup?next=' + quote('/mock-tests', safe=''), 'allexams'))}"]
+    if daily_slug:
+        lines += ["", f"🆓 <b>Today's free GATE AG full mock</b>, 10 AM to midnight: "
+                      f"{escape(link(signup_path(daily_slug), 'dailymock'))}"]
+    lines += ["", "Real exam pattern · score, solutions and your all-India rank.",
               "📢 Share with friends preparing for these exams."]
     return "\n".join(lines)
 
@@ -360,20 +409,20 @@ def main(argv: list[str]) -> int:
     from app.telegram import link
     settings = get_settings()
     day = date.fromisoformat(argv[1]) if len(argv) > 1 else date.today()
+    from app.commerce import early as early_offer
     db = SessionLocal()
     try:
-        post = pick(db, day)
+        total = settings.early_free_students
+        left = early_offer.places_left(db, total) if total > 0 else 0
     finally:
         db.close()
-    if post is None:
-        print("No free test to feature.")
-        return 1
+    early = Early(left, total) if left else None
     site = settings.site_url.split("//")[-1].rstrip("/")
     path = Path("data/promo") / f"poster-{day}.png"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(poster(post, site))
+    path.write_bytes(all_exams_poster(site, day, early))
     print(path.resolve())
-    print(caption(post, lambda p, c: link(settings, p, c)))
+    print(all_exams_caption(lambda p, c: link(settings, p, c), day, early))
     return 0
 
 

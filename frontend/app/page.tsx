@@ -1,7 +1,7 @@
 import Link from "next/link";
 import AdminStats from "@/components/AdminStats";
 import BackToTop from "@/components/BackToTop";
-import { api, type LaunchOffer, type PublicNotice, type PublicPack, type PublicTest } from "@/lib/api";
+import { api, type EarlyOffer, type LaunchOffer, type PublicNotice, type PublicPack, type PublicTest } from "@/lib/api";
 import { byCategory, loadExams, type ExamInfo } from "@/lib/examinfo";
 
 /** "3 PYQ papers · 11 full mocks": only the parts an exam actually has. */
@@ -42,9 +42,10 @@ export default async function Home() {
   const papers = tests.filter((t) => t.kind === "previous_year");
   const mocks = tests.filter((t) => t.kind !== "previous_year");
   const pyqQuestions = papers.reduce((n, t) => n + t.question_count, 0);
-  const [packs, offer, notices, reviews, news, research] = await Promise.all([
+  const [packs, offer, early, notices, reviews, news, research] = await Promise.all([
     api.packs().catch((): PublicPack[] => []),
     api.offer().catch((): LaunchOffer | null => null),
+    api.earlyOffer().catch((): EarlyOffer | null => null),
     api.notices().catch((): PublicNotice[] => []),
     api.reviews().catch((): PublicReview[] => []),
     api.latestNews().catch((): PublicNews[] => []),
@@ -53,6 +54,14 @@ export default async function Home() {
 
   return (
     <>
+      {early && early.left > 0 && (
+        <Link className="early-strip" href="/signup">
+          <span className="early-strip-tag"><Icon name="gift" size={16} /> 100% FREE</span>
+          <span>Every test of every exam free for the <b>first {early.total} students</b>, for 12 months.</span>
+          <span className="early-strip-left"><b>{early.left}</b> of {early.total} places left · Sign up free
+            <Icon name="arrowRight" size={16} /></span>
+        </Link>
+      )}
       <section className="hero">
         <div className="hero-main">
           <div className="hero-text">
@@ -84,7 +93,7 @@ export default async function Home() {
         )}
       </section>
 
-      <OfferBanner offer={offer} packs={packs} />
+      <OfferBanner offer={offer} packs={packs} early={early} />
 
       <ExamNotices notices={notices} />
       <NewsFeed items={news} />

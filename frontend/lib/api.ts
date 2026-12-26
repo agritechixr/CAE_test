@@ -96,6 +96,9 @@ export type LaunchOffer = {
   left: number | null; total: number | null; valid_until: string | null;
 };
 
+/** Free for the first students: every paid pack opens at sign-up while places are left. */
+export type EarlyOffer = { total: number; left: number };
+
 export type PublicNotice = {
   id: number; title: string; url: string; exam_code: string | null; source: string; published_on: string | null;
 };
@@ -117,6 +120,7 @@ export const api = {
   tests: (exam?: string) => get<PublicTest[]>(`/catalog/tests${exam ? `?exam=${encodeURIComponent(exam)}` : ""}`).then((r) => r ?? []),
   packs: () => get<PublicPack[]>("/series").then((r) => r ?? []),
   offer: () => get<LaunchOffer | null>("/offer"),
+  earlyOffer: () => get<EarlyOffer | null>("/early-offer"),
   notices: () => get<PublicNotice[]>("/notices").then((r) => r ?? []),
   allNotices: (exam?: string) => get<PublicNotice[]>(`/notices/all${exam ? `?exam=${encodeURIComponent(exam)}` : ""}`).then((r) => r ?? []),
   notice: (id: number) => get<PublicNotice>(`/notices/${id}`),

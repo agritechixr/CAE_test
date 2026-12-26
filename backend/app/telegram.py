@@ -328,7 +328,7 @@ def run(db: Session, settings: Settings, bot: Telegram, state: dict) -> list[str
 
 def post_promo(db: Session, settings: Settings, bot: Telegram, state: dict, slot: int | None = None,
                users=None) -> list[str]:
-    """The free-test poster: twice a day (slot 0 = the 10:00 run, 1 = the 21:00 run), a different exam each time.
+    """The combined exams poster (app/promo.py): twice a day (slot 0 = the 10:00 run, 1 = the 21:00 run).
     Each slot posts once; a run the Mac missed while asleep posts for the slot of the hour it runs at."""
     now = clock.now().astimezone(practice.IST)
     slot = (0 if now.hour < 15 else 1) if slot is None else slot
@@ -337,20 +337,17 @@ def post_promo(db: Session, settings: Settings, bot: Telegram, state: dict, slot
         return []
     posted = []
     site = settings.site_url.split("//")[-1].rstrip("/")
-    daily_test = daily.for_day(db, now.date()) if slot == 0 else None
-    if daily_test:  # 10:00: today's free GATE AG mock has just opened: its poster is the morning post
-        dp = promo.daily_mock_post(daily_test, len(engine.items(daily_test)), now.date())
-        png = promo.poster(dp, site, promo.DAILY_RIBBON, promo.DAILY_STATUS)
-        text = promo.daily_caption(dp, lambda path, campaign: link(settings, path, campaign))
-        posted += each(targets(settings, state), lambda chat: bot.photo(chat, png, text))
-        posted.append(f"daily GATE mock poster {key} {daily_test.slug}")
-    else:  # 21:00 (or no daily mock): one exam in turn; GATE AG already has its poster every morning
-        post = promo.pick(db, now.date(), slot, skip=("GATE_AG",) if daily.for_day(db, now.date()) else ())
-        if post:
-            png = promo.poster(post, site)
-            text = promo.caption(post, lambda path, campaign: link(settings, path, campaign))
-            posted += each(targets(settings, state), lambda chat: bot.photo(chat, png, text))
-            posted.append(f"free test poster {key} {post.exam.code} {post.test.slug}")
+    from app.commerce import early as early_offer  # free for the first students, while places are left
+    total = settings.early_free_students
+    left = early_offer.places_left(db, total) if total > 0 else 0
+    offer = promo.Early(left, total) if left else None
+    daily_test = daily.for_day(db, now.date()) if slot == 0 else None  # 10:00: today's free GATE AG mock opens
+    png = promo.all_exams_poster(site, now.date(), offer)
+    text = promo.all_exams_caption(lambda path, campaign: link(settings, path, campaign), now.date(), offer,
+                                   daily_test.slug if daily_test else None)
+    posted += each(targets(settings, state), lambda chat: bot.photo(chat, png, text))
+    posted.append(f"exams poster {key}" + (f" (free places left {left})" if offer else "")
+                  + (f" with daily GATE mock {daily_test.slug}" if daily_test else ""))
     if slot == 1 and now.weekday() == 6:  # Sunday night: the week's top scorers (real results only)
         if users is None:
             from app.auth.csv_store import CsvUserStore

@@ -35,11 +35,13 @@ export const viewport: Viewport = { themeColor: "#2f6b3a" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // The launch offer strip shows only while places are left; a slow or failed answer just hides it.
-  const offer = await api.offer().catch(() => null);
-  const packs = offer?.left ? await api.packs().catch(() => []) : [];
+  // While the first students get everything free, the strip says that instead.
+  const [offer, early] = await Promise.all([api.offer().catch(() => null), api.earlyOffer().catch(() => null)]);
+  const packs = offer?.left && !early?.left ? await api.packs().catch(() => []) : [];
   const prices = packs.flatMap((p) => (!p.is_free && p.offer_price_paise != null ? [p.offer_price_paise] : []));
-  const strip = offer && offer.left && offer.total && prices.length
-    ? { price: `₹${(Math.min(...prices) / 100).toLocaleString("en-IN")}`, left: offer.left, total: offer.total } : null;
+  const strip = early && early.left > 0 ? { price: "₹0", left: early.left, total: early.total, free: true }
+    : offer && offer.left && offer.total && prices.length
+      ? { price: `₹${(Math.min(...prices) / 100).toLocaleString("en-IN")}`, left: offer.left, total: offer.total } : null;
   return (
     <html lang="en" suppressHydrationWarning>
       <head>

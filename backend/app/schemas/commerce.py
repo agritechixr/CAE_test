@@ -48,6 +48,11 @@ class SeriesCard(BaseModel):
     admin_view: bool = False  # the viewer is an admin: every test is open without buying
 
 
+class EarlyOffer(BaseModel):
+    total: int  # the first this many students get every paid pack free
+    left: int
+
+
 class LaunchOffer(BaseModel):
     code: str
     percent: int | None  # for a percentage coupon

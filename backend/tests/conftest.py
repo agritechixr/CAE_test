@@ -77,7 +77,8 @@ def env(tmp_path, db):
     # Delivery settings are pinned so tests never depend on (or send through) the server's backend/.env.
     settings = Settings(secret_key=SECRET, environment="development", media_dir=str(tmp_path / "media"),
                         otp_delivery="console", otp_show_code_only_for="", smtp_password="",
-                        documents_dir=str(tmp_path / "documents"))
+                        documents_dir=str(tmp_path / "documents"),
+                        early_free_students=0)  # off unless a test turns it on (tests/test_early_free.py)
     audit = CsvAuditLog(tmp_path / "audit_log.csv")
     app.dependency_overrides.update({
         get_db: lambda: db,

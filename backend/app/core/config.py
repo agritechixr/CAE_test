@@ -79,6 +79,9 @@ class Settings(BaseSettings):
     # The coupon shown as the launch offer on the home page and applied by itself on the pack pages (while it is
     # active and has uses left). Create or change it in Admin > Sales > Coupons.
     launch_offer_code: str = "LAUNCH50"
+    # The first this many students get every paid pack free, for its normal validity (app/commerce/early.py).
+    # 0 ends the offer for new students (those with a place keep it).
+    early_free_students: int = 50
     # Phone/browser notifications (web push): the private VAPID key file, made by `python -m app.push.keys`
     # (kept in data/, never in the repo). No file = notifications are off.
     vapid_private_key_file: str = "data/vapid_private.pem"

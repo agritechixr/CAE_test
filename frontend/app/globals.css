@@ -1611,3 +1611,13 @@ a.practise { display: inline-block; margin-top: 8px; font-weight: 600; text-deco
 /* Admin → Statistics */
 .stat-up { color: #1f7a3a; font-weight: 600; }
 .stat-down { color: #b3261e; font-weight: 600; }
+
+/* Home: free for the first students, above the hero while places are left */
+.early-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 16px; padding: 12px 18px;
+  border-radius: 12px; background: #1f5130; color: #fff; text-decoration: none; font-size: 1rem; line-height: 1.4; }
+.early-strip:hover { background: #24603a; color: #fff; text-decoration: none; }
+.early-strip-tag { display: inline-flex; align-items: center; gap: 6px; background: #f5c542; color: #1e2420;
+  font-weight: 800; border-radius: 999px; padding: 3px 12px; font-size: 0.85rem; letter-spacing: 0.02em; }
+.early-strip-left { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: #f5c542; font-weight: 600; }
+.early-strip .icon { vertical-align: -0.2em; }
+@media (max-width: 640px) { .early-strip-left { margin-left: 0; } }
