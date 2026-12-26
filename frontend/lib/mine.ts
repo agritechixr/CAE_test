@@ -22,7 +22,7 @@ function load(): Promise<Mine> {
     .then(async (user) => {
       if (!user) return NOBODY;
       const [cards, exams] = await Promise.all([
-        tests.list().catch(() => [] as TestCard[]),
+        tests.listAll().catch(() => [] as TestCard[]),
         auth.myExams().catch(() => ({ primary_exam: null, examinations: [] })),
       ]);
       return {

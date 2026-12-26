@@ -54,7 +54,7 @@ export default function OtpForm({ identifier, sent, onResent, onVerified, onChan
       <p>{sent.message} It is valid for {Math.round(sent.expires_in_seconds / 60)} minutes.</p>
       {sent.channel === "email" && !sent.dev_otp && (
         <div className="notice small">
-          Can&apos;t see it within a minute? Look in your <b>Spam</b> or <b>Promotions</b> folder. If it is there,
+          Can&apos;t see it within a minute? Look in your <b>Spam</b>, <b>Promotions</b> or <b>Updates</b> folder (or search your mail for the code). If it is there,
           open it and choose <b>&ldquo;Report not spam&rdquo;</b> (or move it to the Inbox) so the next code arrives
           in your Inbox.
         </div>

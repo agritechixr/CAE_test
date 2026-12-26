@@ -477,6 +477,8 @@ export type Performance = {
 
 export const tests = {
   list: (exam?: string) => call<TestCard[]>(`/tests${exam ? `?exam=${exam}` : ""}`),
+  /** Every exam's tests, for the public pages, which show any exam (not only the student's own). */
+  listAll: () => call<TestCard[]>("/tests?all=true"),
   info: (slug: string) => call<TestInfo>(`/tests/${slug}`),
   start: (slug: string) => call<Paper>(`/tests/${slug}/start`, { method: "POST" }),
   paper: (attemptId: string) => call<Paper>(`/attempts/${attemptId}`),
