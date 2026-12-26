@@ -123,6 +123,18 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-26 — 94 soil and water conservation questions in exam-style formats (drafts for the 1 January release)
+
+- New set SCF (94 questions, loaded as drafts, nothing published), using the same study material as SCD but in
+  the formats of the commission and GATE papers: 17 match-the-list, 17 assertion–reason, 14 statement
+  questions ("which is/are correct"), 10 multiple-select, 15 numerical-answer (each value checked in the
+  source script), 18 formula questions written in LaTeX, and 5 labelled-diagram questions.
+- The three diagrams (drop spillway, earthen embankment, bench terraces) are our own drawings, uploaded as
+  question media; nothing is copied from the source figures.
+- First multiple-select questions in the bank. Answer positions balanced (A 18, B 18, C 17, D 16).
+- A private style guide for future question sets now records this mix of formats, so later books get them as
+  well.
+
 ### 2026-12-26 — 787 soil and water conservation structures questions (drafts for the 1 January release)
 
 - New set SCD (787 questions, loaded as drafts, nothing published), read chapter by chapter: erosion types, causes
