@@ -1,0 +1,34 @@
+import { connection } from "next/server";
+import Icon from "@/components/Icon";
+
+/**
+ * Under the login, sign-up and password pages: where to write if something goes wrong (no code, cannot log in).
+ * The email and the Telegram link come from the server's environment (CONTACT_EMAIL, CONTACT_TELEGRAM), as in the
+ * footer, so they stay out of the repository and can change without a rebuild. Nothing is shown until one is set.
+ */
+export default async function AuthHelp() {
+  await connection();
+  const real = (v?: string) => {
+    const s = v?.trim();
+    return s && !/example\.(com|in|org)/i.test(s) ? s : undefined;
+  };
+  const email = real(process.env.CONTACT_EMAIL);
+  const tg = real(process.env.CONTACT_TELEGRAM);
+  const telegram = tg && /^https:\/\/t\.me\/[\w+/-]+$/.test(tg) ? tg : undefined;
+  if (!email && !telegram) return null;
+  return (
+    <div className="auth-help">
+      <b>Problem signing up or logging in?</b> No code, or a code that does not work? Write to us and we will help.
+      <ul>
+        {email && (
+          <li><Icon name="mail" size={16} /> Email:{" "}
+            <a href={`mailto:${email}?subject=${encodeURIComponent("Help with login or sign-up")}`}>{email}</a></li>
+        )}
+        {telegram && (
+          <li><Icon name="message" size={16} /> Telegram:{" "}
+            <a href={telegram} target="_blank" rel="noopener noreferrer">{telegram.replace("https://", "")}</a></li>
+        )}
+      </ul>
+    </div>
+  );
+}

@@ -123,6 +123,13 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-27 — Help contacts on the login, sign-up and password pages
+
+- A box under the login, sign-up and forgot-password forms: "Problem signing up or logging in?" with the support
+  email and the Telegram channel link, so a student with no code or a failing login knows where to write.
+- Both come from the website's server settings (`CONTACT_EMAIL`, new `CONTACT_TELEGRAM`), like the footer, not
+  from the code; the box is hidden until one is set. `.env.example` documents the new setting.
+
 ### 2026-12-26 — Spam-folder note made easier to see
 
 - The sign-up form and the code screen now open their note with a bold "Check your Spam folder" line at normal
