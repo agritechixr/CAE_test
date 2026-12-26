@@ -123,6 +123,12 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-26 — Spam-folder note made easier to see
+
+- The sign-up form and the code screen now open their note with a bold "Check your Spam folder" line at normal
+  text size (it was small print), so students look in Spam, Promotions or Updates when the code is not in
+  their Inbox.
+
 ### 2026-12-26 — Test rows open the test for admins, testers and pack holders on every exam; spam note on signup
 
 - The rows on the public exam pages showed "Locked" with an Unlock button (to the pack page) for any test outside
