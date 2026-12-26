@@ -123,6 +123,13 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-26 — Branches, pull requests, checks and confidence score
+
+- New workflow `.github/workflows/checks.yml` on every pull request to main and every merge: backend tests with coverage, website type check, website build, and a smoke test that starts the backend on a fresh SQLite database with the website and opens 27 pages and 3 API routes (`.github/scripts/smoke.sh`, `backend/tools/ci_seed_db.py`).
+- `.github/scripts/confidence.py` turns the results into a confidence score out of 100 (tests 35, type check 10, build 15, smoke 20, coverage 10, size and risk of the change 10; any failure caps it at 49).
+- The score is commented on the pull request; a merge into main that passes every check publishes a GitHub release (`vYYYY.MM.DD.N`) with the score and the changes. GitHub emails both.
+- AGENTS.md: changes now go on a branch and into main through a pull request; merge at a score of 75 or more.
+
 ### 2026-12-26 — Syllabus and Mock tests separate on every exam
 
 - Exam tabs are now Syllabus | Mock tests | Preparation guide (was "Syllabus & tests").

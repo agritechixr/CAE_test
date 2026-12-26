@@ -17,6 +17,9 @@ cd backend && env -u DATABASE_URL .venv/bin/python -m pytest -q
 # Frontend type check
 cd frontend && npx tsc --noEmit -p .
 
+# Smoke test as in CI (fresh SQLite database, ports 18000 and 13000; needs a website build first)
+PYTHON=backend/.venv/bin/python env -u DATABASE_URL bash .github/scripts/smoke.sh
+
 # Deploy the website: always restart after a build, or the live site serves pages without CSS
 cd frontend && npm run build && launchctl kickstart -k gui/$(id -u)/com.agriengg.frontend
 
@@ -29,8 +32,15 @@ curl -s -o /dev/null -w '%{http_code}\n' https://agriengg-tests.in/api/health
 
 ## Rules
 
-1. **Log every change** in `TRACKER.md`: a new `### YYYY-MM-DD — title` entry with bullets, right after
-   `## Change log`. Then commit and push to `main`.
+1. **Work on a branch, merge through a pull request.** Never commit straight to `main`.
+   - `git checkout main && git pull`, then `git checkout -b <short-name>` (for example `fix/login-text`).
+   - Log every change in `TRACKER.md`: a new `### YYYY-MM-DD — title` entry with bullets, right after `## Change log`.
+   - Commit, `git push -u origin <branch>`, then `gh pr create --base main --fill`.
+   - The **checks** workflow (`.github/workflows/checks.yml`) runs the backend tests, the website type check and
+     build, and a smoke test of the main pages, and comments a **confidence score** on the pull request.
+   - Merge only when the checks pass and the score is 75 or more: `gh pr merge --squash --delete-branch`.
+     The merge into `main` runs the checks again and publishes a GitHub release with the score; GitHub emails it.
+   - Then deploy from `main`: `git checkout main && git pull`, then the deploy commands above.
 2. **Never commit private material:** `paper/`, `books/`, `backend/data/`, `private_documents/`,
    `backups/`, any `.env` file, OAuth tokens, keys, LaunchAgent files. The repository is public.
    Before each commit, check the staged file list and the added lines for secrets, personal emails and

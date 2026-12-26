@@ -1,0 +1,120 @@
+# Every pull request to main, and every merge into main, runs the backend tests, the website type check and build,
+# and a smoke test that opens the main pages. The results become a confidence score:
+#   - on a pull request, as a comment on it (GitHub emails it to you);
+#   - on a merge into main, as a GitHub release named after the build, with the score in its notes (GitHub emails
+#     releases to everyone who watches the repository).
+# Tests use a temporary SQLite database; nothing here can reach the live site or its database, and no secrets are used.
+name: checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write        # create the release after a merge
+  pull-requests: write   # comment the score on a pull request
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RESULTS: ${{ github.workspace }}/ci-results
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install
+        run: |
+          mkdir -p "$RESULTS"
+          pip install -q -r backend/requirements-dev.txt pytest-cov
+          cd frontend && npm ci --no-audit --no-fund
+
+      - name: Backend tests
+        id: tests
+        continue-on-error: true
+        working-directory: backend
+        run: python -m pytest -q --junitxml="$RESULTS/junit.xml" --cov=app --cov-report=json:"$RESULTS/coverage.json"
+
+      - name: Website type check
+        id: typecheck
+        continue-on-error: true
+        working-directory: frontend
+        run: npx tsc --noEmit -p . && echo ok > "$RESULTS/typecheck"
+
+      - name: Website build
+        id: build
+        continue-on-error: true
+        working-directory: frontend
+        env:
+          API_INTERNAL_URL: http://127.0.0.1:18000
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:18000
+        run: npx next build && echo ok > "$RESULTS/build"
+
+      - name: Smoke test (main pages open)
+        id: smoke
+        continue-on-error: true
+        env:
+          SMOKE_RESULT: ${{ github.workspace }}/ci-results/smoke
+        run: bash .github/scripts/smoke.sh
+
+      - name: Confidence score
+        id: score
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then BASE="origin/${{ github.base_ref }}"
+          elif [ "${{ github.event.before }}" != "" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then BASE="${{ github.event.before }}"
+          else BASE="HEAD~1"; fi
+          python .github/scripts/confidence.py "$RESULTS" "$BASE" > "$RESULTS/report.md"
+          cat "$RESULTS/report.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "score=$(sed -n 1p "$RESULTS/score")" >> "$GITHUB_OUTPUT"
+
+      - name: Comment the score on the pull request
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { echo "<!-- confidence-report -->"; cat "$RESULTS/report.md"
+            echo; echo "Commit ${GITHUB_SHA::7} · [full log](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"; } > comment.md
+          old=$(gh api "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments" \
+                --jq '[.[] | select(.body | startswith("<!-- confidence-report -->"))][0].id // empty')
+          if [ -n "$old" ]; then gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$old" -F body=@comment.md >/dev/null
+          else gh pr comment "${{ github.event.pull_request.number }}" --body-file comment.md; fi
+
+      - name: Release the merged build
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.tests.outcome == 'success' && steps.typecheck.outcome == 'success' && steps.build.outcome == 'success' && steps.smoke.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(TZ=Asia/Kolkata date +%Y.%m.%d).${{ github.run_number }}"
+          pr=$(gh api "repos/${{ github.repository }}/commits/$GITHUB_SHA/pulls" --jq '.[0] | select(.merged_at != null) | "#\(.number) \(.title)"' || true)
+          title="${pr:-$(git log -1 --format=%s)}"
+          { echo "Merged into main: **${title}**"; echo; cat "$RESULTS/report.md"; echo
+            echo "### Changes"; git log --format='- %s (%h)' "${{ github.event.before }}..$GITHUB_SHA" 2>/dev/null | grep -v '^- Co-Authored-By' | head -30
+            echo; echo "Deploy it on the server: \`git pull\` on main, then the deploy commands in AGENTS.md."; } > notes.md
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag · confidence ${{ steps.score.outputs.score }}/100 · $title" --notes-file notes.md
+
+      - name: Fail if a check failed
+        if: steps.tests.outcome != 'success' || steps.typecheck.outcome != 'success' || steps.build.outcome != 'success' || steps.smoke.outcome != 'success'
+        run: |
+          echo "::error::tests ${{ steps.tests.outcome }}, type check ${{ steps.typecheck.outcome }}, build ${{ steps.build.outcome }}, smoke ${{ steps.smoke.outcome }}"
+          exit 1
