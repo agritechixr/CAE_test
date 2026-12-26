@@ -123,6 +123,26 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-26 — 151 ocean, tidal, MHD, hydrogen and small hydro questions (drafts for the 1 February release)
+
+- New set RPS (151 questions, loaded as drafts, nothing published), our own questions and numbers on the topics
+  of a two-part lecture course and a practical question sheet on renewable energy that the owner added. The
+  course is the same one behind earlier sets, so only facts the bank did not yet cover were used; one of the
+  four files is an older copy of another and was skipped.
+- Topics: conventional and non-conventional sources; OTEC (Anderson cycle, open-cycle flash evaporation, direct
+  contact condensers, working fluids, heat exchanger materials, siting); tidal barrage components and operation,
+  single and double basin energy and power; MHD generator voltage, internal resistance and matched-load power,
+  magnets, preheating, duct and electrode materials, closed-cycle and liquid-metal systems; hydrogen production
+  (tank and filter-press electrolysers, hybrid thermochemical cycles, biological and photo methods) and
+  storage; fuel cell types, electrolytes and ions, reforming, cell voltage, polarization losses; small hydro
+  classes, intake weirs, desilting tanks, forebay and surge tank sizing, tube, bulb and rim-generator turbines.
+- Formats per the style guide: 136 multiple-choice (including formula, 4 statement, 5 match, 1 assertion-reason
+  and 1 labelled-diagram question on our own small hydro layout drawing), 7 multiple-select and 8
+  numerical-answer. Every number is computed and checked in the build script. Dated capacity and potential
+  figures are left out; where the notes give two head classifications for small hydro, the standard one is used.
+- Filed under the reference Renewable Energy subject (all six engineering exams) and the BPSC syllabus topic.
+  Database backed up before the load.
+
 ### 2026-12-26 — 219 renewable energy sources questions (drafts for the 1 February release)
 
 - New set RES (219 questions, loaded as drafts, nothing published), our own questions and numbers on the topics
