@@ -123,6 +123,18 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-26 — Monthly release on the 1st; scheduled mocks moved onto the 1sts
+
+- New tests open only on the 1st of each month at 10:00 IST; between releases the questions and the number of
+  tests stay the same. New questions are loaded as drafts and published with that month's tests (rule 11 in
+  AGENTS.md).
+- `app/release.py`: `next_release()`, a report of what opens at each release and the drafts waiting, and `spread`,
+  which moves scheduled full mocks onto the 1sts: 2 of each paper per release, all before the exam when its date
+  is known (GATE AG: 4 on 1 Jan, 3 on 1 Feb).
+- The 70 weekly-scheduled full mocks (27 Dec to 7 Feb, none attempted) moved to 1 Jan, 1 Feb, 1 Mar and 1 Apr.
+- Telegram: a release with more than two new mocks is announced in one message per chat, by exam.
+- Tests: `tests/test_release.py`.
+
 ### 2026-12-26 — Pack page: no price while the first-50 offer is open
 
 - While free places are left, a pack page shows only the free offer (sign up / log in / get it free), not the

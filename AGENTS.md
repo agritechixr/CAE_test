@@ -59,6 +59,17 @@ curl -s -o /dev/null -w '%{http_code}\n' https://agriengg-tests.in/api/health
 9. **Secrets** stay where they are (`backend/.env`, `backend/data/`, LaunchAgent files). Never print
    them, copy them into code, or send them to outside services.
 10. Stop only processes you started.
+11. **Monthly release: new questions and tests reach students only on the 1st of each month, 10:00 IST.**
+    Between releases the questions and the number of tests do not change (`app/release.py`).
+    - Load new questions as drafts: `set_loader` **without** `--publish`. Nobody sees them.
+    - Before the 1st, publish that month's batch and build its tests with `release_at = next_release()`
+      (scheduled, so nothing opens early). Previous-year questions show on the PYQ pages as soon as they are
+      published: publish those on the 1st itself.
+    - Full mocks: **+2 of each paper per exam per release** when the new questions are enough for full papers by
+      the syllabus, otherwise +1. An exam with a known date gets its mocks on the releases before it.
+    - Published tests are never changed; only a reported wrong answer or typo is fixed at once.
+    - `python -m app.release` shows what opens at each release and the drafts waiting; `spread` moves scheduled
+      full mocks onto the 1sts.
 
 ## Where things are
 
