@@ -123,6 +123,25 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-26 — 898 farm power and machinery questions (drafts for the 1 January release)
+
+- 898 new questions (LV3) with worked solutions, in our own words and numbers, from a farm power and machinery
+  handbook volume the owner supplied, every chapter and sub-chapter: human and animal power, engines, two-wheel
+  tractors, tractors, tillage, seeders and planters, fertiliser distributors, plant protection, grain harvesting,
+  forage, root crops, fruit and vegetables, tropical crops (sugarcane, cotton, groundnut, cassava), transport and
+  handling, greenhouse machinery, forest machinery, standards, operations research (LP, CPM/PERT, queuing,
+  simulation), mechanisation strategy and technology transfer, field machinery management and cost analysis,
+  sustainable engineering and precision farming.
+- 417 fit reference subjects and so reach every exam (GATE AG, ICAR PG, ICAR T3/T4, BPSC AE, RPSC AE): farm power
+  (211), farm machinery (190), probability (16).
+- Filed under each exam's own subject as well: BPSC AE paper 2 (169), RPSC AE farm power and machinery (120), ICAR
+  T3/T4 agricultural engineering mains (86), agriculture mains (82) and general agriculture (24).
+- Per exam: ICAR T3/T4 609, BPSC AE 586, RPSC AE 537, GATE AG 417, ICAR PG 417.
+- Every numerical answer is computed and checked by the build script; equations the source printed illegibly or
+  inconsistently were left out or replaced by our own worked numbers. Checked for near-duplicates against the
+  7,650 existing questions in the same subjects (two reworded); no brand, author or institution names.
+- Loaded as drafts (not published); database backed up first.
+
 ### 2026-12-26 — 511 livestock-housing and aquacultural-engineering questions (drafts for the 1 January release)
 
 - 511 new questions (LV2) with worked solutions, in our own words and numbers, from a handbook volume the owner
