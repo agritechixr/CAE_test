@@ -123,6 +123,14 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-26 — 181 computer-awareness questions and 6 CWC practice tests
+
+- New set `GCB` (181 questions, AI-generated source, each with a solution) written in our own words from a computer-awareness question collection the owner supplied (previous-year questions of state-level general exams). Topics: history and generations, hardware and memory, operating systems, MS Word and Excel, e-mail, internet protocols, networking, DNS, IoT, printers, digital payments, e-governance, cyber security, AI and machine learning, big data, cloud, mobile and wireless.
+- Filed under Reasoning and Computer Aptitude › Computer Aptitude, tagged for CWC AM (Technical); all published.
+- Checked every answer: one wrong key in the source fixed (`=MID("library",4,2)` gives "ra"); questions where two options were right were given new options; three repeated questions merged; three left out because their answers are doubtful or cannot be checked (blockchain as the "most secure" way to share patient data, the "three layers" of the National e-Governance Plan, "a packet is a physical thing on the wire").
+- Six new CWC chapter practice tests (Computer Aptitude, 26 to 36 questions, 1 mark each with ¼ negative), published and added to the CWC pack.
+- Database backed up first (`before_gcb_computer_20261226.dump`).
+
 ### 2026-12-26 — Branches, pull requests, checks and confidence score
 
 - New workflow `.github/workflows/checks.yml` on every pull request to main and every merge: backend tests with coverage, website type check, website build, and a smoke test that starts the backend on a fresh SQLite database with the website and opens 27 pages and 3 API routes (`.github/scripts/smoke.sh`, `backend/tools/ci_seed_db.py`).
