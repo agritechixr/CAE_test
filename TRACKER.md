@@ -123,6 +123,18 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-27 — 142 strength-of-materials questions for BPSC AE (drafts for the 1 January release)
+
+- 142 new questions (BSM) with worked solutions, in our own words and numbers, on the theory and results of a
+  strength-of-materials textbook, using only the chapters that match the BPSC AE syllabus.
+- Paper 1, Strength of Materials: types of loads and stresses (54: stress and strain, elastic constants,
+  principal stresses, strain energy, direct and bending stresses, thin cylinders, dams); shear distribution (19:
+  S.F. and B.M., shear stresses in beams); trusses and beams (39: bending stresses, perfect frames, deflection,
+  propped, fixed and continuous beams). Paper 1, earth pressure: 5 (Rankine).
+- Paper 2: moment of inertia (12), equilibrium of forces (3), types of welding (10: butt and fillet welds).
+- Every numerical answer is computed and checked in the source script; the loader found no duplicates. Loaded as
+  drafts (rule 11), so they reach students with the 1 January release. Database backed up first.
+
 ### 2026-12-27 — 196 general-aptitude questions (drafts for the 1 January release)
 
 - 196 new questions (GAQ4) with worked solutions, in our own words and numbers, from the question types of a
