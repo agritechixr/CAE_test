@@ -137,6 +137,18 @@ def opened_mocks(db: Session, since: datetime, now: datetime) -> list[tuple[Mock
     return out
 
 
+def new_mocks_post(opened: list[tuple[MockTest, str]], settings: Settings) -> str:
+    """This month's release: how many new full mocks each exam got, with a link to each exam's tests."""
+    by_exam: dict[str, int] = {}
+    for _, exam in opened:
+        by_exam[exam] = by_exam.get(exam, 0) + 1
+    lines = [f"🆕 <b>New this month: {len(opened)} full mock tests</b>", ""]
+    lines += [f"✅ <b>{escape(e)}</b>: +{n}" for e, n in by_exam.items()]
+    lines += ["", f"👉 {escape(link(settings, '/mock-tests', 'release'))}",
+              "New tests open on the 1st of every month."]
+    return "\n".join(lines)
+
+
 # ---------------- state and run ----------------
 
 def load_state() -> dict:
@@ -316,11 +328,17 @@ def run(db: Session, settings: Settings, bot: Telegram, state: dict) -> list[str
         posted += each(targets_, lambda chat: bot.message(chat, text))
         posted.append(f"notice {n.id}")
 
-    for t, exam in opened_mocks(db, since, now):
-        text = (f"🆕 <b>New full mock open</b>: {escape(t.title)} ({escape(exam)})\n"
-                f"{escape(link(settings, f'/student/tests/{t.slug}', 'mock'))}")
+    opened = opened_mocks(db, since, now)
+    if len(opened) > 2:  # a monthly release (app/release.py): one message with every exam, not one per mock
+        text = new_mocks_post(opened, settings)
         posted += each(targets_, lambda chat: bot.message(chat, text))
-        posted.append(f"mock {t.slug}")
+        posted.append(f"new mocks ({len(opened)})")
+    else:
+        for t, exam in opened:
+            text = (f"🆕 <b>New full mock open</b>: {escape(t.title)} ({escape(exam)})\n"
+                    f"{escape(link(settings, f'/student/tests/{t.slug}', 'mock'))}")
+            posted += each(targets_, lambda chat: bot.message(chat, text))
+            posted.append(f"mock {t.slug}")
 
     state["last_run"] = now.isoformat()
     return posted
