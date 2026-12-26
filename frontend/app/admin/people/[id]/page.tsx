@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import FollowUp from "@/components/FollowUp";
 import OwnerGate from "@/components/OwnerGate";
+import PersonJourney from "@/components/PersonJourney";
 import { ApiError } from "@/lib/auth";
 import { ago, owner, rupees, when, type PersonDetail } from "@/lib/owner";
 
@@ -47,6 +48,8 @@ export default function PersonPage() {
         <div className="stat"><span>Spent</span><b>{rupees(p.spent_paise)}</b><small className="muted">{p.paid_orders} order{p.paid_orders === 1 ? "" : "s"}</small></div>
         <div className="stat"><span>Page views</span><b>{p.page_views}</b><small className="muted">{p.question_reports} question reports</small></div>
       </section>
+
+      {p.journey && <PersonJourney j={p.journey} />}
 
       <section className="card owner-card">
         <h2>Orders and checkouts</h2>
@@ -94,15 +97,6 @@ export default function PersonPage() {
         </section>
       )}
 
-      <section className="card owner-card">
-        <h2>Pages visited (latest {p.visits.length})</h2>
-        {p.visits.length === 0 ? <p className="muted small">No visits recorded while logged in.</p> : (
-          <ul className="feed visits">{p.visits.map((v, i) => (
-            <li key={i}><span className="muted small">{when(v.at)}</span> <code>{v.path}</code>
-              <span className="muted small"> · {v.device}{v.referrer ? ` · from ${v.referrer}` : ""}</span></li>
-          ))}</ul>
-        )}
-      </section>
     </>
   );
 }

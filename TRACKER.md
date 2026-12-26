@@ -123,6 +123,23 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-27 — Owner: each student's full activity on their People page
+
+- Admin → People → a student now shows everything they did on the site, to decide whom to message and what to
+  offer:
+  - "What to offer" hints: the exam they look at most, the pack pages they opened and how often, tests opened but
+    never started, chapters they browse, the hour they are usually online, days since the last visit.
+  - Visits (sessions split at 30 minutes without a page), estimated time on site, pages a visit, first visit and
+    where they came from, devices.
+  - Last 30 days chart (pages viewed, minutes on site, tests started), when they are online by hour and weekday,
+    and bars for the exams, packs and chapters they are interested in.
+  - One timeline, day by day, with readable names (test, pack and exam titles instead of addresses): pages,
+    tests opened, started, written and finished with the score, results, checkouts, payments, pack access,
+    messages and sign-up; filters for tests, packs and payments, pages, sign-up and messages.
+- Includes pages opened in the same browser while not logged in (before sign-up or after logging out), marked so.
+  Built from the visit statistics the privacy policy already describes; owner-only, like the rest of People.
+- New `app/owner/journey.py`; the owner test checks the visits, page names, checkout, hints and charts.
+
 ### 2026-12-27 — Help contacts on the login, sign-up and password pages
 
 - A box under the login, sign-up and forgot-password forms: "Problem signing up or logging in?" with the support

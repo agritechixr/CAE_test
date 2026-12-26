@@ -49,6 +49,28 @@ export type PersonDetail = PersonRow & {
   visits: { at: string; path: string; device: string; referrer: string | null }[];
   messages: { at: string; message: string; handled: boolean }[];
   question_reports: number;
+  journey: Journey;
+};
+
+export type JourneyEvent = {
+  at: string; kind: string; label: string; detail?: string; path?: string; device?: string; from?: string | null;
+  logged_in?: boolean; attempt?: string;
+};
+
+export type Journey = {
+  summary: { visits: number; pages: number; pages_logged_out: number; minutes_total: number; minutes_avg: number;
+    pages_per_visit: number; first_visit: string | null; last_visit: string | null; first_source: string | null };
+  visits: { start: string; end: string; pages: number; minutes: number }[];
+  daily: { date: string; pages: number; tests: number; minutes: number }[];
+  hours: number[];
+  weekdays: number[];
+  devices: Record<string, number>;
+  sources: [string, number][];
+  interests: { exams: [string, number][]; packs: [string, number][]; tests_opened_not_started: [string, number][];
+    chapters: [string, number][] };
+  hints: string[];
+  events: JourneyEvent[];
+  events_total: number;
 };
 
 export const owner = {
