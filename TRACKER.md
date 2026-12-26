@@ -123,6 +123,26 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-26 — 3,888 questions published and 343 chapter practice tests for the 1 January release
+
+- The draft sets waiting for the release are published (owner's go-ahead): strength of materials (BSM 142),
+  livestock housing and aquacultural engineering (LV2 511), farm power and machinery (LV3 898), agro-processing
+  (LV4 530), energy and biomass (LV5 429), land and water engineering (LW1 497), soil and water conservation
+  structures (SCD 787) and its exam-style formats (SCF 94). A published question reaches students only inside
+  an open test, so nothing shows early.
+- 343 chapter practice tests built from them, filed under each exam's own syllabus chapters through the crosswalk
+  (same rule as the earlier chapter tests): GATE AG 52, ICAR PG 58, BPSC AE 69, RPSC AAE 60, UPPSC AE 17,
+  ICAR T-3/T-4 82, CWC AM (Technical) 5 (MCQ only). Long chapters are split into numbered tests of up to 50
+  questions; small leftovers of several sets in one chapter make one "<chapter>: more practice test".
+  Questions with no matching chapter in an exam (or too few for a test) are left out of that exam's tests.
+- Marking as before: GATE style for the engineering exams (MCQ 1 mark, ⅓ negative; NAT and MSQ 2 marks, no
+  negative), ICAR T-3/T-4 Mains style (3 marks, 1 deducted), CWC 1 mark with ¼ negative. Not free; added to each
+  exam's pack.
+- All scheduled with `release_at` = 1 January 2027, 10:00 IST (rule 11); checked that none is listed on the live
+  site yet. The full mocks already scheduled for that release are unchanged.
+- Four agro-processing drafts had lost their solutions on loading; they were restored from the source before
+  publishing. Database backed up first. The builder script is private.
+
 ### 2026-12-26 — 94 soil and water conservation questions in exam-style formats (drafts for the 1 January release)
 
 - New set SCF (94 questions, loaded as drafts, nothing published), using the same study material as SCD but in
