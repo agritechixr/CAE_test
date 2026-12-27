@@ -123,6 +123,16 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-27 — New draft questions: machine design, design of structures, thermodynamics and steam
+
+- 860 new questions loaded as drafts, not visible to students: machine design 295, design of structures 297,
+  thermodynamics and steam (steam properties, boilers, vapour power cycles, steam engines) 268.
+- 586 theory questions have a short simple-English note for every option. Numericals have worked solutions.
+- Questions that repeated ones already in the bank were removed. Values changed by the newer concrete code were left out;
+  the steel design questions follow the older working stress method and say so.
+- Still to do before publishing: `SOM` has no topics for Theory of Machines, Machine Design or Design of Structures, so
+  these drafts sit under Strength of Materials for now.
+
 ### 2026-12-27 — New draft questions: irrigation, micro irrigation, command area and drainage
 
 - 617 new questions written from study material the owner supplied, in our own words with our own numbers: minor
