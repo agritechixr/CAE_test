@@ -75,6 +75,9 @@ class Question(TimestampMixin, Base):
     review_note: Mapped[str | None] = mapped_column(Text)  # why a reviewer sent it back
     # Hindi medium: {"stem", "options": [...], "solution"?}; English stays the reference text.
     hindi: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    # Theory questions: one short line per option (what it means, why it is right or wrong), in option order;
+    # an entry may be null. Shown only on the result page. Loaded by app/questions/option_notes.py.
+    option_notes: Mapped[list[str | None] | None] = mapped_column(JSON)
 
     options: Mapped[list["QuestionOption"]] = relationship(
         back_populates="question", cascade="all, delete-orphan", order_by="QuestionOption.position"

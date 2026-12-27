@@ -69,6 +69,7 @@ def snapshot(db: Session, q: Question) -> dict:
         "is_numerical": q.is_numerical,
         "status": q.status.value, "default_marks": str(q.default_marks),
         "options": [{"content": o.content, "is_correct": o.is_correct} for o in q.options],
+        "option_notes": q.option_notes,
         "nat_answer_min": None if q.nat_answer_min is None else str(q.nat_answer_min),
         "nat_answer_max": None if q.nat_answer_max is None else str(q.nat_answer_max),
         "nat_unit": q.nat_unit, "subject_id": q.subject_id, "topic_id": q.topic_id,
@@ -104,6 +105,9 @@ def _apply(q: Question, data: QuestionIn, checked: Checked) -> None:
     q.source_document_id = checked.document.id if checked.document else None
     q.source_page = data.source_page if checked.document else None
 
+    new_options = [] if is_nat else [(o.content.strip(), o.is_correct) for o in data.options]
+    if new_options != [(o.content, o.is_correct) for o in q.options]:
+        q.option_notes = None  # the explanations were written for the old options or answer
     q.options.clear()
     q.exam_links.clear()
     if q.id is not None:

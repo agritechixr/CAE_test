@@ -135,7 +135,12 @@ function Review({ q, attemptId, report, onReported, compare, topperIsMe, isSaved
             return (
               <li key={o.position} className={`${right ? "right" : ""} ${mine && !right ? "wrong" : ""}`}>
                 <span className="option-letter">({LETTERS[o.position]})</span>
-                <MathText text={hi?.options[o.position] ?? o.content} />
+                <div className="option-body">
+                  <MathText text={hi?.options[o.position] ?? o.content} />
+                  {q.option_notes?.[o.position] && (
+                    <div className="option-note small"><MathText text={q.option_notes[o.position]!} /></div>
+                  )}
+                </div>
                 <span className="small tag">{right && "Correct answer"}{right && mine && " · "}{mine && "Your answer"}</span>
               </li>
             );

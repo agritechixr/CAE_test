@@ -22,6 +22,7 @@ from app.models import (
 from app.models.enums import AttemptStatus, MockTestKind, PublishStatus, QuestionType
 from app.mocktests import difficulty, engine
 from app.mocktests.syllabus import Syllabus
+from app.questions import option_notes
 from app.schemas.mocktests import (
     AttemptHistoryItem, Breakdown, Comparison, HindiText, HistoryPoint, LeaderRow, PaperOption, Performance, PracticeTest,
     PracticeTopic, QuestionReview, Result, SubjectTrend,
@@ -368,6 +369,8 @@ def result(db: Session, attempt: Attempt, name_of=lambda user_id: None) -> Resul
     base.topper_is_me = top is not None and top.id == attempt.id
     top_responses = {r.mock_test_question_id: r for r in db.scalars(
         select(AttemptResponse).where(AttemptResponse.attempt_id == top.id))} if top else {}
+    notes = option_notes.for_snapshots(db, {mq.question_id: row.snap for row, mq in zip(items, mqs)})
+    notes_by_number = {row.number: notes.get(mq.question_id) for row, mq in zip(items, mqs)}
     reviews = []
     for row, mq_id in zip(items, mq_ids):
         snap, r = row.snap, row.response
@@ -390,7 +393,8 @@ def result(db: Session, attempt: Attempt, name_of=lambda user_id: None) -> Resul
             topper_time_seconds=(tr.time_spent_seconds if tr else 0) if top else None,
             topper_selected=list(tr.selected_positions or []) if tr else ([] if top else None),
             topper_nat_value=_fmt(tr.nat_value) if tr else None,
-            hi=HindiText(**hi) if (hi := engine.hindi_of(exam.code, snap, test.kind)) else None))
+            hi=HindiText(**hi) if (hi := engine.hindi_of(exam.code, snap, test.kind)) else None,
+            option_notes=notes_by_number[row.number]))
     base.questions = reviews
     return base
 
