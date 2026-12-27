@@ -7,7 +7,7 @@
  * subjects" paper. A test belongs to the paper of its pattern, else to every paper that covers its subject.
  */
 import { notFound } from "next/navigation";
-import { slugify } from "@/components/ExamNav";
+import { initials, slugify } from "@/components/ExamNav";
 import type { PublicTest, Topic } from "@/lib/api";
 import { inOrder, partOf } from "@/lib/chapters";
 import { type ExamInfo, loadExam } from "@/lib/examinfo";
@@ -82,7 +82,7 @@ export function testsOf(paper: Paper, flow: Pick<Flow, "tests" | "papers">): Pub
 }
 
 /** One heading of an exam's list of tests of one kind: "Paper 1", "General Hindi", "Mains (Paper II): Agriculture". */
-export type PaperGroup = { key: string; name: string; note?: string; paper?: Paper; tests: PublicTest[] };
+export type PaperGroup = { key: string; name: string; note?: string; paper?: Paper; tests: PublicTest[]; href?: string };
 
 /** An exam's tests of one kind under its papers, each test once. The subjects no paper covers (BPSC's General Hindi
  *  and General Knowledge) stand on their own; tests tied to no paper come last. */
@@ -195,10 +195,57 @@ export const KINDS = {
   pyq: { title: "Previous-year papers (PYQ)", pick: (t: PublicTest) => t.kind === "previous_year" },
 } as const;
 
-/** A paper's name on a small jump link: "Agricultural Engineering Paper 1" -> "Paper 1". */
+export type Kind = keyof typeof KINDS;
+
+/** A paper's short name, on its square and in the trail: "Agricultural Engineering Paper 1" -> "Paper 1". */
 export const shortPaper = (name: string) =>
   name.replace(/^Agricultural Engineering (Paper \d)$/, "$1").replace(/^(Mains Paper \d): .*$/, "$1")
-    .replace(/^Mains \(Paper II\): /, "Mains: ").replace(/ \((BPSC|RPSC|UPPSC)[^)]*\)$/, "");
+    .replace(/^Mains \(Paper II\): /, "Mains: ").replace(/ \((BPSC|RPSC|UPPSC)[^)]*\)$/, "").replace(/^Assistant Agriculture Engineer competitive examination$/, "Agricultural Engineering").replace(/^General Knowledge$/, "General Knowledge (GS)");
+
+/** The letters on a paper's square: "P1", "P2", "हि", "GS", else its initials. */
+export const paperMark = (name: string) => {
+  const n = name.match(/Paper (\d)$/);
+  return n ? `P${n[1]}` : /^Prelims/.test(name) ? "Pre" : /Hindi/.test(name) ? "हि" : /\(GS\)/.test(name) ? "GS" : initials(name.replace(/^Mains: /, ""));
+};
+
+/** An exam's tests of one kind, a group for each paper: the squares of its Full mocks, Chapter-wise and Previous-year
+ *  pages, the same way for every exam. Previous-year papers set per subject (ICAR PG) are grouped by subject. */
+export function kindGroups(flow: Flow, kind: Kind): PaperGroup[] {
+  const tests = flow.tests.filter(KINDS[kind].pick);
+  if (kind === "pyq") {
+    const names = [...new Set(tests.map((t) => t.paper ?? ""))];
+    if (names.length > 1) {
+      return names.sort((a, b) => Number(b === "Agricultural Engineering") - Number(a === "Agricultural Engineering") || a.localeCompare(b))
+        .map((n) => ({ key: slugify(n || "other"), name: n || "Other papers", tests: tests.filter((t) => (t.paper ?? "") === n) }));
+    }
+  }
+  if (kind !== "chapter") return byPaper(flow, tests);
+  return flow.papers.flatMap((p): PaperGroup[] => {
+    const areas = areasOf(p, testsOf(p, flow));
+    const href = `${paperPath(flow.exam.code, p.key)}/tests/chapter`;
+    if (!p.pattern && areas.every((a) => a.subject)) { // General Hindi, General Knowledge: a square each
+      return areas.map((a) => ({ key: a.key, name: shortPaper(a.name), paper: p, tests: a.tests, href: `${href}/${a.key}` }));
+    }
+    const own = areas.flatMap((a) => a.tests);
+    return own.length ? [{ key: p.key, name: p.head ? `${p.head.name}: ${p.name}` : p.name, note: p.kind, paper: p, tests: own, href }] : [];
+  });
+}
+
+/** Where a kind's page, or one paper on it, is. */
+export const kindPath = (code: string, kind: Kind, group?: string) => `/mock-tests/${code}/${kind}${group ? `/${group}` : ""}`;
+
+/** The trail of a paper's chapter pages: exam › Chapter-wise tests › paper › topic. */
+export function chapterTrail(flow: Flow, paper: Paper, area?: string): Crumb[] {
+  const code = flow.exam.code;
+  const href = `${paperPath(code, paper.key)}/tests/chapter`;
+  const one = onlyPaper(flow);
+  const items: Crumb[] = [{ label: flow.exam.short_name, href: sectionExamPath(code, "tests") },
+                          { label: KINDS.chapter.title, href: one ? href : kindPath(code, "chapter") }];
+  if (!one && paper.pattern) items.push({ label: shortPaper(paper.head ? `${paper.head.name}: ${paper.name}` : paper.name), href });
+  if (area) items.push({ label: shortPaper(area) });
+  items[items.length - 1] = { label: items[items.length - 1].label };
+  return items;
+}
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 

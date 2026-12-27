@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { type TileItem, Tiles } from "@/components/ExamNav";
 import { testCounts } from "@/components/ExamTests";
 import { Progress } from "@/components/LastVisit";
@@ -19,6 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
 export default async function PaperTests({ params }: { params: Promise<{ code: string; paper: string }> }) {
   const { code, paper: key } = await params;
   const { flow, paper, tests } = await loadPaper(code, key);
+  if (onlyPaper(flow)) redirect(sectionExamPath(flow.exam.code, "tests"));
   const base = `${paperPath(flow.exam.code, paper.key)}/tests`;
   const pyq = tests.filter((t) => t.kind === "previous_year");
   const full = tests.filter((t) => t.kind === "full_length");
@@ -28,13 +30,13 @@ export default async function PaperTests({ params }: { params: Promise<{ code: s
   const span = years.length ? (Math.min(...years) === Math.max(...years) ? `${years[0]}` : `${Math.min(...years)}–${Math.max(...years)}`) : "";
   const freeOf = (l: typeof tests) => (l.some((t) => t.is_free) ? "Free" : undefined);
   const items: TileItem[] = [];
-  if (pyq.length) items.push({ href: `${base}/pyq`, art: "pyq", title: "Previous-year papers (PYQ)",
-    note: `Real papers${span ? ` from ${span}` : ""}, newest first, with solutions`, meta: plural(pyq.length, "paper"), badge: freeOf(pyq) });
-  if (full.length) items.push({ href: `${base}/full`, art: "full", title: "Full-length mock tests",
+  if (full.length) items.push({ href: `${base}/full`, art: "full", title: "Full mock tests",
     note: "The whole paper in the real pattern and time, with rank", meta: plural(full.length, "mock"), badge: freeOf(full) });
   if (chapter) items.push({ href: `${base}/chapter`, art: "chapter", title: "Chapter-wise tests",
     note: `One topic at a time, in ${plural(areas.length, "broad topic")}`, meta: plural(chapter, "test"),
     badge: freeOf(areas.flatMap((a) => a.tests)) });
+  if (pyq.length) items.push({ href: `${base}/pyq`, art: "pyq", title: "Previous-year papers (PYQ)",
+    note: `Real papers${span ? ` from ${span}` : ""}, newest first, with solutions`, meta: plural(pyq.length, "paper"), badge: freeOf(pyq) });
   const pack = tests.flatMap((t) => t.unlock_with).find((p) => !p.is_free);
   return (
     <>

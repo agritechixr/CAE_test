@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
+import { cookies } from "next/headers";
 import FirstVisit from "@/components/FirstVisit";
 import InstallApp from "@/components/InstallApp";
 import OneOpen from "@/components/OneOpen";
 import OfferStrip from "@/components/OfferStrip";
 import { api } from "@/lib/api";
+import FooterGate from "@/components/FooterGate";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import Tracker from "@/components/Tracker";
@@ -42,6 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const strip = early && early.left > 0 ? { price: "₹0", left: early.left, total: early.total, free: true }
     : offer && offer.left && offer.total && prices.length
       ? { price: `₹${(Math.min(...prices) / 100).toLocaleString("en-IN")}`, left: offer.left, total: offer.total } : null;
+  const signedIn = (await cookies()).has("session"); // no "sign up free" for someone who has
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -49,10 +51,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('sidebar-collapsed')==='1')document.documentElement.classList.add('sidebar-collapsed')}catch(e){}" }} />
       </head>
       <body>
-        {strip && <OfferStrip {...strip} />}
+        {strip && <OfferStrip {...strip} signedIn={signedIn} />}
         <SiteHeader />
         <main><FirstVisit />{children}</main>
-        <SiteFooter />
+        <FooterGate><SiteFooter /></FooterGate>
         <OneOpen />
         <Tracker />
         <InstallApp />

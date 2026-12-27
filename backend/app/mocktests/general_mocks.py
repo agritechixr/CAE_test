@@ -6,7 +6,9 @@ chapter tests to the full mocks.
 
     python -m app.mocktests.general_mocks           numbers only, changes nothing
     python -m app.mocktests.general_mocks --apply   build and open them (take a database backup first)
+    python -m app.mocktests.general_mocks --hindi   General Hindi chapter tests of 30, topic by topic (backup first)
 """
+import math
 import random
 import sys
 from collections import defaultdict
@@ -15,6 +17,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.mocktests import builder
+from app.mocktests.rechapter import Item, arrange
 from app.models import (
     Examination, MarkingScheme, MockTest, MockTestQuestion, MockTestSection, Question, QuestionExamination, Subject, Topic,
 )
@@ -83,11 +86,49 @@ def apply(db: Session) -> str:
     return f"{TESTS} General Knowledge full mocks open; {moved} General Hindi full tests moved to the full mocks."
 
 
+def hindi_chapters(db: Session) -> str:
+    """Chapter tests from the General Hindi questions, marked like the paper (1 mark, nothing cut)."""
+    exam = db.scalar(select(Examination).where(Examination.code == EXAM))
+    subject = db.scalar(select(Subject.id).where(Subject.code == "BR_HINDI"))
+    if db.scalar(select(func.count(MockTest.id)).where(MockTest.subject_id == subject, MockTest.kind == MockTestKind.TOPIC_WISE,
+                                                       MockTest.status == PublishStatus.PUBLISHED)):
+        raise SystemExit("Already built.")
+    scheme = db.scalar(select(MarkingScheme.id).where(MarkingScheme.code == "NO_NEGATIVE"))
+    packs = list(db.scalars(select(TestSeries.id).where(TestSeries.examination_id == exam.id, TestSeries.is_active)))
+    place = {s: db.scalar(select(func.max(TestSeriesItem.position)).where(TestSeriesItem.series_id == s)) or 0 for s in packs}
+    made = 0
+    for topic_id, topic in db.execute(select(Topic.id, Topic.name).where(Topic.subject_id == subject).order_by(Topic.id)).all():
+        items = [Item(q, topic, 1, None, MINUTES / 100, 0, (n,)) for n, q in enumerate(db.scalars(
+            select(Question.id).where(Question.topic_id == topic_id, Question.status == QuestionStatus.PUBLISHED,
+                                      Question.type == QuestionType.MCQ).order_by(Question.id)))]
+        for n, (name, chosen) in enumerate(arrange(topic, items), 1):
+            title = f"{name}: test {n} ({exam.short_name})"
+            t = MockTest(slug=builder._slug(f"BPSC General Hindi {topic_id} test {n}"), title=title, examination_id=exam.id,
+                         subject_id=subject, topic_id=topic_id, kind=MockTestKind.TOPIC_WISE, status=PublishStatus.DRAFT,
+                         duration_minutes=5 * math.ceil(sum(i.minutes for i in chosen) / 5), is_free=False)
+            section = MockTestSection(position=0, name="General Hindi", marking_scheme_id=scheme)
+            t.sections.append(section)
+            db.add(t)
+            db.flush()
+            section.questions = [MockTestQuestion(mock_test_id=t.id, question_id=i.question_id, position=p, marks=i.marks)
+                                 for p, i in enumerate(chosen)]
+            db.flush()
+            builder.change_status(db, t, "publish")
+            for s in packs:
+                place[s] += 1
+                db.add(TestSeriesItem(series_id=s, mock_test_id=t.id, position=place[s]))
+            made += 1
+    db.commit()
+    return f"{made} General Hindi chapter tests open."
+
+
 def main(argv: list[str]) -> int:
     from app.core.db import SessionLocal
     db = SessionLocal()
     try:
-        if "--apply" in argv:
+        if "--hindi" in argv:
+            print(hindi_chapters(db))
+        elif "--apply" in argv:
             print(apply(db))
         else:
             tests = pick(db, db.scalar(select(Examination).where(Examination.code == EXAM)))

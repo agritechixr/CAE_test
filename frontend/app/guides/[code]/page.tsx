@@ -67,7 +67,7 @@ export default async function GuidePage({ params }: { params: Promise<{ code: st
 
   return (
     <>
-      <ExamHead exam={e} section="guides" backLabel="All guides" back="/guides" />
+      <ExamHead exam={e} backLabel="Preparation guides" back="/guides" crumbs={[{ label: e.short_name }]} />
       <article className="guide">
         <h2>{e.short_name} syllabus, exam pattern and preparation guide</h2>
         <p className="lead">

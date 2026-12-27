@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
 import AdminStats from "@/components/AdminStats";
 import BackToTop from "@/components/BackToTop";
@@ -35,6 +36,7 @@ const FEATURES = [
 ];
 
 export default async function Home() {
+  const signedIn = (await cookies()).has("session"); // no "sign up free" for someone who has
   const data = await loadExams();
   const failed = !data;
   const exams: ExamInfo[] = data?.exams ?? [];
@@ -54,7 +56,7 @@ export default async function Home() {
 
   return (
     <>
-      {early && early.left > 0 && (
+      {!signedIn && early && early.left > 0 && (
         <Link className="early-strip" href="/signup">
           <span className="early-strip-tag"><Icon name="gift" size={16} /> 100% FREE</span>
           <span>Every test of every exam free for the <b>first {early.total} students</b>, for 12 months.</span>
@@ -93,7 +95,7 @@ export default async function Home() {
         )}
       </section>
 
-      <OfferBanner offer={offer} packs={packs} early={early} />
+      {!(signedIn && early && early.left > 0) && <OfferBanner offer={offer} packs={packs} early={early} />}
 
       <ExamNotices notices={notices} />
       <NewsFeed items={news} />
