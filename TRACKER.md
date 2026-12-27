@@ -123,6 +123,19 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-27 — One way through every exam; drop-downs; BPSC Hindi chapter tests; faster pages for students
+
+- Every exam now works the same way: exam → Full mock tests, Chapter-wise tests or Previous-year papers → paper (or
+  subject) → tests. Exams with one paper show their tests at once; ICAR PG's previous-year papers are chosen by subject.
+  Earlier addresses lead to the new pages.
+- Long pages have drop-downs on top (paper, topic, chapter, test); the normal page stays below (`components/GoTo.tsx`).
+- The Syllabus / Mock tests / Preparation guide tabs under the exam's banner are gone: the menu and the trail do it.
+- The footer shows only on the home, help, about and contact pages. "Free for the first students … Sign up free" is
+  hidden from students who are logged in.
+- BPSC General Hindi: 50 chapter tests of 30 on its 7 topics (`general_mocks.py --hindi`), from the 1,500 questions of
+  the full tests.
+- The list of tests for a logged-in student counts questions in the database instead of loading them all: 0.3 s instead of 3.2 s.
+
 ### 2026-12-27 — Full mocks: a square for each paper
 
 - Mock tests → exam → Full mock tests now shows a square for each paper (BPSC: Paper 1, Paper 2, General Hindi,

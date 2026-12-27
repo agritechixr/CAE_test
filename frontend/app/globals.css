@@ -1218,18 +1218,11 @@ main { padding-bottom: 32px; }
 .exam-hero-text { position: absolute; z-index: 1; left: 24px; bottom: 18px; right: 35%; color: #fff; }
 .exam-hero-text h1 { margin: 0; color: #fff; font-size: 2rem; text-shadow: 0 1px 8px rgba(0,0,0,.3); }
 .exam-hero-text p { margin: 2px 0 0; opacity: .92; }
-.exam-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 18px; border-bottom: 1px solid var(--border); }
-.exam-tabs a { padding: 9px 14px; border-radius: 10px 10px 0 0; color: var(--muted); font-weight: 600; text-decoration: none;
-  border-bottom: 3px solid transparent; margin-bottom: -1px; }
-.exam-tabs a:hover { color: var(--accent); background: var(--accent-soft); }
-.exam-tabs a.active { color: var(--accent-ink); border-bottom-color: var(--accent); }
 @media (max-width: 560px) {
   .exam-hero { height: 120px; }
   .exam-hero-text { left: 14px; bottom: 12px; right: 14px; }
   .exam-hero-text h1 { font-size: 1.5rem; }
   .exam-hero-text p { font-size: .85rem; }
-  .exam-tabs { flex-wrap: nowrap; overflow-x: auto; }
-  .exam-tabs a { white-space: nowrap; padding: 8px 10px; }
 }
 
 /* Exam notification pages */
@@ -1270,6 +1263,8 @@ section.notice-prepare > h2:first-child { margin-top: 0; }
 .exam-hero.compact { height: 96px; }
 .exam-hero.compact .exam-hero-text h1 { font-size: 1.5rem; }
 .exam-hero.compact .exam-hero-text { bottom: 12px; }
+.exam-hero.compact .exam-hero-text p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
+.exam-start > h2:first-child { margin-top: 0; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; margin: 4px 0 22px; }
 .tiles.big { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
 .tile { --t: #2f6b3a; --tb: #eef5ef; position: relative; display: flex; flex-direction: column; gap: 8px; min-height: 170px;
@@ -1658,3 +1653,11 @@ details.owner-card > summary { font-weight: 600; }
 .chapter-part .paper-list.inner { padding: 0 0 8px; }
 .chapter-part .chapter-head { margin: 8px 0 6px; }
 .chapter-line { padding: 12px 16px; border-top: 1px solid var(--border); }
+
+/* Drop-downs above a long page (components/GoTo.tsx) */
+.go-to { display: flex; flex-wrap: wrap; gap: 10px 14px; margin: 4px 0 14px; }
+.go-to label { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 600; color: var(--muted); min-width: 0; flex: 0 1 auto; }
+.go-to select { font: inherit; font-weight: 500; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0 10px; height: 40px; background: var(--surface); max-width: 340px; min-width: 0; }
+.go-to select:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+.chapter-cards > div { scroll-margin-top: 70px; }
+@media (max-width: 600px) { .go-to label { flex: 1 1 100%; } .go-to label span { min-width: 58px; } .go-to select { flex: 1 1 auto; max-width: none; } }

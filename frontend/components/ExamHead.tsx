@@ -3,22 +3,11 @@ import ExamArt from "@/components/ExamArt";
 import { Crumbs } from "@/components/ExamNav";
 import type { ExamInfo } from "@/lib/examinfo";
 
-// An exam's three sections, each its own page: syllabus, mock tests and the preparation guide.
-const TABS = [
-  { key: "syllabus", label: "Syllabus", href: (c: string) => `/syllabus/${c}` },
-  { key: "tests", label: "Mock tests", href: (c: string) => `/mock-tests/${c}` },
-  { key: "guides", label: "Preparation guide", href: (c: string) => `/guides/${c}` },
-] as const;
-
-export type ExamSection = (typeof TABS)[number]["key"];
-
-/** The top of an exam's own pages: back link, the exam's drawing and name, and tabs to its other sections. */
-export default function ExamHead({ exam, section, backLabel, back, crumbs }: {
-  exam: Pick<ExamInfo, "code" | "short_name" | "name">; section: ExamSection; backLabel: string; back?: string;
+/** The top of an exam's own pages: the trail back up, and the exam's drawing and name. */
+export default function ExamHead({ exam, backLabel, back, crumbs }: {
+  exam: Pick<ExamInfo, "code" | "short_name" | "name">; backLabel: string; back?: string;
   crumbs?: { label: string; href?: string }[]; // on a page below the exam's section page: the trail back up
 }) {
-  const tab = TABS.find((t) => t.key === section);
-  const active = section;
   return (
     <>
       {crumbs
@@ -31,12 +20,6 @@ export default function ExamHead({ exam, section, backLabel, back, crumbs }: {
           <p>{exam.name}</p>
         </div>
       </div>
-      <nav className="exam-tabs" aria-label={`${exam.short_name} sections`}>
-        {TABS.map((t) => (
-          <Link key={t.key} href={t.href(exam.code)} className={t.key === active ? "active" : undefined}
-                aria-current={t.key === active ? "page" : undefined}>{t.label}</Link>
-        ))}
-      </nav>
     </>
   );
 }

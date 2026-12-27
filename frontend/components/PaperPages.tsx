@@ -4,12 +4,12 @@ import ExamHead from "@/components/ExamHead";
 import { initials, type TileItem, Tiles } from "@/components/ExamNav";
 import { MakeMyPaper, Remember } from "@/components/LastVisit";
 import type { PublicTest } from "@/lib/api";
-import { type Area, areasOf, byPaper, chapterIn, type Crumb, examPath, type Flow, KINDS, type Paper, type Pattern, paperPath, plural, type Section, shortPaper,
+import { type Area, areasOf, chapterIn, type Crumb, examPath, type Flow, kindGroups, KINDS, onlyPaper, type Paper, type Pattern, paperPath, plural, type Section, shortPaper,
   testsOf, trail } from "@/lib/paperflow";
 
-/** The exam's banner with the trail: Exams › exam › paper › …, on the Syllabus or the Mock tests tab. */
-export function FlowHead({ flow, paper, extra, section = "tests" }: { flow: Flow; paper?: Paper; extra?: Crumb[]; section?: Section }) {
-  return <ExamHead exam={flow.exam} section={section} backLabel="Exams" back="/exams" crumbs={trail(flow, paper, extra, section)} />;
+/** The exam's banner with the trail: Mock tests (or Syllabus) › exam › paper › …. */
+export function FlowHead({ flow, paper, extra, section = "tests", crumbs }: { flow: Flow; paper?: Paper; extra?: Crumb[]; section?: Section; crumbs?: Crumb[] }) {
+  return <ExamHead exam={flow.exam} backLabel={section === "syllabus" ? "Syllabus" : "Mock tests"} back={section === "syllabus" ? "/syllabus" : "/mock-tests"} crumbs={crumbs ?? trail(flow, paper, extra, section)} />;
 }
 
 /** On a paper's syllabus or tests page: remember it ("Last time you were on …") and offer "keep as your paper". */
@@ -42,7 +42,7 @@ export function KindTiles({ flow }: { flow: Flow }) {
   const items: TileItem[] = (["full", "chapter", "pyq"] as const).flatMap((k) => {
     const tests = flow.tests.filter(KINDS[k].pick);
     if (!tests.length) return [];
-    const papers = k === "pyq" ? "" : [...new Set(byPaper(flow, tests).map((g) => shortPaper(g.paper?.head?.name ?? g.name)))].join(", ");
+    const papers = k === "pyq" ? "" : onlyPaper(flow) ? "" : [...new Set(kindGroups(flow, k).map((g) => shortPaper(g.paper?.head?.name ?? g.name)))].join(", ");
     return [{ href: `/mock-tests/${flow.exam.code}/${k}`, art: k, title: KINDS[k].title, note: papers || NOTE[k],
               meta: plural(tests.length, k === "pyq" ? "paper" : "test"), badge: free(tests) }];
   });

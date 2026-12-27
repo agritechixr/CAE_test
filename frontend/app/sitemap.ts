@@ -3,7 +3,7 @@ import { pyq } from "@/lib/free";
 import { api } from "@/lib/api";
 import type { PublicTest } from "@/lib/api";
 import { type ExamInfo, loadExams } from "@/lib/examinfo";
-import { areasOf, paperPath, papersOf, testsOf } from "@/lib/paperflow";
+import { areasOf, kindGroups, kindPath, paperPath, papersOf, testsOf } from "@/lib/paperflow";
 import { noticePath } from "@/lib/notices";
 import { SITE_URL } from "@/lib/site";
 
@@ -13,13 +13,16 @@ export const dynamic = "force-dynamic";
 function flowPages(e: ExamInfo, tests: PublicTest[]): [string, number][] {
   const flow = { exam: e, tests, ...papersOf(e) };
   const out: [string, number][] = [];
+  for (const kind of ["full", "pyq"] as const) {
+    const groups = kindGroups(flow, kind);
+    if (groups.length) out.push([kindPath(e.code, kind), 0.7]);
+    if (groups.length > 1) for (const g of groups) out.push([kindPath(e.code, kind, g.key), 0.6]);
+  }
   for (const p of flow.papers) {
     const base = paperPath(e.code, p.key);
     const own = testsOf(p, flow);
     out.push([`${base}/syllabus`, 0.7]);
-    if (own.length) out.push([`${base}/tests`, 0.7]);
-    if (own.some((t) => t.kind === "previous_year")) out.push([`${base}/tests/pyq`, 0.7]);
-    if (own.some((t) => t.kind === "full_length")) out.push([`${base}/tests/full`, 0.7]);
+    if (own.length && flow.papers.length > 1) out.push([`${base}/tests`, 0.7]);
     const areas = areasOf(p, own);
     if (areas.length) out.push([`${base}/tests/chapter`, 0.7]);
     for (const a of areas) out.push([`${base}/tests/chapter/${a.key}`, 0.6]);

@@ -8,7 +8,7 @@ from collections import defaultdict
 from decimal import Decimal
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.auth.audit import CsvAuditLog
@@ -18,7 +18,7 @@ from app.commerce import service as commerce
 from app.contact import report_notice, send_notice
 from app.core.config import Settings, get_settings
 from app.core.db import get_db
-from app.models import Attempt, Examination, MarkingScheme, MockTest, MockTestSection, Question, Subject, Topic
+from app.models import Attempt, Examination, MarkingScheme, MockTest, MockTestQuestion, MockTestSection, Question, Subject, Topic
 from app.models.enums import AttemptStatus, PublishStatus
 from app.mocktests import analytics, daily, demo as demos, engine
 from app.questions import reports
@@ -30,8 +30,11 @@ from app.schemas.mocktests import (
 router = APIRouter(tags=["student: mock tests"])
 
 
-def _card(test: MockTest, exam: Examination, mine: list[Attempt], cls=TestCard, **extra):
-    items = engine.items(test)
+def _card(test: MockTest, exam: Examination, mine: list[Attempt], cls=TestCard, size: tuple | None = None, **extra):
+    """`size`: (questions, marks) when already counted, so that a long list need not load every question."""
+    if size is None:
+        items = engine.items(test)
+        size = len(items), sum((mq.marks for _, _, mq in items), Decimal(0))
     running = next((a for a in mine if a.status == AttemptStatus.IN_PROGRESS), None)
     finished = [a for a in mine if a.status in engine.FINISHED]
     released = engine.answers_released(test)
@@ -39,8 +42,8 @@ def _card(test: MockTest, exam: Examination, mine: list[Attempt], cls=TestCard, 
     last = max(finished, key=lambda a: a.started_at).id if finished else None
     return cls(
         slug=test.slug, title=test.title, exam_code=exam.code, exam_name=exam.short_name, kind=test.kind,
-        is_free=test.is_free, duration_minutes=test.duration_minutes, question_count=len(items),
-        total_marks=sum((mq.marks for _, _, mq in items), Decimal(0)), sections=[s.name for s in test.sections],
+        is_free=test.is_free, duration_minutes=test.duration_minutes, question_count=size[0],
+        total_marks=size[1], sections=[s.name for s in test.sections],
         pyq_year=test.pyq_year, paper=test.paper, in_progress_attempt=running.id if running else None, attempts=len(finished),
         best_score=best, last_attempt=last, **extra)
 
@@ -90,10 +93,14 @@ def list_tests(
     codes = [exam.upper()] if exam else [] if all_exams else user.exam_code_list
     # Demos are offered on their full test's card, not listed on their own.
     query = select(MockTest).where(MockTest.status == PublishStatus.PUBLISHED, MockTest.demo_of_id.is_(None)).options(
-        selectinload(MockTest.sections).selectinload(MockTestSection.questions))
+        selectinload(MockTest.sections))
     if codes:
         query = query.where(MockTest.examination_id.in_(select(Examination.id).where(Examination.code.in_(codes))))
     tests = [t for t in db.scalars(query.order_by(MockTest.published_at.desc(), MockTest.id.desc())) if engine.is_open(t)]
+    # Counted in the database: loading the questions of thousands of tests took seconds.
+    sizes = {i: (n, marks) for i, n, marks in db.execute(
+        select(MockTestQuestion.mock_test_id, func.count(), func.sum(MockTestQuestion.marks))
+        .where(MockTestQuestion.removal.is_distinct_from(engine.DROP)).group_by(MockTestQuestion.mock_test_id))}
     exams = {e.id: e for e in db.scalars(select(Examination))}
     mine = _my_attempts(db, user, [t.id for t in tests])
     locks = _lock_info(db, tests, user)
@@ -102,7 +109,7 @@ def list_tests(
     topic_ids = {t.topic_id for t in tests if t.topic_id}
     subjects = {x.id: x.name for x in db.scalars(select(Subject).where(Subject.id.in_(subject_ids)))} if subject_ids else {}
     topics = {x.id: x.name for x in db.scalars(select(Topic).where(Topic.id.in_(topic_ids)))} if topic_ids else {}
-    return [_card(t, exams[t.examination_id], mine[t.id], demo=free_demos.get(t.id), subject=subjects.get(t.subject_id),
+    return [_card(t, exams[t.examination_id], mine[t.id], size=sizes.get(t.id, (0, Decimal(0))), demo=free_demos.get(t.id), subject=subjects.get(t.subject_id),
                   topic=topics.get(t.topic_id), **locks.get(t.id, {}))
             for t in tests]
 
