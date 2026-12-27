@@ -123,6 +123,16 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-27 — New draft questions: irrigation, micro irrigation, command area and drainage
+
+- 617 new questions written from study material the owner supplied, in our own words with our own numbers: minor
+  irrigation and command area 225, drip, sprinkler and greenhouse 199, irrigation engineering 140, drainage 53.
+- 398 are multiple-choice, statement, match or numerical-choice questions with worked answers; 204 ask for a number and
+  15 are multiple-select or assertion-reason. The 406 theory questions have a short note for every option.
+- New coverage: land levelling, water conveyance structures, measurement of irrigation water, project economics.
+- Checked against the whole bank before loading: 59 questions that repeated an existing one were left out.
+- Loaded as drafts. Students see none of them; they wait for a monthly release. Database backed up first.
+
 ### 2026-12-27 — Explanations for every option of theory questions
 
 - Result page: under each option of a theory question, one short line says what the option means and why it is right
