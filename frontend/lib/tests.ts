@@ -325,7 +325,7 @@ export type Paper = {
   /** Paused by the student: the clock stands still until it is resumed. */
   paused?: boolean;
   paused_at?: string | null;
-  pauses_left?: number;
+  pauses_left?: number | null; // null: no limit
   status: AttemptStatus;
   server_time: string;
   started_at: string;
