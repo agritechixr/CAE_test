@@ -123,6 +123,12 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-27 — Owner: "Ask feedback" button for students
+
+- Admin → People, the student's page and the overview list: a new button next to WhatsApp opens a chat with a short
+  message, with the student's first name, asking what they liked and what to improve. Nothing is sent by itself.
+- Shown only for students who have started a test, as the message thanks them for practising.
+
 ### 2026-12-27 — No limit on pausing a test (for now)
 
 - Students can pause a test as often as they need and finish it in several sittings; the limit was 2 pauses. This also

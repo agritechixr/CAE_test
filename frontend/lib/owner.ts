@@ -96,6 +96,15 @@ export function ago(iso: string | null | undefined): string {
 export const when = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "—";
 
+/** Asks a student who has taken a test for their opinion, for WhatsApp. */
+export function feedbackText(p: { name: string }): string {
+  const word = p.name.trim().split(/\s+/)[0];
+  const first = word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(); // VINEETA -> Vineeta
+  return `Hi ${first}! 👋 Thank you for practising on AgriEngg Mock Tests.\n\n`
+    + "How was your experience? Please tell us one thing you liked and one thing we should improve.\n\n"
+    + "Your reply will help us make better tests for you. 🙏";
+}
+
 /** A short offer message, for WhatsApp or email. */
 export function offerText(p: { name: string; unpaid_checkouts: string[] }): string {
   const first = p.name.split(" ")[0];
