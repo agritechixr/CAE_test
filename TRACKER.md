@@ -123,6 +123,21 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-27 — Simpler words in questions and options
+
+- All of our own questions read: main subjects, warehousing and state sections, general agriculture, GK, reasoning,
+  maths, Hindi, and the drafts not yet live. 2,198 changed in all (1,910 live, 288 drafts). Hard everyday words
+  ("flow regime", "hasten", "inadvisable") replaced, and options rewritten where they did not fit the question.
+- Options and explanations that had been cut short completed. Numbers such as "1e+06" and "sqrt(3)" in the changed
+  sections now read 10⁶ and √3.
+- Mistakes corrected: two wrong answers (RA04-Q003, F4ST-Q001); club root is common in acid soils (TAH-Q311); a reasoning
+  statement that did not support its answer (GAR3B-Q226); four Hindi questions with two possible answers
+  (BHIN-Q475, Q477, Q514, Q1482); misspelt Hindi idioms.
+- Apart from the two corrected answers, answers did not change; nor did option order, publish status or dates. The
+  copies in published tests nobody has taken were updated too. Official previous-year questions, exam terms,
+  English-vocabulary questions and tests already taken were left alone. Database content only, no code change. A backup
+  was taken before each batch except one, whose old text is saved in its change file.
+
 ### 2026-12-27 — Owner: "Ask feedback" button for students
 
 - Admin → People, the student's page and the overview list: a new button next to WhatsApp opens a chat with a short
