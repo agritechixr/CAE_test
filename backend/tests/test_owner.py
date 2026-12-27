@@ -100,6 +100,13 @@ def test_overview_counts_visitors_signups_sales_and_finds_leads(env, db):
     assert p["total"] == 1 and p["items"][0]["unpaid_checkouts"] == ["GATE pack"]
     d = c.get(f"/api/v1/admin/owner/people/{bob['id']}").json()
     assert d["orders"][0]["status"] == "created" and len(d["visits"]) == 3
+    j = d["journey"]  # the same, readable: one visit, named pages, the checkout, and what to offer
+    assert j["summary"]["visits"] == 1 and j["summary"]["pages"] == 3 and j["summary"]["pages_logged_out"] == 0
+    labels = [e["label"] for e in j["events"]]
+    assert "Home page" in labels and labels.count("Pack page: gate") == 2
+    assert "Started to buy: GATE pack" in labels and "Signed up" in labels
+    assert j["interests"]["packs"] == [["gate", 2]] and any("gate 2 times" in h for h in j["hints"])
+    assert len(j["daily"]) == 30 and j["daily"][-1]["pages"] == 3 and sum(j["hours"]) == 3
     csv_text = c.get("/api/v1/admin/owner/people.csv?show=leads").text
     assert "bob@example.com" in csv_text and "asha@example.com" not in csv_text
 

@@ -17,7 +17,7 @@ from app.auth.deps import get_optional_user, get_user_store, require_admin, requ
 from app.core.config import Settings, get_settings
 from app.core.db import get_db
 from app.models import PageView
-from app.owner import stats, traffic
+from app.owner import journey, stats, traffic
 
 router = APIRouter(tags=["owner"])
 
@@ -153,4 +153,5 @@ def owner_person(user_id: str, owner: UserRecord = Depends(require_owner), db: S
     if user is None:
         raise HTTPException(404, "No such student.")
     everyone = stats.people(db, users.all(), settings, include=user.id)
-    return stats.person_detail(db, user, everyone.get(user.id), datetime.now(timezone.utc))
+    now = datetime.now(timezone.utc)
+    return {**stats.person_detail(db, user, everyone.get(user.id), now), "journey": journey.journey(db, user, now)}

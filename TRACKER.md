@@ -123,6 +123,130 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-27 — Soil mechanics: 609 draft questions
+
+- New set `SLM`, in the subject Soil and Water Conservation Engineering (topic Soil Mechanics, 459) and the Bihar
+  AE Paper I topic Hydraulic Machines and Soil Mechanics (150): index properties, permeability and seepage, shear
+  strength, stresses, slopes, earth pressure and retaining walls, bearing capacity and piles, settlement and
+  consolidation, compaction, subgrades, unsaturated soils, critical state, site investigation, ground improvement.
+- 416 single-answer, 187 numerical and 6 multiple-answer questions, all with worked solutions (282 easy, 279
+  moderate, 48 difficult). The 459 are for GATE, ICAR PG, ICAR T-3/T-4, BPSC, RPSC and UPPSC; the 150 for BPSC only.
+- 3 questions close to ones already in the bank were removed before loading.
+- Loaded as drafts only: not visible to students and not in any test. Database backed up first.
+
+### 2026-12-27 — Theory of machines: 440 draft questions
+
+- New set `TMK` on the supplied course outline, in the subject Engineering Mechanics and Strength of Materials (topic
+  Engineering Mechanics): links, pairs, mechanisms, instantaneous centres, velocity and acceleration (117); friction,
+  screws, pivots and collars, clutches, belts, ropes and chains (126); gears and gear trains (100); turning moment
+  diagrams, flywheels, governors and balancing of rotating masses (97).
+- 273 single-answer, 160 numerical and 7 multiple-answer questions, all with worked solutions (184 easy, 203 moderate,
+  53 difficult). For ICAR PG, ICAR T-3/T-4, BPSC, RPSC and UPPSC.
+- Little or nothing on rolling friction, anti-friction bearings and worm gears: the material barely covers them.
+- 2 questions that repeated official ones were removed before loading.
+- Loaded as drafts only: not visible to students and not in any test. Database backed up first.
+
+### 2026-12-27 — Strength of materials: 364 draft questions
+
+- New set `SMK` on the supplied course outline, in the subject Engineering Mechanics and Strength of Materials: stresses,
+  tapered and composite bars, thermal stress, elastic constants (82); slope and deflection, moment-area and conjugate beam
+  (62); columns (47); propped, fixed and continuous beams, moment distribution, riveted and welded joints, dams (173).
+- 261 single-answer, 98 numerical and 5 multiple-answer questions, all with worked solutions (146 easy, 160 moderate,
+  58 difficult). For ICAR PG, ICAR T-3/T-4, BPSC, RPSC and UPPSC; not GATE, whose syllabus does not have this subject.
+- 5 questions that repeated points already in the bank were removed before loading.
+- Loaded as drafts only: not visible to students and not in any test. Database backed up first.
+
+### 2026-12-27 — Fluid mechanics, second set: 285 draft questions
+
+- New set `FLB` on the same course outline, only on points the first set (`FLM`) does not have: ideal flow patterns
+  (source, sink, doublet, half body), rotating closed vessels, sprinklers, turbulent velocity profiles, friction in smooth
+  and rough pipes, model laws, jets on plates and vanes, turbine ratios and curves, cavitation, pumps, hydraulic devices.
+- 210 single-answer, 74 numerical and 1 multiple-answer questions, all with worked solutions (130 easy, 120 moderate,
+  35 difficult). 80 of them, on hydraulic machines and flow measurement, are for the BPSC exam only.
+- 11 questions that repeated points already in the bank were removed before loading.
+- Loaded as drafts only: not visible to students and not in any test. Database backed up first.
+
+### 2026-12-27 — Fluid mechanics and open channel hydraulics: 379 draft questions
+
+- New set `FLM` on the supplied course outline: fluid properties, pressure and gauges, forces on surfaces, buoyancy,
+  kinematics, energy equation and flow meters, orifices and mouthpieces, notches and weirs, pipe flow and networks,
+  laminar and turbulent flow, open channels, dimensional analysis, models and basic hydraulic machines.
+- 285 single-answer, 91 numerical and 3 multiple-answer questions, all with worked solutions (184 easy, 161 moderate,
+  34 difficult).
+- 23 questions that repeated points already in the bank were removed before loading.
+- Loaded as drafts only: not visible to students and not in any test. Database backed up first.
+
+### 2026-12-27 — 206 thermodynamics, refrigeration and air-conditioning questions (drafts)
+
+- Loaded 206 new questions (codes TRA) as drafts; no student can see them until a monthly release.
+- Topics: gas processes and entropy, steady flow, gas mixtures, Carnot, Otto, diesel and dual cycles, psychrometry,
+  air-conditioning calculations, refrigeration load, cold store design, absorption and steam jet systems, components.
+- 167 single-answer, 36 numerical, 3 multiple-answer; 91 easy, 94 moderate, 21 difficult.
+- 12 written questions were dropped because the bank already asks the same point.
+- Gaps, as the supplied material has no readable pages on them: duct design and room air distribution, physiological
+  principles of comfort, detailed building cooling load, humidifier, dehumidifier and air-conditioner types.
+
+### 2026-12-27 — 175 more heat and mass transfer questions (drafts for a later monthly release)
+- Add-on set `HMR` (175 questions: 156 single choice including match, assertion-reason and statement types, 17 numerical, 2 multiple-correct) from the theory, summaries and review questions of another file the owner supplied; only points the `HMT`, `HMP` and `HMN` sets did not cover, in our own words and with new numbers.
+- Topics: heat generation in spheres and slabs, dielectric heating, fin limits, semi-infinite solids and periodic soil temperature, similarity, turbulent boundary layer, packed beds, tube banks, free convection by geometry, exchanger construction and fouling types, gas radiation, radiation enclosures and shields, diffusion through shells and films, combined heat and mass transfer.
+- Five repeats were dropped after comparison with the whole bank. Loaded as drafts only; database backed up first.
+
+### 2026-12-27 — 92 more heat and mass transfer questions (drafts for a later monthly release)
+- Add-on set `HMN` (92 questions: 85 single choice including match, assertion-reason and statement types, 6 numerical, 1 multiple-correct) after a full second read of a file the owner supplied; only points the `HMT` and `HMP` sets did not cover, in our own words and with new numbers.
+- Topics: transfer processes in unit operations, film coefficient ranges, radiation bodies and laws, thermometer wells, unsteady temperature profiles, laminar and turbulent tube correlations, cross-flow exchangers and the LMTD correction factor, fouling coefficients, diffusion.
+- Seven repeats were dropped after comparison with the whole bank. Loaded as drafts only; database backed up first.
+
+### 2026-12-27 — 51 more heat and mass transfer questions (drafts for a later monthly release)
+- Add-on set `HMP` (51 questions: 40 single choice, 11 numerical) after a page-by-page read of two more files the owner supplied; only points the `HMT` set did not cover, in our own words and with new numbers.
+- Topics: driving force and resistance, methods of measuring conductivity, layers and parallel paths, overall coefficient by area, finned cylinders, dimensional homogeneity, boundary layer growth, radiation resistance, cooling time, 1–2 exchangers, effectiveness, diffusion.
+- Repeats were dropped after comparison with the whole bank. Loaded as drafts only; database backed up first.
+
+### 2026-12-27 — 539 heat and mass transfer questions (drafts for a later monthly release)
+- New set `HMT` (539 questions: 490 single choice including match, assertion-reason and statement types, 41 numerical, 8 multiple-correct), written in our own words from study material the owner supplied, only on the topics of the course outline the owner gave. Every calculated answer comes from the build script.
+- Topics: modes and conductivity, conduction with and without heat generation, composite walls, critical insulation, insulation materials, fins, forced, free and mixed convection, dimensional analysis, boundary layers, lumped heating and cooling, radiation laws and exchange, heat exchangers (LMTD, fouling, NTU), diffusion and mass transfer analogies.
+- Compared with the whole bank before loading; 26 repeats were dropped. Three own diagrams. All formulas tested with the site's formula renderer.
+- Gap: the hot wire method of measuring conductivity is only named in the material, so there is no question on how it works.
+- Loaded as drafts only: nothing is published and no test uses them. Database backed up first.
+
+### 2026-12-27 — 535 watershed planning and management questions (drafts for a later monthly release)
+- New set `WSP` (535 questions: 446 single choice including match, assertion-reason and statement types, 68 numerical, 21 multiple-correct), written in our own words from study material the owner supplied. Every numerical answer is computed in the build script.
+- Topics: watershed concept and surveys, land capability, geomorphology and stream patterns, contours, delineation with GIS, codification, priority indices, sediment yield and sampling, water budget, rainwater harvesting, dry farming, integrated management, monitoring and evaluation, people's participation, project economics.
+- Compared with the whole bank before loading; repeats were dropped. Two own diagrams (stream network, cash flow).
+- Loaded as drafts only: nothing is published and no test uses them. Database backed up first.
+
+### 2026-12-27 — 548 hydrology and groundwater questions (drafts for a later monthly release)
+
+- New set HYA (548 questions, loaded as drafts, nothing published, no test uses them), our own questions and
+  numbers on the topics of a hydrology text the owner supplied: water balance, precipitation, evaporation and
+  infiltration, runoff, recession and unit hydrographs, stream gauging and rating curves, groundwater and wells,
+  flood estimation, frequency and control, reservoir and Muskingum routing, mass curves, pondage and flow
+  duration, reservoir sedimentation, climatic regions, regression and statistics, instantaneous unit hydrograph
+  models, synthetic flow, cloud seeding, snowmelt, overland flow and unsteady flow to wells.
+- Fills thin parts of the bank: Muskingum routing, Gumbel and other flood frequency methods, instantaneous unit
+  hydrograph models, flow duration and pondage, rating curves, trap efficiency, open and cavity wells.
+- Formats: 400 plain multiple-choice (including formula questions), 28 statement, 13 match,
+  15 assertion-reason, 2 labelled-diagram (our own drawings), 10 multiple-select and 80 numerical-answer.
+  Numerical-answer values are computed in the build script. Doubtful or misprinted statements in the text are not used.
+- 41 questions that repeated ones already in the bank or in this set were dropped before loading. Filed under Soil
+  and Water Engineering and Irrigation and Drainage, for all six engineering exams. Database backed up first.
+
+### 2026-12-27 — Owner: each student's full activity on their People page
+
+- Admin → People → a student now shows everything they did on the site, to decide whom to message and what to
+  offer:
+  - "What to offer" hints: the exam they look at most, the pack pages they opened and how often, tests opened but
+    never started, chapters they browse, the hour they are usually online, days since the last visit.
+  - Visits (sessions split at 30 minutes without a page), estimated time on site, pages a visit, first visit and
+    where they came from, devices.
+  - Last 30 days chart (pages viewed, minutes on site, tests started), when they are online by hour and weekday,
+    and bars for the exams, packs and chapters they are interested in.
+  - One timeline, day by day, with readable names (test, pack and exam titles instead of addresses): pages,
+    tests opened, started, written and finished with the score, results, checkouts, payments, pack access,
+    messages and sign-up; filters for tests, packs and payments, pages, sign-up and messages.
+- Includes pages opened in the same browser while not logged in (before sign-up or after logging out), marked so.
+  Built from the visit statistics the privacy policy already describes; owner-only, like the rest of People.
+- New `app/owner/journey.py`; the owner test checks the visits, page names, checkout, hints and charts.
+
 ### 2026-12-27 — Help contacts on the login, sign-up and password pages
 
 - A box under the login, sign-up and forgot-password forms: "Problem signing up or logging in?" with the support
