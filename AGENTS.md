@@ -79,6 +79,8 @@ curl -s -o /dev/null -w '%{http_code}\n' https://agriengg-tests.in/api/health
    - Chapter tests have **30 questions**; only a chapter's last test may be shorter. All of them were remade to this
      size once, with the owner's approval (`app/mocktests/rechapter.py`); tests students had opened were kept.
    - Published tests are never changed; only a reported wrong answer or typo is fixed at once.
+    - `python -m app.mocktests.chapter_release` publishes drafts into chapter tests of 30 (plan, build, check, open,
+      undo; `--hold FILE` keeps doubtful questions as drafts).
     - `python -m app.release` shows what opens at each release and the drafts waiting; `spread` moves scheduled
       full mocks onto the 1sts.
 

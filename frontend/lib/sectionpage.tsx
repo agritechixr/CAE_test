@@ -1,14 +1,17 @@
 /** The pages behind an exam's two tabs, Syllabus (/syllabus/CODE) and Mock tests (/mock-tests/CODE): choose a paper
- *  and land straight on its syllabus or its tests. An exam with one paper skips the choice. */
+ *  for its syllabus, or a kind of test (full mocks, chapter-wise, previous-year papers), whose page lists the tests
+ *  under each paper. An exam with one paper skips this step. */
 import Link from "next/link";
 import { permanentRedirect, redirect } from "next/navigation";
 import ExamHead from "@/components/ExamHead";
-import { ContinueChip } from "@/components/LastVisit";
-import { SectionPapers } from "@/components/PaperPages";
+import { MockList, PaperList } from "@/components/ExamTestPages";
+import { ContinueChip, Progress } from "@/components/LastVisit";
 import { TestRow } from "@/components/PublicTests";
+import { AreaTiles, FlowHead, FlowLinks, KindTiles, SectionPapers } from "@/components/PaperPages";
 import { api } from "@/lib/api";
-import { legacyTarget, loadFlow, onlyPaper, paperPath, sectionExamPath } from "@/lib/paperflow";
+import { areasOf, byPaper, KINDS, legacyTarget, loadFlow, onlyPaper, paperPath, plural, sectionExamPath, shortPaper, testsOf } from "@/lib/paperflow";
 import { rupees } from "@/lib/series";
+import { natural } from "@/lib/testnames";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export async function SectionExam({ code, g, section }: { code: string; g?: string; section: "syllabus" | "tests" }) {
@@ -39,12 +42,12 @@ export async function SectionExam({ code, g, section }: { code: string; g?: stri
       ) : (
         <>
           <ContinueChip code={exam.code} />
-          <div className="tiles-head"><h2>{syllabus ? "Syllabus: choose your paper" : "Mock tests: choose your paper"}</h2></div>
+          <div className="tiles-head"><h2>{syllabus ? "Syllabus: choose your paper" : "What do you want to practise?"}</h2></div>
           <p className="muted">
-            {syllabus ? "Each paper's syllabus, topic by topic, with the exam pattern on top." : "Previous-year papers, full mocks and chapter-wise tests for each paper."}{" "}
+            {syllabus ? "Each paper's syllabus, topic by topic, with the exam pattern on top." : "Inside each one, the tests are arranged paper by paper."}{" "}
             <Link href={other}>{syllabus ? "Go to mock tests →" : "See the syllabus →"}</Link>
           </p>
-          <SectionPapers flow={flow} section={section} />
+          {syllabus ? <SectionPapers flow={flow} /> : <KindTiles flow={flow} />}
         </>
       )}
       {free.length > 0 && (
@@ -55,6 +58,43 @@ export async function SectionExam({ code, g, section }: { code: string; g?: stri
           {packs[0] && <p className="small">All {exam.short_name} tests: <a href={`/series/${packs[0].slug}`}>{packs[0].title} · {rupees(packs[0].offer_price_paise ?? packs[0].price_paise)}</a></p>}
         </section>
       )}
+    </>
+  );
+}
+
+/** /mock-tests/CODE/full, /chapter and /pyq: all the exam's tests of one kind, under the name of each paper. */
+export async function KindPage({ code, g, kind }: { code: string; g?: string; kind: "full" | "chapter" | "pyq" }) {
+  const flow = await loadFlow(code);
+  if (g || onlyPaper(flow)) permanentRedirect(await legacyTarget(code, { g, section: kind })); // old links, one-paper exams
+  const { exam } = flow;
+  const { title, pick } = KINDS[kind];
+  const all = flow.tests.filter(pick);
+  const groups = kind === "chapter"
+    ? flow.papers.map((p) => ({ key: p.key, name: p.head ? `${p.head.name}: ${p.name}` : p.name, note: p.kind, paper: p,
+                                tests: areasOf(p, testsOf(p, flow)).flatMap((a) => a.tests) })).filter((x) => x.tests.length)
+    : byPaper(flow, all);
+  const names = [exam.name, exam.short_name];
+  return (
+    <>
+      <FlowHead flow={flow} extra={[{ label: title }]} />
+      <div className="tiles-head"><h2>{title}</h2><span className="muted small">{plural(all.length, "test")}</span></div>
+      {groups.length > 1 && (
+        <nav className="pills jump" aria-label="Papers">
+          {groups.map((x) => <a key={x.key} className="pill" href={`#${x.key}`}>{shortPaper(x.name)} · {x.tests.length}</a>)}
+        </nav>
+      )}
+      <Progress slugs={all.map((t) => t.slug)} />
+      {groups.length === 0 && <p className="muted">None yet for this exam.</p>}
+      {groups.map((x) => (
+        <section key={x.key} id={x.key} className="paper-group">
+          <div className="tiles-head"><h2>{x.name}</h2><span className="muted small">{plural(x.tests.length, "test")}</span></div>
+          {x.note && <p className="muted small">{x.note}</p>}
+          {kind === "full" ? <MockList tests={[...x.tests].sort(natural)} names={names} />
+            : kind === "pyq" ? <PaperList tests={x.tests} />
+            : <AreaTiles flow={flow} paper={x.paper!} />}
+        </section>
+      ))}
+      <FlowLinks links={[{ href: sectionExamPath(exam.code, "tests"), label: "Back" }]} />
     </>
   );
 }

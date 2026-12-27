@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 // The example path is a real one, so every box opens the page it describes.
 const EX = "/exams/ICAR_T3_T4";
 const PAPER = `${EX}/mains-paper-ii-agriculture`;
-const TESTS = "/mock-tests/ICAR_T3_T4"; // the exam's Mock tests tab: its papers, and the Mains groups
+const TESTS = "/mock-tests/ICAR_T3_T4/full"; // the exam's full mocks, paper by paper, with the Mains groups
 
 type Step = { n: number; title: string; text: string; example: string; href: string; skip?: string };
 const STEPS: Step[] = [
