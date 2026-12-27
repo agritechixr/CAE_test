@@ -29,6 +29,7 @@ from app.practice import IST
 
 RELEASE_DAY, RELEASE_TIME = 1, time(10, 0)
 PER_RELEASE = 2  # full mocks of each paper per release
+SKIPPED = {date(2027, 1, 1)}  # months with no release: January 2027 opened early, on 27 December 2026
 
 
 def release_on(day: date) -> datetime:
@@ -38,12 +39,13 @@ def release_on(day: date) -> datetime:
 def next_release(now: datetime | None = None, after: int = 0) -> datetime:
     """The next release (the 1st at 10:00 IST still to come), or the one `after` months later."""
     now = (now or clock.now()).astimezone(IST)
-    y, m = now.year, now.month
-    if now >= release_on(now.date()):
-        m += 1
-    m += after
-    y, m = y + (m - 1) // 12, (m - 1) % 12 + 1
-    return release_on(date(y, m, 1))
+    day = now.date().replace(day=1)
+    while True:
+        if day not in SKIPPED and now < release_on(day):
+            if after == 0:
+                return release_on(day)
+            after -= 1
+        day = date(day.year + day.month // 12, day.month % 12 + 1, 1)
 
 
 def paper(title: str) -> str:

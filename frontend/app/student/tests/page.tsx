@@ -6,7 +6,9 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { ApiError } from "@/lib/auth";
 import TestCardView from "@/components/TestCard";
 import { TEST_TYPES, tabOf, tests, type TestCard, type TestKind } from "@/lib/tests";
+import { inOrder, nextOf } from "@/lib/chapters";
 import { areaOf, chapterOf, CORE_AREAS, GS_AREAS } from "@/lib/testgroups";
+import { groupBy } from "@/lib/testnames";
 import { useRequireUser } from "@/lib/useUser";
 import Icon from "@/components/Icon";
 import Skeleton from "@/components/Skeleton";
@@ -26,6 +28,33 @@ export default function TestsPage() {
     <Suspense fallback={<p className="muted">Loading…</p>}>
       <TestsPageInner />
     </Suspense>
+  );
+}
+
+/** One chapter: how many tests, how many are done, and the next one. All its tests open below (at once when the
+ *  student is searching or filtering). */
+function Chapter({ title, tests: list, all }: { title: string; tests: TestCard[]; all: boolean }) {
+  const [open, setOpen] = useState(false);
+  const sorted = [...list].sort(inOrder);
+  const done = sorted.filter((t) => t.attempts > 0).length;
+  const next = nextOf(sorted, (t) => t);
+  const href = next && (next.in_progress_attempt ? `/student/test/${next.in_progress_attempt}` : `/student/tests/${next.slug}`);
+  return (
+    <div className="chapter-line">
+      <div className="chapter-card-head">
+        <div>
+          <b>{title}</b>
+          <p className="muted small">{sorted.length} test{sorted.length === 1 ? "" : "s"}{done > 0 && ` · ${done} taken`}</p>
+        </div>
+        <div className="test-actions">
+          {href && <Link className="button small" href={href}>
+            {next.in_progress_attempt ? "Resume test" : next.locked ? "View test" : done > 0 ? "Start next test" : "Start test"}</Link>}
+          {!all && <button type="button" className="button small secondary" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {open ? "Hide tests" : "All tests"}</button>}
+        </div>
+      </div>
+      {(open || all) && <div className="tgrid">{sorted.map((t) => <TestCardView key={t.slug} t={t} hideKind showExam={false} />)}</div>}
+    </div>
   );
 }
 
@@ -195,7 +224,9 @@ function TestsPageInner() {
                     <span className="test-group-name">{g.name}</span>
                     <span className="muted small">{g.tests.length} test{g.tests.length === 1 ? "" : "s"}{taken > 0 && ` · ${taken} taken`}</span>
                   </summary>
-                  <div className="tgrid">{g.tests.map((t) => <TestCardView key={t.slug} t={t} hideKind showExam={false} />)}</div>
+                  {groupBy(g.tests, chapterOf).map(([chapter, rows]) => (
+                    <Chapter key={chapter} title={chapter} tests={rows} all={status !== "all" || !!q} />
+                  ))}
                 </details>
               );
             })

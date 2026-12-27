@@ -123,6 +123,48 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-27 — Chapter tests: 30 questions each, one card for each chapter
+
+- The chapter-wise pages (public and student) show one card for each chapter: tests, questions, how many are done, and
+  a button for the next test. "See all tests" opens the full list, topic by topic.
+- All chapter tests remade with 30 questions (only a chapter's last test can be shorter): 2,143 old tests become 2,235
+  new ones, with the same questions. A topic with 30 questions or more has its own tests; the rest are in
+  "mixed topics" tests, whose start page lists the topics.
+- Left as they are: the 9 tests students had opened, and the full Hindi papers (15, one of them opened).
+- Old tests are archived, not deleted. `app/mocktests/rechapter.py` has plan, build, check, switch and undo.
+- The 1 January 2027 release opens now instead (22 full mocks and the January chapter questions). There is no release
+  on 1 January; the next one is 1 February 2027.
+
+### 2026-12-27 — New draft questions on food plant design and layout
+
+- 254 new questions loaded as drafts, so students do not see them yet. They cover feasibility and break-even,
+  plant location, plant size and utilities, lighting and ventilation, plant layout, pilot plants, engineering
+  economics, process schedules, operations research, building materials, and floors, walls and drains of food plants.
+- They fill the topic "Cost analysis, food processing plant layout and feasibility reports", which had no questions
+  (198), and add to "Building materials and their properties" (48) and "Waste management" (8).
+- 209 of them have a short note for every option. The numericals have a worked solution.
+- 17 repeats of questions already in the bank were left out. The database was backed up first.
+
+### 2026-12-27 — New draft questions: machine design, design of structures, thermodynamics and steam
+
+- 860 new questions loaded as drafts, not visible to students: machine design 295, design of structures 297,
+  thermodynamics and steam (steam properties, boilers, vapour power cycles, steam engines) 268.
+- 586 theory questions have a short simple-English note for every option. Numericals have worked solutions.
+- Questions that repeated ones already in the bank were removed. Values changed by the newer concrete code were left out;
+  the steel design questions follow the older working stress method and say so.
+- Still to do before publishing: `SOM` has no topics for Theory of Machines, Machine Design or Design of Structures, so
+  these drafts sit under Strength of Materials for now.
+
+### 2026-12-27 — New draft questions: irrigation, micro irrigation, command area and drainage
+
+- 617 new questions written from study material the owner supplied, in our own words with our own numbers: minor
+  irrigation and command area 225, drip, sprinkler and greenhouse 199, irrigation engineering 140, drainage 53.
+- 398 are multiple-choice, statement, match or numerical-choice questions with worked answers; 204 ask for a number and
+  15 are multiple-select or assertion-reason. The 406 theory questions have a short note for every option.
+- New coverage: land levelling, water conveyance structures, measurement of irrigation water, project economics.
+- Checked against the whole bank before loading: 59 questions that repeated an existing one were left out.
+- Loaded as drafts. Students see none of them; they wait for a monthly release. Database backed up first.
+
 ### 2026-12-27 — Explanations for every option of theory questions
 
 - Result page: under each option of a theory question, one short line says what the option means and why it is right

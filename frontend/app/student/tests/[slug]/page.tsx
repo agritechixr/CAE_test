@@ -44,7 +44,13 @@ export default function TestInstructions() {
     }
   }
 
-  if (!info) return error ? <p className="error">{error}</p> : <p className="muted">Loading…</p>;
+  if (!info) return error ? (
+    <div className="card">
+      <p className="error">{error}</p>
+      <p>Chapter tests were remade with 30 questions each, so an old link may not open. All the questions are in the new
+        tests. <Link href="/student/tests?type=topic_wise">Open the chapter-wise tests</Link></p>
+    </div>
+  ) : <p className="muted">Loading…</p>;
 
   return (
     <>
