@@ -392,6 +392,7 @@ export type QuestionReview = {
   topper_selected?: number[] | null;
   topper_nat_value?: string | null;
   hi?: HindiText | null;
+  option_notes?: (string | null)[] | null; // theory questions: what each option means, why it is right or wrong
 };
 
 export type Level = "easy" | "medium" | "hard";

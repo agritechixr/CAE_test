@@ -123,6 +123,17 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-27 — Explanations for every option of theory questions
+
+- Result page: under each option of a theory question, one short line says what the option means and why it is right
+  or wrong. Shown only after the test, never on the exam screen. Numerical questions keep their worked solution.
+- New column `questions.option_notes` (migration 0031) and loader `python -m app.questions.option_notes`. Questions,
+  options, answers and marks do not change. The lines are read from the question bank, so tests already taken get
+  them too; they are left out where a test's frozen copy has other options or another answer.
+- Changing a question's options or answer removes its explanations, so an old explanation never stays on a new option.
+- Written for all 9,027 live theory questions of the main subjects, in simple words. New theory questions get them while
+  they are being made.
+
 ### 2026-12-27 — Simpler words in questions and options
 
 - All of our own questions read: main subjects, warehousing and state sections, general agriculture, GK, reasoning,

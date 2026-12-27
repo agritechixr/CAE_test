@@ -394,6 +394,7 @@ class QuestionReview(BaseModel):
     topper_selected: list[int] | None = None
     topper_nat_value: str | None = None
     hi: HindiText | None = None
+    option_notes: list[str | None] | None = None  # theory questions: a line on each option, in option order
 
 
 class Comparison(BaseModel):
