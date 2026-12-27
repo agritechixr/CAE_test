@@ -123,6 +123,22 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-27 — ICAR PG: chapter tests for 16 more subjects; free places for registered students
+
+- 412 chapter tests (12,040 questions, 30 a test, 4 marks and 1 deducted as in the papers) from the previous-year papers
+  of ICAR PG's other subjects: Agronomy, Horticulture, Dairy, Fisheries, Veterinary Science and so on, topic by topic
+  (`app/mocktests/subject_papers.py`; plan, apply, undo). Rehearsed on a copy; opened together with the website update.
+- ICAR PG chapter-wise page: Agricultural Engineering first, then a tile for each other subject.
+- Free for the first 50 students: the two registered students who had not yet logged in got their place too. All 9
+  registered students now have every pack; 41 places left. Papers stay in the packs, which the first 50 get free.
+
+### 2026-12-27 — ICAR PG: previous-year papers of nine more subjects open, subject by subject
+
+- The 54 papers of 2019–2024 in Animal Biotechnology, Animal Sciences, Fisheries Science, Forestry, Home Science,
+  Horticulture, Physical Science, Social Science and Veterinary Science had no subject label and were in no pack, so
+  students could not unlock them. Each now stands under its own subject, like Agricultural Engineering, and is in the
+  ICAR PG pack: 17 subjects, 101 papers. Questions unchanged; database backup taken first.
+
 ### 2026-12-27 — The waiting questions released; exam page by kind of test, then by paper
 
 - The owner released the draft questions early, because the exams are in February: 6,562 questions published, in 902

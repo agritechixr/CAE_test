@@ -129,8 +129,9 @@ function TestsPageInner() {
     const map = new Map<string, { exam: string; area: number; tests: TestCard[] }>();
     for (const t of shown) {
       const area = chapterTab ? areaOf(t) : null;
-      const name = area ? (manyExams ? `${t.exam_name} · ${area.label}` : area.label) : t.exam_name;
-      const g = map.get(name) ?? { exam: t.exam_name, area: area ? AREA_ORDER.indexOf(area.key) : 0, tests: [] };
+      const label = t.paper ?? area?.label; // another subject's tests (ICAR PG Horticulture, …) stand under its name
+      const name = area ? (manyExams ? `${t.exam_name} · ${label}` : label!) : t.exam_name;
+      const g = map.get(name) ?? { exam: t.exam_name, area: area ? (t.paper ? AREA_ORDER.length : AREA_ORDER.indexOf(area.key)) : 0, tests: [] };
       g.tests.push(t);
       map.set(name, g);
     }

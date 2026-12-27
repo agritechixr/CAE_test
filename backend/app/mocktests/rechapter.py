@@ -106,7 +106,7 @@ def contents(chapter: str, items: list[Item]) -> str | None:
 
 def chapter_tests(db: Session) -> list[MockTest]:
     return list(db.scalars(select(MockTest).where(
-        MockTest.kind.in_(CHAPTER_KINDS), MockTest.status == PublishStatus.PUBLISHED, MockTest.demo_of_id.is_(None))))
+        MockTest.kind.in_(CHAPTER_KINDS), MockTest.status == PublishStatus.PUBLISHED, MockTest.paper.is_(None), MockTest.demo_of_id.is_(None))))
 
 
 def kept_ids(db: Session, tests: list[MockTest]) -> set[int]:

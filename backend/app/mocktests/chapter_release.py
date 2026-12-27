@@ -76,7 +76,7 @@ def plan(db: Session, hold: set[str]):
             .join(MockTestQuestion, MockTestQuestion.mock_test_id == MockTest.id)
             .join(MockTestSection, MockTestSection.id == MockTestQuestion.section_id)
             .where(MockTest.examination_id == exam.id, MockTest.kind == MockTestKind.TOPIC_WISE,
-                   MockTest.status == PublishStatus.PUBLISHED, MockTest.exam_pattern_id.is_(None), ~MockTest.is_free,
+                   MockTest.status == PublishStatus.PUBLISHED, MockTest.exam_pattern_id.is_(None), ~MockTest.is_free, MockTest.paper.is_(None),
                    MockTest.title.regexp_match(r": test \d+ \("), MockTest.topic_id.in_(list(chapters)),
                    MockTestSection.marking_scheme_id == schemes[scheme])
             .group_by(MockTest.id).having(size < rechapter.SIZE)).all() if chapters else []
@@ -159,7 +159,7 @@ def check(db: Session, path: Path) -> list[str]:
     m = json.loads(path.read_text())
     new, old, problems = _questions(db, m["new"]), _questions(db, m["old"]), []
     live = _questions(db, [i for i in db.scalars(select(MockTest.id).where(
-        MockTest.status == PublishStatus.PUBLISHED, MockTest.kind.in_(rechapter.CHAPTER_KINDS))) if i not in {*m["old"], *m["new"]}])
+        MockTest.status == PublishStatus.PUBLISHED, MockTest.paper.is_(None), MockTest.kind.in_(rechapter.CHAPTER_KINDS))) if i not in {*m["old"], *m["new"]}])
     for exam, qs in new.items():
         if twice := [q for q, n in Counter(qs).items() if n > 1]:
             problems.append(f"exam {exam}: {len(twice)} question(s) in two new tests")
