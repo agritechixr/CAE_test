@@ -364,7 +364,7 @@ export default function ExamScreen() {
         <table>
           <tbody>
             <tr><th>Time left</th><td>{clockText(leftMs)}</td></tr>
-            <tr><th>Pauses left</th><td>{paper.pauses_left ?? 0}</td></tr>
+            {paper.pauses_left != null && <tr><th>Pauses left</th><td>{paper.pauses_left}</td></tr>}
             {sectionsLeft && paper.sections.map((name, i) => (
               <tr key={name}><th>{name}</th><td>{clockText(sectionsLeft[i] * 1000)}</td></tr>
             ))}
@@ -399,11 +399,12 @@ export default function ExamScreen() {
   const shownLeft = timed ? sectionLeft : remaining;
   const low = shownLeft != null && shownLeft < (timed ? 2 : 5) * 60 * 1000;
   const gate = paper.exam_code === "GATE_AG";
-  const pausesLeft = paper.pauses_left ?? 0;
+  const pausesLeft = paper.pauses_left ?? null; // null: no limit
+  const canPause = pausesLeft !== 0;
 
   return (
     <div className="exam-screen">
-      <ExamGuard active onPause={pausesLeft > 0 ? pauseTest : undefined} />
+      <ExamGuard active onPause={canPause ? pauseTest : undefined} />
       {calcOpen && <Calculator onClose={() => setCalcOpen(false)} />}
       <header className="exam-top">
         <div>
@@ -430,12 +431,12 @@ export default function ExamScreen() {
             <button type="button" className={`button secondary small${calcOpen ? " active" : ""}`} aria-pressed={calcOpen}
                     onClick={() => setCalcOpen(!calcOpen)} title="Scientific calculator, as in the GATE exam"><Icon name="calculator" size={17} /> Calculator</button>
           )}
-          <button type="button" className="button secondary small" disabled={pausing != null || pausesLeft === 0}
+          <button type="button" className="button secondary small" disabled={pausing != null || !canPause}
                   onClick={pauseTest}
-                  title={pausesLeft > 0
-                    ? `Stop the timer and save your answers; resume later from My tests (${pausesLeft} pause${pausesLeft === 1 ? "" : "s"} left)`
+                  title={canPause
+                    ? `Stop the timer and save your answers; resume later from My tests${pausesLeft === null ? "" : ` (${pausesLeft} pause${pausesLeft === 1 ? "" : "s"} left)`}`
                     : "You have used all the pauses for this test"}>
-            {pausing === "pausing" ? "Pausing…" : <><Icon name="pause" size={16} /> Pause ({pausesLeft} left)</>}
+            {pausing === "pausing" ? "Pausing…" : <><Icon name="pause" size={16} /> Pause{pausesLeft === null ? "" : ` (${pausesLeft} left)`}</>}
           </button>
         </div>
         <span className={`save-state ${saveState}`} role="status">

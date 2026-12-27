@@ -92,7 +92,7 @@ export default function HelpPage() {
           <h2><Icon name="timer" size={20} className="accent" /> During a test</h2>
           <ul className="small">
             <li>The test opens in <b>full screen</b>. Copying, selecting text and right-click are off; trying them shows a warning at the top.</li>
-            <li>Pressing <b>Esc</b> warns you and, where pauses are left, offers to <b>pause</b> the test; the clock stops until you resume.</li>
+            <li>Pressing <b>Esc</b> warns you and offers to <b>pause</b> the test; the clock stops until you resume from <b>My tests</b>, as often as you need.</li>
             <li>The question palette shows answered, not answered and <b>marked for review</b> questions; jump to any of them.</li>
             <li>GATE tests have the <b>scientific calculator</b>, as in the real exam.</li>
             <li>Tests that are also in Hindi have an <b>English / हिन्दी</b> switch at the top.</li>
