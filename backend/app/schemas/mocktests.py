@@ -300,7 +300,7 @@ class Paper(BaseModel):
     hindi_questions: int = 0  # questions with a Hindi version: the language switch shows when this is > 0
     paused: bool = False  # paused by the student: nothing runs until it is resumed
     paused_at: datetime | None = None  # the time left is deadline_at - paused_at while paused
-    pauses_left: int = 0  # how many more times the student may pause this attempt
+    pauses_left: int | None = None  # how many more times the student may pause this attempt; None: no limit
     status: AttemptStatus
     server_time: datetime
     started_at: datetime

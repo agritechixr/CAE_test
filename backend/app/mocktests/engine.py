@@ -16,7 +16,7 @@ Rules:
     still accepted for GRACE_SECONDS (saves still on their way).
   * Pausing: the student may pause a running test and resume it later. While paused nothing can be saved, the
     clocks stand still (they are read at paused_at) and the attempt never expires; resuming moves deadline_at and
-    the section clock on by the time paused. An attempt can be paused MAX_PAUSES times.
+    the section clock on by the time paused. An attempt can be paused MAX_PAUSES times (None: no limit).
 """
 import uuid
 from datetime import datetime, timedelta
@@ -351,10 +351,15 @@ def _not_paused(attempt: Attempt) -> None:
         raise HTTPException(423, detail="The test is paused: resume it to continue.")
 
 
-MAX_PAUSES = 2  # pauses allowed per attempt: enough for a real break, too few to look answers up after each question
+# Pauses allowed per attempt; None = no limit, so a long test can be done in several sittings. A number brings the
+# limit back (the site then shows the pauses left). It counts the pauses already used, so running tests are affected.
+MAX_PAUSES: int | None = None
 
 
-def pauses_left(attempt: Attempt) -> int:
+def pauses_left(attempt: Attempt) -> int | None:
+    """None when pauses are not limited."""
+    if MAX_PAUSES is None:
+        return None
     return max(0, MAX_PAUSES - (attempt.pause_count or 0))
 
 
@@ -368,7 +373,7 @@ def pause(db: Session, attempt: Attempt, answers: list[AnswerIn]) -> Attempt:
         finish(db, attempt, auto=True)
         db.commit()
         raise HTTPException(409, detail="Time is up: your test was submitted with the answers saved so far.")
-    if not pauses_left(attempt):
+    if pauses_left(attempt) == 0:
         raise HTTPException(409, detail=f"You have used all {MAX_PAUSES} pauses for this test.")
     test = load_test(db, attempt.mock_test_id)
     if answers:

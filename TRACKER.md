@@ -123,6 +123,13 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-27 — No limit on pausing a test (for now)
+
+- Students can pause a test as often as they need and finish it in several sittings; the limit was 2 pauses. This also
+  holds for tests already started, including those that had used both pauses.
+- The Pause button and the paused screen no longer show "pauses left". The pauses used are still counted.
+- To bring a limit back: set `MAX_PAUSES` in `backend/app/mocktests/engine.py` to a number.
+
 ### 2026-12-27 — Soil mechanics: 609 draft questions
 
 - New set `SLM`, in the subject Soil and Water Conservation Engineering (topic Soil Mechanics, 459) and the Bihar
