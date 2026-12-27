@@ -138,14 +138,15 @@ def opened_mocks(db: Session, since: datetime, now: datetime) -> list[tuple[Mock
 
 
 def new_mocks_post(opened: list[tuple[MockTest, str]], settings: Settings) -> str:
-    """This month's release: how many new full mocks each exam got, with a link to each exam's tests."""
+    """This release: how many new full mocks each exam got, with a link to each exam's tests."""
+    from app.release import next_release
     by_exam: dict[str, int] = {}
     for _, exam in opened:
         by_exam[exam] = by_exam.get(exam, 0) + 1
     lines = [f"🆕 <b>New this month: {len(opened)} full mock tests</b>", ""]
     lines += [f"✅ <b>{escape(e)}</b>: +{n}" for e, n in by_exam.items()]
     lines += ["", f"👉 {escape(link(settings, '/mock-tests', 'release'))}",
-              "New tests open on the 1st of every month."]
+              f"New tests open on the 1st of every month. Next: {next_release():%-d %B}."]
     return "\n".join(lines)
 
 

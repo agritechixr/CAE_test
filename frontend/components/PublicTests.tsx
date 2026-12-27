@@ -36,7 +36,7 @@ export function StatusLabel({ t }: { t: PublicTest }) {
 }
 
 /** The buttons for a test. Logged in, they follow the student's own access: Resume, Start, Take again or Unlock. */
-export function TestActions({ t }: { t: PublicTest }) {
+export function TestActions({ t, startLabel = "Start test" }: { t: PublicTest; startLabel?: string }) {
   const mine = useMine();
   const c = mine?.cards.get(t.slug);
   const s = statusOf(t, c, Boolean(mine?.loggedIn));
@@ -49,7 +49,7 @@ export function TestActions({ t }: { t: PublicTest }) {
   if (s === "done" || s === "open") {
     return (
       <div className="test-actions">
-        <Link className="button small" href={test}>{s === "done" ? "Take again" : "Start test"}</Link>
+        <Link className="button small" href={test}>{s === "done" ? "Take again" : startLabel}</Link>
         {s === "done" && c?.last_attempt && <Link className="button small secondary" href={`/student/results/${c.last_attempt}`}>Result</Link>}
       </div>
     );
@@ -62,7 +62,7 @@ export function TestActions({ t }: { t: PublicTest }) {
         </Link>
       )}
       {t.is_free ? (
-        <Link className="button small secondary" href={test}>Start test</Link>
+        <Link className="button small secondary" href={test}>{startLabel}</Link>
       ) : pack ? (
         <Link className="button small secondary" href={`/series/${pack.slug}`}><Icon name="lock" size={14} /> Unlock</Link>
       ) : (

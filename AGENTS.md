@@ -74,7 +74,11 @@ curl -s -o /dev/null -w '%{http_code}\n' https://agriengg-tests.in/api/health
       published: publish those on the 1st itself.
     - Full mocks: **+2 of each paper per exam per release** when the new questions are enough for full papers by
       the syllabus, otherwise +1. An exam with a known date gets its mocks on the releases before it.
-    - Published tests are never changed; only a reported wrong answer or typo is fixed at once.
+    - No release on 1 January 2027: its tests opened early, on 27 December 2026. The next release is 1 February 2027
+     (`SKIPPED` in `app/release.py`).
+   - Chapter tests have **30 questions**; only a chapter's last test may be shorter. All of them were remade to this
+     size once, with the owner's approval (`app/mocktests/rechapter.py`); tests students had opened were kept.
+   - Published tests are never changed; only a reported wrong answer or typo is fixed at once.
     - `python -m app.release` shows what opens at each release and the drafts waiting; `spread` moves scheduled
       full mocks onto the 1sts.
 
