@@ -25,7 +25,7 @@ export default async function AreaPage({ params }: { params: Promise<{ code: str
   if (i < 0) notFound();
   const a = areas[i];
   const base = `${paperPath(flow.exam.code, paper.key)}/tests`;
-  const names = [flow.exam.name, flow.exam.short_name, ...(paper.head ? [`${paper.head.name.split(" (")[0]} ${paper.name}`] : [])];
+  const names = [...(a.other ? [`${flow.exam.short_name} ${a.name}`] : []), flow.exam.name, flow.exam.short_name, ...(paper.head ? [`${paper.head.name.split(" (")[0]} ${paper.name}`] : [])];
   const at = (x?: (typeof areas)[number]) => x && { href: `${base}/chapter/${x.key}`, label: x.name };
   const chapters = groupBy(a.tests, (t) => chapterIn(a, t));
   return (
@@ -42,7 +42,7 @@ export default async function AreaPage({ params }: { params: Promise<{ code: str
       <div className="chapter-cards">
         {chapters.map(([chapter, rows]) => <ChapterCard key={chapter} title={chapter} tests={rows} names={names} />)}
       </div>
-      <FlowLinks links={[{ href: `${paperPath(flow.exam.code, paper.key)}/syllabus`, label: "This topic in the syllabus" }]} />
+      {!a.other && <FlowLinks links={[{ href: `${paperPath(flow.exam.code, paper.key)}/syllabus`, label: "This topic in the syllabus" }]} />}
       <PrevNext prev={at(areas[i - 1])} next={at(areas[i + 1])} />
     </>
   );

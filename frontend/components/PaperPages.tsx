@@ -4,7 +4,7 @@ import ExamHead from "@/components/ExamHead";
 import { initials, type TileItem, Tiles } from "@/components/ExamNav";
 import { MakeMyPaper, Remember } from "@/components/LastVisit";
 import type { PublicTest } from "@/lib/api";
-import { areasOf, byPaper, chapterIn, type Crumb, examPath, type Flow, KINDS, type Paper, type Pattern, paperPath, plural, type Section, shortPaper,
+import { type Area, areasOf, byPaper, chapterIn, type Crumb, examPath, type Flow, KINDS, type Paper, type Pattern, paperPath, plural, type Section, shortPaper,
   testsOf, trail } from "@/lib/paperflow";
 
 /** The exam's banner with the trail: Exams › exam › paper › …, on the Syllabus or the Mock tests tab. */
@@ -52,12 +52,23 @@ export function KindTiles({ flow }: { flow: Flow }) {
 /** A tile for each broad topic of a paper that has chapter tests. */
 export function AreaTiles({ flow, paper }: { flow: Flow; paper: Paper }) {
   const base = `${paperPath(flow.exam.code, paper.key)}/tests/chapter`;
-  return <Tiles items={areasOf(paper, testsOf(paper, flow)).map((a) => {
+  const areas = areasOf(paper, testsOf(paper, flow));
+  const tiles = (list: Area[]) => <Tiles items={list.map((a) => {
     const chapters = new Set(a.tests.map((t) => chapterIn(a, t))).size;
     return { href: `${base}/${a.key}`, title: a.name, mark: initials(a.name),
              meta: `${plural(a.tests.length, "test")}${chapters > 1 ? ` · ${plural(chapters, "chapter")}` : ""}`,
              badge: free(a.tests) };
   })} />;
+  const others = areas.filter((a) => a.other);
+  if (!others.length) return tiles(areas);
+  return (
+    <>
+      <div className="tiles-head"><h3>Agricultural Engineering</h3></div>
+      {tiles(areas.filter((a) => !a.other))}
+      <div className="tiles-head"><h3>Other subjects, from their previous-year papers</h3></div>
+      {tiles(others)}
+    </>
+  );
 }
 
 /** The Syllabus menu entry, step 2: the exam's papers, each opening straight to its syllabus. A paper set per

@@ -9,6 +9,7 @@
 import { notFound } from "next/navigation";
 import { slugify } from "@/components/ExamNav";
 import type { PublicTest, Topic } from "@/lib/api";
+import { inOrder, partOf } from "@/lib/chapters";
 import { type ExamInfo, loadExam } from "@/lib/examinfo";
 
 export type Subj = ExamInfo["subjects"][number];
@@ -148,7 +149,8 @@ export function trail(flow: Flow, paper?: Paper, extra: Crumb[] = [], section: S
 
 // ---------- broad topics of a paper's chapter tests ----------
 
-export type Area = { key: string; name: string; topic?: Topic; subject?: Subj; tests: PublicTest[] };
+/** `other`: another subject of an exam that sets one paper per subject (ICAR PG Horticulture, Agronomy, …). */
+export type Area = { key: string; name: string; topic?: Topic; subject?: Subj; other?: boolean; tests: PublicTest[] };
 
 const names = (t: Topic): string[] => [t.name, ...t.subtopics.flatMap(names)];
 
@@ -162,15 +164,22 @@ export function areasOf(paper: Paper, tests: PublicTest[]): Area[] {
     ? paper.subjects[0].tree!.map((t) => ({ key: slugify(t.name), name: t.name, topic: t, tests: [] }))
     : paper.subjects.map((s) => ({ key: slugify(s.name), name: s.name, subject: s, tests: [] }));
   const other: Area = { key: "mixed", name: "Mixed practice", tests: [] };
+  const papers = new Map<string, Area>();
   for (const t of chapter) {
+    if (t.paper) {
+      const p = papers.get(t.paper) ?? { key: `subject-${slugify(t.paper)}`, name: t.paper, other: true, tests: [] };
+      p.tests.push(t);
+      papers.set(t.paper, p);
+      continue;
+    }
     const a = areas.find((x) => x.topic ? Boolean(t.topic && names(x.topic).includes(t.topic)) : x.subject!.name === t.subject);
     (a ?? other).tests.push(t);
   }
-  return [...areas, other].filter((a) => a.tests.length > 0);
+  return [...areas, other, ...[...papers.values()].sort((a, b) => a.name.localeCompare(b.name)).map((a) => ({ ...a, tests: a.tests.sort(inOrder) }))].filter((a) => a.tests.length > 0);
 }
 
 /** Within a broad topic: the chapter a test is on. */
-export const chapterIn = (a: Area, t: PublicTest) =>
+export const chapterIn = (a: Area, t: PublicTest) => a.other ? partOf(t.title) :
   (a.topic ? (t.topic && t.topic !== a.topic.name ? t.topic : a.topic.name) : t.topic) ?? t.subject ?? "Mixed practice";
 
 /** Where a syllabus topic's or subject's tests are, if it has any. */

@@ -7,6 +7,8 @@
  * nothing stays visible under "Other chapters" of its side (core or GS).
  */
 
+import { partOf } from "@/lib/chapters";
+
 export type Area = { key: string; label: string; gs: boolean };
 
 export const CORE_AREAS: Area[] = [
@@ -90,7 +92,8 @@ export function byArea<T extends { subject?: string | null; topic?: string | nul
 }
 
 /** Within an area: a broad subject (a whole paper) is split by topic, a narrow one stays together. */
-export function chapterOf(t: { subject?: string | null; topic?: string | null; title: string }): string {
+export function chapterOf(t: { subject?: string | null; topic?: string | null; title: string; paper?: string | null }): string {
+  if (t.paper) return partOf(t.title); // another subject's test (ICAR PG Horticulture, …)
   const s = t.subject ?? "";
   const broad = /paper [12]|workshop staff|professional knowledge|engineering aptitude|general (awareness|knowledge|studies|hindi)/i.test(s);
   return (broad && t.topic) || s || t.topic || "Other";
