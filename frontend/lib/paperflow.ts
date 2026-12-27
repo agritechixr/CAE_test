@@ -65,16 +65,42 @@ export function papersOf(exam: ExamInfo): { papers: Paper[]; choices: Choice[] }
   return { papers, choices };
 }
 
+/** Is the test set on this paper's pattern? Older tests carry the longer name: "Mains Paper 1: General Hindi and …". */
+const onPattern = (t: PublicTest, p: Paper) =>
+  Boolean(t.pattern && p.pattern && (t.pattern === p.pattern.name || t.pattern.startsWith(`${p.pattern.name}:`)));
+
 /** The tests of one paper. */
 export function testsOf(paper: Paper, flow: Pick<Flow, "tests" | "papers">): PublicTest[] {
-  const patterns = new Set(flow.papers.map((p) => p.pattern?.name).filter(Boolean));
   const covered = new Set(flow.papers.flatMap((p) => p.subjects.map((s) => s.name)));
   const mine = new Set(paper.subjects.map((s) => s.name));
   return flow.tests.filter((t) => {
-    if (t.pattern && patterns.has(t.pattern)) return t.pattern === paper.pattern?.name;
+    if (flow.papers.some((p) => onPattern(t, p))) return onPattern(t, paper);
     if (t.subject && covered.has(t.subject)) return mine.has(t.subject);
     return true; // tied to no paper: shown with every paper
   });
+}
+
+/** One heading of an exam's list of tests of one kind: "Paper 1", "General Hindi", "Mains (Paper II): Agriculture". */
+export type PaperGroup = { key: string; name: string; note?: string; paper?: Paper; tests: PublicTest[] };
+
+/** An exam's tests of one kind under its papers, each test once. The subjects no paper covers (BPSC's General Hindi
+ *  and General Knowledge) stand on their own; tests tied to no paper come last. */
+export function byPaper(flow: Flow, tests: PublicTest[]): PaperGroup[] {
+  const left = new Set(tests);
+  const groups: PaperGroup[] = [];
+  const take = (g: Omit<PaperGroup, "tests">, mine: (t: PublicTest) => boolean) => {
+    const own = [...left].filter(mine);
+    own.forEach((t) => left.delete(t));
+    if (own.length) groups.push({ ...g, tests: own });
+  };
+  for (const p of flow.papers) {
+    if (p.pattern) {
+      take({ key: p.key, paper: p, note: p.kind, name: p.head ? `${p.head.name}: ${p.name}` : p.name },
+           (t) => onPattern(t, p) || (!t.pattern && p.subjects.some((s) => s.name === t.subject)));
+    } else for (const s of p.subjects) take({ key: slugify(s.name), name: shortPaper(s.name), paper: p }, (t) => t.subject === s.name);
+  }
+  take({ key: "all", name: groups.length ? "Other tests" : flow.exam.short_name }, () => true);
+  return groups;
 }
 
 export async function loadFlow(code: string): Promise<Flow> {
@@ -152,6 +178,18 @@ export function practiceKey(areas: Area[], topicOrSubject: string): string | nul
   const key = slugify(topicOrSubject);
   return areas.some((a) => a.key === key) ? key : null;
 }
+
+/** The three kinds of test, as their pages name them. */
+export const KINDS = {
+  full: { title: "Full mock tests", pick: (t: PublicTest) => t.kind === "full_length" },
+  chapter: { title: "Chapter-wise tests", pick: (t: PublicTest) => t.kind === "topic_wise" || t.kind === "subject_wise" },
+  pyq: { title: "Previous-year papers (PYQ)", pick: (t: PublicTest) => t.kind === "previous_year" },
+} as const;
+
+/** A paper's name on a small jump link: "Agricultural Engineering Paper 1" -> "Paper 1". */
+export const shortPaper = (name: string) =>
+  name.replace(/^Agricultural Engineering (Paper \d)$/, "$1").replace(/^(Mains Paper \d): .*$/, "$1")
+    .replace(/^Mains \(Paper II\): /, "Mains: ").replace(/ \((BPSC|RPSC|UPPSC)[^)]*\)$/, "");
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 

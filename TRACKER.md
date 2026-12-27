@@ -123,6 +123,21 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-27 — The waiting questions released; exam page by kind of test, then by paper
+
+- The owner released the draft questions early, because the exams are in February: 6,562 questions published, in 902
+  new chapter tests of 30 (105 short tests nobody had opened were remade with them). 20 questions on rules and
+  schemes that need checking stay drafts.
+- `app/mocktests/chapter_release.py`: publishes drafts into chapter tests, for each exam by its own syllabus; plan,
+  build, check, open and undo. For the monthly release from now on.
+- BPSC: 5 new General Knowledge full mocks (100 questions, 2 hours), and the 15 General Hindi full tests moved from the
+  chapter tests to the full mocks (`app/mocktests/general_mocks.py`). To check: the marking rule of the General
+  Knowledge paper (no negative marking assumed).
+- Mock tests → an exam now shows Full mock tests, Chapter-wise tests and Previous-year papers. Each opens one page
+  with the tests under the name of each paper (BPSC: Paper 1, Paper 2, General Hindi, General Knowledge; ICAR T-3/T-4:
+  Prelims and Mains by group; UPPSC: Prelims, Mains Paper 1, Mains Paper 2), with links to jump to a paper.
+- Fixed: UPPSC's Mains mocks showed under all three papers.
+
 ### 2026-12-27 — Chapter tests: 30 questions each, one card for each chapter
 
 - The chapter-wise pages (public and student) show one card for each chapter: tests, questions, how many are done, and

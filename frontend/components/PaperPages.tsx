@@ -4,7 +4,8 @@ import ExamHead from "@/components/ExamHead";
 import { initials, type TileItem, Tiles } from "@/components/ExamNav";
 import { MakeMyPaper, Remember } from "@/components/LastVisit";
 import type { PublicTest } from "@/lib/api";
-import { type Crumb, examPath, type Flow, type Paper, type Pattern, paperPath, plural, type Section, testsOf, trail } from "@/lib/paperflow";
+import { areasOf, byPaper, chapterIn, type Crumb, examPath, type Flow, KINDS, type Paper, type Pattern, paperPath, plural, type Section, shortPaper,
+  testsOf, trail } from "@/lib/paperflow";
 
 /** The exam's banner with the trail: Exams › exam › paper › …, on the Syllabus or the Mock tests tab. */
 export function FlowHead({ flow, paper, extra, section = "tests" }: { flow: Flow; paper?: Paper; extra?: Crumb[]; section?: Section }) {
@@ -34,17 +35,38 @@ export function PatternPills({ p }: { p: Pattern }) {
 const short = (p?: Pattern) => p ? [p.questions != null && `${p.questions} Q`, p.marks != null && `${p.marks} marks`, `${p.duration} min`].filter(Boolean).join(" · ") : undefined;
 const free = (tests: PublicTest[]) => (tests.some((t) => t.is_free) ? "Free" : undefined);
 
-/** The Syllabus or Mock tests menu entry, step 2: the exam's papers, each opening straight to its syllabus or its
- *  tests. A paper set per functional group shows its groups under its name. */
-export function SectionPapers({ flow, section }: { flow: Flow; section: "syllabus" | "tests" }) {
+/** An exam's Mock tests page: what to practise. Each kind's page lists its tests paper by paper. */
+export function KindTiles({ flow }: { flow: Flow }) {
+  const NOTE = { full: "The whole paper in the real pattern and time, with rank", chapter: "One topic at a time",
+                 pyq: "Real papers with solutions" };
+  const items: TileItem[] = (["full", "chapter", "pyq"] as const).flatMap((k) => {
+    const tests = flow.tests.filter(KINDS[k].pick);
+    if (!tests.length) return [];
+    const papers = k === "pyq" ? "" : [...new Set(byPaper(flow, tests).map((g) => shortPaper(g.paper?.head?.name ?? g.name)))].join(", ");
+    return [{ href: `/mock-tests/${flow.exam.code}/${k}`, art: k, title: KINDS[k].title, note: papers || NOTE[k],
+              meta: plural(tests.length, k === "pyq" ? "paper" : "test"), badge: free(tests) }];
+  });
+  return items.length ? <Tiles big items={items} /> : <p className="muted">Tests for this exam are being prepared.</p>;
+}
+
+/** A tile for each broad topic of a paper that has chapter tests. */
+export function AreaTiles({ flow, paper }: { flow: Flow; paper: Paper }) {
+  const base = `${paperPath(flow.exam.code, paper.key)}/tests/chapter`;
+  return <Tiles items={areasOf(paper, testsOf(paper, flow)).map((a) => {
+    const chapters = new Set(a.tests.map((t) => chapterIn(a, t))).size;
+    return { href: `${base}/${a.key}`, title: a.name, mark: initials(a.name),
+             meta: `${plural(a.tests.length, "test")}${chapters > 1 ? ` · ${plural(chapters, "chapter")}` : ""}`,
+             badge: free(a.tests) };
+  })} />;
+}
+
+/** The Syllabus menu entry, step 2: the exam's papers, each opening straight to its syllabus. A paper set per
+ *  functional group shows its groups under its name. */
+export function SectionPapers({ flow }: { flow: Flow }) {
   const tile = (p: Paper, title: string): TileItem => {
-    const tests = testsOf(p, flow);
     const topics = p.subjects.reduce((n, s) => n + s.topics.length, 0);
-    return { href: `${paperPath(flow.exam.code, p.key)}/${section}`, title, mark: initials(p.name),
-             note: section === "tests" ? short(p.pattern) ?? p.kind : p.kind ?? short(p.pattern),
-             meta: section === "tests" ? (tests.length ? plural(tests.length, "test") : "Tests coming soon")
-                                       : `${plural(p.subjects.length, "subject")} · ${plural(topics, "topic")}`,
-             badge: section === "tests" ? free(tests) : undefined };
+    return { href: `${paperPath(flow.exam.code, p.key)}/syllabus`, title, mark: initials(p.name),
+             note: p.kind ?? short(p.pattern), meta: `${plural(p.subjects.length, "subject")} · ${plural(topics, "topic")}` };
   };
   const single = flow.choices.filter((c) => c.papers.length === 1);
   const groups = flow.choices.filter((c) => c.papers.length > 1);
