@@ -1496,7 +1496,7 @@ html.sidebar-collapsed { --sb: 68px; }
 .paper-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 9px;
   background: var(--tone-soft); color: var(--tone); }
 .paper-topic { font-size: 0.78rem; font-weight: 700; color: var(--tone); text-transform: uppercase; letter-spacing: .03em; }
-.paper-year { margin-left: auto; font-size: 0.8rem; font-weight: 600; color: var(--muted, #667); background: var(--tone-soft);
+.paper-top .paper-year { margin-left: auto; font-size: 0.8rem; font-weight: 600; color: var(--muted, #667); background: var(--tone-soft);
   padding: 1px 8px; border-radius: 999px; }
 .paper-title { font-size: 1rem; line-height: 1.4; margin: 2px 0 0; }
 .paper-title a { color: var(--text, inherit); text-decoration: none; }

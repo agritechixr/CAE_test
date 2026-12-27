@@ -123,6 +123,16 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-28 — GATE AG: six more previous-year papers (2010, 2011, 2023–2026)
+
+- 388 questions, each with a short solution in simple words, 26 pictures; 180-minute tests in the GATE AG pack.
+- 2023–2026: answers from the official keys. One 2023 question is left out because the key gave marks to all.
+- 2010 and 2011: no official key was found, so the answers are our own working (the test page says so). One 2010
+  question is left out because its data do not lead to any of its options.
+- Checked on a copy of the database first: a trial student giving the listed answers gets full marks in all six;
+  all formulas render.
+- Previous-year paper list: the years now line up on the left (a style of the research page was changing the rows).
+
 ### 2026-12-27 — One way through every exam; drop-downs; BPSC Hindi chapter tests; faster pages for students
 
 - Every exam now works the same way: exam → Full mock tests, Chapter-wise tests or Previous-year papers → paper (or
