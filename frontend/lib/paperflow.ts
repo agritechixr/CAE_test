@@ -7,7 +7,7 @@
  * subjects" paper. A test belongs to the paper of its pattern, else to every paper that covers its subject.
  */
 import { notFound } from "next/navigation";
-import { slugify } from "@/components/ExamNav";
+import { initials, slugify } from "@/components/ExamNav";
 import type { PublicTest, Topic } from "@/lib/api";
 import { inOrder, partOf } from "@/lib/chapters";
 import { type ExamInfo, loadExam } from "@/lib/examinfo";
@@ -198,7 +198,13 @@ export const KINDS = {
 /** A paper's name on a small jump link: "Agricultural Engineering Paper 1" -> "Paper 1". */
 export const shortPaper = (name: string) =>
   name.replace(/^Agricultural Engineering (Paper \d)$/, "$1").replace(/^(Mains Paper \d): .*$/, "$1")
-    .replace(/^Mains \(Paper II\): /, "Mains: ").replace(/ \((BPSC|RPSC|UPPSC)[^)]*\)$/, "");
+    .replace(/^Mains \(Paper II\): /, "Mains: ").replace(/ \((BPSC|RPSC|UPPSC)[^)]*\)$/, "").replace(/^General Knowledge$/, "General Knowledge (GS)");
+
+/** The letters on a paper's square: "P1", "P2", "हि", "GS", else its initials. */
+export const paperMark = (name: string) => {
+  const n = name.match(/Paper (\d)$/);
+  return n ? `P${n[1]}` : /^Prelims/.test(name) ? "Pre" : /Hindi/.test(name) ? "हि" : /\(GS\)/.test(name) ? "GS" : initials(name.replace(/^Mains: /, ""));
+};
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 

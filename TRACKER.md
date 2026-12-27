@@ -123,6 +123,12 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-27 — Full mocks: a square for each paper
+
+- Mock tests → exam → Full mock tests now shows a square for each paper (BPSC: Paper 1, Paper 2, General Hindi,
+  General Knowledge (GS)); a paper's square opens its tests at `/mock-tests/CODE/full/PAPER`. Chapter-wise tests work the
+  same way. An exam with one paper opens its tests at once.
+
 ### 2026-12-27 — ICAR PG: chapter tests for 16 more subjects; free places for registered students
 
 - 412 chapter tests (12,040 questions, 30 a test, 4 marks and 1 deducted as in the papers) from the previous-year papers
