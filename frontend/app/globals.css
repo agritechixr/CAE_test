@@ -782,7 +782,7 @@ header .nav-links > * { white-space: nowrap; }
 .followup .button.small { padding: 4px 10px; font-size: 0.82rem; }
 .tag { display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: #eef2ec; color: #3b4a3e; margin: 0 4px 4px 0; white-space: nowrap; }
 .tag-customer { background: #dcefdc; color: #1f5a2a; font-weight: 600; }
-.tag-checkout { background: #fde8cf; color: #8a4b0b; font-weight: 600; }
+.tag-checkout, .tag-email { background: #fde8cf; color: #8a4b0b; font-weight: 600; }
 .tag-new { background: #dbe9f6; color: #1f4f7a; }
 .tag-active { background: #e3f2e6; color: #2b6b38; }
 .tag-inactive { background: #f1ecec; color: #7a5252; }

@@ -123,6 +123,12 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-28 — People page: right labels for new sign-ups
+
+- A student who signed up but never entered the email code was shown as "Inactive 30+ days" at once. The 30 days now
+  count from the sign-up when there is no visit yet.
+- Such accounts show a new label, "Email not confirmed". Test added.
+
 ### 2026-12-28 — Shared posters kept by date
 
 - Each poster sent to Telegram is also saved in `instagram/DATE/` in the project folder (not in the repository), ready to upload

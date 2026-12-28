@@ -139,3 +139,18 @@ def test_last_visit_is_later_than_the_login_when_the_student_stays_logged_in(env
     assert row()["last_login_at"] == before["last_login_at"]  # the login time itself stays as it was
     person = c.get(f"/api/v1/admin/owner/people/{bob}").json()
     assert datetime.fromisoformat(person["last_seen"]) == later == datetime.fromisoformat(person["last_active"])
+
+
+def test_a_new_signup_without_the_email_code_is_not_called_inactive():
+    from datetime import datetime, timedelta, timezone
+
+    from app.auth.csv_store import UserRecord
+    from app.owner.stats import Person
+
+    now = datetime(2026, 12, 28, 12, tzinfo=timezone.utc)
+    joined = lambda ago, **kw: Person(UserRecord("x", "Bob", "bob@example.com", "", "", created_at=(now - ago).isoformat(), **kw))
+    assert joined(timedelta(minutes=41)).tags(now) == ["New", "Email not confirmed", "No test yet"]
+    assert "Inactive 30+ days" not in joined(timedelta(days=20)).tags(now)
+    assert "Inactive 30+ days" in joined(timedelta(days=31)).tags(now)
+    seen = (now - timedelta(days=1)).isoformat()
+    assert joined(timedelta(days=60), email_verified_at=seen, last_login_at=seen).tags(now) == ["Active", "No test yet"]

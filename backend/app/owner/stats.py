@@ -115,10 +115,13 @@ class Person:
             t.append("Checkout not finished")
         if signed and now - signed <= timedelta(days=7):
             t.append("New")
+        if not self.user.email_verified_at:
+            t.append("Email not confirmed")
         active = self.last_active
+        quiet_since = active or signed  # never came back after signing up: count from the sign-up
         if active and now - active <= timedelta(days=7):
             t.append("Active")
-        elif not active or now - active > timedelta(days=30):
+        elif not quiet_since or now - quiet_since > timedelta(days=30):
             t.append("Inactive 30+ days")
         if not self.attempts:
             t.append("No test yet")
