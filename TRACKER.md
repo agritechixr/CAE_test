@@ -123,6 +123,12 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-28 — Monthly reminder email
+
+- On the first Sunday of a month, students who have not used the site for 7 days get one short email with a poster of their own
+  exam, in place of that Sunday's weekly email (`app/reminder.py`). Verified emails only; no database change.
+- The link that stops the weekly email stops the reminder too; the page behind it now says so. Test added.
+
 ### 2026-12-28 — Users page: the real last visit
 
 - "Last login" showed the last time a login code was typed. A login lasts 30 days, so students who came back later looked inactive.

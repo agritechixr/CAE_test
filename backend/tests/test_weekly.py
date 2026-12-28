@@ -67,3 +67,47 @@ def test_without_chosen_exams_the_exams_of_their_tests_count(bank, db, monkeypat
 def test_test_accounts_never_get_the_weekly_email(bank):
     student(bank, {**PRIYA, "email": "ravi@example.com"})
     assert weekly.recipients(bank["env"]["store"]) == []  # @example.com addresses never receive mail
+
+
+def test_monthly_reminder_only_on_the_first_sunday_and_only_for_students_who_are_away(bank, db, tick, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+
+    from app.models import PageView
+    import uuid
+
+    monkeypatch.setattr(weekly, "NO_MAIL_DOMAINS", ("@example.com",))
+    store = bank["env"]["store"]
+    settings = Settings(**{**bank["env"]["settings"].model_dump(), "smtp_host": "smtp.test",
+                           "smtp_from": "site@mail.test", "site_url": "https://site.example"})
+    student(bank, PRIYA)
+    me = store.find(email="priya@mail.test")
+    store.update(me.id, exam_codes="GATE_AG", primary_exam="GATE_AG")
+    publish(bank, build_test(bank, title="Full mock 7"))
+    now = [datetime(2027, 3, 7, 3, 30, tzinfo=timezone.utc)]  # a first Sunday, 9:00 in India
+    monkeypatch.setattr(weekly.clock, "now", lambda: now[0])
+    store.update(me.id, last_login_at=(now[0] - timedelta(days=20)).isoformat())
+    sent = []
+    send = lambda s, msg: sent.append(msg) or True  # noqa: E731
+    go = lambda: weekly.run(db, settings, store, send=send, gap=0)  # noqa: E731
+
+    assert go()["reminded"] == 1 and len(sent) == 1
+    msg = sent[0]
+    body = msg.get_body(("plain",)).get_content()
+    assert msg["Subject"] == "Priya, your GATE AG tests are waiting" and "1 full mock" in body
+    assert "https://site.example/mock-tests/GATE_AG" in body and "/unsubscribe?u=" in body
+    assert msg["List-Unsubscribe-Post"] == "List-Unsubscribe=One-Click"
+    pictures = [p for p in msg.walk() if p.get_content_type() == "image/jpeg"]
+    assert len(pictures) == 1 and pictures[0]["Content-ID"] == "<poster>" and len(pictures[0].get_content()) < 200_000
+    assert go()["skipped"] == 1  # not twice
+
+    for _ in range(3):  # the other Sundays of the month: no reminder
+        now[0] += timedelta(days=7)
+        assert go()["reminded"] == 0
+    now[0] = datetime(2027, 4, 4, 3, 30, tzinfo=timezone.utc)
+    db.add(PageView(visitor_id="v-priya-12345", user_id=uuid.UUID(me.id), path="/student", device="phone",
+                    created_at=now[0] - timedelta(days=2)))
+    db.commit()
+    assert go()["reminded"] == 0  # came back two days ago, on the old login
+    now[0] = datetime(2027, 5, 2, 3, 30, tzinfo=timezone.utc)
+    bank["client"].post("/api/v1/email/unsubscribe", params={"u": me.id, "t": weekly.token(settings, me.id)})
+    assert go()["reminded"] == 0  # turned our emails off
