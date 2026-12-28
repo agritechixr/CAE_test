@@ -115,10 +115,13 @@ class Person:
             t.append("Checkout not finished")
         if signed and now - signed <= timedelta(days=7):
             t.append("New")
+        if not self.user.email_verified_at:
+            t.append("Email not confirmed")
         active = self.last_active
+        quiet_since = active or signed  # never came back after signing up: count from the sign-up
         if active and now - active <= timedelta(days=7):
             t.append("Active")
-        elif not active or now - active > timedelta(days=30):
+        elif not quiet_since or now - quiet_since > timedelta(days=30):
             t.append("Inactive 30+ days")
         if not self.attempts:
             t.append("No test yet")
@@ -140,15 +143,43 @@ class Person:
         }
 
 
+def last_visits(db: Session) -> dict[str, datetime]:
+    """When each account last used the site: opened a page, worked on a test or started a purchase.
+
+    A login lasts for weeks, so the last login alone is much older than the last visit.
+    """
+    last: dict[str, datetime] = {}
+    for query in (
+        select(PageView.user_id, func.max(PageView.created_at)).where(PageView.user_id.is_not(None)).group_by(PageView.user_id),
+        select(Attempt.user_id, func.max(func.coalesce(Attempt.last_activity_at, Attempt.started_at))).group_by(Attempt.user_id),
+        # A test handed in by the clock (auto-submitted) is not a visit.
+        select(Attempt.user_id, func.max(Attempt.submitted_at)).where(Attempt.status == AttemptStatus.SUBMITTED)
+        .group_by(Attempt.user_id),
+        select(Order.user_id, func.max(Order.created_at)).group_by(Order.user_id),
+    ):
+        for uid, t in db.execute(query):
+            if uid is not None and t is not None:
+                last[_uid(uid)] = max(filter(None, (last.get(_uid(uid)), utc(t))))
+    return last
+
+
+def last_seen(user: UserRecord, visits: dict[str, datetime]) -> datetime | None:
+    """The last visit or the last login, whichever is later."""
+    return max(filter(None, (visits.get(user.id), parse_iso(user.last_login_at))), default=None)
+
+
 def people(db: Session, users: list[UserRecord], settings: Settings, include: str | None = None) -> dict[str, Person]:
     """Everyone but staff; `include` keeps that one account even if it is staff (its own page)."""
     staff = staff_ids(users, settings) - {include}
     by_id = {u.id: Person(u) for u in users if u.id not in staff}
 
-    for uid, n, last in db.execute(select(PageView.user_id, func.count(), func.max(PageView.created_at))
-                                   .where(PageView.user_id.is_not(None)).group_by(PageView.user_id)):
+    visits = last_visits(db)
+    for p in by_id.values():
+        p.last_seen = last_seen(p.user, visits)
+    for uid, n in db.execute(select(PageView.user_id, func.count())
+                             .where(PageView.user_id.is_not(None)).group_by(PageView.user_id)):
         if (p := by_id.get(_uid(uid))):
-            p.page_views, p.last_seen = n, utc(last)
+            p.page_views = n
     interest = PageView.path.like(f"{INTEREST_PATHS[0]}%") | PageView.path.like(f"{INTEREST_PATHS[1]}%")
     for uid, n in db.execute(select(PageView.user_id, func.count()).where(PageView.user_id.is_not(None), interest)
                              .group_by(PageView.user_id)):

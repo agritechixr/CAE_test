@@ -782,7 +782,7 @@ header .nav-links > * { white-space: nowrap; }
 .followup .button.small { padding: 4px 10px; font-size: 0.82rem; }
 .tag { display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: #eef2ec; color: #3b4a3e; margin: 0 4px 4px 0; white-space: nowrap; }
 .tag-customer { background: #dcefdc; color: #1f5a2a; font-weight: 600; }
-.tag-checkout { background: #fde8cf; color: #8a4b0b; font-weight: 600; }
+.tag-checkout, .tag-email { background: #fde8cf; color: #8a4b0b; font-weight: 600; }
 .tag-new { background: #dbe9f6; color: #1f4f7a; }
 .tag-active { background: #e3f2e6; color: #2b6b38; }
 .tag-inactive { background: #f1ecec; color: #7a5252; }
@@ -1496,7 +1496,7 @@ html.sidebar-collapsed { --sb: 68px; }
 .paper-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 9px;
   background: var(--tone-soft); color: var(--tone); }
 .paper-topic { font-size: 0.78rem; font-weight: 700; color: var(--tone); text-transform: uppercase; letter-spacing: .03em; }
-.paper-year { margin-left: auto; font-size: 0.8rem; font-weight: 600; color: var(--muted, #667); background: var(--tone-soft);
+.paper-top .paper-year { margin-left: auto; font-size: 0.8rem; font-weight: 600; color: var(--muted, #667); background: var(--tone-soft);
   padding: 1px 8px; border-radius: 999px; }
 .paper-title { font-size: 1rem; line-height: 1.4; margin: 2px 0 0; }
 .paper-title a { color: var(--text, inherit); text-decoration: none; }

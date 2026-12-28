@@ -123,6 +123,49 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-28 — People page: right labels for new sign-ups
+
+- A student who signed up but never entered the email code was shown as "Inactive 30+ days" at once. The 30 days now
+  count from the sign-up when there is no visit yet.
+- Such accounts show a new label, "Email not confirmed". Test added.
+
+### 2026-12-28 — Shared posters kept by date
+
+- Each poster sent to Telegram is also saved in `instagram/DATE/` in the project folder (not in the repository), ready to upload
+  to Instagram, with a caption and five hashtags (Instagram's limit) in that day's `captions.txt`.
+- A day's folder is deleted by itself after five days. Tests added.
+
+### 2026-12-28 — Monthly reminder email
+
+- On the first Sunday of a month, students who have not used the site for 7 days get one short email with a poster of their own
+  exam, in place of that Sunday's weekly email (`app/reminder.py`). Verified emails only; no database change.
+- The link that stops the weekly email stops the reminder too; the page behind it now says so. Test added.
+
+### 2026-12-28 — Users page: the real last visit
+
+- "Last login" showed the last time a login code was typed. A login lasts 30 days, so students who came back later looked inactive.
+- The Users page and each person's page now show "Last visit": the latest of page views, work on a test, purchases and logins.
+  The login time stays below it in small text. Test added.
+
+### 2026-12-28 — GATE AG: full papers for 2007, 2008, 2009 and 2013
+
+- The four partial previous-year tests are replaced by full papers: 2007 (85 questions, 150 marks), 2008 (83, 147), 2009 (59, 98) and
+  2013 (65, 100). Nobody had opened the partial ones; they are archived. 2006 stays partial: there is no paper file and students have taken it.
+- 2013 follows a copy of the official key. No official key was found for 2007 to 2009, so those answers are worked out; the start page says so.
+- Left out: two questions of 2008 (one has no finite answer, one needs a value that is not printed) and one of 2009 (two options are equal).
+- Every question has a short solution. Doubtful ones say so in the solution.
+- Marking as in the real papers: 1/4 negative in 2007 and 2008, 1/3 in 2009 and 2013, none on the second question of a linked pair.
+
+### 2026-12-28 — GATE AG: six more previous-year papers (2010, 2011, 2023–2026)
+
+- 388 questions, each with a short solution in simple words, 26 pictures; 180-minute tests in the GATE AG pack.
+- 2023–2026: answers from the official keys. One 2023 question is left out because the key gave marks to all.
+- 2010 and 2011: no official key was found, so the answers are our own working (the test page says so). One 2010
+  question is left out because its data do not lead to any of its options.
+- Checked on a copy of the database first: a trial student giving the listed answers gets full marks in all six;
+  all formulas render.
+- Previous-year paper list: the years now line up on the left (a style of the research page was changing the rows).
+
 ### 2026-12-27 — One way through every exam; drop-downs; BPSC Hindi chapter tests; faster pages for students
 
 - Every exam now works the same way: exam → Full mock tests, Chapter-wise tests or Previous-year papers → paper (or

@@ -164,7 +164,8 @@ class MyExamsOut(BaseModel):
 
 class AdminUserOut(UserOut):
     is_active: bool
-    last_login_at: str
+    last_login_at: str  # the last time a login code was typed in
+    last_seen_at: str  # the last visit; a login lasts for weeks, so this is often later
 
 
 class AdminUserUpdateIn(BaseModel):

@@ -18,7 +18,7 @@ export type User = {
   created_at: string;
 };
 
-export type AdminUser = User & { is_active: boolean; last_login_at: string };
+export type AdminUser = User & { is_active: boolean; last_login_at: string; last_seen_at: string };
 
 export type Contact = "email" | "phone";
 

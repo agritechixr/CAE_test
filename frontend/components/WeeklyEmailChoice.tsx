@@ -45,8 +45,9 @@ export default function WeeklyEmailChoice({ u, t }: { u: string; t: string }) {
           <p>
             {state.first_name ? `${state.first_name}, ` : ""}
             {state.weekly
-              ? <>you get one email a week: new tests in your exams, the chapters your results show as weak, and exam notifications.</>
-              : <>the weekly email is <b>off</b>. {changed && "You will not get it any more."}</>}
+              ? <>you get one email a week: new tests in your exams, the chapters your results show as weak, and exam notifications.
+                If you are away for a week, you may get a short reminder instead, once a month at most.</>
+              : <>the weekly email and the reminder are <b>off</b>. {changed && "You will not get them any more."}</>}
           </p>
           {state.weekly
             ? <button className="button" disabled={busy} onClick={() => choose(false)}>Stop the weekly email</button>
