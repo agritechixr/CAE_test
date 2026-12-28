@@ -780,6 +780,10 @@ header .nav-links > * { white-space: nowrap; }
 .lead-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .followup { display: inline-flex; gap: 6px; flex-wrap: wrap; }
 .followup .button.small { padding: 4px 10px; font-size: 0.82rem; }
+.modal.ready-message { max-width: 620px; max-height: calc(100vh - 32px); overflow-y: auto; }
+.ready-message label { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; font-size: 0.9rem; }
+.ready-message input, .ready-message select, .ready-message textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: inherit; }
+.ready-quote { border-left: 3px solid var(--accent); padding: 4px 10px; white-space: pre-wrap; max-height: 120px; overflow-y: auto; }
 .tag { display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: #eef2ec; color: #3b4a3e; margin: 0 4px 4px 0; white-space: nowrap; }
 .tag-customer { background: #dcefdc; color: #1f5a2a; font-weight: 600; }
 .tag-checkout, .tag-email { background: #fde8cf; color: #8a4b0b; font-weight: 600; }

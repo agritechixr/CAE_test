@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import FollowUp from "@/components/FollowUp";
 import OwnerGate from "@/components/OwnerGate";
 import PersonJourney from "@/components/PersonJourney";
+import ReadyMessage from "@/components/ReadyMessage";
 import { ApiError } from "@/lib/auth";
 import { ago, owner, rupees, when, type PersonDetail } from "@/lib/owner";
 
@@ -39,7 +40,7 @@ export default function PersonPage() {
         </div>
       )}
       <section className="owner-tiles">
-        <div className="stat"><span>Email</span><b className="small-b">{p.email}</b><small className="muted">{p.email_verified ? "✓ verified" : "not verified"}</small></div>
+        <div className="stat"><span>Email</span><b className="small-b"><ReadyMessage to={p} label={p.email} className="link" /></b><small className="muted">{p.email_verified ? "✓ verified" : "not verified"}</small></div>
         <div className="stat"><span>Mobile</span><b className="small-b">{p.phone}</b><small className="muted">{p.phone_verified ? "✓ verified" : "not verified"}</small></div>
         <div className="stat"><span>Exams</span><b className="small-b">{p.exams.map((e) => e.replaceAll("_", " ")).join(", ") || "—"}</b><small className="muted">main: {p.primary_exam?.replaceAll("_", " ") ?? "—"}</small></div>
         <div className="stat"><span>Joined</span><b className="small-b">{when(p.signed_up)}</b></div>

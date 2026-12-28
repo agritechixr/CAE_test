@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import FollowUp from "@/components/FollowUp";
 import OwnerGate from "@/components/OwnerGate";
+import ReadyMessage from "@/components/ReadyMessage";
 import { ApiError } from "@/lib/auth";
 import { ago, owner, rupees, type PeoplePage } from "@/lib/owner";
 
@@ -48,7 +49,7 @@ export default function PeoplePageView() {
         <a className="button secondary small" href={owner.csvUrl(show)}>⬇ Download this list (CSV)</a>
       </div>
       <p className="muted">Every student with what they did: visits, tests, scores, purchases and checkouts they did not
-        finish. Open a name for the full history. Use WhatsApp, call or email to send an offer.</p>
+        finish. Open a name for the full history. Click an email address to choose a ready message for that student.</p>
       <div className="filters">
         {SHOWS.map((s) => (
           <button key={s.key} type="button" className={`chip${show === s.key ? " active" : ""}`} onClick={() => setShow(s.key)}>
@@ -74,7 +75,7 @@ export default function PeoplePageView() {
                 <tr key={p.id}>
                   <td>
                     <Link href={`/admin/people/${p.id}`}><b>{p.name}</b></Link>
-                    <div className="muted">{p.email}<br />{p.phone}</div>
+                    <div className="muted"><ReadyMessage to={p} label={p.email} className="link" /><br />{p.phone}</div>
                   </td>
                   <td>{p.primary_exam?.replaceAll("_", " ") ?? "—"}</td>
                   <td>{ago(p.last_active)}<div className="muted">joined {ago(p.signed_up)}</div></td>
