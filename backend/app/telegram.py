@@ -351,7 +351,8 @@ def post_promo(db: Session, settings: Settings, bot: Telegram, state: dict, slot
                users=None, keep: Path | None = None) -> list[str]:
     """The combined exams poster (app/promo.py): twice a day (slot 0 = the 10:00 run, 1 = the 21:00 run).
     Each slot posts once; a run the Mac missed while asleep posts for the slot of the hour it runs at.
-    `keep`: also save the poster there, as DATE/telegram-poster-morning.png or -night.png."""
+    `keep`: also save the poster there, as DATE/telegram-poster-morning.png or -night.png, with
+    an Instagram caption in DATE/captions.txt."""
     now = clock.now().astimezone(practice.IST)
     slot = (0 if now.hour < 15 else 1) if slot is None else slot
     key = f"{now.date().isoformat()}/{slot}"
@@ -370,8 +371,11 @@ def post_promo(db: Session, settings: Settings, bot: Telegram, state: dict, slot
     posted += each(targets(settings, state), lambda chat: bot.photo(chat, png, text))
     if keep:
         try:
-            (keep / now.date().isoformat()).mkdir(parents=True, exist_ok=True)
-            (keep / now.date().isoformat() / f"telegram-poster-{('morning', 'night')[slot]}.png").write_bytes(png)
+            folder, name = keep / now.date().isoformat(), f"telegram-poster-{('morning', 'night')[slot]}.png"
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / name).write_bytes(png)
+            with open(folder / "captions.txt", "a", encoding="utf-8") as f:  # one file a day, a caption per picture
+                f.write(f"{name}\n{promo.instagram_caption(site, now.date(), offer)}\n\n\n")
         except OSError as e:  # the post is out: a full disk must not stop the rest
             posted.append(f"poster not saved: {e}")
     posted.append(f"exams poster {key}" + (f" (free places left {left})" if offer else "")

@@ -275,3 +275,6 @@ def test_each_shared_poster_is_kept_in_a_folder_for_its_day(db, tmp_path):
     telegram.post_promo(db, on, Recorder().bot(), {}, slot=0, keep=tmp_path)
     day = telegram.clock.now().astimezone(telegram.practice.IST).date().isoformat()
     assert [p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*.png")] == [f"{day}/telegram-poster-morning.png"]
+    text = (tmp_path / day / "captions.txt").read_text()
+    assert text.startswith("telegram-poster-morning.png\n") and "GATE AG" in text and "<b>" not in text
+    assert text.count("#") == 5  # Instagram's limit

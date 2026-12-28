@@ -403,6 +403,23 @@ def all_exams_caption(link, day: date, early: Early | None = None, daily_slug: s
     return "\n".join(lines)
 
 
+INSTAGRAM_TAGS = "#GATEAG #ICAR #BPSC #AgriculturalEngineering #MockTest"  # Instagram allows five in a post
+
+
+def instagram_caption(site: str, day: date, early: Early | None = None) -> str:
+    """The combined poster's caption for Instagram: plain text, and no link (links in a caption do not open)."""
+    exams = poster_exams()
+    names = ", ".join(f.short for f in exams[:-1]) + f" and {exams[-1].short}"
+    if early:
+        lines = [f"🎁 FREE for the first {early.total} students!", f"Every test for {names}, free for 12 months. No payment.",
+                 f"⏳ {places(early)}."]
+    else:
+        lines = [f"🎯 Mock tests for {names}"]
+    lines += [""] + [f"✅ {f.short}: {ALL_LINES.get(f.code, '')}" for f in exams]
+    lines += ["", f"👉 Sign up free: {site}", "📢 Tag a friend who is preparing for these exams.", "", INSTAGRAM_TAGS]
+    return "\n".join(lines)
+
+
 def main(argv: list[str]) -> int:
     from app.core.config import get_settings
     from app.core.db import SessionLocal

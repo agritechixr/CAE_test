@@ -126,7 +126,7 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 ### 2026-12-28 — Shared posters kept by date
 
 - Each poster sent to Telegram is also saved in `instagram/DATE/` in the project folder (not in the repository), ready to upload
-  to Instagram. Test added.
+  to Instagram, with a caption and five hashtags (Instagram's limit) in that day's `captions.txt`. Test added.
 
 ### 2026-12-28 — Monthly reminder email
 
