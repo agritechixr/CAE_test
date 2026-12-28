@@ -63,7 +63,7 @@ export default function AdminPage() {
           <table>
             <thead>
               <tr>
-                <th>Name</th><th>Contact</th><th>Role</th><th>Status</th><th>Exams</th><th>Joined</th><th>Last login</th><th></th>
+                <th>Name</th><th>Contact</th><th>Role</th><th>Status</th><th>Exams</th><th>Joined</th><th>Last visit</th><th></th>
               </tr>
             </thead>
             <tbody>
@@ -80,7 +80,7 @@ export default function AdminPage() {
                     <td>{u.is_active ? "Active" : <span className="error">Disabled</span>}</td>
                     <td>{u.exam_codes.join(", ") || "—"}</td>
                     <td>{when(u.created_at)}</td>
-                    <td>{when(u.last_login_at)}</td>
+                    <td>{when(u.last_seen_at)}<br /><span className="muted small">login: {when(u.last_login_at)}</span></td>
                     <td className="actions">
                       {!self && (
                         <>

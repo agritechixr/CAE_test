@@ -43,7 +43,7 @@ export default function PersonPage() {
         <div className="stat"><span>Mobile</span><b className="small-b">{p.phone}</b><small className="muted">{p.phone_verified ? "✓ verified" : "not verified"}</small></div>
         <div className="stat"><span>Exams</span><b className="small-b">{p.exams.map((e) => e.replaceAll("_", " ")).join(", ") || "—"}</b><small className="muted">main: {p.primary_exam?.replaceAll("_", " ") ?? "—"}</small></div>
         <div className="stat"><span>Joined</span><b className="small-b">{when(p.signed_up)}</b></div>
-        <div className="stat"><span>Last login</span><b className="small-b">{ago(p.last_login)}</b><small className="muted">last page seen {ago(p.last_seen)}</small></div>
+        <div className="stat"><span>Last visit</span><b className="small-b">{ago(p.last_seen)}</b><small className="muted">last login {when(p.last_login)}</small></div>
         <div className="stat"><span>Tests</span><b>{p.tests_finished}</b><small className="muted">finished · best {p.best_pct ?? "—"}% · average {p.avg_pct ?? "—"}%</small></div>
         <div className="stat"><span>Spent</span><b>{rupees(p.spent_paise)}</b><small className="muted">{p.paid_orders} order{p.paid_orders === 1 ? "" : "s"}</small></div>
         <div className="stat"><span>Page views</span><b>{p.page_views}</b><small className="muted">{p.question_reports} question reports</small></div>

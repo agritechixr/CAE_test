@@ -123,6 +123,12 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-28 — Users page: the real last visit
+
+- "Last login" showed the last time a login code was typed. A login lasts 30 days, so students who came back later looked inactive.
+- The Users page and each person's page now show "Last visit": the latest of page views, work on a test, purchases and logins.
+  The login time stays below it in small text. Test added.
+
 ### 2026-12-28 — GATE AG: full papers for 2007, 2008, 2009 and 2013
 
 - The four partial previous-year tests are replaced by full papers: 2007 (85 questions, 150 marks), 2008 (83, 147), 2009 (59, 98) and

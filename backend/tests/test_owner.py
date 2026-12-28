@@ -119,3 +119,23 @@ def test_overview_counts_visitors_signups_sales_and_finds_leads(env, db):
     assert o["kpis"]["unpaid_checkouts"] == 0 and o["leads"] == []
     assert o["sales_by_pack"] == [{"pack": "GATE pack", "orders": 1, "revenue_paise": 49900}]
     assert o["activity"][0]["kind"] in ("purchase", "login", "signup")
+
+
+def test_last_visit_is_later_than_the_login_when_the_student_stays_logged_in(env, db):
+    from datetime import datetime, timedelta, timezone
+
+    c = setup(env)
+    signup_and_login(env, BOB)
+    bob = c.get("/api/v1/me").json()["id"]
+    login_owner(env)
+    row = lambda: next(u for u in c.get("/api/v1/admin/users").json() if u["id"] == bob)
+    before = row()
+    assert datetime.fromisoformat(before["last_seen_at"]) == datetime.fromisoformat(before["last_login_at"])
+
+    later = datetime.now(timezone.utc).replace(microsecond=0) + timedelta(days=3)  # back without a new login
+    db.add(PageView(visitor_id="v-bob-1234567", user_id=uuid.UUID(bob), path="/student", device="phone", created_at=later))
+    db.commit()
+    assert datetime.fromisoformat(row()["last_seen_at"]) == later
+    assert row()["last_login_at"] == before["last_login_at"]  # the login time itself stays as it was
+    person = c.get(f"/api/v1/admin/owner/people/{bob}").json()
+    assert datetime.fromisoformat(person["last_seen"]) == later == datetime.fromisoformat(person["last_active"])
