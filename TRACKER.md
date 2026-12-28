@@ -123,6 +123,13 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-28 — Weekly check of the whole website
+- `python -m tools.sitecheck` opens every page of the sitemap (a sample of the single-question pages), every link on them
+  and their files, and clicks through the whole menu in Chrome on computer and phone size. The live site is only looked at.
+- On a private copy with its own empty database it signs up, logs in by email and mobile, tries a wrong code, logs out,
+  takes a test, and opens every student and admin page.
+- LaunchAgent `com.agriengg.sitecheck` runs it every Saturday at 06:30 and emails the report (`deploy/install-sitecheck.sh`).
+
 ### 2026-12-28 — Current affairs questions for General Studies (drafts)
 - 30 questions (CA2612) from the approved agriculture news of December 2026, each with a note for every option and a link
   to the news. Loaded as drafts; planned as a monthly current affairs test for the 1 February 2027 release.

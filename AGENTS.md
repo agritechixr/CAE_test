@@ -20,6 +20,10 @@ cd frontend && npx tsc --noEmit -p .
 # Smoke test as in CI (fresh SQLite database, ports 18000 and 13000; needs a website build first)
 PYTHON=backend/.venv/bin/python env -u DATABASE_URL bash .github/scripts/smoke.sh
 
+# Check the whole website: pages, links, menus (live, look only); login, a test, admin pages (private copy)
+# Also runs by itself every Saturday at 06:30 and emails the report (deploy/install-sitecheck.sh)
+cd backend && .venv/bin/python -m tools.sitecheck
+
 # Before a deploy by hand: how many students are in a test now (wait for 0)
 bash deploy/nightly-merge.sh --busy
 
