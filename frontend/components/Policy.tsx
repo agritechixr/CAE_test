@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
+import { WhatsAppLink, whatsappHelp } from "@/components/WhatsApp";
 
 /** Contact and business details for the policy pages, from the server's environment (as in the footer):
  *  BUSINESS_NAME (legal name of the business or owner), CONTACT_EMAIL, CONTACT_PHONE, CONTACT_ADDRESS.
@@ -29,13 +30,15 @@ export const UPDATED = "18 December 2026";
 
 export async function ContactBlock() {
   const d = await siteDetails();
-  if (!d.email && !d.phone && !d.address) {
+  const whatsapp = whatsappHelp();
+  if (!d.email && !whatsapp && !d.phone && !d.address) {
     return <p>Contact details will be published here shortly. Until then, use the contact options in the site footer.</p>;
   }
   return (
     <ul>
       {d.business && <li><b>{d.business}</b></li>}
       {d.email && <li>Email: <a href={`mailto:${d.email}`}>{d.email}</a></li>}
+      {whatsapp && <li>WhatsApp (messages only): <WhatsAppLink to={whatsapp} size={18} /></li>}
       {d.phone && <li>Phone: {d.phone}</li>}
       {d.address && <li>Address: {d.address}</li>}
       {d.hours && <li className="muted">{d.hours}</li>}

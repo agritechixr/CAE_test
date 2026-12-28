@@ -1,4 +1,8 @@
 """Current affairs: agriculture headlines read once a day, shown by month only after an admin approves them."""
+from datetime import timedelta
+from email.utils import format_datetime
+
+from app.core import clock
 from app.news import fetch
 from tests.test_questions import admin  # noqa: F401  (fixture)
 
@@ -24,7 +28,8 @@ def fake(url):
 
 def test_news_waits_for_approval_then_shows_by_month(admin, client):  # noqa: F811
     db, c = admin["db"], admin["client"]
-    assert {r["source"]: r.get("new") for r in fetch.read_all(db, fake)} == {"icar": 1, "fao": None, "dte": 1}
+    assert {r["source"]: r.get("new") for r in fetch.read_all(db, fake)} == {
+        "icar": 1, "fao": None, "dte": 1, "hindu": None, "bline": None, "rural": None, "iwmi": None}
     assert {r["source"]: r.get("new") for r in fetch.read_all(db, fake)}["icar"] == 0  # no duplicates
 
     page = c.get("/api/v1/admin/current-affairs").json()
@@ -56,3 +61,38 @@ def test_news_waits_for_approval_then_shows_by_month(admin, client):  # noqa: F8
     latest = client.get("/api/v1/current-affairs/latest").json()
     assert [i["news_date"] for i in latest] == ["2026-12-10", "2026-11-05"]  # newest first, approved only
     assert len(client.get("/api/v1/current-affairs/latest", params={"limit": 1}).json()) == 1
+
+
+def feed(*items):
+    return '<?xml version="1.0"?><rss version="2.0"><channel>' + "".join(
+        f"<item><title>{t}</title><link>{u}</link><pubDate>{format_datetime(clock.now() - timedelta(days=d))}</pubDate></item>"
+        for t, u, d in items) + "</channel></rss>"
+
+
+def source(code):
+    return next(s for s in fetch.SOURCES if s.code == code)
+
+
+def test_feed_keeps_recent_farm_headlines():
+    today = clock.now().date()
+    base = "https://eng.ruralvoice.in"
+    page = feed(
+        ("Rabi 2026&amp;#45;27 crop registration begins in the state", f"{base}/state/a.html", 2),
+        ("<![CDATA[Wheat sowing trails last year across the country]]>", f"<![CDATA[{base}/national/b.html]]>", 0),
+        ("Tensions rise between two countries over an island", f"{base}/international/c.html", 0),
+        ("New maize seed breakthrough reported by scientists", f"{base}/international/d.html", 1),
+        ("Why farmers should think again about sugarcane", f"{base}/opinion/e.html", 0),
+        ("An old story about farming that nobody needs now", f"{base}/national/f.html", 9),
+        ("A headline about farms that links somewhere else", "https://example.com/g.html", 0))
+    assert fetch.feed_items(source("rural"), page, today) == [
+        ("Wheat sowing trails last year across the country", f"{base}/national/b.html", today),
+        ("New maize seed breakthrough reported by scientists", f"{base}/international/d.html", today - timedelta(days=1)),
+        ("Rabi 2026-27 crop registration begins in the state", f"{base}/state/a.html", today - timedelta(days=2))]
+
+
+def test_feed_is_capped_and_an_error_page_is_reported(admin):  # noqa: F811
+    db = admin["db"]
+    page = feed(*[(f"Farm headline number {i} of the day", f"https://www.thehindu.com/news/{i}.ece", 0) for i in range(40)])
+    assert fetch.read_source(db, source("hindu"), lambda _: page)["new"] == fetch.FEED_MAX
+    assert fetch.read_source(db, source("hindu"), lambda _: page)["new"] == 0
+    assert "not an RSS feed" in fetch.read_source(db, source("hindu"), lambda _: "<html>blocked</html>")["error"]

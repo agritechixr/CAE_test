@@ -123,6 +123,33 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-28 — WhatsApp help number
+- The footer, the contact page and the help box under login, sign-up and forgot password show a WhatsApp number below the
+  email, with the green logo; a tap opens a chat. Marked "WhatsApp messages only".
+- The number comes from the server setting `CONTACT_WHATSAPP`, not from the code.
+
+### 2026-12-28 — Weekly check of the whole website
+- `python -m tools.sitecheck` opens every page of the sitemap (a sample of the single-question pages), every link on them
+  and their files, and clicks through the whole menu in Chrome on computer and phone size. The live site is only looked at.
+- On a private copy with its own empty database it signs up, logs in by email and mobile, tries a wrong code, logs out,
+  takes a test, and opens every student and admin page.
+- LaunchAgent `com.agriengg.sitecheck` runs it every Saturday at 06:30 and emails the report (`deploy/install-sitecheck.sh`).
+
+### 2026-12-28 — Current affairs questions for General Studies (drafts)
+- 30 questions (CA2612) from the approved agriculture news of December 2026, each with a note for every option and a link
+  to the news. Loaded as drafts; planned as a monthly current affairs test for the 1 February 2027 release.
+
+### 2026-12-28 — More websites for current affairs
+- The daily reader also reads The Hindu (agriculture), BusinessLine (agri-business), Rural Voice and IWMI (water and
+  irrigation) through their RSS feeds: the last 7 days (IWMI 30), at most 15 headlines per website, waiting for approval as before.
+- PIB refuses automated readers, so its releases are still added by hand; the form now links to the PIB releases page.
+
+### 2026-12-28 — The nightly update waits for students in a test
+
+- Before merging, the 01:00 job waits until nobody is in the middle of a test (up to 3 hours); if someone still is, the
+  update stays for the next night. It looks once more just before the build and restart, which now follow each other.
+- `nightly-merge.sh --busy` prints how many students are in a test now. A clear message when macOS blocks the job.
+
 ### 2026-12-28 — "Continue with Google"
 
 - Login and sign-up pages: a Google button logs a student in with no code and no typed email. A new student gives the
