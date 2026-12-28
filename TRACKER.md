@@ -125,7 +125,7 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ### 2026-12-28 — Instagram link in the footer
 
-- The footer links to the Instagram page (@agrienggtest) with its logo, under the site name.
+- The footer links to the Instagram page (@agrienggtest) with its logo only, under the site name.
 
 ### 2026-12-28 — Ready messages for students
 

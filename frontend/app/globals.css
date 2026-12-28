@@ -1014,8 +1014,8 @@ header .brand .brand-sub { font-weight: 500; color: var(--muted); }
 .site-footer .brand { display: inline-flex; align-items: center; gap: 10px; }
 .site-footer .contact li { display: flex; align-items: center; gap: 8px; }
 .site-footer .contact .icon { opacity: 0.8; }
-.site-footer .footer-social { display: inline-flex; align-items: center; gap: 10px; margin-top: 12px; color: #fff; font-weight: 600; text-decoration: none; }
-.site-footer .footer-social:hover { text-decoration: underline; }
+.site-footer .footer-social { display: inline-flex; margin-top: 12px; border-radius: 8px; }
+.site-footer .footer-social:hover { opacity: 0.85; }
 .install-app { display: inline-flex; align-items: center; gap: 6px; }
 .medal { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
 .medal-1 .icon { color: #c79a1b; } .medal-2 .icon { color: #8a949c; } .medal-3 .icon { color: #a8683a; }

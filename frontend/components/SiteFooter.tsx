@@ -38,8 +38,9 @@ export default async function SiteFooter() {
             Syllabus, previous-year papers and mock tests for GATE AG, ICAR PG, BPSC, RPSC, UPPSC and other
             Agricultural Engineering examinations.
           </p>
-          <a className="footer-social" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
-            <InstagramLogo /> Follow us on Instagram
+          <a className="footer-social" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer"
+             aria-label="AgriEngg on Instagram" title="Instagram">
+            <InstagramLogo />
           </a>
         </div>
         <div>
@@ -91,7 +92,7 @@ export default async function SiteFooter() {
 
 function InstagramLogo() {
   return (
-    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+    <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true">
       <defs>
         <linearGradient id="instagram-colours" x1="0" y1="1" x2="1" y2="0">
           <stop offset="0" stopColor="#feda75" /><stop offset="0.3" stopColor="#fa7e1e" />
