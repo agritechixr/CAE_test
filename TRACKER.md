@@ -123,6 +123,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-28 — WhatsApp help number
+- The footer, the contact page and the help box under login, sign-up and forgot password show a WhatsApp number below the
+  email, with the green logo; a tap opens a chat. Marked "WhatsApp messages only".
+- The number comes from the server setting `CONTACT_WHATSAPP`, not from the code.
+
 ### 2026-12-28 — Weekly check of the whole website
 - `python -m tools.sitecheck` opens every page of the sitemap (a sample of the single-question pages), every link on them
   and their files, and clicks through the whole menu in Chrome on computer and phone size. The live site is only looked at.

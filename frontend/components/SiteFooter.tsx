@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import ContactForm from "@/components/ContactForm";
 import Icon from "@/components/Icon";
 import Logo from "@/components/Logo";
+import { WhatsAppLink, whatsappHelp } from "@/components/WhatsApp";
 import { INSTAGRAM_URL, TELEGRAM_URL } from "@/lib/site";
 
 /**
@@ -23,7 +24,7 @@ export default async function SiteFooter() {
   };
   const email = real(process.env.CONTACT_EMAIL);
   const phone = real(process.env.CONTACT_PHONE);
-  const whatsapp = real(process.env.CONTACT_WHATSAPP);
+  const whatsapp = whatsappHelp();
   const address = real(process.env.CONTACT_ADDRESS);
   const hours = email || phone || whatsapp || address ? process.env.CONTACT_HOURS?.trim() : undefined;
   const digits = (v: string) => v.replace(/[^\d+]/g, "");
@@ -67,11 +68,10 @@ export default async function SiteFooter() {
           {any ? (
             <ul className="contact">
               {email && <li><Icon name="mail" size={17} /> <a href={`mailto:${email}`}>{email}</a></li>}
-              {phone && <li><Icon name="phone" size={17} /> <a href={`tel:${digits(phone)}`}>{phone}</a></li>}
               {whatsapp && (
-                <li><Icon name="message" size={17} /> <a href={`https://wa.me/${digits(whatsapp).replace("+", "")}`}
-                                                  target="_blank" rel="noopener noreferrer">WhatsApp {whatsapp}</a></li>
+                <li className="contact-whatsapp"><WhatsAppLink to={whatsapp} /> <span className="muted small">WhatsApp messages only</span></li>
               )}
+              {phone && <li><Icon name="phone" size={17} /> <a href={`tel:${digits(phone)}`}>{phone}</a></li>}
               {address && <li><Icon name="pin" size={17} /> {address}</li>}
               {hours && <li className="muted small">{hours}</li>}
             </ul>
