@@ -123,6 +123,14 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-28 — "Continue with Google"
+
+- Login and sign-up pages: a Google button logs a student in with no code and no typed email. A new student gives the
+  mobile number once. An account with the same Gmail address is used, not made again.
+- Shown only when `GOOGLE_CLIENT_ID` is set in `backend/.env` (a public ID; no client secret). Google's signature, our
+  client ID, the expiry and a verified Gmail or Workspace address are checked on the server. The owner pages still need
+  the email code. Not offered inside the Instagram and Facebook apps, where Google blocks it. Tests added.
+
 ### 2026-12-28 — "Wrong email? Correct it" on the code page
 
 - A student who mistyped the email at sign-up never got the code and could not sign up again with the same mobile number.

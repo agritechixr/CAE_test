@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import GoogleLogin from "@/components/GoogleLogin";
 import OtpForm from "@/components/OtpForm";
 import { ApiError, announceAuthChange, auth, safeNext, type OtpSent } from "@/lib/auth";
 
@@ -45,10 +46,16 @@ function SignupPageInner() {
     }
   }
 
+  const done = () => {
+    announceAuthChange();
+    router.push(next);
+  };
+
   return (
     <div className="auth-card">
       <h1>Create your account</h1>
       {!sent ? (
+        <GoogleLogin onDone={done}>
         <form onSubmit={submit} className="form">
           <label>
             Full name
@@ -95,6 +102,7 @@ function SignupPageInner() {
           </p>
           <button type="submit" className="button" disabled={busy}>{busy ? "Creating…" : "Sign up"}</button>
         </form>
+        </GoogleLogin>
       ) : (
         <OtpForm
           identifier={form.email}
@@ -102,10 +110,7 @@ function SignupPageInner() {
           onResent={setSent}
           password={form.password}
           onEmailCorrected={(email, again) => { setForm({ ...form, email }); setSent(again); }}
-          onVerified={() => {
-            announceAuthChange();
-            router.push(next);
-          }}
+          onVerified={done}
         />
       )}
       <p className="muted">Already registered? <Link href="/login">Log in</Link></p>
