@@ -30,7 +30,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core import clock
 from app.evaluation import scoring
-from app.mocktests import difficulty
+from app.mocktests import difficulty, paper_rules
 from app.models import Attempt, AttemptResponse, Examination, MarkingScheme, MockTest, MockTestQuestion, MockTestSection
 from app.models.enums import AttemptStatus, PublishStatus, QuestionType
 from app.schemas.mocktests import AnswerIn, HindiText, Paper, PaperOption, PaperQuestion, SavedResponse, SaveOut
@@ -214,25 +214,40 @@ def start(db: Session, test: MockTest, user_id: str) -> Attempt:
 
 # ---------------- the paper ----------------
 
-def _key(mq: MockTestQuestion) -> scoring.AnswerKey:
+def skip_position(mq: MockTestQuestion, rules: dict) -> int | None:
+    """Where the "not attempted" choice stands (after the last option), when the paper has one."""
+    kind = mq.snapshot["type"]
+    return len(mq.snapshot["options"]) if kind == "MCQ" and rules.get(kind, {}).get("skip_choice") else None
+
+
+def _key(mq: MockTestQuestion, rules: dict) -> scoring.AnswerKey:
     snap = mq.snapshot
     return scoring.AnswerKey(
         type=QuestionType(snap["type"]), marks=mq.marks,
         correct_option_ids=frozenset(i for i, o in enumerate(snap["options"]) if o["is_correct"]),
         nat_min=Decimal(snap["nat_min"]) if snap.get("nat_min") is not None else None,
         nat_max=Decimal(snap["nat_max"]) if snap.get("nat_max") is not None else None,
-        negative_override=mq.negative_marks_override,
+        negative_override=mq.negative_marks_override, skip_position=skip_position(mq, rules),
     )
 
 
-def schemes(db: Session, test: MockTest) -> dict[int, MarkingScheme]:
+def marking(db: Session, test: MockTest) -> dict[int, dict]:
+    """marking scheme id -> the rules this test is marked with (the exam's own paper rules applied)."""
     ids = {s.marking_scheme_id for s in test.sections}
-    return {m.id: m for m in db.scalars(select(MarkingScheme).where(MarkingScheme.id.in_(ids)))}
+    code = db.scalar(select(Examination.code).where(Examination.id == test.examination_id))
+    return {m.id: paper_rules.rules(test, code, m.rules)
+            for m in db.scalars(select(MarkingScheme).where(MarkingScheme.id.in_(ids)))}
 
 
-def penalty(mq: MockTestQuestion, scheme: MarkingScheme) -> Decimal:
-    key = _key(mq)
-    return scoring.to_decimal(scoring.negative_marks(key, scheme.rules.get(key.type.value, {})), 2)
+def penalty(mq: MockTestQuestion, rules: dict) -> Decimal:
+    key = _key(mq, rules)
+    return scoring.to_decimal(scoring.negative_marks(key, rules.get(key.type.value, {})), 2)
+
+
+def blank_cut(mq: MockTestQuestion, rules: dict) -> Fraction:
+    """Marks lost by leaving the question blank."""
+    key = _key(mq, rules)
+    return scoring.blank_marks(key, rules.get(key.type.value, {}))
 
 
 def _saved(mq_id: int, r: AttemptResponse) -> SavedResponse:
@@ -251,18 +266,19 @@ def paper(db: Session, attempt: Attempt) -> Paper:
     responses: list[SavedResponse] = []
     now_open = open_section(attempt, test) if running else None
     if running:
-        by_scheme = schemes(db, test)
+        by_scheme = marking(db, test)
         saved = _responses(db, attempt)
         for number, (si, section, mq) in enumerate(items(test), start=1):
             if now_open is not None and si != now_open[0]:
                 continue  # closed or not yet open
-            snap = mq.snapshot
+            snap, rules = mq.snapshot, by_scheme[section.marking_scheme_id]
             # Never send is_correct, the NAT answer or the solution while the test is running.
             questions.append(PaperQuestion(
                 id=mq.id, number=number, section_index=si, type=QuestionType(snap["type"]), stem=snap["stem"],
                 options=[PaperOption(position=i, content=o["content"]) for i, o in enumerate(snap["options"])],
                 nat_unit=snap.get("nat_unit"), marks=mq.marks,
-                negative_marks=penalty(mq, by_scheme[section.marking_scheme_id]),
+                negative_marks=penalty(mq, rules), skip_position=skip_position(mq, rules),
+                blank_marks=scoring.to_decimal(blank_cut(mq, rules), 2),
                 hi=HindiText(stem=hi["stem"], options=hi["options"]) if (hi := hindi_of(exam.code, snap, test.kind)) else None))
             if mq.id in saved:
                 responses.append(_saved(mq.id, saved[mq.id]))
@@ -297,6 +313,8 @@ def _parse_nat(value: str | None) -> Decimal | None:
 def _apply_answers(db: Session, attempt: Attempt, test: MockTest, answers: list[AnswerIn]) -> tuple[int, int]:
     by_id = {mq.id: mq for _, _, mq in all_items(test)}
     section_of = {mq.id: si for si, _, mq in all_items(test)}
+    by_scheme = marking(db, test)
+    rules_of = {mq.id: by_scheme[s.marking_scheme_id] for _, s, mq in all_items(test)}
     writable = _writable_sections(attempt, test)
     saved = _responses(db, attempt)
     elapsed = int((clock.now() - clock.aware(attempt.started_at)).total_seconds()) + GRACE_SECONDS
@@ -314,7 +332,7 @@ def _apply_answers(db: Session, attempt: Attempt, test: MockTest, answers: list[
         snap = mq.snapshot
         qtype = QuestionType(snap["type"])
         selected = sorted(set(a.selected))
-        if any(p < 0 or p >= len(snap["options"]) for p in selected):
+        if any((p < 0 or p >= len(snap["options"])) and p != skip_position(mq, rules_of[mq.id]) for p in selected):
             raise HTTPException(422, detail="Unknown option.")
         if qtype == QuestionType.MCQ and len(selected) > 1:
             raise HTTPException(422, detail="Choose only one option.")
@@ -493,19 +511,19 @@ def finish(db: Session, attempt: Attempt, *, auto: bool) -> None:
 
 def evaluate(db: Session, attempt: Attempt) -> None:
     test = load_test(db, attempt.mock_test_id)
-    by_scheme = schemes(db, test)
+    by_scheme = marking(db, test)
     saved = _responses(db, attempt)
     total = maximum = Fraction(0)
     correct = incorrect = unanswered = 0
     sections = []
     for section in test.sections:
-        rules = by_scheme[section.marking_scheme_id].rules
+        rules = by_scheme[section.marking_scheme_id]
         s_score = s_max = Fraction(0)
         s_counts = {"correct": 0, "incorrect": 0, "partial": 0, "unanswered": 0}
         for mq in section.questions:
             if mq.removal == DROP:
                 continue
-            key = _key(mq)
+            key = _key(mq, rules)
             r = saved.get(mq.id)
             answer = scoring.StudentAnswer(selected_option_ids=frozenset(r.selected_positions or []),
                                            nat_value=r.nat_value) if r else None

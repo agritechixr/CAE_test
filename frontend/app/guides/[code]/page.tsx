@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ExamHead from "@/components/ExamHead";
 import { api } from "@/lib/api";
-import { loadExam, type ExamInfo } from "@/lib/examinfo";
+import { BLANK_CUT_EXAM, loadExam, type ExamInfo } from "@/lib/examinfo";
 import { rupees } from "@/lib/series";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -33,7 +33,9 @@ function faqs(e: ExamInfo, counts: { pyq: number; full: number; chapter: number 
   const neg = e.patterns.map((p) => p.marking).join(" ");
   out.push({
     q: `Is there negative marking in ${e.short_name}?`,
-    a: /no negative/i.test(neg) && !/(1\/3|1\/4|¼|⅓|-1|−)/.test(neg)
+    a: e.code === BLANK_CUT_EXAM
+      ? "Not for a wrong answer. But 1/3 mark is cut for every question where none of the five options A to E is marked. If you do not want to answer, mark E: it costs nothing. Never leave a question blank."
+      : /no negative/i.test(neg) && !/(1\/3|1\/4|¼|⅓|-1|−)/.test(neg)
       ? "No, as per the pattern on this site. Check the official notification of your year."
       : `Yes. ${e.patterns.map((p) => (e.patterns.length > 1 ? `${p.name}: ${p.marking}` : p.marking)).join("; ")}. Leave a question blank when you cannot narrow the options down.`,
   });
@@ -119,7 +121,9 @@ export default async function GuidePage({ params }: { params: Promise<{ code: st
           <li><b>Take full-length mocks under exam time.</b>{" "}
             {counts.full > 0 ? <>Start one full mock a week in the last two to three months ({plural(counts.full, "full-length mock")} open now,
               in the real pattern and time), and two a week in the last month.</> : <>Practise full papers in exam time.</>}{" "}
-            Learn when to skip a question: with negative marking, a wrong guess costs marks.</li>
+            {e.code === BLANK_CUT_EXAM
+              ? "Never leave a question blank: 1/3 mark is cut for it. Mark an answer, or E if you do not want to answer."
+              : "Learn when to skip a question: with negative marking, a wrong guess costs marks."}</li>
           <li><b>Review mistakes the same day.</b> Keep a notebook of formulas, standard values and facts you got
             wrong; read it every week. Your result page shows your weak topics and the chapter tests to practise them.</li>
         </ol>

@@ -64,7 +64,7 @@ def refresh(db: Session, question_ids: Iterable[int] | None = None) -> int:
         query = query.where(MockTestQuestion.question_id.in_(ids))
     totals: dict[int, list[int]] = defaultdict(lambda: [0, 0, 0, 0, 0])
     for qid, test_id, selected, nat, right, spent in db.execute(query):
-        answered = bool(selected) or nat is not None
+        answered = (bool(selected) or nat is not None) and right is not None  # None: chose "not attempted"
         if not answered and not spent:
             continue  # never really opened
         t = totals[qid]

@@ -1,5 +1,10 @@
 import { api, type ExaminationDetail, type PublicTest, type Topic } from "@/lib/api";
 
+/** BPSC (advertisement 17 to 21/2026): nothing is cut for a wrong answer, but a question with none of A to E marked loses
+ *  1/3 mark. The rule itself is in backend/app/mocktests/paper_rules.py. */
+export const BLANK_CUT_EXAM = "BPSC_AE";
+const BLANK_CUT = "No cut for a wrong answer; 1/3 mark cut for a question left blank (mark E to skip)";
+
 /** What the public pages need to know about one exam (trimmed on the server). */
 export type ExamInfo = {
   code: string;
@@ -22,7 +27,7 @@ function trim(e: ExaminationDetail, category: string): ExamInfo {
     description: e.description,
     patterns: e.patterns.map((p) => ({
       name: p.name, duration: p.duration_minutes, questions: p.total_questions,
-      marks: p.total_marks != null ? Number(p.total_marks) : null, marking: p.marking_scheme.name,
+      marks: p.total_marks != null ? Number(p.total_marks) : null, marking: e.code === BLANK_CUT_EXAM ? BLANK_CUT : p.marking_scheme.name,
       qualifying: Boolean(p.blueprint?.qualifying),
       sections: (p.blueprint?.sections ?? []).map(({ name, questions, marks, duration_minutes }) => ({ name, questions, marks, duration_minutes })),
       subjects: [...new Set([...(p.blueprint?.subject_codes ?? []),

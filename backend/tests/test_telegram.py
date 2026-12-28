@@ -122,6 +122,9 @@ def test_daily_free_test_poster_goes_out_once_a_day(bank, db, tick):
     assert promo.when(cwc, date(2026, 12, 29)) == "Exam in December 2026"  # the exam day itself
     assert promo.when(cwc, date(2026, 12, 30)) == promo.DONE
     assert promo.when(promo.FEATURED[0], date(2027, 3, 1)) == promo.DONE  # GATE, after February
+    bpsc = next(f for f in promo.FEATURED if f.code == "BPSC_AE")
+    assert promo.when(bpsc, date(2027, 1, 12)) == "Apply by 12 January 2027"  # the last day itself
+    assert promo.when(bpsc, date(2027, 1, 13)).startswith("Applications closed")
     over = promo.Post(cwc, promo.pick(db, date(2027, 1, 5)).test, [], date(2027, 1, 5))
     text = promo.caption(over, lambda p, c: p)
     assert "December" not in text and promo.DONE in text

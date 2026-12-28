@@ -31,6 +31,7 @@ class Featured:
     exam_on: date | None  # the last exam day, when known: shown as its month only; after it, "next exam" instead
     status: str           # shown when there is no date yet
     covers: tuple[tuple[str, str], ...] = ()  # what is on the site, as rows: ("Paper II", "Agriculture · …")
+    apply_by: date | None = None  # last day to apply: shown until then, the status after it
 
 
 FEATURED = [
@@ -47,7 +48,8 @@ FEATURED = [
              "Applications closed · exam coming up",
              (("Paper 1", "Soil and water, irrigation, hydrology, surveying"),
               ("Paper 2", "Farm machinery, food and dairy processing"),
-              ("Also", "General Hindi and chapter-wise tests"))),
+              ("Also", "General Hindi and chapter-wise tests")),
+             apply_by=date(2027, 1, 12)),  # advertisement 17/2026
 ]
 
 KIND_LABEL = {MockTestKind.FULL_LENGTH: "Full-length mock test", MockTestKind.PREVIOUS_YEAR: "Previous-year paper"}
@@ -79,6 +81,8 @@ def over(f: Featured, day: date) -> bool:
 
 def when(f: Featured, day: date) -> str:
     """'Exam in December 2026' (the month only, never the day); once it is over, DONE; else the status line."""
+    if f.apply_by is not None and day <= f.apply_by:
+        return f"Apply by {f.apply_by.day} {f.apply_by:%B %Y}"
     if f.exam_on is None:
         return f.status
     return DONE if over(f, day) else f"Exam in {f.exam_on:%B %Y}"

@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core import clock
 from app.models import (
-    Attempt, AttemptResponse, Document, Examination, MarkingScheme, MockTest, MockTestQuestion, Question,
+    Attempt, AttemptResponse, Document, Examination, MockTest, MockTestQuestion, Question,
     QuestionReport,
 )
 from app.models.enums import AttemptStatus, PublishStatus, QuestionStatus, QuestionType, ReportStatus
@@ -40,10 +40,10 @@ def _answered(selected, nat) -> bool:
     return bool(selected) or nat is not None
 
 
-def _penalty(mq: MockTestQuestion, snap: dict, scheme: MarkingScheme) -> Decimal:
+def _penalty(mq: MockTestQuestion, snap: dict, rules: dict) -> Decimal:
     if mq.snapshot is None:  # draft test: work it out from the bank question
         mq = MockTestQuestion(marks=mq.marks, negative_marks_override=mq.negative_marks_override, snapshot=snap)
-    return engine.penalty(mq, scheme)
+    return engine.penalty(mq, rules)
 
 
 def build(db: Session, test: MockTest) -> AdminTestReview:
@@ -53,7 +53,7 @@ def build(db: Session, test: MockTest) -> AdminTestReview:
     bank = {q.id: q for q in db.scalars(select(Question).options(selectinload(Question.options))
                                         .where(Question.id.in_(ids)))} if ids else {}
     names = service._names(db, list(bank.values())) if bank else {"subjects": {}, "topics": {}}
-    schemes = {s.id: s for s in db.scalars(select(MarkingScheme))}
+    marking = engine.marking(db, test)
 
     # how students did, question by question (finished attempts only)
     per_q: dict[int, dict[str, int]] = defaultdict(lambda: {"answered": 0, "correct": 0})
@@ -62,7 +62,7 @@ def build(db: Session, test: MockTest) -> AdminTestReview:
             select(AttemptResponse.mock_test_question_id, AttemptResponse.selected_positions,
                    AttemptResponse.nat_value, AttemptResponse.is_correct)
             .join(Attempt, Attempt.id == AttemptResponse.attempt_id).where(*finished)):
-        if _answered(selected, nat):
+        if _answered(selected, nat) and ok is not None:  # None: the "not attempted" choice
             per_q[mq_id]["answered"] += 1
             per_q[mq_id]["correct"] += 1 if ok else 0
 
@@ -94,7 +94,7 @@ def build(db: Session, test: MockTest) -> AdminTestReview:
                      for i, o in enumerate(snap["options"])],
             nat_answer_min=snap.get("nat_min"), nat_answer_max=snap.get("nat_max"), nat_unit=snap.get("nat_unit"),
             solution=snap.get("solution"), subject=snap.get("subject_name") or "", topic=snap.get("topic_name"),
-            marks=mq.marks, negative_marks=_penalty(mq, snap, schemes[section.marking_scheme_id]),
+            marks=mq.marks, negative_marks=_penalty(mq, snap, marking[section.marking_scheme_id]),
             removal=mq.removal, removed_note=mq.removed_note, removed_at=mq.removed_at,
             answered=counts["answered"], correct=counts["correct"],
             correct_rate=round(counts["correct"] * 100 / counts["answered"], 1) if counts["answered"] else None,
