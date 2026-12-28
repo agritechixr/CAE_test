@@ -16,6 +16,7 @@ from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from app.core import clock
+from app.evaluation import scoring
 from app.models import (
     Attempt, AttemptResponse, Examination, ExaminationSubject, MockTest, MockTestQuestion, Question, Subject, Topic,
 )
@@ -50,6 +51,7 @@ class Row:
     awarded: Decimal
     time: int
     bonus: bool = False
+    skip_position: int | None = None  # the paper's "not attempted" choice
 
 
 def _pct(part, whole) -> float | None:
@@ -57,8 +59,8 @@ def _pct(part, whole) -> float | None:
 
 
 def _outcome(r: AttemptResponse | None) -> str:
-    if r is None or (not r.selected_positions and r.nat_value is None):
-        return "unanswered"
+    if r is None or (not r.selected_positions and r.nat_value is None) or r.is_correct is None:
+        return "unanswered"  # nothing marked, or the "not attempted" choice
     if r.is_correct:
         return "correct"
     return "partial" if (r.marks_awarded or 0) > 0 else "incorrect"
@@ -115,15 +117,19 @@ def rows(db: Session, attempt: Attempt, test: MockTest, labels: ExamLabels | Non
     saved = {r.mock_test_question_id: r for r in
              db.scalars(select(AttemptResponse).where(AttemptResponse.attempt_id == attempt.id))}
     out = []
+    marking = engine.marking(db, test)
     for number, (_, section, mq) in enumerate(engine.items(test), start=1):
         r = saved.get(mq.id)
+        rules = marking[section.marking_scheme_id]
         bonus = mq.removal == engine.BONUS  # full marks to everyone
         subject, topic = labels.names(test.examination_id, mq.snapshot)
         out.append(Row(number=number, section=section.name, subject=subject,
                        topic=topic, snap=mq.snapshot, marks=mq.marks, response=r,
                        outcome="correct" if bonus else _outcome(r),
-                       awarded=mq.marks if bonus else (r.marks_awarded if r and r.marks_awarded is not None else Decimal(0)),
-                       time=r.time_spent_seconds if r else 0, bonus=bonus))
+                       awarded=mq.marks if bonus else (r.marks_awarded if r and r.marks_awarded is not None
+                                               else scoring.to_decimal(-engine.blank_cut(mq, rules))),
+                       time=r.time_spent_seconds if r else 0, bonus=bonus,
+                       skip_position=engine.skip_position(mq, rules)))
     return out
 
 
@@ -388,6 +394,7 @@ def result(db: Session, attempt: Attempt, name_of=lambda user_id: None) -> Resul
             marked_for_review=bool(r and r.marked_for_review), solution=snap.get("solution"),
             average_time_seconds=avg_time if avg_time is not None else (0 if ranked else None),
             correct_rate=rate if rate is not None else (0.0 if ranked else None), bonus=row.bonus,
+            skip_position=row.skip_position,
             difficulty=level, difficulty_source=level_source,
             topper_outcome=(("correct" if row.bonus else _outcome(tr)) if top else None),
             topper_time_seconds=(tr.time_spent_seconds if tr else 0) if top else None,

@@ -393,6 +393,10 @@ export default function ExamScreen() {
     if (question.type === "MCQ") update(question.id, { selected: a.selected[0] === pos ? [] : [pos] });
     else update(question.id, { selected: a.selected.includes(pos) ? a.selected.filter((p) => p !== pos) : [...a.selected, pos].sort() });
   };
+  // Papers with a "not attempted" choice (BPSC): a question left blank loses marks, that choice does not.
+  const hasSkip = paper.questions.some((q) => q.skip_position != null);
+  const skipped = paper.questions.filter((q) => q.skip_position != null && answers[q.id]?.selected.includes(q.skip_position)).length;
+  const blanks = paper.questions.filter((q) => q.skip_position != null && !answered(answers[q.id])).length;
   const sectionStart = (si: number) => paper.questions.findIndex((q) => q.section_index === si);
   const timed = paper.section_minutes != null && paper.current_section != null;
   const openSection = paper.current_section ?? 0;
@@ -478,6 +482,7 @@ export default function ExamScreen() {
             <span className="muted small">
               {question.type === "MCQ" ? "Single correct" : question.type === "MSQ" ? "One or more correct" : "Numerical answer"}
               {" · "}+{Number(question.marks)}{Number(question.negative_marks) > 0 && <>, −{Number(question.negative_marks)}</>}
+              {Number(question.blank_marks ?? 0) > 0 && <> · wrong: 0 · left blank: −1/3</>}
             </span>
             <ReportQuestion attemptId={attemptId} questionId={question.id} number={question.number}
               report={reports[question.id]} onReported={(r) => setReports((all) => ({ ...all, [r.question_id]: r }))} />
@@ -515,6 +520,18 @@ export default function ExamScreen() {
                   </label>
                 );
               })}
+              {question.skip_position != null && (() => {
+                const pos = question.skip_position;
+                const on = a.selected.includes(pos);
+                return (
+                  <label className={`exam-option${on ? " chosen" : ""}`}>
+                    <input type="radio" name={`q${question.id}`} checked={on}
+                      onChange={() => choose(pos)} onClick={() => { if (on) choose(pos); }} />
+                    <span className="option-letter">({LETTERS[pos]})</span>
+                    <span>{lang === "hi" ? "उत्तर नहीं देना चाहते (Not attempted)" : "Not attempted (I do not want to answer)"}</span>
+                  </label>
+                );
+              })()}
             </div>
           )}
 
@@ -567,12 +584,17 @@ export default function ExamScreen() {
             {timed && <p className="muted small">Counts are for the open section, {paper.sections[openSection]}.</p>}
             <table>
               <tbody>
-                <tr><th>Answered</th><td>{counts.answered + counts.answered_marked}</td></tr>
+                <tr><th>Answered</th><td>{counts.answered + counts.answered_marked - skipped}</td></tr>
+                {hasSkip && <tr><th>“Not attempted” chosen (no cut)</th><td>{skipped}</td></tr>}
                 <tr><th>Marked for review (not answered)</th><td>{counts.marked}</td></tr>
                 <tr><th>Not answered</th><td>{counts.not_answered + counts.not_visited}</td></tr>
                 <tr><th>Time left</th><td>{remaining == null ? "—" : clockText(remaining)}</td></tr>
               </tbody>
             </table>
+            {hasSkip && blanks > 0 && (
+              <p className="notice"><b>{blanks} {blanks === 1 ? "question is" : "questions are"} left blank.</b> 1/3 mark is cut for each one.
+                Choose the last option, “Not attempted”, if you do not want to answer.</p>
+            )}
             <p className="muted">You cannot change your answers after submitting{timed ? ", and unused time in every section ends" : ""}.</p>
             <div className="actions">
               <button className="button" disabled={submitting} onClick={() => submit(false)}>{submitting ? "Submitting…" : "Yes, submit"}</button>

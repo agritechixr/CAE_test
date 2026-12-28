@@ -51,9 +51,13 @@ function DifficultyTag({ q }: { q: QuestionReview }) {
 }
 
 function answerText(q: QuestionReview, selected: number[] | null | undefined, nat: string | null | undefined) {
+  if (q.skip_position != null && selected?.includes(q.skip_position)) return `${LETTERS[q.skip_position]} (not attempted)`;
   if (q.type === "NAT") return nat ?? "not answered";
   return selected && selected.length ? selected.map((p) => LETTERS[p]).join(", ") : "not answered";
 }
+
+/** Papers with a "not attempted" choice (BPSC): nothing was marked, so marks were cut. */
+const leftBlank = (q: QuestionReview) => q.skip_position != null && q.outcome === "unanswered" && !q.selected.includes(q.skip_position);
 
 function slowMedian(r: Result) {
   const times = r.questions.map((q) => q.time_spent_seconds).filter((t) => t > 0).sort((a, b) => a - b);
@@ -109,7 +113,7 @@ function Review({ q, attemptId, report, onReported, compare, topperIsMe, isSaved
         </span>
         <span className="small">
           <DifficultyTag q={q} />{" "}
-          <span className={`outcome ${q.outcome}`}>{OUTCOME[q.outcome]}</span> · {Number(q.marks_awarded) > 0 ? "+" : ""}{num(q.marks_awarded)} / {num(q.marks)}
+          <span className={`outcome ${q.outcome}`}>{leftBlank(q) ? "– Left blank" : OUTCOME[q.outcome]}</span> · {Number(q.marks_awarded) > 0 ? "+" : ""}{num(q.marks_awarded)} / {num(q.marks)}
           {q.marked_for_review && " · marked for review"}
           {q.bonus && <> · <span className="badge free" title="This question was found faulty: everyone gets its full marks">Bonus marks</span></>}
         </span>
@@ -145,6 +149,13 @@ function Review({ q, attemptId, report, onReported, compare, topperIsMe, isSaved
               </li>
             );
           })}
+          {q.skip_position != null && (
+            <li>
+              <span className="option-letter">({LETTERS[q.skip_position]})</span>
+              <div className="option-body">Not attempted</div>
+              <span className="small tag">{q.selected.includes(q.skip_position) && "Your answer"}</span>
+            </li>
+          )}
         </ul>
       )}
       <p className="muted small">
@@ -218,6 +229,7 @@ export default function ResultPage() {
   const c = r.comparison!;
   const compare = c.candidates >= MIN_FOR_COMPARISON;
   const slow = slowQuestions(r, compare);
+  const blanks = r.questions.filter(leftBlank);
   const slowIds = new Set(slow.map((q) => q.id));
   const matches = (q: QuestionReview, f: typeof filter) => f === "all" || (f === "saved" ? savedIds.has(q.id)
     : f === "marked" ? q.marked_for_review : f === "slow" ? slowIds.has(q.id)
@@ -242,6 +254,10 @@ export default function ResultPage() {
         <div className="stat"><span>Accuracy</span><b>{r.accuracy == null ? "—" : `${r.accuracy}%`}</b><span>{r.correct} right · {r.incorrect} wrong{r.partial ? ` · ${r.partial} partly` : ""} · {r.unanswered} skipped</span></div>
         <div className="stat"><span>Time taken</span><b>{duration(r.time_taken_seconds)}</b><span>{compare ? `average ${duration(c.average_time_seconds)}` : ""}</span></div>
       </div>
+      {blanks.length > 0 && (
+        <div className="notice"><b>{blanks.length} {blanks.length === 1 ? "question was" : "questions were"} left blank: {num(String(blanks.reduce((sum, q) => sum + Number(q.marks_awarded), 0).toFixed(2)))} marks.</b>{" "}
+          In this exam 1/3 mark is cut for every blank question. Choose the last option, “Not attempted”, when you do not want to answer: it costs nothing.</div>
+      )}
       {compare && r.topper_is_me && c.counted_in_ranking && <div className="notice"><Icon name="award" size={16} /> <b>You are the topper of this test so far.</b> Your answers and times are what others are compared with.</div>}
       {compare && !c.counted_in_ranking && <p className="hint">This is a repeat attempt: only each student's first attempt is ranked. The rank shows where this score would place.</p>}
 

@@ -297,6 +297,9 @@ export type PaperQuestion = {
   nat_unit: string | null;
   marks: string;
   negative_marks: string;
+  /** The paper has a "not attempted" choice after the options, saved at this position (BPSC: option E). */
+  skip_position?: number | null;
+  blank_marks?: string; // marks lost when nothing is marked
   /** Hindi version (Hindi medium); options in the same order as the English ones. */
   hi?: HindiText | null;
 };
@@ -384,6 +387,7 @@ export type QuestionReview = {
   solution: string | null;
   average_time_seconds: number | null;
   correct_rate: number | null;
+  skip_position?: number | null; // the "not attempted" choice, when the paper has one
   bonus?: boolean; // the admin gave this question's marks to everyone
   difficulty?: Level | null; // measured from students' first attempts, or the author's level until enough have
   difficulty_source?: "students" | "author" | null;

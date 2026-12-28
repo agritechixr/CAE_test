@@ -18,9 +18,9 @@ from app.commerce import service as commerce
 from app.contact import report_notice, send_notice
 from app.core.config import Settings, get_settings
 from app.core.db import get_db
-from app.models import Attempt, Examination, MarkingScheme, MockTest, MockTestQuestion, MockTestSection, Question, Subject, Topic
+from app.models import Attempt, Examination, MockTest, MockTestQuestion, MockTestSection, Question, Subject, Topic
 from app.models.enums import AttemptStatus, PublishStatus
-from app.mocktests import analytics, daily, demo as demos, engine
+from app.mocktests import analytics, daily, demo as demos, engine, paper_rules
 from app.questions import reports
 from app.schemas.reports import MyReport, ReportIn
 from app.schemas.mocktests import (
@@ -118,13 +118,17 @@ def list_tests(
 def test_info(slug: str, user: UserRecord = Depends(get_current_user), db: Session = Depends(get_db)):
     test = _open_test(db, slug)
     exam = db.get(Examination, test.examination_id)
-    schemes = {m.id: m for m in db.scalars(select(MarkingScheme))}
+    by_scheme = engine.marking(db, test)
     marking = []
     for s in test.sections:
-        penalties = sorted({engine.penalty(mq, schemes[s.marking_scheme_id]) for mq in s.questions})
+        rules = by_scheme[s.marking_scheme_id]
+        penalties = sorted({engine.penalty(mq, rules) for mq in s.questions})
         marks = sorted({mq.marks for mq in s.questions})
         neg = ("no negative marking" if penalties == [0] else
                "wrong answers cost " + " / ".join(format(p.normalize(), "f") for p in penalties if p) + " marks")
+        if rules.get("MCQ", {}).get("skip_choice"):
+            neg = ("no mark cut for a wrong answer; 1/3 mark is cut for every question left blank. If you do not want to "
+                   "answer a question, choose the last option, \"Not attempted\": it costs nothing")
         marking.append(MarkingNote(section=s.name, text=f"{len(s.questions)} questions of "
                                    f"{' / '.join(format(m.normalize(), 'f') for m in marks)} marks; {neg}."))
     mine = _my_attempts(db, user, [test.id])[test.id]
@@ -139,7 +143,7 @@ def test_info(slug: str, user: UserRecord = Depends(get_current_user), db: Sessi
         extra["demo"] = demos.open_demos(db, [test.id]).get(test.id)
     if engine.timed(test):
         extra["section_times"] = [(s.name, s.duration_minutes) for s in test.sections]
-    return _card(test, exam, mine, TestInfo, instructions=test.instructions, marking=marking,
+    return _card(test, exam, mine, TestInfo, instructions=paper_rules.instructions(test, exam.code), marking=marking,
                  answer_key_release_at=test.answer_key_release_at, **extra)
 
 

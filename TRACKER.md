@@ -123,6 +123,15 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-28 — BPSC marking as in the 2026 notice
+- Official notice (advertisement 17 to 21/2026, page 3): five choices A to E, E means "I do not want to answer", and 1/3 mark
+  is cut for a question with none of the five marked. It gives no cut for a wrong answer.
+- BPSC full mocks: a last choice "Not attempted" (no cut) and 1/3 mark cut for each blank question, shown before the test, on
+  each question, before submitting and in the result. BPSC chapter tests: no cut for a wrong answer any more.
+- BPSC exam page and guide explain the rule. Other exams are unchanged.
+- The rule is in code (`backend/app/mocktests/paper_rules.py`); nothing in the database was changed. The six tests students
+  had already opened and the 2023 papers keep their old marking.
+
 ### 2026-12-28 — WhatsApp help number
 - The footer, the contact page and the help box under login, sign-up and forgot password show a WhatsApp number below the
   email, with the green logo; a tap opens a chat. Marked "WhatsApp messages only".

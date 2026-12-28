@@ -9,6 +9,8 @@ Rules per question type (all keys optional):
     partial (MSQ):     "none" | "proportional"
         none          - full marks only for the exact correct set
         proportional  - if no wrong option is chosen, marks x chosen/total correct
+    skip_choice (MCQ): true    one more choice after the last option, "not attempted": 0 marks
+    blank_marks (MCQ): "1/3"   absolute deduction when nothing at all is marked
 """
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
@@ -27,6 +29,7 @@ class AnswerKey:
     nat_min: Decimal | None = None
     nat_max: Decimal | None = None
     negative_override: Decimal | None = None
+    skip_position: int | None = None  # position of the "not attempted" choice, when the paper has one
 
 
 @dataclass(frozen=True)
@@ -54,6 +57,10 @@ def negative_marks(key: AnswerKey, rule: Mapping[str, Any]) -> Fraction:
     return _frac(key.marks) * _frac(rule.get("negative_fraction", "0"))
 
 
+def blank_marks(key: AnswerKey, rule: Mapping[str, Any]) -> Fraction:
+    return _frac(rule.get("blank_marks", "0")) if key.type is QuestionType.MCQ else Fraction(0)
+
+
 def score_question(key: AnswerKey, answer: StudentAnswer | None, rules: Mapping[str, Any]) -> Outcome:
     rule = rules.get(key.type.value, {})
     marks = _frac(key.marks)
@@ -69,6 +76,8 @@ def score_question(key: AnswerKey, answer: StudentAnswer | None, rules: Mapping[
 
     selected = answer.selected_option_ids if answer else frozenset()
     if not selected:
+        return Outcome(False, None, -blank_marks(key, rule))
+    if key.skip_position is not None and selected == {key.skip_position}:
         return Outcome(False, None, Fraction(0))
     correct = key.correct_option_ids
     if not correct:

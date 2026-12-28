@@ -278,6 +278,8 @@ class PaperQuestion(BaseModel):
     nat_unit: str | None
     marks: Decimal
     negative_marks: Decimal
+    skip_position: int | None = None  # the paper has a "not attempted" choice after the options, saved at this position
+    blank_marks: Decimal = Decimal(0)  # marks lost when nothing is marked
     hi: HindiText | None = None  # never carries the solution while the test runs
 
 
@@ -384,6 +386,7 @@ class QuestionReview(BaseModel):
     solution: str | None
     average_time_seconds: int | None
     correct_rate: float | None  # % of ranked students who got it right
+    skip_position: int | None = None  # as in PaperQuestion
     bonus: bool = False  # the admin gave this question's marks to everyone
     # easy | medium | hard, and whether measured from students' attempts ("students") or set by the author
     difficulty: str | None = None
