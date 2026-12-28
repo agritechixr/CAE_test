@@ -32,7 +32,8 @@ export default async function Privacy() {
 
       <h2>2. Why we use it</h2>
       <ul>
-        <li>To create your account, let you log in (including sending login codes) and keep the account secure.</li>
+        <li>To create your account, let you log in (including sending login codes) and keep the account secure. If you choose
+          &ldquo;Continue with Google&rdquo;, Google tells us only your name and email address; we never see your Google password.</li>
         <li>To run your tests, mark them and show results, ranks, percentiles and progress over time. Ranks compare
           scores only; other students never see your name or contact details on the site.</li>
         <li>Each Sunday our Telegram channel may list the week&apos;s top five scores: <b>first name and the initial of the

@@ -1,4 +1,5 @@
 """Signup, OTP login, forgot/reset password and logout."""
+import secrets
 from dataclasses import replace
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
@@ -7,16 +8,19 @@ from sqlalchemy.orm import Session
 from app.auth.audit import CsvAuditLog
 from app.auth.csv_store import CsvUserStore, DuplicateUserError, UserRecord, now_iso
 from app.auth.delivery import OtpSender
-from app.auth.deps import get_audit_log, get_otp_sender, get_otp_service, get_session_signer, get_user_store
+from app.auth.deps import get_audit_log, get_google_verifier, get_otp_sender, get_otp_service, get_session_signer, get_user_store
+from app.auth.google import GoogleError, GoogleUnavailable, GoogleVerifier
 from app.auth.otp import OtpRateLimitError, OtpService
 from app.auth.security import SESSION_COOKIE, SessionSigner, hash_password, verify_password
 from app.auth.service import check_otp, send_otp, set_session_cookie, to_out
-from app.auth.validation import parse_identifier
+from app.auth.validation import normalize_name, parse_identifier
 from app.commerce import early
 from app.core.config import Settings, get_settings
 from app.core.db import get_db
 from app.schemas.auth import (
     EmailCorrectIn,
+    GoogleLoginIn,
+    GoogleLoginOut,
     OtpRequestIn,
     OtpRequestOut,
     OtpVerifyIn,
@@ -82,16 +86,23 @@ def verify_login_otp(
 ):
     kind, user = find_by_identifier(body.identifier, store)
     result = check_otp(purpose="login", user=user, code=body.otp, otp=otp)
+    # Receiving the OTP proves the user controls that email or phone.
+    # "email" only when the code went to the email address typed in: the owner pages need that.
+    return finish_login(user, proved=result.channel, via="email" if kind == "email" else "phone",
+                        response=response, store=store, signer=signer, settings=settings, audit=audit, db=db)
+
+
+def finish_login(user: UserRecord, *, proved: str, via: str, response: Response, store: CsvUserStore,
+                 signer: SessionSigner, settings: Settings, audit: CsvAuditLog, db: Session) -> UserOut:
+    """After a code or Google proved the email (or phone): note the login, set the cookie, give a free place."""
     now = now_iso()
     changes: dict[str, str] = {"last_login_at": now}
-    # Receiving the OTP proves the user controls that email or phone.
-    if not getattr(user, f"{result.channel}_verified_at"):
-        changes[f"{result.channel}_verified_at"] = now
+    if not getattr(user, f"{proved}_verified_at"):
+        changes[f"{proved}_verified_at"] = now
     user = store.update(user.id, **changes)
-    # "email" only when the code went to the email address typed in: the owner pages need that.
-    set_session_cookie(response, user, settings, signer, via="email" if kind == "email" else "phone")
+    set_session_cookie(response, user, settings, signer, via=via)
     if settings.is_owner(user.email):
-        audit.record(user.id, "owner.login", user.id, {"via": kind})
+        audit.record(user.id, "owner.login", user.id, {"via": via})
     try:  # free for the first students; a problem here must not stop the login
         given = early.give(db, user, settings.early_free_students)
         if given:
@@ -100,6 +111,55 @@ def verify_login_otp(
     except Exception:  # noqa: BLE001
         db.rollback()
     return to_out(user)
+
+
+@router.get("/google")
+def google_settings(settings: Settings = Depends(get_settings)):
+    """The public client ID for the Google button; blank when it is not set up."""
+    return {"client_id": settings.google_client_id.strip()}
+
+
+@router.post("/google", response_model=GoogleLoginOut)
+def google_login(
+    body: GoogleLoginIn,
+    response: Response,
+    store: CsvUserStore = Depends(get_user_store),
+    google: GoogleVerifier | None = Depends(get_google_verifier),
+    signer: SessionSigner = Depends(get_session_signer),
+    settings: Settings = Depends(get_settings),
+    audit: CsvAuditLog = Depends(get_audit_log),
+    db: Session = Depends(get_db),
+):
+    """Log in with Google, or sign up: a new student gives the mobile number once, and never types an email or code.
+    The owner pages still ask for the email code (the login is marked "google")."""
+    if google is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Google login is not available. Please use the email code.")
+    try:
+        person = google.verify(body.credential)
+    except GoogleError as e:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, str(e)) from None
+    except GoogleUnavailable:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE,
+                            "Google login is not answering. Please try again, or use the email code.") from None
+    user = store.find(email=person.email)
+    if user is None:
+        if not body.phone:
+            return GoogleLoginOut(needs_phone=True, name=person.name, email=person.email)
+        try:
+            name = normalize_name(person.name)
+        except ValueError:  # an empty or odd Google name: the student can change it in the profile
+            name = "Student"
+        try:  # a random password: "Forgot password" sets a real one if it is ever needed
+            user = store.create(name=name, email=person.email, phone=body.phone,
+                                password_hash=hash_password(secrets.token_urlsafe(32)))
+        except DuplicateUserError as e:
+            label = "email address" if e.field == "email" else "mobile number"
+            raise HTTPException(status.HTTP_409_CONFLICT, f"An account with this {label} already exists.") from None
+    if not user.is_active:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "This account is disabled. Please contact support.")
+    out = finish_login(user, proved="email", via="google", response=response, store=store, signer=signer,
+                       settings=settings, audit=audit, db=db)
+    return GoogleLoginOut(user=out, name=out.name, email=out.email)
 
 
 @router.post("/email/correct", response_model=OtpRequestOut)

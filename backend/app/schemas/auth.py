@@ -66,6 +66,24 @@ class UserOut(BaseModel):
     created_at: str = ""
 
 
+class GoogleLoginIn(BaseModel):
+    credential: str = Field(min_length=20, max_length=5000, description="The ID token from the Google button")
+    phone: str | None = Field(default=None, max_length=20)  # asked once, for a new account
+
+    @field_validator("phone")
+    @classmethod
+    def _phone(cls, v: str | None) -> str | None:
+        return normalize_phone(v) if v else None
+
+
+class GoogleLoginOut(BaseModel):
+    user: UserOut | None = None
+    # A new student: nothing is saved yet; send the same credential again with the mobile number.
+    needs_phone: bool = False
+    name: str = ""
+    email: str = ""
+
+
 class SignupOut(BaseModel):
     user: UserOut
     message: str

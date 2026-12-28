@@ -6,6 +6,7 @@ from fastapi import Cookie, Depends, HTTPException, status
 from app.auth.audit import CsvAuditLog
 from app.auth.csv_store import CsvUserStore, UserRecord
 from app.auth.delivery import OtpSender, build_sender
+from app.auth.google import GoogleVerifier
 from app.auth.otp import OtpService
 from app.auth.security import SESSION_COOKIE, SessionSigner
 from app.core.config import Settings, get_settings
@@ -38,6 +39,12 @@ def get_otp_sender() -> OtpSender:
 @lru_cache
 def get_session_signer() -> SessionSigner:
     return SessionSigner(get_settings().secret_key)
+
+
+def get_google_verifier(settings: Settings = Depends(get_settings)) -> GoogleVerifier | None:
+    """None while GOOGLE_CLIENT_ID is not set: there is no Google button then."""
+    client_id = settings.google_client_id.strip()
+    return GoogleVerifier(client_id) if client_id else None
 
 
 def get_current_user(

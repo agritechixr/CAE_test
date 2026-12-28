@@ -1,15 +1,15 @@
 const dev = process.env.NODE_ENV !== "production";
 
-// Content Security Policy: only this site's own scripts plus Razorpay Checkout.
+// Content Security Policy: only this site's own scripts plus Razorpay Checkout and the "Continue with Google" button.
 // 'unsafe-inline' is needed for Next.js's inline boot scripts and KaTeX styles.
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' https://checkout.razorpay.com${dev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://accounts.google.com/gsi/client${dev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.razorpay.com",
-  "frame-src https://api.razorpay.com https://checkout.razorpay.com",
+  "connect-src 'self' https://*.razorpay.com https://accounts.google.com/gsi/",
+  "frame-src https://api.razorpay.com https://checkout.razorpay.com https://accounts.google.com/gsi/",
   "frame-ancestors 'none'",
   "form-action 'self' https://api.razorpay.com",
   "base-uri 'self'",

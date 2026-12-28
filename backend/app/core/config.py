@@ -57,6 +57,10 @@ class Settings(BaseSettings):
     gmail_token_file: str = "data/gmail_token.json"
     gmail_from: str = ""
 
+    # "Continue with Google" on the login and sign-up pages: the public client ID of a Google "Web application" client
+    # (…apps.googleusercontent.com). Blank = no button. No client secret is needed.
+    google_client_id: str = ""
+
     # --- Payments (Week 7) ---
     # "razorpay" for real payments; "fake" (development only) simulates a successful payment; "upi": students pay
     # the owner's UPI ID by hand (QR on the pack page), then send the UPI reference number, and the owner gives

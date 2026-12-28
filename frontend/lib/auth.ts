@@ -76,6 +76,9 @@ export const auth = {
   requestOtp: (identifier: string) => call<OtpSent>("/auth/otp/request", post({ identifier })),
   correctEmail: (identifier: string, password: string, new_email: string) =>
     call<OtpSent>("/auth/email/correct", post({ identifier, password, new_email })),
+  googleClientId: () => call<{ client_id: string }>("/auth/google"),
+  google: (credential: string, phone?: string) =>
+    call<{ user: User | null; needs_phone: boolean; name: string; email: string }>("/auth/google", post({ credential, phone })),
   verifyOtp: (identifier: string, otp: string) => call<User>("/auth/otp/verify", post({ identifier, otp })),
   forgotPassword: (identifier: string) => call<OtpSent>("/auth/password/forgot", post({ identifier })),
   resetPassword: (identifier: string, otp: string, new_password: string) =>
