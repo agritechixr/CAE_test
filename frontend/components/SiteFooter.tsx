@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import ContactForm from "@/components/ContactForm";
 import Icon from "@/components/Icon";
 import Logo from "@/components/Logo";
+import { INSTAGRAM_URL } from "@/lib/site";
 
 /**
  * Site footer with contact details. They come from the server's environment
@@ -37,6 +38,9 @@ export default async function SiteFooter() {
             Syllabus, previous-year papers and mock tests for GATE AG, ICAR PG, BPSC, RPSC, UPPSC and other
             Agricultural Engineering examinations.
           </p>
+          <a className="footer-social" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+            <InstagramLogo /> Follow us on Instagram
+          </a>
         </div>
         <div>
           <h4>Explore</h4>
@@ -82,5 +86,23 @@ export default async function SiteFooter() {
         <Link href="/refund-policy">Refund and cancellation</Link> · <Link href="/contact">Contact us</Link>
       </div>
     </footer>
+  );
+}
+
+function InstagramLogo() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+      <defs>
+        <linearGradient id="instagram-colours" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stopColor="#feda75" /><stop offset="0.3" stopColor="#fa7e1e" />
+          <stop offset="0.55" stopColor="#d62976" /><stop offset="0.8" stopColor="#962fbf" /><stop offset="1" stopColor="#4f5bd5" />
+        </linearGradient>
+      </defs>
+      <rect width="24" height="24" rx="6" fill="url(#instagram-colours)" />
+      <g fill="none" stroke="#fff" strokeWidth="1.7">
+        <rect x="4.6" y="4.6" width="14.8" height="14.8" rx="4.4" /><circle cx="12" cy="12" r="3.5" />
+      </g>
+      <circle cx="16.3" cy="7.7" r="1.05" fill="#fff" />
+    </svg>
   );
 }

@@ -123,6 +123,10 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-28 — Instagram link in the footer
+
+- The footer links to the Instagram page (@agrienggtest) with its logo, under the site name.
+
 ### 2026-12-28 — Ready messages for students
 
 - Admin: clicking a student's email (People, Users, Messages) opens ready messages: email not confirmed, code not coming,
