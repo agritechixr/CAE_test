@@ -123,6 +123,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-28 — More websites for current affairs
+- The daily reader also reads The Hindu (agriculture), BusinessLine (agri-business), Rural Voice and IWMI (water and
+  irrigation) through their RSS feeds: the last 7 days (IWMI 30), at most 15 headlines per website, waiting for approval as before.
+- PIB refuses automated readers, so its releases are still added by hand; the form now links to the PIB releases page.
+
 ### 2026-12-28 — The nightly update waits for students in a test
 
 - Before merging, the 01:00 job waits until nobody is in the middle of a test (up to 3 hours); if someone still is, the

@@ -115,7 +115,9 @@ function AddForm({ categories, onAdded, onError }: { categories: string[]; onAdd
   return (
     <form className="card notice-edit" onSubmit={submit}>
       <p className="muted small">For PIB releases (Ministry of Agriculture), the Department of Agriculture, newspapers and
-        anything the daily reader cannot read. It is shown at once.</p>
+        anything the daily reader cannot read. It is shown at once.{" "}
+        <a href="https://www.pib.gov.in/allRel.aspx" target="_blank" rel="noopener noreferrer">Open PIB releases</a>, choose
+        the Ministry of Agriculture, then copy the headline and link here.</p>
       <label>Headline<input name="title" required minLength={5} maxLength={500} /></label>
       <label>Link<input name="url" type="url" required placeholder="https://" /></label>
       <Fields categories={categories} />
@@ -151,8 +153,7 @@ export default function AdminCurrentAffairsPage() {
   return (
     <>
       <h1>Current affairs</h1>
-      <p className="muted">Every morning at 7:30 the site reads ICAR news, the FAO newsroom and Down To Earth (agriculture) and
-        keeps new headlines here. Nothing is shown to students until you approve it. Add a one-line summary in your own
+      <p className="muted">Every morning at 7:30 the site reads the websites below and keeps new headlines here. Nothing is shown to students until you approve it. Add a one-line summary in your own
         words: students see the headline, your summary and a link to the article, never the article itself.</p>
 
       {data && (
