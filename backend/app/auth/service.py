@@ -46,6 +46,7 @@ def send_otp(
         destination=masked,
         expires_in_seconds=otp.ttl,
         resend_after_seconds=otp.resend,
+        can_correct_email=purpose == "login" and user.never_confirmed,
         dev_otp=code if show else None,
     )
 

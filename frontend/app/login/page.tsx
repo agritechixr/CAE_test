@@ -68,6 +68,7 @@ function LoginPageInner() {
           identifier={identifier}
           sent={sent}
           onResent={setSent}
+          onEmailCorrected={(email, again) => { setIdentifier(email); setSent(again); }}
           onVerified={() => {
             announceAuthChange();
             router.push(next);
