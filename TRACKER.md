@@ -123,6 +123,15 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-28 — GATE AG: full papers for 2007, 2008, 2009 and 2013
+
+- The four partial previous-year tests are replaced by full papers: 2007 (85 questions, 150 marks), 2008 (83, 147), 2009 (59, 98) and
+  2013 (65, 100). Nobody had opened the partial ones; they are archived. 2006 stays partial: there is no paper file and students have taken it.
+- 2013 follows a copy of the official key. No official key was found for 2007 to 2009, so those answers are worked out; the start page says so.
+- Left out: two questions of 2008 (one has no finite answer, one needs a value that is not printed) and one of 2009 (two options are equal).
+- Every question has a short solution. Doubtful ones say so in the solution.
+- Marking as in the real papers: 1/4 negative in 2007 and 2008, 1/3 in 2009 and 2013, none on the second question of a linked pair.
+
 ### 2026-12-28 — GATE AG: six more previous-year papers (2010, 2011, 2023–2026)
 
 - 388 questions, each with a short solution in simple words, 26 pictures; 180-minute tests in the GATE AG pack.
