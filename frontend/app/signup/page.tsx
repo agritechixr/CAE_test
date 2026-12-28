@@ -86,6 +86,7 @@ function SignupPageInner() {
           {error && (
             <p className="error" role="alert">
               {error} {error.includes("already exists") && <Link href="/login">Log in instead</Link>}
+              {error.includes("mobile number already") && <><br />Typed a wrong email last time? Log in with your mobile number, then choose &ldquo;Wrong email? Correct it&rdquo;.</>}
             </p>
           )}
           <p className="notice">
@@ -99,6 +100,8 @@ function SignupPageInner() {
           identifier={form.email}
           sent={sent}
           onResent={setSent}
+          password={form.password}
+          onEmailCorrected={(email, again) => { setForm({ ...form, email }); setSent(again); }}
           onVerified={() => {
             announceAuthChange();
             router.push(next);

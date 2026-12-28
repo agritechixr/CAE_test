@@ -1,4 +1,6 @@
 """Signup, OTP login, forgot/reset password and logout."""
+from dataclasses import replace
+
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
@@ -6,14 +8,15 @@ from app.auth.audit import CsvAuditLog
 from app.auth.csv_store import CsvUserStore, DuplicateUserError, UserRecord, now_iso
 from app.auth.delivery import OtpSender
 from app.auth.deps import get_audit_log, get_otp_sender, get_otp_service, get_session_signer, get_user_store
-from app.auth.otp import OtpService
-from app.auth.security import SESSION_COOKIE, SessionSigner, hash_password
+from app.auth.otp import OtpRateLimitError, OtpService
+from app.auth.security import SESSION_COOKIE, SessionSigner, hash_password, verify_password
 from app.auth.service import check_otp, send_otp, set_session_cookie, to_out
 from app.auth.validation import parse_identifier
 from app.commerce import early
 from app.core.config import Settings, get_settings
 from app.core.db import get_db
 from app.schemas.auth import (
+    EmailCorrectIn,
     OtpRequestIn,
     OtpRequestOut,
     OtpVerifyIn,
@@ -24,6 +27,8 @@ from app.schemas.auth import (
 )
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+EMAIL_CORRECT_TRIES = 5  # per account in 15 minutes
 
 
 def find_by_identifier(identifier: str, store: CsvUserStore) -> tuple[str, UserRecord]:
@@ -95,6 +100,53 @@ def verify_login_otp(
     except Exception:  # noqa: BLE001
         db.rollback()
     return to_out(user)
+
+
+@router.post("/email/correct", response_model=OtpRequestOut)
+def correct_signup_email(
+    body: EmailCorrectIn,
+    store: CsvUserStore = Depends(get_user_store),
+    otp: OtpService = Depends(get_otp_service),
+    sender: OtpSender = Depends(get_otp_sender),
+    settings: Settings = Depends(get_settings),
+    audit: CsvAuditLog = Depends(get_audit_log),
+):
+    """A student who mistyped the email at sign-up never gets the code, and cannot sign up again with the same
+    mobile number. With the password they chose they put the address right and get a new code there.
+    Only for an account nobody has ever logged in to; everyone else changes the email in the profile."""
+    _, user = find_by_identifier(body.identifier, store)
+    confirmed = HTTPException(status.HTTP_409_CONFLICT,
+                              "This account is already confirmed. Log in, then change the email in your profile.")
+    if not user.never_confirmed or user.role != "student":
+        raise confirmed
+    try:
+        otp.count_try(f"email_correct:{user.id}", EMAIL_CORRECT_TRIES)
+    except OtpRateLimitError as e:
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many tries. Please wait 15 minutes and try again.",
+                            headers={"Retry-After": str(e.retry_after)}) from None
+    if not verify_password(user.password_hash, body.password):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "The password is not correct. Use the one you chose at sign-up.")
+    if body.new_email == user.email:
+        raise HTTPException(status.HTTP_409_CONFLICT, "That is the same email address. Please type the correct one.")
+    if store.find(email=body.new_email) is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Another account already uses this email address.")
+    # The new code replaces the one sent to the wrong address, which stops working. The email is changed only
+    # after the code is on its way, so a failed send leaves the account as it was.
+    key = f"login:{user.id}"
+    otp.allow_resend(key)
+    otp.cancel(f"reset:{user.id}")
+    sent = send_otp(purpose="login", user=replace(user, email=body.new_email), channel="email",
+                    destination=body.new_email, otp=otp, sender=sender, settings=settings)
+    try:
+        changed = store.correct_email(user.id, body.new_email)
+    except DuplicateUserError:
+        otp.cancel(key)
+        raise HTTPException(status.HTTP_409_CONFLICT, "Another account already uses this email address.") from None
+    if changed is None:
+        otp.cancel(key)
+        raise confirmed
+    audit.record(user.id, "email.correct", user.id, {"from": user.email, "to": body.new_email})
+    return sent
 
 
 @router.post("/password/forgot", response_model=OtpRequestOut)

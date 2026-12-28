@@ -877,9 +877,6 @@ header .nav-links > * { white-space: nowrap; }
 .practice-list ul { margin: 0.4rem 0 0; padding-left: 1.1rem; }
 .practice-list li { margin: 0.25rem 0; }
 
-/* "Install app" (phones and Chrome): bottom-left, out of the way of the back-to-top button */
-.install-app { position: fixed; left: 1rem; bottom: 1rem; z-index: 40; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
-.exam-screen ~ .install-app, body:has(.exam-screen) .install-app { display: none; }
 
 .hero-stats-note { grid-column: 1 / -1; margin: 0; }
 
@@ -1014,7 +1011,11 @@ header .brand .brand-sub { font-weight: 500; color: var(--muted); }
 .site-footer .brand { display: inline-flex; align-items: center; gap: 10px; }
 .site-footer .contact li { display: flex; align-items: center; gap: 8px; }
 .site-footer .contact .icon { opacity: 0.8; }
-.install-app { display: inline-flex; align-items: center; gap: 6px; }
+.site-footer .footer-social { display: flex; gap: 12px; margin-top: 12px; }
+.site-footer .footer-social a { display: inline-flex; border-radius: 8px; }
+.site-footer .footer-social a:hover { opacity: 0.85; }
+.email-check { margin: 0; overflow-wrap: anywhere; }
+.install-bar { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; }
 .medal { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
 .medal-1 .icon { color: #c79a1b; } .medal-2 .icon { color: #8a949c; } .medal-3 .icon { color: #a8683a; }
 .exam-warning .icon { color: #b45309; vertical-align: -0.2em; }
@@ -1424,7 +1425,6 @@ html.sidebar-collapsed { --sb: 68px; }
 
 @media (min-width: 1000px) {
   body { padding-left: var(--sb); transition: padding-left .18s ease; }
-  .install-app { left: calc(var(--sb) + 16px) !important; }
   /* Collapsed: an icon rail */
   html.sidebar-collapsed .sidebar .brand > span, html.sidebar-collapsed .side-link > span, html.sidebar-collapsed .side-link kbd,
   html.sidebar-collapsed .side-head, html.sidebar-collapsed .side-dot, html.sidebar-collapsed .side-search { display: none; }

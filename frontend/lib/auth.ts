@@ -33,6 +33,7 @@ export type OtpSent = {
   destination: string;
   expires_in_seconds: number;
   resend_after_seconds: number;
+  can_correct_email?: boolean;
   dev_otp: string | null;
 };
 
@@ -73,6 +74,8 @@ export const auth = {
   signup: (body: { name: string; email: string; phone: string; password: string }) =>
     call<{ user: User; message: string }>("/auth/signup", post(body)),
   requestOtp: (identifier: string) => call<OtpSent>("/auth/otp/request", post({ identifier })),
+  correctEmail: (identifier: string, password: string, new_email: string) =>
+    call<OtpSent>("/auth/email/correct", post({ identifier, password, new_email })),
   verifyOtp: (identifier: string, otp: string) => call<User>("/auth/otp/verify", post({ identifier, otp })),
   forgotPassword: (identifier: string) => call<OtpSent>("/auth/password/forgot", post({ identifier })),
   resetPassword: (identifier: string, otp: string, new_password: string) =>

@@ -43,6 +43,11 @@ class UserRecord:
     session_version: int = 0
 
     @property
+    def never_confirmed(self) -> bool:
+        """Signed up, but never entered a code: nobody has used this account yet."""
+        return not (self.email_verified_at or self.phone_verified_at or self.last_login_at)
+
+    @property
     def exam_code_list(self) -> list[str]:
         return [c for c in self.exam_codes.split(";") if c]
 
@@ -154,6 +159,21 @@ class CsvUserStore:
             for i, u in enumerate(users):
                 if u.id == user_id:
                     users[i] = replace(u, **{kind: value, f"{kind}_verified_at": verified_at})
+                    self._write(users)
+                    return users[i]
+        raise KeyError(user_id)
+
+    def correct_email(self, user_id: str, email: str) -> UserRecord | None:
+        """Replace a mistyped email that was never confirmed. None if the account was confirmed meanwhile."""
+        with self._write_lock():
+            users = self._read(fresh=True)
+            if any(u.email == email and u.id != user_id for u in users):
+                raise DuplicateUserError("email")
+            for i, u in enumerate(users):
+                if u.id == user_id:
+                    if not u.never_confirmed:
+                        return None
+                    users[i] = replace(u, email=email)
                     self._write(users)
                     return users[i]
         raise KeyError(user_id)

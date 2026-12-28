@@ -42,7 +42,7 @@ export function repliesFor(p: Recipient): Reply[] {
       "Thank you for joining AgriEngg Mock Tests! Your account is made, but your email address is not confirmed yet.",
       `To confirm it:\n1. Open ${SITE}/login\n2. Enter your email address, ${p.email}, and press "Send OTP"\n3. Type the 6-digit code from our email`,
       "If you can't see the code, please look in your Spam and Promotions folders.",
-      "If your email address above has a spelling mistake, reply with the correct one and we will fix it for you."),
+      `If your email address above has a spelling mistake, log in with your mobile number instead, and press "Wrong email? Correct it" on the code page. You will need the password you chose at sign-up.`),
     make("code", "Login code (OTP) not coming", false, "Help with your login code",
       "Sorry for the trouble with your login code.",
       `Please try this:\n1. Look in your Spam and Promotions folders\n2. Check that this email address is correct: ${p.email}\n3. Wait one minute, then ask for a new code and use only the newest one. Each code works for 5 minutes`,

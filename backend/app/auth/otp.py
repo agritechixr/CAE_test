@@ -157,6 +157,24 @@ class OtpService:
             state["last_sent"][key] = now
             return code
 
+    def count_try(self, key: str, limit: int) -> None:
+        """Count one try of something guessable (a password); refuse after `limit` tries in 15 minutes."""
+        now = self._clock()
+        with self._state() as state:
+            tries = [t for t in state["sends"].get(key, []) if now - t < WINDOW_SECONDS]
+            if len(tries) >= limit:
+                raise OtpRateLimitError(int(WINDOW_SECONDS - (now - tries[0])) + 1)
+            state["sends"][key] = [*tries, now]
+
+    def allow_resend(self, key: str) -> None:
+        """Skip the wait before the next code for `key` (it goes to a corrected address); the limit per window stays."""
+        with self._state() as state:
+            state["last_sent"].pop(key, None)
+
+    def cancel(self, key: str) -> None:
+        with self._state() as state:
+            state["pending"].pop(key, None)
+
     def verify(self, key: str, code: str) -> OtpResult:
         """Check the code. Each code works once."""
         now = self._clock()

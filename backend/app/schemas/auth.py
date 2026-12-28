@@ -40,6 +40,17 @@ class OtpVerifyIn(OtpRequestIn):
     otp: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
 
 
+class EmailCorrectIn(OtpRequestIn):
+    """A mistyped sign-up email: the account (by email or mobile number), its password and the right address."""
+    password: str = Field(max_length=128)
+    new_email: str = Field(max_length=320)
+
+    @field_validator("new_email")
+    @classmethod
+    def _new_email(cls, v: str) -> str:
+        return normalize_email(v)
+
+
 class UserOut(BaseModel):
     id: str
     name: str
@@ -66,6 +77,7 @@ class OtpRequestOut(BaseModel):
     destination: str
     expires_in_seconds: int
     resend_after_seconds: int
+    can_correct_email: bool = False  # a new account that never entered a code: the email may be mistyped
     # Present only in development with console delivery, so the flow can be tested without SMS/email.
     dev_otp: str | None = None
 

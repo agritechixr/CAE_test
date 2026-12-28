@@ -123,6 +123,19 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-28 — "Wrong email? Correct it" on the code page
+
+- A student who mistyped the email at sign-up never got the code and could not sign up again with the same mobile number.
+  The code page now offers to correct the address: a new code goes there and the account stays the same.
+- Only for a student account nobody has ever logged in to, with the password chosen at sign-up, at most 5 tries in 15
+  minutes. The code sent to the wrong address stops working. Each correction is in the audit log. Tests added.
+
+### 2026-12-28 — Instagram and Telegram in the footer; Install app moved
+
+- The footer links to the Instagram page (@agrienggtest) and the Telegram channel (@agriengg_test), logos only.
+- "Install app" no longer floats over the page (it covered part of the footer): it is a row at the bottom of the menu,
+  and a small button in the top bar on phones.
+
 ### 2026-12-28 — Ready messages for students
 
 - Admin: clicking a student's email (People, Users, Messages) opens ready messages: email not confirmed, code not coming,
