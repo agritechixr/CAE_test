@@ -38,3 +38,6 @@ uploads/
 # Deployment secrets and backups
 deploy/*.env
 backups/
+
+# Posters and videos to upload to Instagram, by date (app/telegram.py)
+/instagram/

@@ -36,7 +36,8 @@ from app.models.notices import ExamNotice
 
 API = "https://api.telegram.org/bot{token}/{method}"
 STATE_FILE = Path("data/telegram_state.json")
-SHARED_DIR = Path("data/instagram")  # a copy of each shared poster, in a folder per day, to upload to Instagram
+# A copy of each shared poster, in a folder per day, to upload to Instagram: exam/instagram/DATE (not in git)
+SHARED_DIR = Path(__file__).resolve().parents[2] / "instagram"
 # Telegram's limits for a quiz poll
 POLL_QUESTION, POLL_OPTION, POLL_EXPLANATION = 300, 100, 200
 
