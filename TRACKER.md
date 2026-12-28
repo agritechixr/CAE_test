@@ -123,6 +123,10 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-28 — Daily poster: BPSC applications are open
+- The Telegram poster and its text said "Applications closed" for BPSC AE. They now say "Apply by 12 January 2027" (official
+  notice, advertisement 17/2026) and change to "Applications closed" by themselves the day after.
+
 ### 2026-12-28 — BPSC marking as in the 2026 notice
 - Official notice (advertisement 17 to 21/2026, page 3): five choices A to E, E means "I do not want to answer", and 1/3 mark
   is cut for a question with none of the five marked. It gives no cut for a wrong answer.
