@@ -278,3 +278,14 @@ def test_each_shared_poster_is_kept_in_a_folder_for_its_day(db, tmp_path):
     text = (tmp_path / day / "captions.txt").read_text()
     assert text.startswith("telegram-poster-morning.png\n") and "GATE AG" in text and "<b>" not in text
     assert text.count("#") == 5  # Instagram's limit
+
+
+def test_day_folders_are_deleted_after_five_days_and_nothing_else(tmp_path):
+    from datetime import date
+    for name in ("2026-12-25", "2026-12-26", "2026-12-30", "my-own-pics", "abcd-ef-gh"):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "a.png").write_text("x")
+    (tmp_path / "2026-12-01").write_text("a file, not a folder")
+    assert telegram.clear_old(tmp_path, date(2026, 12, 30)) == ["old folder deleted: 2026-12-25"]
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["2026-12-01", "2026-12-26", "2026-12-30", "abcd-ef-gh", "my-own-pics"]
+    assert telegram.clear_old(tmp_path / "missing", date(2026, 12, 30)) == []

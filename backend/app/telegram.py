@@ -15,9 +15,10 @@ Run once a day (a LaunchAgent at 8:00 on the Mac, or cron on a server):
 """
 import json
 import re
+import shutil
 import unicodedata
 import sys
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from html import escape
 from pathlib import Path
 
@@ -38,6 +39,7 @@ API = "https://api.telegram.org/bot{token}/{method}"
 STATE_FILE = Path("data/telegram_state.json")
 # A copy of each shared poster, in a folder per day, to upload to Instagram: exam/instagram/DATE (not in git)
 SHARED_DIR = Path(__file__).resolve().parents[2] / "instagram"
+KEEP_SHARED = timedelta(days=5)  # then the day's folder is deleted
 # Telegram's limits for a quiz poll
 POLL_QUESTION, POLL_OPTION, POLL_EXPLANATION = 300, 100, 200
 
@@ -392,6 +394,21 @@ def post_promo(db: Session, settings: Settings, bot: Telegram, state: dict, slot
     return posted
 
 
+def clear_old(folder: Path, today: date) -> list[str]:
+    """Delete the day folders (named YYYY-MM-DD) that are five days old or more; anything else in there stays."""
+    removed = []
+    for p in sorted(folder.glob("????-??-??")):
+        try:
+            if p.is_dir() and not p.is_symlink() and date.fromisoformat(p.name) <= today - KEEP_SHARED:
+                shutil.rmtree(p)
+                removed.append(f"old folder deleted: {p.name}")
+        except ValueError:  # not a date
+            continue
+        except OSError as e:
+            removed.append(f"old folder {p.name} not deleted: {e}")
+    return removed
+
+
 def main(argv: list[str]) -> int:
     settings = get_settings()
     if not settings.telegram_bot_token:
@@ -432,6 +449,8 @@ def main(argv: list[str]) -> int:
         except (RuntimeError, httpx.HTTPError) as e:
             found = [f"could not check groups: {e}"]
         posted = found + (post_promo(db, settings, bot, state, keep=SHARED_DIR) if cmd == "promo" else run(db, settings, bot, state))
+        if cmd == "promo":
+            posted += clear_old(SHARED_DIR, clock.now().astimezone(practice.IST).date())
     finally:
         db.close()
         save_state(state)
