@@ -123,6 +123,12 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-28 — The nightly update waits for students in a test
+
+- Before merging, the 01:00 job waits until nobody is in the middle of a test (up to 3 hours); if someone still is, the
+  update stays for the next night. It looks once more just before the build and restart, which now follow each other.
+- `nightly-merge.sh --busy` prints how many students are in a test now. A clear message when macOS blocks the job.
+
 ### 2026-12-28 — "Continue with Google"
 
 - Login and sign-up pages: a Google button logs a student in with no code and no typed email. A new student gives the

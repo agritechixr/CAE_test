@@ -20,6 +20,9 @@ cd frontend && npx tsc --noEmit -p .
 # Smoke test as in CI (fresh SQLite database, ports 18000 and 13000; needs a website build first)
 PYTHON=backend/.venv/bin/python env -u DATABASE_URL bash .github/scripts/smoke.sh
 
+# Before a deploy by hand: how many students are in a test now (wait for 0)
+bash deploy/nightly-merge.sh --busy
+
 # Deploy the website: always restart after a build, or the live site serves pages without CSS
 cd frontend && npm run build && launchctl kickstart -k gui/$(id -u)/com.agriengg.frontend
 
