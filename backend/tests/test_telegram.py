@@ -267,3 +267,11 @@ def test_combined_poster_shows_the_free_places_and_fits_telegram():
     assert [f.code for f in promo.poster_exams()] == ["GATE_AG", "ICAR_T3_T4", "BPSC_AE"]
     for early in (promo.Early(46, 50), None):
         assert promo.all_exams_poster("site.example", day, early)[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_each_shared_poster_is_kept_in_a_folder_for_its_day(db, tmp_path):
+    on = Settings(telegram_bot_token="123:abc", telegram_chats="@agri_channel", site_url="https://site.example",
+                  telegram_promo=True)
+    telegram.post_promo(db, on, Recorder().bot(), {}, slot=0, keep=tmp_path)
+    day = telegram.clock.now().astimezone(telegram.practice.IST).date().isoformat()
+    assert [p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*.png")] == [f"{day}/telegram-poster-morning.png"]

@@ -36,6 +36,7 @@ from app.models.notices import ExamNotice
 
 API = "https://api.telegram.org/bot{token}/{method}"
 STATE_FILE = Path("data/telegram_state.json")
+SHARED_DIR = Path("data/instagram")  # a copy of each shared poster, in a folder per day, to upload to Instagram
 # Telegram's limits for a quiz poll
 POLL_QUESTION, POLL_OPTION, POLL_EXPLANATION = 300, 100, 200
 
@@ -346,9 +347,10 @@ def run(db: Session, settings: Settings, bot: Telegram, state: dict) -> list[str
 
 
 def post_promo(db: Session, settings: Settings, bot: Telegram, state: dict, slot: int | None = None,
-               users=None) -> list[str]:
+               users=None, keep: Path | None = None) -> list[str]:
     """The combined exams poster (app/promo.py): twice a day (slot 0 = the 10:00 run, 1 = the 21:00 run).
-    Each slot posts once; a run the Mac missed while asleep posts for the slot of the hour it runs at."""
+    Each slot posts once; a run the Mac missed while asleep posts for the slot of the hour it runs at.
+    `keep`: also save the poster there, as DATE/telegram-poster-morning.png or -night.png."""
     now = clock.now().astimezone(practice.IST)
     slot = (0 if now.hour < 15 else 1) if slot is None else slot
     key = f"{now.date().isoformat()}/{slot}"
@@ -365,6 +367,12 @@ def post_promo(db: Session, settings: Settings, bot: Telegram, state: dict, slot
     text = promo.all_exams_caption(lambda path, campaign: link(settings, path, campaign), now.date(), offer,
                                    daily_test.slug if daily_test else None)
     posted += each(targets(settings, state), lambda chat: bot.photo(chat, png, text))
+    if keep:
+        try:
+            (keep / now.date().isoformat()).mkdir(parents=True, exist_ok=True)
+            (keep / now.date().isoformat() / f"telegram-poster-{('morning', 'night')[slot]}.png").write_bytes(png)
+        except OSError as e:  # the post is out: a full disk must not stop the rest
+            posted.append(f"poster not saved: {e}")
     posted.append(f"exams poster {key}" + (f" (free places left {left})" if offer else "")
                   + (f" with daily GATE mock {daily_test.slug}" if daily_test else ""))
     if slot == 1 and now.weekday() == 6:  # Sunday night: the week's top scorers (real results only)
@@ -418,7 +426,7 @@ def main(argv: list[str]) -> int:
             found = discover_groups(bot, state)
         except (RuntimeError, httpx.HTTPError) as e:
             found = [f"could not check groups: {e}"]
-        posted = found + (post_promo(db, settings, bot, state) if cmd == "promo" else run(db, settings, bot, state))
+        posted = found + (post_promo(db, settings, bot, state, keep=SHARED_DIR) if cmd == "promo" else run(db, settings, bot, state))
     finally:
         db.close()
         save_state(state)
