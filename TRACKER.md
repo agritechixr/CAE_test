@@ -123,6 +123,10 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-28 — Current affairs questions for General Studies (drafts)
+- 30 questions (CA2612) from the approved agriculture news of December 2026, each with a note for every option and a link
+  to the news. Loaded as drafts; planned as a monthly current affairs test for the 1 February 2027 release.
+
 ### 2026-12-28 — More websites for current affairs
 - The daily reader also reads The Hindu (agriculture), BusinessLine (agri-business), Rural Voice and IWMI (water and
   irrigation) through their RSS feeds: the last 7 days (IWMI 30), at most 15 headlines per website, waiting for approval as before.
