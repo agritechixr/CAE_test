@@ -12,6 +12,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import AuthNav from "@/components/AuthNav";
 import Icon, { type IconName } from "@/components/Icon";
+import { InstallButton } from "@/components/InstallApp";
 import Logo from "@/components/Logo";
 import SiteSearch, { openSearch } from "@/components/SiteSearch";
 import { useMine } from "@/lib/mine";
@@ -77,6 +78,7 @@ export default function SiteHeader() {
           <Icon name="menu" size={20} /><span className="sr-only">Menu</span>
         </button>
         <Link href="/" className="brand"><Logo size={28} /><span>AgriEngg</span></Link>
+        <InstallButton bar />
         <button type="button" className="icon-button" onClick={openSearch} title="Search"><Icon name="search" size={19} /><span className="sr-only">Search</span></button>
       </div>
       {open && <div className="sidebar-backdrop" onClick={() => setOpen(false)} />}
@@ -122,7 +124,7 @@ export default function SiteHeader() {
           ))}
         </nav>
 
-        <div className="side-account"><AuthNav side /></div>
+        <div className="side-account"><InstallButton /><AuthNav side /></div>
       </aside>
       <SiteSearch />
     </>

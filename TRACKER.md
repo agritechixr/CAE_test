@@ -123,9 +123,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
-### 2026-12-28 — Instagram link in the footer
+### 2026-12-28 — Instagram and Telegram in the footer; Install app moved
 
-- The footer links to the Instagram page (@agrienggtest) with its logo only, under the site name.
+- The footer links to the Instagram page (@agrienggtest) and the Telegram channel (@agriengg_test), logos only.
+- "Install app" no longer floats over the page (it covered part of the footer): it is a row at the bottom of the menu,
+  and a small button in the top bar on phones.
 
 ### 2026-12-28 — Ready messages for students
 
