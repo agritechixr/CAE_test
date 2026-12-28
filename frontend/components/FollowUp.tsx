@@ -1,7 +1,8 @@
+import ReadyMessage from "@/components/ReadyMessage";
 import { feedbackText, offerText, type PersonRow } from "@/lib/owner";
 
-/** WhatsApp / call / email buttons with a ready offer message, and a feedback request for those who took a test. */
-export default function FollowUp({ p }: { p: Pick<PersonRow, "name" | "phone" | "email" | "unpaid_checkouts" | "tests_started"> }) {
+/** WhatsApp and call buttons, a feedback request for those who took a test, and Email with the ready messages. */
+export default function FollowUp({ p }: { p: PersonRow }) {
   const text = offerText(p);
   return (
     <span className="followup">
@@ -12,8 +13,7 @@ export default function FollowUp({ p }: { p: Pick<PersonRow, "name" | "phone" | 
            target="_blank" rel="noopener noreferrer" title="Open WhatsApp with a short message asking for their feedback">Ask feedback</a>
       )}
       <a className="button secondary small" href={`tel:+91${p.phone}`}>Call</a>
-      <a className="button secondary small"
-         href={`mailto:${p.email}?subject=${encodeURIComponent("A special offer from AgriEngg Mock Tests")}&body=${encodeURIComponent(text)}`}>Email</a>
+      <ReadyMessage to={p} />
     </span>
   );
 }

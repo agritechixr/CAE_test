@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import ReadyMessage from "@/components/ReadyMessage";
 import { ApiError } from "@/lib/auth";
 import { adminMessages, type MessagePage } from "@/lib/messages";
 
@@ -50,7 +51,7 @@ export default function MessagesPage() {
                 <span className="muted small">{new Date(m.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</span>
               </div>
               <div className="small">
-                <a href={`tel:+91${m.phone}`}>{m.phone}</a> · <a href={`mailto:${m.email}`}>{m.email}</a>
+                <a href={`tel:+91${m.phone}`}>{m.phone}</a> · <ReadyMessage to={{ name: m.name, email: m.email, phone: m.phone, message: m.message, email_verified: true }} label={m.email} className="link" />
                 {m.page ? <span className="muted"> · from {m.page}</span> : null}
               </div>
               <p className="message-body">{m.message}</p>

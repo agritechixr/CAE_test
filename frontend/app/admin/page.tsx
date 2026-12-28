@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import ReadyMessage from "@/components/ReadyMessage";
 import { ApiError, auth, type AdminUser, type Role } from "@/lib/auth";
 import { useRequireUser } from "@/lib/useUser";
 
@@ -73,7 +74,7 @@ export default function AdminPage() {
                   <tr key={u.id}>
                     <td>{u.name}{self && <span className="muted"> (you)</span>}</td>
                     <td>
-                      {u.email} {u.email_verified ? "✓" : <span className="muted">(unverified)</span>}<br />
+                      <ReadyMessage to={{ name: u.name, email: u.email, phone: u.phone, email_verified: u.email_verified }} label={u.email} className="link" /> {u.email_verified ? "✓" : <span className="muted">(unverified)</span>}<br />
                       {u.phone} {u.phone_verified ? "✓" : <span className="muted">(unverified)</span>}
                     </td>
                     <td>{u.role === "tester" ? <span className="badge ok">tester</span> : u.role}</td>

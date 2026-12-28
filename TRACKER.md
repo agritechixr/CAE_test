@@ -123,6 +123,13 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-28 — Ready messages for students
+
+- Admin: clicking a student's email (People, Users, Messages) opens ready messages: email not confirmed, code not coming,
+  payment not finished, test not finished, no test yet, away for long, feedback, thank you and others. The ones that fit
+  the student come first. The text can be changed, then opened in Gmail, the Mail app or WhatsApp, or copied. The site
+  itself sends nothing.
+
 ### 2026-12-28 — People page: right labels for new sign-ups
 
 - A student who signed up but never entered the email code was shown as "Inactive 30+ days" at once. The 30 days now
