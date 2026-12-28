@@ -5,6 +5,8 @@ Run on Sunday mornings (LaunchAgent com.agriengg.weekly): `python -m app.weekly`
 email who have not turned it off; never twice in six days; nothing is sent to a student with nothing new.
 `--print` shows every email without sending; `--to ADDRESS` sends only that account's email, even an admin's, and
 even if one went this week (a test run: `--to you@… --print` to only look).
+On the first Sunday of a month, students away for a week get a short reminder instead (app/reminder.py);
+`--reminder` with `--to` shows or sends that one.
 Every email has a link that turns it off (also one-click from the mail app, the List-Unsubscribe header).
 """
 import hashlib
@@ -21,6 +23,7 @@ from email.utils import formatdate, make_msgid
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from app import reminder
 from app.auth.csv_store import CsvUserStore, UserRecord
 from app.contact import send_notice
 from app.core import clock
@@ -28,6 +31,7 @@ from app.core.config import Settings
 from app.mocktests import analytics, engine
 from app.models import Attempt, EmailPref, Examination, ExamNotice, MockTest
 from app.models.enums import MockTestKind, PublishStatus
+from app.owner.stats import last_visits
 
 WEEK = timedelta(days=7)
 RESULTS_FROM = timedelta(days=60)  # weak chapters: results of the last 60 days
@@ -102,8 +106,7 @@ def _weak(db: Session, user_id: str, codes: dict[int, str], now: datetime) -> tu
     return out[:WEAK_SHOWN], this_week
 
 
-def collect(db: Session, user: UserRecord, now: datetime | None = None) -> Weekly:
-    now = now or clock.now()
+def my_exams(db: Session, user: UserRecord) -> list[Examination]:
     exams = {e.id: e for e in db.scalars(select(Examination).where(Examination.is_active))}
     codes = {i: e.code for i, e in exams.items()}
     chosen = set(user.exam_code_list)
@@ -111,7 +114,14 @@ def collect(db: Session, user: UserRecord, now: datetime | None = None) -> Weekl
         taken = db.scalars(select(MockTest.examination_id).join(Attempt, Attempt.mock_test_id == MockTest.id)
                            .where(Attempt.user_id == uuid.UUID(user.id)).distinct())
         chosen = {codes[i] for i in taken if i in codes}
-    mine = [e for e in exams.values() if e.code in chosen]
+    return [e for e in exams.values() if e.code in chosen]
+
+
+def collect(db: Session, user: UserRecord, now: datetime | None = None) -> Weekly:
+    now = now or clock.now()
+    exams = {e.id: e for e in db.scalars(select(Examination).where(Examination.is_active))}
+    codes = {i: e.code for i, e in exams.items()}
+    mine = my_exams(db, user)
     w = Weekly(user=user, exams=[e.short_name for e in mine])
     if mine:
         opened = db.scalars(select(MockTest).where(
@@ -136,12 +146,29 @@ def _first_name(name: str) -> str:
     return (name or "").strip().split(" ")[0] or "there"
 
 
+def unsubscribe_links(settings: Settings, user_id: str) -> tuple[str, str]:
+    """The page that turns our emails off, and the mail app's one-click address."""
+    site, q = settings.site_url.rstrip("/"), f"u={user_id}&t={token(settings, user_id)}"
+    return f"{site}/unsubscribe?{q}", f"{site}/api/v1/email/unsubscribe?{q}"
+
+
+def new_message(settings: Settings, user: UserRecord, subject: str) -> EmailMessage:
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg["From"] = settings.smtp_from
+    msg["To"] = user.email
+    msg["Date"] = formatdate(localtime=True)
+    msg["Message-ID"] = make_msgid(domain=settings.smtp_from.rpartition("@")[2].rstrip(">") or None)
+    msg["List-Unsubscribe"] = f"<{unsubscribe_links(settings, user.id)[1]}>"
+    msg["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
+    return msg
+
+
 def message(settings: Settings, w: Weekly, now: datetime | None = None) -> EmailMessage:
     from app.telegram import notice_path  # the notice's own page on the site
     site = settings.site_url.rstrip("/")
     u = w.user
-    off = f"{site}/unsubscribe?u={u.id}&t={token(settings, u.id)}"
-    one_click = f"{site}/api/v1/email/unsubscribe?u={u.id}&t={token(settings, u.id)}"
+    off, _ = unsubscribe_links(settings, u.id)
     day = (now or clock.now()).strftime("%d %b")
     short = lambda items, n: items[:n] + ([f"… and {len(items) - n} more"] if len(items) > n else [])  # noqa: E731
 
@@ -177,16 +204,9 @@ def message(settings: Settings, w: Weekly, now: datetime | None = None) -> Email
         f"<p style='color:#7a857a;font-size:12px'>You get this because you signed up at {html.escape(site)}. "
         f"<a href='{html.escape(off)}' style='color:#7a857a'>Stop these weekly emails</a>.</p>")
 
-    msg = EmailMessage()
     what = f"{len(w.new_tests)} new test{'s' if len(w.new_tests) != 1 else ''}" if w.new_tests else \
         "your chapters to work on" if w.weak else "exam news"
-    msg["Subject"] = f"Your week, {day}: {what}"
-    msg["From"] = settings.smtp_from
-    msg["To"] = u.email
-    msg["Date"] = formatdate(localtime=True)
-    msg["Message-ID"] = make_msgid(domain=settings.smtp_from.rpartition("@")[2].rstrip(">") or None)
-    msg["List-Unsubscribe"] = f"<{one_click}>"
-    msg["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
+    msg = new_message(settings, u, f"Your week, {day}: {what}")
     msg.set_content("\n".join(text))
     msg.add_alternative("<!DOCTYPE html><html><body style='font-family:Arial,sans-serif;color:#1f2a1f;line-height:1.5'>"
                         + "".join(parts_html) + "</body></html>", subtype="html")
@@ -207,29 +227,34 @@ def mark_sent(db: Session, user_id: str, now: datetime) -> None:
 
 
 def run(db: Session, settings: Settings, users: CsvUserStore, *, only: str | None = None, dry: bool = False,
-        send=send_notice, gap: float = GAP_SECONDS) -> dict[str, int]:
+        remind: bool = False, send=send_notice, gap: float = GAP_SECONDS) -> dict[str, int]:
     now = clock.now()
-    counts = {"sent": 0, "nothing_new": 0, "skipped": 0, "failed": 0}
+    counts = {"sent": 0, "reminded": 0, "nothing_new": 0, "skipped": 0, "failed": 0}
     if not dry and not (settings.smtp_host and settings.smtp_from):
         raise SystemExit("Email is not set up (SMTP_HOST, SMTP_FROM): nothing sent.")
     people = [u for u in users.all() if u.email.lower() == only.lower()] if only else recipients(users)  # --to: anyone
+    visits = last_visits(db) if reminder.reminder_day(now) and not only else {}
     for u in people:
         if not only and not due(db, u.id, now):
             counts["skipped"] += 1
             continue
-        w = collect(db, u, now)
-        if not w.worth_sending:
-            counts["nothing_new"] += 1
-            continue
-        msg = message(settings, w, now)
+        kind = "sent"
+        if remind if only else reminder.reminder_day(now) and reminder.away(u, visits, now):
+            kind, msg = "reminded", reminder.message(settings, reminder.collect(db, u, my_exams(db, u), now), now)
+        else:
+            w = collect(db, u, now)
+            if not w.worth_sending:
+                counts["nothing_new"] += 1
+                continue
+            msg = message(settings, w, now)
         if dry:
             print("=" * 70, f"\nTo: {msg['To']}\nSubject: {msg['Subject']}\n")
             print(msg.get_body(("plain",)).get_content())
-            counts["sent"] += 1
+            counts[kind] += 1
             continue
         if send(settings, msg):
             mark_sent(db, u.id, now)
-            counts["sent"] += 1
+            counts[kind] += 1
             time.sleep(gap)
         else:
             counts["failed"] += 1
@@ -242,5 +267,6 @@ if __name__ == "__main__":
     settings = get_settings()
     only = sys.argv[sys.argv.index("--to") + 1] if "--to" in sys.argv else None
     with SessionLocal() as session:
-        result = run(session, settings, CsvUserStore(settings.users_csv_path), only=only, dry="--print" in sys.argv)
+        result = run(session, settings, CsvUserStore(settings.users_csv_path), only=only, dry="--print" in sys.argv,
+                     remind="--reminder" in sys.argv)
     print(f"{clock.now():%Y-%m-%d %H:%M} weekly email: " + ", ".join(f"{k} {v}" for k, v in result.items()))
