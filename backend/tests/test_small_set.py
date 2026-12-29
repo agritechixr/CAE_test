@@ -3,7 +3,7 @@ import pytest
 from sqlalchemy import func, select
 
 from app.mocktests import small_set
-from app.models import Examination, ExamPattern, MockTest, Question, QuestionExamination, Subject
+from app.models import Examination, ExamPattern, MockTest, Question, QuestionExamination
 from app.models.commerce import TestSeries, TestSeriesItem
 from app.models.enums import MockTestKind, PublishStatus
 from app.seed.data import EXAMINATIONS
@@ -19,11 +19,11 @@ def test_builds_the_exam_its_tests_and_its_pack(admin, db, monkeypatch):  # noqa
         publish_question(admin, stem=f"Which implement is number {n}?")
     ids = list(db.scalars(select(Question.id).order_by(Question.id)))
     subject = db.scalar(select(Question.subject_id))
-    plan = {"exam": CODE, "topics": [
-        {"subject": "UPJE_AE", "topic": "Tractor", "practice": [[ids[0]], [ids[1]]], "chapter": ids[2:5]},
-        {"subject": "UPJE_IT", "topic": "Computer Basics and Office Software", "practice": [[ids[5]], [ids[6]]],
-         "chapter": [ids[7]]}]}
-    twice = {**plan, "topics": [{**plan["topics"][0], "chapter": ids[1:5]}]}
+    mock = lambda q: [{"name": "Engineering", "questions": [q]}]  # noqa: E731
+    plan = {"exam": CODE, "about": "The Uttar Pradesh part is NOT in this test.", "mocks": [mock(ids[0]), mock(ids[1])],
+            "chapters": [{"subject": "UPJE_AE", "topic": "Tractor", "questions": ids[2:5]},
+                         {"subject": "UPJE_IT", "questions": ids[5:8]}]}
+    twice = {**plan, "chapters": [{**plan["chapters"][0], "questions": ids[1:5]}]}
     assert small_set.wrong(db, twice) == [f"used twice: [{ids[1]}]"]
     with pytest.raises(SystemExit):
         small_set.apply(db, twice)
@@ -31,14 +31,15 @@ def test_builds_the_exam_its_tests_and_its_pack(admin, db, monkeypatch):  # noqa
     small_set.apply(db, plan)
     exam = db.scalar(select(Examination).where(Examination.code == CODE))
     tests = list(db.scalars(select(MockTest).where(MockTest.examination_id == exam.id).order_by(MockTest.id)))
-    assert [t.kind for t in tests] == [MockTestKind.FULL_LENGTH] * 2 + [MockTestKind.TOPIC_WISE] * 3
-    assert [sum(len(s.questions) for s in t.sections) for t in tests] == [2, 2, 2, 1, 1]
+    assert [t.kind for t in tests] == [MockTestKind.FULL_LENGTH] * 2 + [MockTestKind.TOPIC_WISE] * 2 + [
+        MockTestKind.SUBJECT_WISE] * 2
+    assert [sum(len(s.questions) for s in t.sections) for t in tests] == [1, 1, 2, 1, 2, 1]
     assert all(t.status == PublishStatus.PUBLISHED for t in tests)
-    assert [t.is_free for t in tests] == [True, False, True, False, False]
-    assert "20 questions" in tests[0].instructions and "NOT in this test" in tests[0].instructions
+    assert [t.is_free for t in tests] == [True, False, True, False, False, False]
+    assert tests[0].title.endswith("practice test 1: 1 of 100 questions") and "NOT in this test" in tests[0].instructions
     assert {s.marking_scheme.code for t in tests for s in t.sections} == {"QUARTER_NEGATIVE"}
     pack = db.scalar(select(TestSeries).where(TestSeries.examination_id == exam.id))
-    assert db.scalar(select(func.count()).select_from(TestSeriesItem).where(TestSeriesItem.series_id == pack.id)) == 5
+    assert db.scalar(select(func.count()).select_from(TestSeriesItem).where(TestSeriesItem.series_id == pack.id)) == 6
     assert db.scalar(select(func.count()).select_from(QuestionExamination).where(
         QuestionExamination.examination_id == exam.id)) == 8
     assert set(db.scalars(select(Question.subject_id))) == {subject}  # the questions stay in their own subject
@@ -46,10 +47,10 @@ def test_builds_the_exam_its_tests_and_its_pack(admin, db, monkeypatch):  # noqa
         small_set.apply(db, plan)  # only once
 
 
-def test_the_parts_of_the_paper_add_up(db):
-    ex = next(e for e in EXAMINATIONS if e["code"] == CODE)
+@pytest.mark.parametrize("code", [CODE, "MPESB_G3_AE", "NSC_DT_AE"])
+def test_the_parts_of_the_paper_add_up(db, code):
+    ex = next(e for e in EXAMINATIONS if e["code"] == code)
     for p in ex["patterns"]:
         assert sum(s["questions"] for s in p["blueprint"]["sections"]) == p["total_questions"]
         assert {c for s in p["blueprint"]["sections"] for c in s["subject_codes"]} == {*ex["subjects"], *ex["general_subjects"]}
-    assert db.scalar(select(func.count(Subject.id)).where(Subject.code.like("UPJE_%"))) == 3
-    assert db.scalar(select(ExamPattern).join(Examination).where(Examination.code == CODE)).is_verified is False
+    assert db.scalar(select(ExamPattern).join(Examination).where(Examination.code == code)).is_verified is False
