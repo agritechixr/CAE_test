@@ -1,6 +1,6 @@
 """The free-test post for Telegram: a poster (PNG) and its caption.
 
-Twice a day (10:00 and 21:00) one combined poster: GATE AG, ICAR T-3/T-4 and BPSC AE (POSTER_EXAMS), each with
+Twice a day (10:00 and 21:00) one combined poster of the exams in POSTER_EXAMS, each with
 its month or status and what is on the site, and, while places are left, "free for the first 50 students" at the
 top. The caption links each exam and, in the morning, today's free GATE AG mock. Once an exam's last day has
 passed, it says "Exam over · start early for the next one" instead of the month, by itself. Edit FEATURED when new
@@ -50,6 +50,14 @@ FEATURED = [
               ("Paper 2", "Farm machinery, food and dairy processing"),
               ("Also", "General Hindi and chapter-wise tests")),
              apply_by=date(2027, 1, 12)),  # advertisement 17/2026
+    Featured("UPSSSC_JE_AG", "UPSSSC JE", "UPSSSC Junior Engineer (Agriculture)", date(2027, 1, 10), "",
+             (("Tests", "Practice tests · chapter-wise tests"),)),
+    Featured("MPESB_G3_AE", "MPESB Sub Engineer", "MPESB Group-3 · Agricultural Engineering (Paper J)", None,
+             "Exam date not confirmed",  # the rulebook still gives the old date
+             (("Tests", "Full mocks · chapter-wise tests"),)),
+    Featured("NSC_DT_AE", "NSC Diploma Trainee", "National Seeds Corporation · Agricultural Engineering",
+             date(2027, 2, 21), "", (("Tests", "Full mocks · chapter-wise tests"),),
+             apply_by=date(2027, 1, 8)),  # RECTT/2/NSC/2026; the exam date is tentative
 ]
 
 KIND_LABEL = {MockTestKind.FULL_LENGTH: "Full-length mock test", MockTestKind.PREVIOUS_YEAR: "Previous-year paper"}
@@ -306,10 +314,13 @@ ALL_LINES = {  # one line per exam on the combined poster: what is on the site
     "CWC_MT_TECH": "Full mocks · General Awareness · chapter-wise tests",
     "ICAR_T3_T4": "Paper I + Paper II (all 5 subjects) · chapter-wise",
     "BPSC_AE": "Paper 1 + Paper 2 + General Hindi · chapter-wise",
+    "UPSSSC_JE_AG": "Practice tests · chapter-wise",
+    "MPESB_G3_AE": "Full mocks: general + engineering · chapter-wise",
+    "NSC_DT_AE": "Full mocks: engineering + aptitude · chapter-wise",
 }
 
 # The exams on the combined poster, the only poster posted now (morning and night): no single-exam posters.
-POSTER_EXAMS = ("GATE_AG", "ICAR_T3_T4", "BPSC_AE")
+POSTER_EXAMS = ("GATE_AG", "ICAR_T3_T4", "BPSC_AE", "UPSSSC_JE_AG", "MPESB_G3_AE", "NSC_DT_AE")
 
 
 @dataclass
@@ -330,7 +341,7 @@ def poster_exams() -> list[Featured]:
 
 
 def all_exams_poster(site: str, day: date, early: Early | None = None) -> bytes:
-    """One 1080×1350 poster with GATE AG, ICAR T-3/T-4 and BPSC AE: each with its month or status and what is on
+    """One 1080×1350 poster with a row for each of POSTER_EXAMS: its month or status and what is on
     the site; at the top, the free-for-the-first-students offer while places are left."""
     from PIL import Image, ImageDraw
     W, H, pad = 1080, 1350, 64
@@ -363,20 +374,21 @@ def all_exams_poster(site: str, day: date, early: Early | None = None) -> bytes:
         d.text((pad, 190), f"{len(exams)} exams. Real pattern.", font=font(BLACK, 66), fill=(255, 255, 255))
         d.text((pad, 282), "Score, solutions and your all-India rank", font=font(REGULAR, 32), fill=(215, 232, 215))
         y = 360
-    card = 214
-    nf, sf, lf = font(BLACK, 54), font(BOLD, 28), font(REGULAR, 29)
+    card = 120  # a short row for each exam: name and status on one line, what is on the site below
     for f in exams:
-        d.rounded_rectangle([pad, y, W - pad, y + card - 20], radius=26, fill=CREAM)
-        d.text((pad + 36, y + 26), f.short, font=nf, fill=GREEN)
-        d.text((pad + 36, y + 94), when(f, day), font=sf, fill=(150, 110, 20))
-        d.text((pad + 36, y + 136), ALL_LINES.get(f.code, ""), font=fit(d, ALL_LINES.get(f.code, ""), REGULAR, 29,
-                                                                           W - 2 * pad - 72), fill=INK)
+        d.rounded_rectangle([pad, y, W - pad, y + card - 14], radius=24, fill=CREAM)
+        state, sf = when(f, day), font(BOLD, 26)
+        sw = d.textlength(state, font=sf)
+        d.text((W - pad - 30 - sw, y + 40), state, font=sf, fill=(150, 110, 20), anchor="lm")
+        d.text((pad + 30, y + 38), f.short, font=fit(d, f.short, BLACK, 42, W - 2 * pad - 90 - sw), fill=GREEN, anchor="lm")
+        line = ALL_LINES.get(f.code, "")
+        d.text((pad + 30, y + 82), line, font=fit(d, line, REGULAR, 28, W - 2 * pad - 60), fill=INK, anchor="lm")
         y += card
     note = "Previous-year papers · full mocks · chapter-wise tests · solutions + rank"
     d.text(((W - d.textlength(note, font=font(REGULAR, 27))) / 2, y + 14), note, font=font(REGULAR, 27),
            fill=(215, 232, 215))
 
-    cy = H - 150
+    cy = H - 136
     d.rounded_rectangle([pad, cy, W - pad, cy + 96], radius=48, fill=(255, 255, 255))
     cta = f"SIGN UP FREE  ·  {site}"
     cf = fit(d, cta, BLACK, 46, W - 2 * pad - 60)
@@ -387,27 +399,25 @@ def all_exams_poster(site: str, day: date, early: Early | None = None) -> bytes:
 
 
 def all_exams_caption(link, day: date, early: Early | None = None, daily_slug: str | None = None) -> str:
-    """The combined poster's caption: the offer, each exam with a sign-up link, today's free GATE AG mock."""
+    """The combined poster's caption: the offer, each exam with its date or status, today's free GATE AG mock."""
     exams = poster_exams()
-    names = ", ".join(f.short for f in exams[:-1]) + f" and {exams[-1].short}"
     if early:
-        lines = [f"🎁 <b>FREE for the first {early.total} students</b>: every test of {escape(names)}, "
-                 f"for 12 months. No payment, no coupon.",
+        lines = [f"🎁 <b>FREE for the first {early.total} students</b>: every test of every exam, for 12 months. "
+                 f"No payment.",
                  f"⏳ {escape(places(early))}.", ""]
     else:
-        lines = [f"🎯 <b>Mock tests for {escape(names)}</b>", ""]
+        lines = [f"🎯 <b>Mock tests for {len(exams)} exams</b>", ""]
     for f in exams:
-        lines.append(f"✅ <b>{escape(f.short)}</b> ({escape(when(f, day))}): {escape(ALL_LINES.get(f.code, ''))}")
+        lines.append(f"✅ <b>{escape(f.short)}</b>: {escape(when(f, day))}")
     lines += ["", f"👉 <b>Sign up free</b> (1 minute): {escape(link('/signup?next=' + quote('/mock-tests', safe=''), 'allexams'))}"]
     if daily_slug:
         lines += ["", f"🆓 <b>Today's free GATE AG full mock</b>, 10 AM to midnight: "
                       f"{escape(link(signup_path(daily_slug), 'dailymock'))}"]
-    lines += ["", "Real exam pattern · score, solutions and your all-India rank.",
-              "📢 Share with friends preparing for these exams."]
+    lines += ["", "📢 Share with friends preparing for these exams."]
     return "\n".join(lines)
 
 
-INSTAGRAM_TAGS = "#GATEAG #ICAR #BPSC #AgriculturalEngineering #MockTest"  # Instagram allows five in a post
+INSTAGRAM_TAGS = "#GATEAG #BPSC #UPSSSC #MPESB #AgriculturalEngineering"  # Instagram allows five in a post
 
 
 def instagram_caption(site: str, day: date, early: Early | None = None) -> str:

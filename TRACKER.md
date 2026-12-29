@@ -123,6 +123,10 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-29 — Daily poster: UPSSSC JE, MPESB Sub Engineer and NSC Diploma Trainee added
+- The Telegram poster and its captions (Telegram and Instagram) now show six exams, one short row each. NSC shows
+  "Apply by 8 January 2027", then the exam month; MPESB says that its exam date is not confirmed.
+
 ### 2026-12-29 — Two new exams: MPESB Sub Engineer (Paper J) and NSC Diploma Trainee
 - `MPESB_G3_AE`: MPESB Group-3 Sub Engineer, Agricultural Engineering (Paper J): 200 questions, 3 hours, 0.25 mark cut for
   a wrong answer (rule 3.8 of the rulebook). The rulebook gives no topics for Agricultural Engineering and no marks for
