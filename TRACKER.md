@@ -123,6 +123,18 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-29 — Left menu: Exams and More are drop-downs
+- The exams and the "More" pages of the left menu open and close with a click; both are closed at first and only one is open at a time, so the menu fits without scrolling. A closed group is shaded when the open page is inside it. On the slim icon menu each group is one icon that opens the menu.
+
+### 2026-12-29 — About this exam: who can apply, seats, dates and the official website
+- Each exam's Mock tests, Syllabus and guide page has an "About this exam" box: seats, degree and last date at a glance; post, seats by category, age limit, selection and exam date when opened; and a link to the official website. "Apply by" changes to "Applications closed" by itself. Facts are in `frontend/lib/examabout.ts`.
+- GATE AG, ICAR T-3/T-4, BPSC AE, MPESB and NSC were read from the official notices. UPSSSC JE (notice could not be opened) and MPESB's second application window come from job news websites, and the box says so. CWC, RPSC and UPPSC have the official website link only; ICAR PG has none yet.
+- New menu item **Exam info** (`/exam-info`), just below Syllabus: all these boxes on one page, exams still open for applications first. Also in the footer, the site search and the sitemap.
+
+### 2026-12-29 — Daily poster: UPSSSC JE, MPESB Sub Engineer and NSC Diploma Trainee added
+- The Telegram poster and its captions (Telegram and Instagram) now show six exams, one short row each. NSC shows
+  "Apply by 8 January 2027", then the exam month; MPESB says that its exam date is not confirmed.
+
 ### 2026-12-29 — Two new exams: MPESB Sub Engineer (Paper J) and NSC Diploma Trainee
 - `MPESB_G3_AE`: MPESB Group-3 Sub Engineer, Agricultural Engineering (Paper J): 200 questions, 3 hours, 0.25 mark cut for
   a wrong answer (rule 3.8 of the rulebook). The rulebook gives no topics for Agricultural Engineering and no marks for

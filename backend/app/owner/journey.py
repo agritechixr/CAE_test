@@ -29,7 +29,7 @@ PLAIN = {
     "/": "Home page", "/signup": "Sign-up page", "/login": "Login page", "/forgot-password": "Forgot password",
     "/student": "Their dashboard", "/student/profile": "Their profile", "/student/performance": "Their performance",
     "/student/tests": "Their test list", "/student/saved": "Saved questions", "/series": "All packs (prices)",
-    "/mock-tests": "Mock tests", "/papers": "Previous-year papers", "/syllabus": "Syllabus", "/demo": "Free tests",
+    "/mock-tests": "Mock tests", "/papers": "Previous-year papers", "/syllabus": "Syllabus", "/exam-info": "Exam info", "/demo": "Free tests",
     "/daily-quiz": "Daily quiz", "/notices": "Exam notifications", "/guides": "Preparation guides",
     "/help": "Help: how it works", "/about": "About us", "/contact": "Contact us", "/sample-result": "Sample result",
     "/practice": "Practice", "/terms": "Terms of use", "/privacy": "Privacy policy", "/refund-policy": "Refund policy",
