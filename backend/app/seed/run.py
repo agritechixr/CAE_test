@@ -124,32 +124,77 @@ def _sync_topic_links(db: Session, subjects: dict[str, Subject]) -> None:
     db.flush()
 
 
+def _seed_subject(db: Session, order: int, code: str, name: str, topics: list, *rest) -> Subject:
+    subj = _upsert(db, Subject, {"code": code}, {
+        "name": name, "display_order": order, "description": rest[0] if rest else None,
+    })
+    keep: set[int] = set()
+    for t_order, (t_name, subtopics) in enumerate(topics):
+        topic = _upsert(
+            db, Topic, {"subject_id": subj.id, "code": topic_code(t_name)},
+            {"name": t_name, "display_order": t_order, "parent_id": None},
+        )
+        keep.add(topic.id)
+        for s_order, s_name in enumerate(subtopics):
+            sub = _upsert(
+                db, Topic, {"subject_id": subj.id, "code": topic_code(t_name, s_name)},
+                {"name": s_name, "display_order": s_order, "parent_id": topic.id},
+            )
+            keep.add(sub.id)
+    _remove_stale_topics(db, subj, keep)
+    return subj
+
+
+def _seed_exam(db: Session, order: int, ex: dict, categories: dict[str, ExamCategory], subjects: dict[str, Subject],
+               schemes: dict[str, MarkingScheme]) -> Examination:
+    exam = _upsert(db, Examination, {"code": ex["code"]}, {
+        "category_id": categories[ex["category"]].id,
+        "name": ex["name"], "short_name": ex["short_name"], "conducting_body": ex["conducting_body"],
+        "description": ex["description"], "is_active": ex.get("is_active", True), "display_order": order,
+    })
+    if not exam.admin_edited:  # otherwise its subject list is managed in the admin catalogue
+        _sync_exam_subjects(db, exam, ex, subjects)
+    for doc in ex.get("syllabus_documents", []):
+        _upsert(db, SyllabusDocument, {"examination_id": exam.id, "url": doc["url"]}, {
+            "title": doc["title"], "year": doc["year"], "source_note": doc.get("source_note"),
+        })
+    for p_order, p in enumerate(ex["patterns"]):
+        key = {"examination_id": exam.id, "effective_from_year": p["effective_from_year"], "name": p["name"]}
+        # Never overwrite a pattern an admin has already verified.
+        existing = db.scalars(select(ExamPattern).filter_by(**key)).one_or_none()
+        if existing is not None and existing.is_verified:
+            continue
+        values = {k: v for k, v in p.items() if k not in ("marking_scheme", "effective_from_year", "name")}
+        values["marking_scheme_id"] = schemes[p["marking_scheme"]].id
+        values["display_order"] = p_order
+        values.setdefault("is_active", True)
+        _upsert(db, ExamPattern, key, values)
+    # Papers dropped or renamed in the seed data are hidden, not deleted (mock tests may use them).
+    listed_papers = {(p["effective_from_year"], p["name"]) for p in ex["patterns"]}
+    for old in db.scalars(select(ExamPattern).where(ExamPattern.examination_id == exam.id,
+                                                    ExamPattern.is_active, ExamPattern.is_verified.is_(False))):
+        if (old.effective_from_year, old.name) not in listed_papers:
+            old.is_active = False
+    return exam
+
+
+def add_exam(db: Session, code: str) -> Examination:
+    """Add (or refresh) one examination with its subjects and patterns; nothing else in the database is touched."""
+    order, ex = next((n, e) for n, e in enumerate(EXAMINATIONS) if e["code"] == code)
+    wanted = {*ex["subjects"], *ex.get("general_subjects", [])}
+    subjects = {row[0]: _seed_subject(db, n, *row) for n, row in enumerate(SUBJECTS) if row[0] in wanted}
+    schemes = {s.code: s for s in db.scalars(select(MarkingScheme))}
+    categories = {c.code: c for c in db.scalars(select(ExamCategory))}
+    return _seed_exam(db, order, ex, categories, subjects, schemes)
+
+
 def seed(db: Session) -> None:
     schemes = {
         s["code"]: _upsert(db, MarkingScheme, {"code": s["code"]}, {"name": s["name"], "rules": s["rules"]})
         for s in MARKING_SCHEMES
     }
 
-    subjects: dict[str, Subject] = {}
-    for order, (code, name, topics, *rest) in enumerate(SUBJECTS):
-        subj = _upsert(db, Subject, {"code": code}, {
-            "name": name, "display_order": order, "description": rest[0] if rest else None,
-        })
-        subjects[code] = subj
-        keep: set[int] = set()
-        for t_order, (t_name, subtopics) in enumerate(topics):
-            topic = _upsert(
-                db, Topic, {"subject_id": subj.id, "code": topic_code(t_name)},
-                {"name": t_name, "display_order": t_order, "parent_id": None},
-            )
-            keep.add(topic.id)
-            for s_order, s_name in enumerate(subtopics):
-                sub = _upsert(
-                    db, Topic, {"subject_id": subj.id, "code": topic_code(t_name, s_name)},
-                    {"name": s_name, "display_order": s_order, "parent_id": topic.id},
-                )
-                keep.add(sub.id)
-        _remove_stale_topics(db, subj, keep)
+    subjects = {row[0]: _seed_subject(db, order, *row) for order, row in enumerate(SUBJECTS)}
     _sync_topic_links(db, subjects)
 
     categories = {
@@ -168,34 +213,7 @@ def seed(db: Session) -> None:
         print(f"Deactivated examination {retired.code}: no longer in the seed data.")
 
     for order, ex in enumerate(EXAMINATIONS):
-        exam = _upsert(db, Examination, {"code": ex["code"]}, {
-            "category_id": categories[ex["category"]].id,
-            "name": ex["name"], "short_name": ex["short_name"], "conducting_body": ex["conducting_body"],
-            "description": ex["description"], "is_active": ex.get("is_active", True), "display_order": order,
-        })
-        if not exam.admin_edited:  # otherwise its subject list is managed in the admin catalogue
-            _sync_exam_subjects(db, exam, ex, subjects)
-        for doc in ex.get("syllabus_documents", []):
-            _upsert(db, SyllabusDocument, {"examination_id": exam.id, "url": doc["url"]}, {
-                "title": doc["title"], "year": doc["year"], "source_note": doc.get("source_note"),
-            })
-        for p_order, p in enumerate(ex["patterns"]):
-            key = {"examination_id": exam.id, "effective_from_year": p["effective_from_year"], "name": p["name"]}
-            # Never overwrite a pattern an admin has already verified.
-            existing = db.scalars(select(ExamPattern).filter_by(**key)).one_or_none()
-            if existing is not None and existing.is_verified:
-                continue
-            values = {k: v for k, v in p.items() if k not in ("marking_scheme", "effective_from_year", "name")}
-            values["marking_scheme_id"] = schemes[p["marking_scheme"]].id
-            values["display_order"] = p_order
-            values.setdefault("is_active", True)
-            _upsert(db, ExamPattern, key, values)
-        # Papers dropped or renamed in the seed data are hidden, not deleted (mock tests may use them).
-        listed_papers = {(p["effective_from_year"], p["name"]) for p in ex["patterns"]}
-        for old in db.scalars(select(ExamPattern).where(ExamPattern.examination_id == exam.id,
-                                                        ExamPattern.is_active, ExamPattern.is_verified.is_(False))):
-            if (old.effective_from_year, old.name) not in listed_papers:
-                old.is_active = False
+        _seed_exam(db, order, ex, categories, subjects, schemes)
 
 
 def main() -> None:

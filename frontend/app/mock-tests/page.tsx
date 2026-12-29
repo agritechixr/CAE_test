@@ -10,7 +10,7 @@ import { loadExams, pickExam } from "@/lib/examinfo";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Mock tests",
-  description: "Mock tests for GATE AG, ICAR PG, ICAR T-3/T-4, CWC, BPSC AE, UPPSC AE and RPSC AAE: previous-year papers, full-length mocks and chapter-wise tests, with rank and percentile.",
+  description: "Mock tests for GATE AG, ICAR PG, ICAR T-3/T-4, CWC, BPSC AE, UPPSC AE, RPSC AAE and UPSSSC JE (Agriculture): previous-year papers, full-length mocks and chapter-wise tests, with rank and percentile.",
 };
 
 /** Mock tests menu entry, step 1: choose the exam (then its paper on /mock-tests/CODE). */

@@ -123,6 +123,17 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-29 — New exam: UPSSSC Junior Engineer (Agriculture)
+
+- New exam page with the pattern (100 questions, 100 marks, 2 hours, one-fourth cut for a wrong answer) and the full
+  syllabus: Agricultural Engineering 65, Computer 15, Uttar Pradesh 20. The exam is on 10 January 2027.
+- A small first set, opened before the 1st with the owner's approval because of the exam date: 2 practice tests of 80
+  questions and 29 chapter tests of 30, all from questions already on the site (1,009, none used twice).
+- Not included: questions on Uttar Pradesh (no study material yet). Little material: khandsari and jaggery, sand dunes,
+  ravines, dragline and drag hoe. The exam's pages say what is missing, and that the pattern is not yet checked with
+  the official notice.
+- `python -m app.mocktests.small_set PLAN.json` builds such a set for a new exam (check first, `--apply` to open).
+
 ### 2026-12-29 — Free wording, shorter home page, small fixes
 - While free places are left, no page shows a price or "Locked": exam pages, packs, test lists, guides and About say
   "Free: sign up to open". Prices come back by themselves when the places are taken.

@@ -1,4 +1,5 @@
 /** Pieces of the exam → paper → Syllabus / Mock tests pages (lib/paperflow.ts). */
+import { fullMockNote } from "@/lib/examnotes";
 import Link from "next/link";
 import ExamHead from "@/components/ExamHead";
 import { initials, type TileItem, Tiles } from "@/components/ExamNav";
@@ -37,7 +38,7 @@ const free = (tests: PublicTest[]) => (tests.some((t) => t.is_free) ? "Free" : u
 
 /** An exam's Mock tests page: what to practise. Each kind's page lists its tests paper by paper. */
 export function KindTiles({ flow }: { flow: Flow }) {
-  const NOTE = { full: "The whole paper in the real pattern and time, with rank", chapter: "One topic at a time",
+  const NOTE = { full: fullMockNote(flow.exam.code), chapter: "One topic at a time",
                  pyq: "Real papers with solutions" };
   const items: TileItem[] = (["full", "chapter", "pyq"] as const).flatMap((k) => {
     const tests = flow.tests.filter(KINDS[k].pick);
