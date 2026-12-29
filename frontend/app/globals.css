@@ -1423,7 +1423,12 @@ html.sidebar-collapsed { --sb: 68px; }
 .side-free, .side-free .icon { color: #b45309; }
 .side-free { font-weight: 650; }
 .side-link kbd { margin-left: auto; font: inherit; font-size: .72rem; padding: 0 5px; border: 1px solid var(--border); border-radius: 5px; color: var(--muted); background: #fff; }
-.side-head { font-size: .76rem; color: var(--muted); padding: 16px 10px 4px; font-weight: 600; }
+.side-drop { margin-top: 8px; font-weight: 600; }
+.side-drop.here { color: var(--accent-ink); background: var(--accent-soft); }
+.side-link .side-chevron { margin-left: auto; transition: transform .15s ease; }
+.side-drop[aria-expanded="true"] .side-chevron { transform: rotate(180deg); }
+.side-group { display: flex; flex-direction: column; gap: 1px; margin-left: 18px; padding-left: 8px; border-left: 2px solid var(--border); }
+.side-group[hidden] { display: none; }
 .side-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-left: auto; flex: none; }
 .side-account { border-top: 1px solid var(--border); padding: 8px; display: flex; flex-direction: column; gap: 2px; }
 .side-signup { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 4px; white-space: nowrap; }
@@ -1435,13 +1440,12 @@ html.sidebar-collapsed { --sb: 68px; }
   body { padding-left: var(--sb); transition: padding-left .18s ease; }
   /* Collapsed: an icon rail */
   html.sidebar-collapsed .sidebar .brand > span, html.sidebar-collapsed .side-link > span, html.sidebar-collapsed .side-link kbd,
-  html.sidebar-collapsed .side-head, html.sidebar-collapsed .side-dot, html.sidebar-collapsed .side-search { display: none; }
+  html.sidebar-collapsed .side-chevron, html.sidebar-collapsed .side-group, html.sidebar-collapsed .side-dot, html.sidebar-collapsed .side-search { display: none; }
   html.sidebar-collapsed .side-top { flex-direction: column; gap: 6px; padding: 12px 0 6px; }
   html.sidebar-collapsed .sidebar .brand { margin: 0; }
   html.sidebar-collapsed .side-search-row { display: flex; }
   html.sidebar-collapsed .side-link { justify-content: center; padding: 10px 0; }
   html.sidebar-collapsed .side-scroll { padding: 4px 10px 12px; }
-  html.sidebar-collapsed .side-scroll > .side-head + .side-link { margin-top: 10px; border-top: 1px solid var(--border); border-radius: 0 0 10px 10px; }
   html.sidebar-collapsed .side-signup { padding: 8px 0; overflow: hidden; }
   html.sidebar-collapsed .side-signup > span { display: none; }
   html.sidebar-collapsed .side-account { padding-left: 10px; padding-right: 10px; }

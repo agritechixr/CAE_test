@@ -123,6 +123,9 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-29 — Left menu: Exams and More are drop-downs
+- The exams and the "More" pages of the left menu open and close with a click; both are closed at first and only one is open at a time, so the menu fits without scrolling. A closed group is shaded when the open page is inside it. On the slim icon menu each group is one icon that opens the menu.
+
 ### 2026-12-29 — About this exam: who can apply, seats, dates and the official website
 - Each exam's Mock tests, Syllabus and guide page has an "About this exam" box: seats, degree and last date at a glance; post, seats by category, age limit, selection and exam date when opened; and a link to the official website. "Apply by" changes to "Applications closed" by itself. Facts are in `frontend/lib/examabout.ts`.
 - GATE AG, ICAR T-3/T-4, BPSC AE, MPESB and NSC were read from the official notices. UPSSSC JE (notice could not be opened) and MPESB's second application window come from job news websites, and the box says so. CWC, RPSC and UPPSC have the official website link only; ICAR PG has none yet.

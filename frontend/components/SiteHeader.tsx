@@ -2,14 +2,14 @@
 
 /**
  * Site navigation as a left sidebar (like a chat app): logo, search and a collapse button at the top, the main
- * pages, the exams (the student's own first), more pages, and the account links at the bottom.
+ * pages, the drop-downs Exams (the student's own first) and More (closed at first, one open at a time), and the account links at the bottom.
  * Desktop: fixed on the left; collapsed it becomes a slim icon rail (remembered on this device).
  * Phones and tablets: a slim top bar with menu, logo and search; the menu slides the same sidebar in.
  * Hidden on the exam screen, which covers the whole window.
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import AuthNav from "@/components/AuthNav";
 import Icon, { type IconName } from "@/components/Icon";
 import { InstallButton } from "@/components/InstallApp";
@@ -50,6 +50,7 @@ export default function SiteHeader() {
   const mine = useMine();
   const [open, setOpen] = useState(false); // phones: the drawer
   const [collapsed, setCollapsed] = useState(false); // desktop: icon rail
+  const [group, setGroup] = useState<"exams" | "more" | null>(null); // the open drop-down
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => setCollapsed(document.documentElement.classList.contains(COLLAPSED)), []);
   useEffect(() => {
@@ -73,10 +74,26 @@ export default function SiteHeader() {
   const exams = [...EXAMS].sort((a, b) => Number(own.has(b[0])) - Number(own.has(a[0])));
   const examHere = (code: string) => (pathname.includes(`/${code}`) ? "page" as const : undefined);
 
+  /** A drop-down of the menu. On the icon rail, its icon opens the sidebar with this drop-down open. */
+  const dropDown = (id: "exams" | "more", label: string, icon: IconName, inside: boolean, links: ReactNode) => (
+    <>
+      <button type="button" className={`side-link side-drop${inside && group !== id ? " here" : ""}`} aria-expanded={group === id}
+              aria-controls={`side-${id}`} title={label}
+              onClick={() => {
+                const rail = collapsed && window.matchMedia("(min-width: 1000px)").matches;
+                if (rail) toggle();
+                setGroup(group === id && !rail ? null : id);
+              }}>
+        <Icon name={icon} size={18} /><span>{label}</span><Icon name="chevron" size={16} className="side-chevron" />
+      </button>
+      <div id={`side-${id}`} className="side-group" hidden={group !== id}>{links}</div>
+    </>
+  );
+
   return (
     <>
       <div className="topbar">
-        <button type="button" className="icon-button" aria-expanded={open} aria-controls="sidebar" onClick={() => setOpen(true)}>
+        <button type="button" className="icon-button" aria-expanded={open} aria-controls="sidebar" onClick={() => { setGroup(null); setOpen(true); }}>
           <Icon name="menu" size={20} /><span className="sr-only">Menu</span>
         </button>
         <Link href="/" className="brand"><Logo size={28} /><span>AgriEngg</span></Link>
@@ -111,19 +128,17 @@ export default function SiteHeader() {
             </Link>
           ))}
 
-          <div className="side-head">Exams</div>
-          {exams.map(([code, name]) => (
+          {dropDown("exams", "Exams", "folder", exams.some(([code]) => examHere(code)), exams.map(([code, name]) => (
             <Link key={code} href={`/mock-tests/${code}`} className="side-link" aria-current={examHere(code)} title={name}>
-              <Icon name="folder" size={18} /><span>{name}</span>{own.has(code) && <i className="side-dot" title="Your exam" />}
+              <span>{name}</span>{own.has(code) && <i className="side-dot" title="Your exam" />}
             </Link>
-          ))}
+          )))}
 
-          <div className="side-head">More</div>
-          {MORE.map((m) => (
+          {dropDown("more", "More", "menu", MORE.some((m) => here(m.href)), MORE.map((m) => (
             <Link key={m.href} href={m.href} className="side-link" aria-current={here(m.href)} title={m.label}>
               <Icon name={m.icon} size={18} /><span>{m.label}</span>
             </Link>
-          ))}
+          )))}
         </nav>
 
         <div className="side-account"><InstallButton /><AuthNav side /></div>
