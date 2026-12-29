@@ -1680,3 +1680,16 @@ details.owner-card > summary { font-weight: 600; }
 .home-more { margin: 28px 0 0; line-height: 2; }
 @media (max-width: 900px) { .hero-main .hero-art { display: none; } }
 html.welcomed .first-visit { display: none; }
+
+/* About this exam: who can apply, seats, dates */
+.exam-about { margin: 14px 0; }
+.exam-about:hover { border-color: var(--border); }
+main .exam-about h2, .exam-about h2:first-child { margin: 0 0 8px !important; padding-top: 0; font-size: 1.1rem; }
+.exam-about details { margin-top: 12px; }
+.exam-about summary { cursor: pointer; font-weight: 600; padding: 10px 0; color: var(--accent); }
+.exam-about dl { margin: 0; }
+.exam-about dl > div { display: grid; grid-template-columns: 170px 1fr; gap: 4px 16px; padding: 8px 0; border-top: 1px solid var(--border); }
+.exam-about dt { font-weight: 600; }
+.exam-about dd { margin: 0; line-height: 1.5; }
+.exam-about-links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 4px 0 0; font-size: 0.95rem; }
+@media (max-width: 600px) { .exam-about dl > div { grid-template-columns: 1fr; } }

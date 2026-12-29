@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import ExamAbout from "@/components/ExamAbout";
 import ExamHead from "@/components/ExamHead";
 import { api } from "@/lib/api";
 import { BLANK_CUT_EXAM, loadExam, type ExamInfo } from "@/lib/examinfo";
@@ -71,6 +72,7 @@ export default async function GuidePage({ params }: { params: Promise<{ code: st
   return (
     <>
       <ExamHead exam={e} backLabel="Preparation guides" back="/guides" crumbs={[{ label: e.short_name }]} />
+      <ExamAbout code={e.code} />
       <article className="guide">
         <h2>{e.short_name} syllabus, exam pattern and preparation guide</h2>
         <p className="lead">

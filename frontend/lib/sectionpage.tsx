@@ -3,6 +3,7 @@
  *  under each paper. An exam with one paper skips the step. */
 import Link from "next/link";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
+import ExamAbout from "@/components/ExamAbout";
 import ExamHead from "@/components/ExamHead";
 import { MockList, PaperList } from "@/components/ExamTestPages";
 import GoTo from "@/components/GoTo";
@@ -39,6 +40,7 @@ export async function SectionExam({ code, g, section }: { code: string; g?: stri
   return (
     <>
       <ExamHead exam={exam} backLabel={syllabus ? "Syllabus" : "Mock tests"} back={syllabus ? "/syllabus" : "/mock-tests"} crumbs={[{ label: exam.short_name }]} />
+      <ExamAbout code={exam.code} />
       {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}
       {flow.papers.length === 0 ? (
         <p className="muted">The pattern and syllabus of {exam.short_name} are being added.</p>
