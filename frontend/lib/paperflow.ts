@@ -200,7 +200,7 @@ export type Kind = keyof typeof KINDS;
 /** A paper's short name, on its square and in the trail: "Agricultural Engineering Paper 1" -> "Paper 1". */
 export const shortPaper = (name: string) =>
   name.replace(/^Agricultural Engineering (Paper \d)$/, "$1").replace(/^(Mains Paper \d): .*$/, "$1")
-    .replace(/^Mains \(Paper II\): /, "Mains: ").replace(/ \((BPSC|RPSC|UPPSC|UPSSSC|MPESB|NSC)[^)]*\)$/, "").replace(/^Assistant Agriculture Engineer competitive examination$/, "Agricultural Engineering").replace(/^General Knowledge$/, "General Knowledge (GS)");
+    .replace(/^Mains \(Paper II\): /, "Mains: ").replace(/ \((BPSC|RPSC|UPPSC|UPSSSC|MPESB|NSC|OICL)[^)]*\)$/, "").replace(/^Assistant Agriculture Engineer competitive examination$/, "Agricultural Engineering").replace(/^General Knowledge$/, "General Knowledge (GS)");
 
 /** The letters on a paper's square: "P1", "P2", "हि", "GS", else its initials. */
 export const paperMark = (name: string) => {

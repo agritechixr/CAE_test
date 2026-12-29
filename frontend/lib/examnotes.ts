@@ -17,6 +17,11 @@ const NOTES: Record<string, { page: string; full?: string }> = {
       + "areas; the topics inside them are our own list. The current affairs part of our tests has questions on schemes, awards and "
       + "sports: read the recent news separately.",
   },
+  OICL_AO_AG: {
+    page: "Prelims: 25 January 2027. Mains: 7 March 2027 (both tentative). For the Agriculture Specialist post. The notice gives no topics "
+      + "for the Agriculture section of the Mains, so the topic list and the mix of topics here are our own. The English writing test of the "
+      + "Mains (only for passing) is not included. Read recent news on insurance and banking separately.",
+  },
 };
 
 export const examNote = (code: string) => NOTES[code]?.page;

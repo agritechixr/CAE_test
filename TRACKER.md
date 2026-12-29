@@ -123,6 +123,17 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-29 — New exam: OICL AO (Agriculture Specialist)
+- `OICL_AO_AG`: Administrative Officer, Agriculture Specialist, advertisement OICL/RECRT/DR-AO 2026, read in full. Prelims: 100
+  questions in 60 minutes; Mains: 200 questions in 150 minutes, each section with its own time; 0.25 mark cut for a wrong
+  answer. Prelims 25 January 2027, Mains 7 March 2027 (both tentative).
+- The advertisement gives no topics for the Agriculture section: the 12 topics are our own and the page says so. The English
+  writing test is not in our tests. No questions special to insurance and banking yet.
+- First set: 3 full Prelims mocks, 3 full Mains mocks and chapter tests of 30, made only from questions already on the site.
+  No question is used twice within the exam.
+- `app/mocktests/small_set.py`: an exam can now have two papers, each with its own mocks, time and note.
+- Menu, search, exam cards, Exam info (who can apply, seats, dates, official links), notices, help pages, traffic report.
+
 ### 2026-12-29 — Left menu: Exams and More are drop-downs
 - The exams and the "More" pages of the left menu open and close with a click; both are closed at first and only one is open at a time, so the menu fits without scrolling. A closed group is shaded when the open page is inside it. On the slim icon menu each group is one icon that opens the menu.
 

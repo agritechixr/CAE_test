@@ -7,6 +7,10 @@ outside the repository:
      "mocks": [[{"name": "Professional Knowledge", "minutes": 60, "questions": [1, 2, ...]}, ...], ...],
      "chapters": [{"subject": "FARM_POWER", "topic": "Tractors and Power Tillers", "questions": [5, 6, ...]}, ...]}
 
+An exam with two papers (Prelims, Mains) gives each mock its paper, and "about" for each paper:
+
+    "about": {"Prelims": "...", "Mains": "..."}, "mocks": [{"paper": "Prelims", "parts": [{"name": ...}, ...]}, ...]
+
 "minutes" is given for every part of a mock or for none. A chapter without "topic" covers the whole subject. Chapter
 tests have 30 questions; only a chapter's last one may be shorter. No question is used twice, and the questions keep
 their own subject and topic.
@@ -35,17 +39,23 @@ from app.seed.run import add_exam
 PRICE, DAYS = 199900, 365  # as every other exam pack
 
 
+def _mocks(plan: dict) -> list[tuple[str | None, list[dict]]]:
+    """Each mock's paper (None: the exam has one paper) and parts."""
+    return [(m["paper"], m["parts"]) if isinstance(m, dict) else (None, m) for m in plan["mocks"]]
+
+
 def wrong(db: Session, plan: dict) -> list[str]:
     """What is wrong with the plan (empty: nothing)."""
     out = []
-    ids = [q for part in (*(p for m in plan["mocks"] for p in m), *plan["chapters"]) for q in part["questions"]]
+    ids = [q for part in (*(p for _, m in _mocks(plan) for p in m), *plan["chapters"]) for q in part["questions"]]
     if twice := [q for q, n in Counter(ids).items() if n > 1]:
         out.append(f"used twice: {twice[:10]}")
     good = set(db.scalars(select(Question.id).where(Question.id.in_(ids), Question.type == QuestionType.MCQ,
                                                     Question.status == QuestionStatus.PUBLISHED)))
     if missing := sorted(set(ids) - good):
         out.append(f"not a published single-answer question: {missing[:10]}")
-    if len({tuple((p["name"], len(p["questions"])) for p in m) for m in plan["mocks"]}) > 1:
+    shapes = {(paper, tuple((p["name"], len(p["questions"])) for p in m)) for paper, m in _mocks(plan)}
+    if len(shapes) > len({paper for paper, _ in shapes}):
         out.append("the mocks do not have the same parts")
     return out
 
@@ -75,17 +85,26 @@ def apply(db: Session, plan: dict) -> str:
         raise SystemExit("This exam has tests already.")
     exam = add_exam(db, code)
     short = exam.short_name
-    pattern = db.scalar(select(ExamPattern).where(ExamPattern.examination_id == exam.id, ExamPattern.is_active))
-    scheme = pattern.marking_scheme_id
-    pace = pattern.duration_minutes / pattern.total_questions  # minutes for one question, as in the paper
+    patterns = {p.name: p for p in db.scalars(select(ExamPattern).where(
+        ExamPattern.examination_id == exam.id, ExamPattern.is_active).order_by(ExamPattern.display_order))}
+    main = list(patterns.values())[-1]  # the chapter tests keep the time and marking of the last (main) paper
+    scheme = main.marking_scheme_id
+    pace = main.duration_minutes / main.total_questions  # minutes for one question, as in the paper
 
     tests: list[MockTest] = []
-    for n, parts in enumerate(plan["mocks"], 1):
-        size = sum(len(p["questions"]) for p in parts)
-        whole = size == pattern.total_questions
-        title = f"{short} full mock test {n}" if whole else f"{short} practice test {n}: {size} of {pattern.total_questions} questions"
-        tests.append(_test(db, exam, scheme, title, plan["about"], parts, math.ceil(size * pace),
-                           kind=MockTestKind.FULL_LENGTH, is_free=n == 1))
+    count: Counter = Counter()
+    for paper, parts in _mocks(plan):
+        if paper and paper not in patterns:
+            raise SystemExit(f"No paper {paper} in {code}.")
+        p = patterns[paper] if paper else main
+        count[paper] += 1
+        n, size = count[paper], sum(len(x["questions"]) for x in parts)
+        name = f"{short} {paper}" if paper else short
+        title = (f"{name} full mock test {n}" if size == p.total_questions
+                 else f"{name} practice test {n}: {size} of {p.total_questions} questions")
+        tests.append(_test(db, exam, p.marking_scheme_id, title, plan["about"][paper] if paper else plan["about"], parts,
+                           math.ceil(size * p.duration_minutes / p.total_questions), kind=MockTestKind.FULL_LENGTH,
+                           is_free=n == 1, exam_pattern_id=p.id if paper else None))
     for i, c in enumerate(plan["chapters"]):
         subject = db.scalar(select(Subject).where(Subject.code == c["subject"]))
         topic = c.get("topic") and db.scalar(select(Topic).where(
@@ -123,8 +142,8 @@ def main(argv: list[str]) -> int:
         if "--apply" in argv:
             print(apply(db, plan))
         else:
-            for m in plan["mocks"]:
-                print("mock:", ", ".join(f"{p['name']} {len(p['questions'])}" for p in m))
+            for paper, m in _mocks(plan):
+                print(f"{paper or 'mock'}:", ", ".join(f"{p['name']} {len(p['questions'])}" for p in m))
             for c in plan["chapters"]:
                 print(f"{c['subject']} / {c.get('topic') or 'whole subject'}: {len(c['questions'])}")
             print("; ".join(wrong(db, plan)) or "Nothing wrong found.")

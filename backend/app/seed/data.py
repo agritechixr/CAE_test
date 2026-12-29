@@ -834,6 +834,21 @@ SUBJECTS = [
         ("Home Science Extension and Communication", [
             "Communication and extension methods; audio-visual aids", "Programme planning, entrepreneurship and women's empowerment"]),
     ]),
+    # ---- OICL Administrative Officer (Agriculture Specialist): the advertisement gives no topics; this list is ours ----
+    ("OICL_AGRI", "Agriculture and Agricultural Engineering (OICL)", [
+        ("Farm Machinery and Power", ["Tractors and IC engines", "Tillage, sowing and planting machines", "Harvesting and threshing machines", "Farm power and energy"]),
+        ("Irrigation, Pumps and Drainage", ["Water requirement of crops and consumptive use", "Irrigation methods", "Pumps and pumping systems", "Drainage"]),
+        ("Soil and Water Conservation Engineering", ["Soil erosion and its control", "Watershed management", "Land surveying and levelling"]),
+        ("Agricultural Structures", ["Farmstead and farm buildings", "Building materials", "Environmental control in farm buildings"]),
+        ("Agronomy", ["Crop classification and cropping systems", "Tillage, seed rate and sowing", "Weed management", "Dryland and rainfed farming", "Major field crops", "Organic and conservation agriculture", "Weather and crops"]),
+        ("Soil Science", ["Soil formation and classification", "Physical and chemical properties of soil", "Soil fertility, fertilizers and manures", "Soil testing", "Saline, sodic and acid soils"]),
+        ("Horticulture", ["Fruit crops", "Vegetable crops", "Flowers and landscaping", "Plantation, spice and medicinal crops", "Propagation and nursery", "Post-harvest management"]),
+        ("Plant Pathology", ["Fungal, bacterial and viral diseases", "Disease cycle and spread", "Nematodes", "Disease management and fungicides"]),
+        ("Entomology", ["Insect body and classification", "Pests of major crops", "Integrated pest management", "Pesticides and their use"]),
+        ("Genetics, Plant Breeding and Seeds", ["Mendelian genetics and chromosomes", "Breeding methods, hybrids and heterosis", "Seed production, testing and certification"]),
+        ("Agricultural Economics and Extension", ["Farm management and cost concepts", "Marketing, MSP and price policy", "Credit, crop insurance and schemes", "Cooperatives and FPOs", "Extension methods and rural development"]),
+        ("Statistics and Biotechnology", ["Averages, variance, correlation and regression", "Probability and experimental designs", "DNA, RNA and genes", "Tissue culture and genetic engineering"]),
+    ]),
     # ---- UPSSSC Junior Engineer (Agriculture): syllabus of advertisement 19-Exam/2026 ----
     ("UPJE_AE", "Agricultural Engineering", [
         ("Farm Power and Non-Conventional Energy Sources", ["Human and animal power", "Mechanical, electrical and wind power", "Sources of energy"]),
@@ -1105,6 +1120,75 @@ EXAMINATIONS = [
             "source_note": "Pattern and the five technical areas from the Corporation's advertisement RECTT/2/NSC/2026 "
                            "(read from a copy on another website). The topics inside each area are our own list.",
         }],
+    },
+    {
+        "code": "OICL_AO_AG",
+        "category": "GENERAL",
+        "name": "OICL Administrative Officer - Agriculture Specialist",
+        "short_name": "OICL AO Agriculture",
+        "conducting_body": "The Oriental Insurance Company Limited",
+        "description": "Administrative Officer (Scale I), Agriculture Specialist, advertisement OICL/RECRT/DR-AO 2026. "
+                       "Prelims: 100 questions in 60 minutes. Mains: 200 objective questions in 150 minutes, 40 of them on "
+                       "agriculture, then a 30-minute English writing test that is only for passing. One-fourth of the mark "
+                       "is cut for a wrong answer.",
+        "subjects": ["OICL_AGRI"],
+        "general_subjects": ["REASONING_COMPUTER", "ENGLISH", "DATA_QUANT", "GEN_AWARENESS"],
+        "weightage": {},
+        "patterns": [
+            {
+                "name": "Prelims",
+                "effective_from_year": 2026,
+                "duration_minutes": 60,
+                "total_questions": 100,
+                "total_marks": 100,
+                "marking_scheme": "QUARTER_NEGATIVE",
+                "blueprint": {
+                    "qualifying": True,
+                    "separately_timed": True,
+                    "sections": [
+                        {"name": "English Language", "questions": 30, "marks": 30, "duration_minutes": 20,
+                         "subject_codes": ["ENGLISH"]},
+                        {"name": "Reasoning Ability", "questions": 35, "marks": 35, "duration_minutes": 20,
+                         "subject_codes": ["REASONING_COMPUTER"]},
+                        {"name": "Quantitative Aptitude", "questions": 35, "marks": 35, "duration_minutes": 20,
+                         "subject_codes": ["DATA_QUANT"]},
+                    ],
+                    "question_types": ["MCQ"],
+                    "mark_values": [1],
+                },
+                "is_verified": False,
+                "source_note": "Advertisement OICL/RECRT/DR-AO 2026 dated 29.12.2026, page 9.",
+            },
+            {
+                "name": "Mains",
+                "effective_from_year": 2026,
+                "duration_minutes": 150,
+                "total_questions": 200,
+                "total_marks": 200,
+                "marking_scheme": "QUARTER_NEGATIVE",
+                "blueprint": {
+                    "separately_timed": True,
+                    "sections": [
+                        {"name": "Reasoning", "questions": 40, "marks": 40, "duration_minutes": 30,
+                         "subject_codes": ["REASONING_COMPUTER"]},
+                        {"name": "English Language", "questions": 40, "marks": 40, "duration_minutes": 30,
+                         "subject_codes": ["ENGLISH"]},
+                        {"name": "General Awareness", "questions": 40, "marks": 40, "duration_minutes": 25,
+                         "subject_codes": ["GEN_AWARENESS"]},
+                        {"name": "Quantitative Aptitude", "questions": 40, "marks": 40, "duration_minutes": 30,
+                         "subject_codes": ["DATA_QUANT"]},
+                        {"name": "Professional Knowledge (Agriculture)", "questions": 40, "marks": 40,
+                         "duration_minutes": 35, "subject_codes": ["OICL_AGRI"]},
+                    ],
+                    "question_types": ["MCQ"],
+                    "mark_values": [1],
+                },
+                "is_verified": False,
+                "source_note": "Advertisement OICL/RECRT/DR-AO 2026 dated 29.12.2026, page 11. It gives no topics for the "
+                               "Agriculture part: the topic list is our own. The English writing test (essay, precis and "
+                               "comprehension, 30 marks) is not part of our tests.",
+            },
+        ],
     },
     {
         "code": "UPSC_IES",

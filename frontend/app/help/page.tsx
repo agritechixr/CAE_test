@@ -17,7 +17,7 @@ const TESTS = "/mock-tests/ICAR_T3_T4/full"; // the exam's full mocks, paper by 
 
 type Step = { n: number; title: string; text: string; example: string; href: string; skip?: string };
 const STEPS: Step[] = [
-  { n: 1, title: "Choose your exam", text: "Every exam is a card: ICAR PG, GATE AG, ICAR T-3/T-4, CWC, BPSC, RPSC, UPPSC, UPSSSC JE, MPESB, NSC.",
+  { n: 1, title: "Choose your exam", text: "Every exam is a card: ICAR PG, GATE AG, ICAR T-3/T-4, CWC, BPSC, RPSC, UPPSC, UPSSSC JE, MPESB, NSC, OICL.",
     example: "ICAR T-3/T-4", href: "/exams" },
   { n: 2, title: "Choose your paper", text: "Open the exam's Syllabus or Mock tests tab, then pick the paper: Prelims, Paper 1, Paper 2, General subjects …",
     example: "Mains (Paper II)", href: TESTS, skip: "Skipped when the exam has only one paper (GATE AG, ICAR PG, CWC)." },
