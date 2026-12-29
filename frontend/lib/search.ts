@@ -27,6 +27,7 @@ export const EXAM_WORDS: Record<string, string> = {
   BPSC_AE: "bpsc bihar assistant engineer ae",
   RPSC_AE: "rpsc rajasthan aae assistant agriculture engineer",
   UPPSC_AE: "uppsc up uttar pradesh assistant engineer ae",
+  UPSSSC_JE_AG: "upsssc up uttar pradesh junior engineer je agriculture",
   CWC_MT_TECH: "cwc central water commission am assistant manager technical",
 };
 

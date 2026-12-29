@@ -834,6 +834,33 @@ SUBJECTS = [
         ("Home Science Extension and Communication", [
             "Communication and extension methods; audio-visual aids", "Programme planning, entrepreneurship and women's empowerment"]),
     ]),
+    # ---- UPSSSC Junior Engineer (Agriculture): syllabus of advertisement 19-Exam/2026 ----
+    ("UPJE_AE", "Agricultural Engineering", [
+        ("Farm Power and Non-Conventional Energy Sources", ["Human and animal power", "Mechanical, electrical and wind power", "Sources of energy"]),
+        ("I.C. Engine", ["Engine parts and working", "Two-stroke and four-stroke engines", "Fuel, cooling, lubrication and ignition systems"]),
+        ("Tractor", ["Types of tractors", "Clutch, gearbox, differential and brakes", "Hydraulic system, PTO and hitch", "Cost of use"]),
+        ("Biogas Technology", ["Biogas production", "Types of biogas plants", "Uses of biogas and slurry"]),
+        ("Wind and Solar Energy Technology", ["Wind energy and windmills", "Solar collectors, cookers and dryers", "Photovoltaic systems"]),
+        ("Post-Harvest Technology and Agro-Waste Industries", ["Cleaning and grading", "Milling", "Storage and handling"]),
+        ("Agro-Based Industries", ["Sugarcane, khandsari and jaggery", "Use of vegetable and animal waste", "Soybean and potato by-products", "Dehydration of vegetables"]),
+        ("Farm Machinery and Land Development Machinery", ["Tillage machinery", "Sowing, harvesting and threshing machinery", "Dozer, scraper, drag hoe and dragline"]),
+        ("Irrigation and Drainage Engineering", ["Waterlogging and salinity", "Surface drainage", "Subsurface drainage"]),
+        ("Water Requirement of Plants", ["Soil and water relationship", "Evapotranspiration", "Irrigation scheduling"]),
+        ("Irrigation Methods and Minor Irrigation", ["Surface, sprinkler and drip irrigation", "Irrigation efficiencies", "Land levelling", "Wells, tube wells and pumps"]),
+        ("Soil and Water Conservation Engineering", ["Soil erosion", "Agronomic measures", "Bunds and terraces", "Gully control, check dams and spillways"]),
+        ("Land Reclamation and Ravine Reclamation", ["Usar (salt-affected) soils and salt-tolerant crops", "Wasteland and sandy soils", "Sand dunes", "Ravine reclamation"]),
+    ]),
+    ("UPJE_IT", "Computer and Information Technology", [
+        ("Computer Basics and Office Software", ["History of computers and information technology", "Hardware and software", "Input and output devices", "Operating system", "MS Word and MS Excel", "Printer, tablet and mobile"]),
+        ("Internet, Digital Services and New Technology", ["Internet, World Wide Web and IP address", "E-mail and social networking", "E-governance and digital payments", "Future skills and cyber security", "Artificial intelligence, big data, machine learning and Internet of Things", "India's achievements in technology"]),
+    ]),
+    ("UPJE_UP", "General Information about Uttar Pradesh", [
+        ("History, Culture and Literature", ["History, culture, art and architecture", "Festivals, folk dance and social customs", "Literature and regional languages", "Heritage and tourism"]),
+        ("Geography, Environment and Natural Resources", ["Climate, soil, forest and wildlife", "Mines and minerals"]),
+        ("Economy, Agriculture and Industry", ["Agriculture", "Industry and business", "Employment"]),
+        ("Polity and Administration", []),
+        ("Current Events and Achievements", []),
+    ]),
 ]
 
 GATE_CORE = ["GA", "ENGG_MATH", "FARM_MACHINERY", "FARM_POWER", "SWCE", "IDE", "APE", "DFE"]
@@ -1232,5 +1259,42 @@ EXAMINATIONS = [
                                "General Studies and the engineering part was not given.",
             },
         ],
+    },
+    {
+        "code": "UPSSSC_JE_AG",
+        "category": "STATE_AE",
+        "name": "UPSSSC Junior Engineer (Agriculture), Uttar Pradesh",
+        "short_name": "UPSSSC JE",
+        "conducting_body": "Uttar Pradesh Subordinate Services Selection Commission",
+        "description": "Written exam for Junior Engineer (Agriculture), advertisement 19-Exam/2026: 10 January 2027, "
+                       "10 am to 12 noon. 100 questions, 1 mark each, 2 hours, one-fourth of a mark cut for a wrong "
+                       "answer: Agricultural Engineering 65, Computer 15, Uttar Pradesh 20. The tests here cover the "
+                       "first two parts (80 questions). There are no Uttar Pradesh questions yet: prepare that part "
+                       "separately. The pattern is not yet checked with the official notice.",
+        "subjects": ["UPJE_AE", "UPJE_IT"],
+        "general_subjects": ["UPJE_UP"],
+        "weightage": {"UPJE_AE": 65, "UPJE_IT": 15, "UPJE_UP": 20},
+        "patterns": [{
+            "name": "Written Examination",
+            "effective_from_year": 2026,
+            "duration_minutes": 120,
+            "total_questions": 100,
+            "total_marks": 100,
+            "marking_scheme": "QUARTER_NEGATIVE",
+            "blueprint": {
+                "sections": [
+                    {"name": "Agricultural Engineering", "questions": 65, "marks": 65, "subject_codes": ["UPJE_AE"]},
+                    {"name": "Computer and Information Technology", "questions": 15, "marks": 15,
+                     "subject_codes": ["UPJE_IT"]},
+                    {"name": "General Information about Uttar Pradesh", "questions": 20, "marks": 20,
+                     "subject_codes": ["UPJE_UP"]},
+                ],
+                "question_types": ["MCQ"],
+                "mark_values": [1],
+            },
+            "is_verified": False,
+            "source_note": "Exam date from the calendar on the Commission's website. Pattern and syllabus from "
+                           "published summaries of the advertisement (not yet checked against the official notice).",
+        }],
     },
 ]

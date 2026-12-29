@@ -2,6 +2,7 @@ import Link from "next/link";
 import ExamArt from "@/components/ExamArt";
 import { Crumbs } from "@/components/ExamNav";
 import type { ExamInfo } from "@/lib/examinfo";
+import { examNote } from "@/lib/examnotes";
 
 /** The top of an exam's own pages: the trail back up, and the exam's drawing and name. */
 export default function ExamHead({ exam, backLabel, back, crumbs }: {
@@ -20,6 +21,7 @@ export default function ExamHead({ exam, backLabel, back, crumbs }: {
           <p>{exam.name}</p>
         </div>
       </div>
+      {examNote(exam.code) && <p className="notice">{examNote(exam.code)}</p>}
     </>
   );
 }

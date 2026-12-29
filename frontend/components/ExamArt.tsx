@@ -11,6 +11,7 @@ const THEMES: Record<string, Theme> = {
   BPSC_AE: { from: "#9a3412", to: "#fb923c", ink: "#ffedd5", art: "canal" },
   RPSC_AE: { from: "#92400e", to: "#fbbf24", ink: "#fef3c7", art: "dunes" },
   UPPSC_AE: { from: "#115e59", to: "#2dd4bf", ink: "#ccfbf1", art: "drop" },
+  UPSSSC_JE_AG: { from: "#3730a3", to: "#818cf8", ink: "#e0e7ff", art: "tractor" },
   CWC_MT_TECH: { from: "#44403c", to: "#a8a29e", ink: "#f5f5f4", art: "warehouse" },
   ICAR_T3_T4: { from: "#3f6212", to: "#a3e635", ink: "#ecfccb", art: "wheat" },
   BPSC_CCE: { from: "#9f1239", to: "#fb7185", ink: "#ffe4e6", art: "book" },

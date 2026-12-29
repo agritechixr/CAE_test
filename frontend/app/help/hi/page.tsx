@@ -17,7 +17,7 @@ const TESTS = "/mock-tests/ICAR_T3_T4/full"; // the exam's full mocks, paper by 
 
 type Step = { n: number; title: string; text: string; example: string; href: string; skip?: string };
 const STEPS: Step[] = [
-  { n: 1, title: "अपनी परीक्षा चुनें", text: "हर परीक्षा का एक कार्ड है: ICAR PG, GATE AG, ICAR T-3/T-4, CWC, BPSC, RPSC, UPPSC।",
+  { n: 1, title: "अपनी परीक्षा चुनें", text: "हर परीक्षा का एक कार्ड है: ICAR PG, GATE AG, ICAR T-3/T-4, CWC, BPSC, RPSC, UPPSC, UPSSSC JE।",
     example: "ICAR T-3/T-4", href: "/exams" },
   { n: 2, title: "अपना पेपर चुनें", text: "परीक्षा का Syllabus या Mock tests टैब खोलें, फिर पेपर चुनें: Prelims, Paper 1, Paper 2, सामान्य विषय …",
     example: "Mains (Paper II)", href: TESTS, skip: "जिस परीक्षा में एक ही पेपर है (GATE AG, ICAR PG, CWC), वहाँ यह चरण नहीं आता।" },

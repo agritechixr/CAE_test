@@ -1,3 +1,4 @@
+import { fullMockNote } from "@/lib/examnotes";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { type TileItem, Tiles } from "@/components/ExamNav";
@@ -31,7 +32,7 @@ export default async function PaperTests({ params }: { params: Promise<{ code: s
   const freeOf = (l: typeof tests) => (l.some((t) => t.is_free) ? "Free" : undefined);
   const items: TileItem[] = [];
   if (full.length) items.push({ href: `${base}/full`, art: "full", title: "Full mock tests",
-    note: "The whole paper in the real pattern and time, with rank", meta: plural(full.length, "mock"), badge: freeOf(full) });
+    note: fullMockNote(flow.exam.code), meta: plural(full.length, "mock"), badge: freeOf(full) });
   if (chapter) items.push({ href: `${base}/chapter`, art: "chapter", title: "Chapter-wise tests",
     note: `One topic at a time, in ${plural(areas.length, "broad topic")}`, meta: plural(chapter, "test"),
     badge: freeOf(areas.flatMap((a) => a.tests)) });
