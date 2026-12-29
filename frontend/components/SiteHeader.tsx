@@ -29,7 +29,7 @@ const MAIN: { href: string; label: string; icon: IconName; extra?: string }[] = 
 const EXAMS: [string, string][] = [
   ["GATE_AG", "GATE AG"], ["ICAR_PG", "ICAR PG"], ["ICAR_T3_T4", "ICAR T-3/T-4"], ["CWC_MT_TECH", "CWC AM (Technical)"],
   ["BPSC_AE", "BPSC AE"], ["RPSC_AE", "RPSC AAE"], ["UPPSC_AE", "UPPSC AE"],
-  ["UPSSSC_JE_AG", "UPSSSC JE"],
+  ["UPSSSC_JE_AG", "UPSSSC JE"], ["MPESB_G3_AE", "MPESB Sub Engineer"], ["NSC_DT_AE", "NSC Diploma Trainee"],
 ];
 
 const MORE: { href: string; label: string; icon: IconName }[] = [

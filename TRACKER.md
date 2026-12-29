@@ -123,6 +123,18 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-29 — Two new exams: MPESB Sub Engineer (Paper J) and NSC Diploma Trainee
+- `MPESB_G3_AE`: MPESB Group-3 Sub Engineer, Agricultural Engineering (Paper J): 200 questions, 3 hours, 0.25 mark cut for
+  a wrong answer (rule 3.8 of the rulebook). The rulebook gives no topics for Agricultural Engineering and no marks for
+  each general subject, so the split in our tests is our own and the page says so. No separate part on Madhya Pradesh yet.
+- `NSC_DT_AE`: National Seeds Corporation Diploma Trainee (Agri. Engg.): 100 questions, 90 minutes (70 professional
+  knowledge in 60 minutes, 30 aptitude in 30 minutes), 0.25 mark cut; computer based test on 21 February 2027 (tentative).
+- First set for each: 2 full mock tests and chapter tests of 30, made only from questions already on the site; opened
+  early with the owner's approval. No mock question is used in another test of the same exam.
+- `app/mocktests/small_set.py`: the plan now lists each mock with its parts (each can have its own time) and chapters
+  that may cover a whole subject.
+- Both exams added to the menu, search, exam cards, notices, help pages and the traffic report.
+
 ### 2026-12-29 — New exam: UPSSSC Junior Engineer (Agriculture)
 
 - New exam page with the pattern (100 questions, 100 marks, 2 hours, one-fourth cut for a wrong answer) and the full

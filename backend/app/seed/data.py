@@ -1073,6 +1073,40 @@ EXAMINATIONS = [
         ],
     },
     {
+        "code": "NSC_DT_AE",
+        "category": "GENERAL",
+        "name": "National Seeds Corporation - Diploma Trainee (Agricultural Engineering)",
+        "short_name": "NSC Diploma Trainee",
+        "conducting_body": "National Seeds Corporation Limited",
+        "description": "Computer based test for Diploma Trainee (Agri. Engg.), advertisement RECTT/2/NSC/2026, on "
+                       "21 February 2027 (tentative). 100 questions, 1 mark each, 90 minutes, one-fourth of a mark cut "
+                       "for a wrong answer; 35 marks are needed to qualify.",
+        "subjects": ["FARM_MACHINERY", "FARM_POWER", "SWCE", "IDE", "APE"],
+        "general_subjects": ["REASONING_COMPUTER", "GEN_AWARENESS", "ENGLISH", "DATA_QUANT"],
+        "weightage": {},
+        "patterns": [{
+            "name": "Computer Based Test",
+            "effective_from_year": 2026,
+            "duration_minutes": 90,
+            "total_questions": 100,
+            "total_marks": 100,
+            "marking_scheme": "QUARTER_NEGATIVE",
+            "blueprint": {
+                "sections": [
+                    {"name": "Professional Knowledge", "questions": 70, "marks": 70, "duration_minutes": 60,
+                     "subject_codes": ["FARM_MACHINERY", "FARM_POWER", "SWCE", "IDE", "APE"]},
+                    {"name": "Aptitude Test (6 parts of 5 questions)", "questions": 30, "marks": 30, "duration_minutes": 30,
+                     "subject_codes": ["REASONING_COMPUTER", "GEN_AWARENESS", "ENGLISH", "DATA_QUANT"]},
+                ],
+                "question_types": ["MCQ"],
+                "mark_values": [1],
+            },
+            "is_verified": False,
+            "source_note": "Pattern and the five technical areas from the Corporation's advertisement RECTT/2/NSC/2026 "
+                           "(read from a copy on another website). The topics inside each area are our own list.",
+        }],
+    },
+    {
         "code": "UPSC_IES",
         "category": "GENERAL",
         "name": "UPSC (Agricultural Engineering)",
@@ -1295,6 +1329,42 @@ EXAMINATIONS = [
             "is_verified": False,
             "source_note": "Exam date from the calendar on the Commission's website. Pattern and syllabus from "
                            "published summaries of the advertisement (not yet checked against the official notice).",
+        }],
+    },
+    {
+        "code": "MPESB_G3_AE",
+        "category": "STATE_AE",
+        "name": "MPESB Group-3 Sub Engineer - Agricultural Engineering (Paper J)",
+        "short_name": "MPESB Sub Engineer",
+        "conducting_body": "Madhya Pradesh Employees Selection Board",
+        "description": "Group-3 combined recruitment test 2026 (second), Paper J: Agricultural Engineering. 200 "
+                       "questions, 1 mark each, 3 hours, 0.25 mark cut for a wrong answer: 100 marks general and 100 "
+                       "marks Agricultural Engineering.",
+        "subjects": ["FARM_MACHINERY", "FARM_POWER", "SWCE", "IDE", "APE", "RE"],
+        "general_subjects": ["GEN_AWARENESS", "GEN_HINDI", "ENGLISH", "DATA_QUANT", "REASONING_COMPUTER"],
+        "weightage": {},
+        "patterns": [{
+            "name": "Online Examination",
+            "effective_from_year": 2026,
+            "duration_minutes": 180,
+            "total_questions": 200,
+            "total_marks": 200,
+            "marking_scheme": "QUARTER_NEGATIVE",
+            "blueprint": {
+                "sections": [
+                    {"name": "Section A: GK, Hindi, English, Mathematics, Reasoning, Science and Computer",
+                     "questions": 100, "marks": 100,
+                     "subject_codes": ["GEN_AWARENESS", "GEN_HINDI", "ENGLISH", "DATA_QUANT", "REASONING_COMPUTER"]},
+                    {"name": "Section B: Agricultural Engineering", "questions": 100, "marks": 100,
+                     "subject_codes": ["FARM_MACHINERY", "FARM_POWER", "SWCE", "IDE", "APE", "RE"]},
+                ],
+                "question_types": ["MCQ"],
+                "mark_values": [1],
+            },
+            "is_verified": False,
+            "source_note": "Pattern and marking from the Board's rulebook (rule 3.8 and chapter 4). The rulebook gives no "
+                           "topics for Agricultural Engineering and no marks for each general subject: the topics and the "
+                           "even split of Section A in our tests are our own.",
         }],
     },
 ]

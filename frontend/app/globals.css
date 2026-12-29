@@ -1233,6 +1233,7 @@ main { padding-bottom: 32px; }
 @media (max-width: 560px) {
   .exam-hero { height: 120px; }
   .exam-hero-text { left: 14px; bottom: 12px; right: 14px; }
+  .exam-hero .exam-motif { opacity: .3; } /* a long exam name runs over the picture */
   .exam-hero-text h1 { font-size: 1.5rem; }
   .exam-hero-text p { font-size: .85rem; }
 }

@@ -12,6 +12,8 @@ const THEMES: Record<string, Theme> = {
   RPSC_AE: { from: "#92400e", to: "#fbbf24", ink: "#fef3c7", art: "dunes" },
   UPPSC_AE: { from: "#115e59", to: "#2dd4bf", ink: "#ccfbf1", art: "drop" },
   UPSSSC_JE_AG: { from: "#3730a3", to: "#818cf8", ink: "#e0e7ff", art: "tractor" },
+  MPESB_G3_AE: { from: "#7c2d12", to: "#f59e0b", ink: "#fef3c7", art: "gear" },
+  NSC_DT_AE: { from: "#065f46", to: "#34d399", ink: "#d1fae5", art: "wheat" },
   CWC_MT_TECH: { from: "#44403c", to: "#a8a29e", ink: "#f5f5f4", art: "warehouse" },
   ICAR_T3_T4: { from: "#3f6212", to: "#a3e635", ink: "#ecfccb", art: "wheat" },
   BPSC_CCE: { from: "#9f1239", to: "#fb7185", ink: "#ffe4e6", art: "book" },
@@ -123,7 +125,7 @@ export default function ExamArt({ code, label, wide = false }: { code: string; l
       <circle cx={w - 12} cy="8" r="30" fill={t.ink} opacity=".08" />
       <circle cx="20" cy="82" r="26" fill={t.ink} opacity=".08" />
       {/* the picture sits on the right, leaving the left for the exam's name */}
-      <g transform={`translate(${w - 116} 4) scale(0.95)`}><Motif art={t.art} ink={t.ink} /></g>
+      <g transform={`translate(${w - 116} 4) scale(0.95)`} className="exam-motif"><Motif art={t.art} ink={t.ink} /></g>
     </svg>
   );
 }
