@@ -6,6 +6,7 @@ import Icon from "@/components/Icon";
 import { packChips } from "@/lib/packchips";
 import { useEffect, useMemo, useState } from "react";
 import { ApiError } from "@/lib/auth";
+import { useFreeOffer } from "@/lib/freeoffer";
 import { daysLeft, rupees, series as api, type SeriesCard } from "@/lib/series";
 
 /** Public catalogue: every active test series, grouped by examination. */
@@ -52,6 +53,7 @@ export default function SeriesCatalogue() {
 
 /** The same card as the home page and Mock tests: exam drawing, what is open today, price, and a link to the pack. */
 function SeriesTile({ s }: { s: SeriesCard }) {
+  const free = useFreeOffer();
   const { chips, coming } = packChips(s);
   const valid = s.validity_days >= 365 ? "1 year" : `${s.validity_days} days`;
   return (
@@ -67,7 +69,7 @@ function SeriesTile({ s }: { s: SeriesCard }) {
         <span className="xc-foot">
           {s.access?.active ? <span className="xc-price owned"><Icon name="check" size={14} /> Active · {daysLeft(s.access.valid_until)} days left</span>
             : s.admin_view ? <span className="xc-price owned">All open to you</span>
-            : s.is_free ? <span className="xc-price">Free</span>
+            : s.is_free || free ? <span className="xc-price">Free</span>
             : <span className="xc-price">
                 {s.offer_price_paise != null && <s>{rupees(s.price_paise)}</s>}
                 <b>{rupees(s.offer_price_paise ?? s.price_paise)}</b>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { PublicPack, PublicTest } from "@/lib/api";
 import { ApiError, auth } from "@/lib/auth";
+import { useFreeOffer } from "@/lib/freeoffer";
 import { rupees } from "@/lib/series";
 import Icon, { type IconName } from "@/components/Icon";
 
@@ -18,10 +19,11 @@ const num = (v: string) => Number(v).toString();
 const sectionOf = (t: PublicTest): Section => (t.kind === "topic_wise" || t.kind === "subject_wise" ? "topic" : t.kind);
 
 /** After login: for each exam, its one free complete test in every section, and the pack for the rest. */
-export default function DemoBrowser({ exams, tests, packs }: {
-  exams: { code: string; short_name: string }[]; tests: PublicTest[]; packs: PublicPack[];
+export default function DemoBrowser({ exams, tests, packs, signedIn }: {
+  exams: { code: string; short_name: string }[]; tests: PublicTest[]; packs: PublicPack[]; signedIn: boolean;
 }) {
-  const [login, setLogin] = useState<"checking" | "out" | "in">("checking");
+  const [login, setLogin] = useState<"checking" | "out" | "in">(signedIn ? "checking" : "out");
+  const offer = useFreeOffer();
   const withTests = exams.filter((e) => tests.some((t) => t.exam_code === e.code));
   const [code, setCode] = useState(withTests[0]?.code ?? "");
 
@@ -120,8 +122,8 @@ export default function DemoBrowser({ exams, tests, packs }: {
               </p>
             </div>
             <div className="pack-buy">
-              <span className="pack-price">{pack.is_free ? "Free" : rupees(pack.price_paise)}</span>
-              <Link className="button" href={`/series/${pack.slug}`}>Unlock all tests →</Link>
+              <span className="pack-price">{pack.is_free || offer ? "Free" : rupees(pack.price_paise)}</span>
+              <Link className="button" href={`/series/${pack.slug}`}>{offer ? "Open all free" : "Unlock all tests"} →</Link>
             </div>
           </div>
         )}

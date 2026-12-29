@@ -6,6 +6,7 @@ import OneOpen from "@/components/OneOpen";
 import OfferStrip from "@/components/OfferStrip";
 import { api } from "@/lib/api";
 import FooterGate from "@/components/FooterGate";
+import { FreeOfferProvider } from "@/lib/freeoffer";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import Tracker from "@/components/Tracker";
@@ -47,13 +48,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Apply the collapsed sidebar before the first paint, so it does not jump. */}
-        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('sidebar-collapsed')==='1')document.documentElement.classList.add('sidebar-collapsed')}catch(e){}" }} />
+        {/* Apply the collapsed sidebar and hide the closed "New here?" note before the first paint, so nothing jumps. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('sidebar-collapsed')==='1')document.documentElement.classList.add('sidebar-collapsed');if(localStorage.getItem('agri:welcomed')==='1')document.documentElement.classList.add('welcomed')}catch(e){}" }} />
       </head>
       <body>
         {strip && <OfferStrip {...strip} signedIn={signedIn} />}
         <SiteHeader />
-        <main><FirstVisit />{children}</main>
+        <main><FreeOfferProvider value={early && early.left > 0 ? early : null}><FirstVisit />{children}</FreeOfferProvider></main>
         <FooterGate><SiteFooter /></FooterGate>
         <OneOpen />
         <Tracker />

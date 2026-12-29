@@ -1,5 +1,8 @@
 """Exam notifications: read from official websites, shown on the home page only after an admin approves them."""
-from app.models import NoticeSource
+from datetime import date
+
+from app.core import clock
+from app.models import ExamNotice, NoticeSource
 from app.notices import fetch
 from tests.test_questions import admin  # noqa: F401  (fixture)
 
@@ -74,3 +77,11 @@ def test_a_broken_website_is_reported_on_the_admin_page(admin):  # noqa: F811
     assert all("timed out" in s["warning"] for s in sources)
     fetch.read_all(db, lambda url: "<html>new design, no links</html>")
     assert all("no notice links" in s["warning"] for s in c.get("/api/v1/admin/notices").json()["sources"])
+
+
+def test_notices_about_our_exams_come_before_other_approved_ones(client, db):
+    for title, relevant, day in (("Post in another department", False, 7), ("Our exam's syllabus", True, 1)):
+        db.add(ExamNotice(source="gate", title=title, url=f"https://example.org/{day}", status="approved",
+                          relevant=relevant, published_on=date(2026, 12, day), found_at=clock.now()))
+    db.commit()
+    assert [n["title"] for n in client.get("/api/v1/notices").json()] == ["Our exam's syllabus", "Post in another department"]

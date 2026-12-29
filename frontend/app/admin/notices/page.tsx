@@ -8,7 +8,7 @@ import {
 
 const TABS: { status: NoticeStatus; label: string }[] = [
   { status: "pending", label: "Waiting for approval" },
-  { status: "approved", label: "On the home page" },
+  { status: "approved", label: "Shown" },
   { status: "hidden", label: "Hidden" },
 ];
 const EXAMS = Object.entries(EXAM_LABELS);
@@ -60,7 +60,7 @@ function NoticeRow({ n, onChanged, onError }: {
         <div className="actions">
           {n.status !== "approved" && (
             <button type="button" className="button small" onClick={() => change({ status: "approved" })}>
-              ✓ Approve (show on home page)
+              ✓ Approve (show it)
             </button>
           )}
           {n.status !== "hidden" && (
@@ -101,8 +101,8 @@ function AddForm({ onAdded, onError }: { onAdded: () => void; onError: (m: strin
   }
   return (
     <form className="card notice-edit" onSubmit={submit}>
-      <p className="muted small">For UPPSC, RPSC, CWC, ICAR and other sites the daily reader cannot read. It is shown on the
-        home page at once.</p>
+      <p className="muted small">For UPPSC, RPSC, CWC, ICAR and other sites the daily reader cannot read. It is shown
+        at once on the Notifications page; the home page shows the first three.</p>
       <label>Title<input name="title" required minLength={5} maxLength={500} /></label>
       <label>Link to the official page<input name="url" type="url" required placeholder="https://" /></label>
       <label>Exam

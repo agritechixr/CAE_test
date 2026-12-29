@@ -2,6 +2,7 @@
 import Icon from "@/components/Icon";
 import type { PublicNotice } from "@/lib/api";
 import Link from "next/link";
+import NotifyButton from "@/components/NotifyButton";
 import { EXAM_LABELS, noticePath } from "@/lib/notices";
 
 const date = (iso: string) =>
@@ -27,6 +28,7 @@ export default function ExamNotices({ notices }: { notices: PublicNotice[] }) {
       )}
       <p className="muted small">From the official exam websites. Always check the official notice before you apply.{" "}
         <Link href="/notices">All notifications →</Link></p>
+      <NotifyButton compact />
     </section>
   );
 }

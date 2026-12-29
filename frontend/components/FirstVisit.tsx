@@ -11,10 +11,12 @@ const SKIP = [/^\/student\/test\//, /^\/admin/, /^\/help/, /^\/owner/];
 
 export default function FirstVisit() {
   const pathname = usePathname();
-  const [show, setShow] = useState(false);
+  // Part of the page from the start (it does not push the page down later); once closed, the "welcomed" class set in
+  // the layout hides it before the first paint.
+  const [show, setShow] = useState(true);
 
   useEffect(() => {
-    try { setShow(localStorage.getItem(KEY) !== "1"); } catch { setShow(false); }
+    try { setShow(localStorage.getItem(KEY) !== "1"); } catch { /* storage blocked: keep it */ }
   }, []);
 
   const close = () => {
@@ -24,7 +26,7 @@ export default function FirstVisit() {
 
   if (!show || SKIP.some((r) => r.test(pathname))) return null;
   return (
-    <aside className="first-visit" aria-label="How this site works">
+    <aside className="first-visit" aria-label="How this site works" data-nosnippet="">
       <p>
         <b>New here?</b> Open <b>Syllabus</b> or <b>Mock tests</b> in the menu, then choose your <b>exam</b> and your{" "}
         <b>paper</b>. Tests include previous-year papers, full mocks and chapter-wise tests.

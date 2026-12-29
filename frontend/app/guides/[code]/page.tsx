@@ -60,6 +60,7 @@ export default async function GuidePage({ params }: { params: Promise<{ code: st
   const counts = { pyq: n(["previous_year"]), full: n(["full_length"]), chapter: n(["topic_wise", "subject_wise"]) };
   const years = tests.filter((t) => t.kind === "previous_year" && t.pyq_year).map((t) => t.pyq_year!);
   const pack = (await api.packs().catch(() => [])).find((p) => p.exam_code === e.code && !p.is_free && p.price_paise > 0);
+  const early = await api.earlyOffer().catch(() => null);
   const weighted = e.subjects.filter((s) => s.weightage != null).sort((a, b) => (b.weightage ?? 0) - (a.weightage ?? 0));
   const qa = faqs(e, counts);
   const jsonLd = {
@@ -137,7 +138,7 @@ export default async function GuidePage({ params }: { params: Promise<{ code: st
             <p><b>{pack.title}</b>: every previous-year paper, full-length mock and chapter test of {e.short_name} for one year,
               with solutions, ranks and new tests as they are added.</p>
             <Link className="button" href={`/series/${pack.slug}`}>
-              See the pack · {rupees(pack.offer_price_paise ?? pack.price_paise)}</Link>
+              {early && early.left > 0 ? `Free for the first ${early.total} students: open the pack` : `See the pack · ${rupees(pack.offer_price_paise ?? pack.price_paise)}`}</Link>
           </div>
         )}
 

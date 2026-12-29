@@ -48,7 +48,7 @@ function PaperRow({ p, topics, onChanged, onError }: {
           <label>Why it matters (our own words, one or two lines)
             <textarea name="summary" rows={2} maxLength={600} defaultValue={p.summary ?? ""} />
           </label>
-          <label className="small"><input type="checkbox" name="featured" defaultChecked={p.featured} /> Show on the home page</label>
+          <label className="small"><input type="checkbox" name="featured" defaultChecked={p.featured} /> Show first on the Research page</label>
           <div className="actions">
             {p.status !== "approved" && <button className="button small" name="do" value="approve">✓ Save and approve</button>}
             <button className="button secondary small" name="do" value="save">Save</button>
@@ -63,7 +63,7 @@ function PaperRow({ p, topics, onChanged, onError }: {
           {p.status === "hidden" && <button type="button" className="button secondary small" onClick={() => change({ status: "pending" })}>Move back to waiting</button>}
           {p.status === "approved" && (
             <button type="button" className="button secondary small" onClick={() => change({ featured: !p.featured })}>
-              {p.featured ? "Remove from home page" : "★ Show on home page"}
+              {p.featured ? "Do not show first" : "★ Show first"}
             </button>
           )}
           <button type="button" className="button secondary small" onClick={() => setEditing(true)}>Edit</button>
@@ -99,7 +99,7 @@ function AddForm({ topics, onAdded, onError }: { topics: string[]; onAdded: () =
       <label>Link (DOI or paper page)<input name="url" type="url" required placeholder="https://" /></label>
       <label>Topic<select name="topic">{topics.map((t) => <option key={t} value={t}>{t}</option>)}</select></label>
       <label>Why it matters (our own words)<textarea name="summary" rows={2} maxLength={600} /></label>
-      <label className="small"><input type="checkbox" name="featured" /> Show on the home page</label>
+      <label className="small"><input type="checkbox" name="featured" /> Show first on the Research page</label>
       <div className="actions">
         <button className="button" disabled={busy}>{busy ? "Adding…" : "Add and show"}</button>
         <button type="button" className="button secondary" onClick={() => setOpen(false)}>Cancel</button>
@@ -132,8 +132,8 @@ export default function AdminResearchPage() {
     <>
       <h1>Research papers</h1>
       <p className="muted">Every 14 days the site searches arXiv for new agriculture papers in AI, computer vision and
-        robotics and keeps them here (“Search arXiv now” searches at once). Nothing is shown until you approve it. Papers marked ★ appear in “Research and
-        development” on the home page (featured first, then the newest).</p>
+        robotics and keeps them here (“Search arXiv now” searches at once). Nothing is shown until you approve it. Papers marked ★ come first on the
+        Research page, then the newest.</p>
       {data && (
         <div className="card">
           <h3>Search</h3>

@@ -10,6 +10,7 @@ import Link from "next/link";
 import { type ReactNode, useEffect, useState } from "react";
 import ExamArt from "@/components/ExamArt";
 import Icon from "@/components/Icon";
+import { useFreeOffer } from "@/lib/freeoffer";
 import { useMine } from "@/lib/mine";
 import { packList, rupees, type SeriesCard } from "@/lib/series";
 
@@ -28,9 +29,10 @@ export type ExamCardItem = {
 };
 
 function Price({ pack }: { pack: SeriesCard | undefined }) {
+  const free = useFreeOffer();
   if (!pack) return null;
   if (pack.access?.active) return <span className="xc-price owned"><Icon name="check" size={14} /> Unlocked</span>;
-  if (pack.is_free) return <span className="xc-price">Free</span>;
+  if (pack.is_free || free) return <span className="xc-price">Free</span>;
   return (
     <span className="xc-price">
       {pack.offer_price_paise != null && <s>{rupees(pack.price_paise)}</s>}

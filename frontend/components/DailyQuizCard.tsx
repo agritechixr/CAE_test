@@ -8,13 +8,11 @@ import Icon from "@/components/Icon";
 import { quiz } from "@/lib/practice";
 
 export default function DailyQuizCard() {
-  const [date, setDate] = useState<string | null>(null);
   const [score, setScore] = useState<string | null>(null);
   const [streak, setStreak] = useState(0);
 
   useEffect(() => {
     quiz.days().then(([today]) => {
-      setDate(today);
       try {
         const saved = JSON.parse(localStorage.getItem(resultKey(today)) ?? "null") as { result: { score: number; total: number } } | null;
         if (saved) setScore(`${saved.result.score} of ${saved.result.total}`);
@@ -24,7 +22,6 @@ export default function DailyQuizCard() {
     }).catch(() => {});
   }, []);
 
-  if (!date) return null;
   return (
     <section className="home-section">
       <Link href="/daily-quiz" className="card lift quiz-card">

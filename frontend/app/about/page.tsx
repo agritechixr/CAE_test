@@ -45,11 +45,12 @@ const SCREEN: [IconName, string][] = [
 ];
 
 export default async function About() {
-  const [data, packs] = await Promise.all([loadExams(true).catch(() => null), api.packs().catch(() => [])]);
+  const [data, packs, early] = await Promise.all([loadExams(true).catch(() => null), api.packs().catch(() => []),
+    api.earlyOffer().catch(() => null)]);
   const exams = data?.exams ?? [];
   const count = (code: string) => (data?.tests ?? []).filter((t) => t.exam_code === code).length;
   const pack = packs.find((p) => !p.is_free && p.price_paise > 0);
-  const price = pack ? `₹${Math.round((pack.offer_price_paise ?? pack.price_paise) / 100).toLocaleString("en-IN")}` : null;
+  const price = early && early.left > 0 ? `free for the first ${early.total} students` : pack ? `₹${Math.round((pack.offer_price_paise ?? pack.price_paise) / 100).toLocaleString("en-IN")}` : null;
 
   return (
     <article className="policy about">

@@ -123,6 +123,15 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-29 — Free wording, shorter home page, small fixes
+- While free places are left, no page shows a price or "Locked": exam pages, packs, test lists, guides and About say
+  "Free: sign up to open". Prices come back by themselves when the places are taken.
+- Home page about 4 phone screens instead of 12: free offer, exam choice, today's quiz, three notices, and links to the
+  rest. News and research papers stay on their own pages; starred research papers come first on the Research page.
+- Home and Free tests pages no longer jump while loading.
+- Symbols typed with an underscore (i_c, C_p, theta_s) are shown with a real subscript; no question was changed.
+- Home page notices: those about our exams come first.
+
 ### 2026-12-28 — Daily poster: BPSC applications are open
 - The Telegram poster and its text said "Applications closed" for BPSC AE. They now say "Apply by 12 January 2027" (official
   notice, advertisement 17/2026) and change to "Applications closed" by themselves the day after.
