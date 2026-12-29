@@ -8,7 +8,7 @@ import { loadExams } from "@/lib/examinfo";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Exam info: eligibility, seats and dates",
-  description: "Who can apply, number of seats, age limit, last date and official website for GATE AG, ICAR T-3/T-4, BPSC AE, UPSSSC JE, MPESB Sub Engineer and NSC Diploma Trainee.",
+  description: "Who can apply, number of seats, age limit, last date and official website for GATE AG, ICAR T-3/T-4, BPSC AE, UPSSSC JE, MPESB Sub Engineer, NSC Diploma Trainee and OICL AO (Agriculture Specialist).",
 };
 
 /** Exam info: every exam's "About this exam" box on one page, those still open for applications first. */

@@ -47,10 +47,28 @@ def test_builds_the_exam_its_tests_and_its_pack(admin, db, monkeypatch):  # noqa
         small_set.apply(db, plan)  # only once
 
 
-@pytest.mark.parametrize("code", [CODE, "MPESB_G3_AE", "NSC_DT_AE"])
+@pytest.mark.parametrize("code", [CODE, "MPESB_G3_AE", "NSC_DT_AE", "OICL_AO_AG"])
 def test_the_parts_of_the_paper_add_up(db, code):
     ex = next(e for e in EXAMINATIONS if e["code"] == code)
     for p in ex["patterns"]:
         assert sum(s["questions"] for s in p["blueprint"]["sections"]) == p["total_questions"]
-        assert {c for s in p["blueprint"]["sections"] for c in s["subject_codes"]} == {*ex["subjects"], *ex["general_subjects"]}
-    assert db.scalar(select(ExamPattern).join(Examination).where(Examination.code == code)).is_verified is False
+    assert {c for p in ex["patterns"] for s in p["blueprint"]["sections"] for c in s["subject_codes"]} == {
+        *ex["subjects"], *ex["general_subjects"]}
+    assert not any(p.is_verified for p in db.scalars(select(ExamPattern).join(Examination).where(Examination.code == code)))
+
+
+def test_an_exam_with_two_papers(admin, db):  # noqa: F811
+    for n in range(4):
+        publish_question(admin, stem=f"Which implement is number {n}?")
+    ids = list(db.scalars(select(Question.id).order_by(Question.id)))
+    mock = lambda paper, q: {"paper": paper, "parts": [{"name": "Part", "minutes": 1, "questions": [q]}]}  # noqa: E731
+    small_set.apply(db, {"exam": "OICL_AO_AG", "about": {"Prelims": "first", "Mains": "second"},
+                         "mocks": [mock("Prelims", ids[0]), mock("Prelims", ids[1]), mock("Mains", ids[2])],
+                         "chapters": [{"subject": "OICL_AGRI", "topic": "Agronomy", "questions": ids[3:]}]})
+    tests = list(db.scalars(select(MockTest).where(MockTest.kind == MockTestKind.FULL_LENGTH).order_by(MockTest.id)))
+    names = {p.id: p.name for p in db.scalars(select(ExamPattern))}
+    assert [(names[t.exam_pattern_id], t.instructions, t.is_free) for t in tests] == [
+        ("Prelims", "first", True), ("Prelims", "first", False), ("Mains", "second", True)]
+    assert [t.title.split(":")[0] for t in tests] == ["OICL AO Agriculture Prelims practice test 1",
+                                                      "OICL AO Agriculture Prelims practice test 2",
+                                                      "OICL AO Agriculture Mains practice test 1"]

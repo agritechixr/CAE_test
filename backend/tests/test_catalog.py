@@ -12,7 +12,7 @@ def test_health(client):
 
 def test_lists_only_active_examinations(client):
     codes = [e["code"] for e in client.get("/api/v1/examinations").json()]
-    assert codes == ["GATE_AG", "ICAR_PG", "CWC_MT_TECH", "ICAR_T3_T4", "NSC_DT_AE", "BPSC_AE", "RPSC_AE", "UPPSC_AE",
+    assert codes == ["GATE_AG", "ICAR_PG", "CWC_MT_TECH", "ICAR_T3_T4", "NSC_DT_AE", "OICL_AO_AG", "BPSC_AE", "RPSC_AE", "UPPSC_AE",
                      "UPSSSC_JE_AG", "MPESB_G3_AE"]
 
 
@@ -83,7 +83,7 @@ def test_exam_categories_group_general_and_state_exams(client):
     cats = client.get("/api/v1/exam-categories").json()
     grouped = {c["code"]: [e["code"] for e in c["examinations"]] for c in cats}
     assert list(grouped) == ["GENERAL", "STATE_AE"]
-    assert grouped["GENERAL"] == ["GATE_AG", "ICAR_PG", "CWC_MT_TECH", "ICAR_T3_T4", "NSC_DT_AE"]  # UPSC inactive, so hidden
+    assert grouped["GENERAL"] == ["GATE_AG", "ICAR_PG", "CWC_MT_TECH", "ICAR_T3_T4", "NSC_DT_AE", "OICL_AO_AG"]  # UPSC inactive, so hidden
     assert grouped["STATE_AE"] == ["BPSC_AE", "RPSC_AE", "UPPSC_AE", "UPSSSC_JE_AG", "MPESB_G3_AE"]
 
 

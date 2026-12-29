@@ -39,6 +39,7 @@ EXAM_IN_PATH = re.compile(r"^/(?:exams|mock-tests|syllabus|papers|try|pyq|guides
 EXAM_NAMES = {"GATE_AG": "GATE AG", "ICAR_PG": "ICAR PG", "ICAR_T3_T4": "ICAR T-3/T-4", "CWC_MT_TECH": "CWC AM",
               "BPSC_AE": "BPSC AE", "RPSC_AE": "RPSC AAE", "UPPSC_AE": "UPPSC AE",
               "UPSSSC_JE_AG": "UPSSSC JE", "MPESB_G3_AE": "MPESB Sub Engineer", "NSC_DT_AE": "NSC Diploma Trainee",
+              "OICL_AO_AG": "OICL AO",
               "ICAR_TA_AGRI": "ICAR T-3/T-4", "ICAR_TA_AE": "ICAR T-3/T-4"}  # (old codes of T-3/T-4)
 SITES = [  # referrer site -> source name
     (re.compile(r"(^|\.)google\."), "Google"), (re.compile(r"(^|\.)bing\.|duckduckgo|yahoo"), "Other search engines"),

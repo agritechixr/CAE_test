@@ -30,6 +30,7 @@ export const EXAM_WORDS: Record<string, string> = {
   UPSSSC_JE_AG: "upsssc up uttar pradesh junior engineer je agriculture",
   MPESB_G3_AE: "mpesb mp vyapam peb madhya pradesh group 3 sub engineer agricultural engineering paper j",
   NSC_DT_AE: "nsc nscl national seeds corporation diploma trainee agricultural engineering",
+  OICL_AO_AG: "oicl oriental insurance company limited administrative officer ao agriculture specialist officer",
   CWC_MT_TECH: "cwc central water commission am assistant manager technical",
 };
 

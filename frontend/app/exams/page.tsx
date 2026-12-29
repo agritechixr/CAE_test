@@ -9,7 +9,7 @@ import { loadExams, pickExam } from "@/lib/examinfo";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Exams: syllabus, previous-year papers and mock tests",
-  description: "GATE AG, ICAR PG, ICAR T-3/T-4, CWC, BPSC AE, UPPSC AE, RPSC AAE, UPSSSC JE, MPESB Sub Engineer and NSC Diploma Trainee: syllabus topic by topic, previous-year papers, full-length mocks and chapter-wise tests, with rank and percentile.",
+  description: "GATE AG, ICAR PG, ICAR T-3/T-4, CWC, BPSC AE, UPPSC AE, RPSC AAE, UPSSSC JE, MPESB Sub Engineer, NSC Diploma Trainee and OICL AO Agriculture: syllabus topic by topic, previous-year papers, full-length mocks and chapter-wise tests, with rank and percentile.",
 };
 
 /** Step 1 of every exam: choose the exam. Each card opens the exam's papers (or, with one paper, its Syllabus / Tests). */
