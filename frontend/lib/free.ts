@@ -34,6 +34,9 @@ async function get<T>(path: string): Promise<T | null> {
   return res.json() as Promise<T>;
 }
 
+/** Today's free mock, for a page made on the server (undefined: could not be read, the card asks again). */
+export const dailyMockNow = () => get<DailyMock | null>("/daily-mock").catch(() => undefined);
+
 export const pyq = {
   exams: () => get<PyqExam[]>("/pyq").then((r) => r ?? []),
   ids: () => get<string[]>("/pyq/ids").then((r) => r ?? []),

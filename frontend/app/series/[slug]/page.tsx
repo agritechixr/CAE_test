@@ -8,6 +8,7 @@ import { ApiError, auth, type User } from "@/lib/auth";
 import {
   dateIN, daysLeft, payWithRazorpay, rupees, series as api, SOURCE_LABEL, type Quote, type SeriesDetail,
 } from "@/lib/series";
+import { FREE_LABEL } from "@/lib/freeoffer";
 import { KIND_LABEL } from "@/lib/tests";
 import Icon from "@/components/Icon";
 import UpiPay from "@/components/UpiPay";
@@ -254,6 +255,8 @@ export default function SeriesPage() {
                     <td>
                       {later ? <span className="muted small">Opens {dateIN(t.available_from!)}</span>
                         : open ? <Link href={user ? `/student/tests/${t.slug}` : loginHref}>Take test →</Link>
+                        : early && early.left > 0 ? (user ? <span className="small">Free: press “Get it free” above</span>
+                          : <Link href={`/signup?next=${encodeURIComponent(`/student/tests/${t.slug}`)}`}>{FREE_LABEL}</Link>)
                         : <span className="muted small"><Icon name="lock" size={14} /> Locked</span>}
                     </td>
                   </tr>

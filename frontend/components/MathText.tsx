@@ -4,6 +4,7 @@ import ReactMarkdown from "react-markdown";
 import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
+import { remarkSymbols } from "@/lib/symbols";
 
 /**
  * Question text: Markdown with LaTeX ($x^2$ inline, $$...$$ display) and tables
@@ -14,7 +15,7 @@ export default function MathText({ text, className, lang }: { text: string; clas
   return (
     <div className={`math-text ${className ?? ""}`} lang={lang}>
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath]}
+        remarkPlugins={[remarkGfm, remarkMath, remarkSymbols]}
         rehypePlugins={[[rehypeKatex, { throwOnError: false, trust: false, strict: "ignore" }]]}
         components={{
           img: ({ src, alt }) =>

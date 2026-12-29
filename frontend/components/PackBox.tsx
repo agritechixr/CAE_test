@@ -2,12 +2,18 @@
 
 /** One box per exam with the pack price and an Unlock button, so the price is not repeated on every test. */
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Icon from "@/components/Icon";
 import { AUTH_CHANGED } from "@/lib/auth";
+import { freeHref, useFreeOffer } from "@/lib/freeoffer";
+import { useMine } from "@/lib/mine";
 import { dateIN, packList, rupees, type SeriesCard } from "@/lib/series";
 
 export default function PackBox({ slug, counts }: { slug: string; counts: string }) {
+  const free = useFreeOffer();
+  const mine = useMine();
+  const pathname = usePathname();
   const [pack, setPack] = useState<SeriesCard | null>(null);
   useEffect(() => {
     let live = true;
@@ -30,6 +36,20 @@ export default function PackBox({ slug, counts }: { slug: string; counts: string
         <Icon name="check" size={18} />
         <span><b>{pack.title}</b> unlocked · valid until {dateIN(pack.access.valid_until)}</span>
         <Link className="button small secondary" href={href}>Extend</Link>
+      </div>
+    );
+  }
+  if (free) {
+    return (
+      <div className="pack-box">
+        <div className="pack-box-info">
+          <b><Icon name="gift" size={16} /> Free: {mine?.loggedIn ? "open" : "sign up to open"} every {pack.exam_name} test</b>
+          <span className="muted small">{counts ? `${counts} · ` : ""}solutions and ranks · {year} access, no payment</span>
+        </div>
+        <div className="pack-box-buy">
+          <span className="small"><b>{free.left}</b> of {free.total} free places left</span>
+          <Link className="button" href={freeHref(mine?.loggedIn, pack.slug, pathname)}>{mine?.loggedIn ? "Open all free" : "Sign up free"}</Link>
+        </div>
       </div>
     );
   }

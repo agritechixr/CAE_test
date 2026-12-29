@@ -7,10 +7,10 @@ import Icon from "@/components/Icon";
 import { type DailyMock, free } from "@/lib/free";
 import { useMine } from "@/lib/mine";
 
-export default function DailyMockCard() {
-  const [m, setM] = useState<DailyMock | null>(null);
+export default function DailyMockCard({ initial }: { initial?: DailyMock | null }) {
+  const [m, setM] = useState<DailyMock | null>(initial ?? null); // given by the server: the page does not jump
   const mine = useMine();
-  useEffect(() => { free.dailyMock().then(setM).catch(() => setM(null)); }, []);
+  useEffect(() => { if (initial === undefined) free.dailyMock().then(setM).catch(() => setM(null)); }, [initial]);
   if (!m) return null;
   const kind = m.kind === "previous_year" ? "Previous-year paper" : "Full-length mock";
   return (

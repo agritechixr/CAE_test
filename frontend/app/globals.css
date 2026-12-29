@@ -1672,3 +1672,10 @@ details.owner-card > summary { font-weight: 600; }
 .go-to select:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
 .chapter-cards > div { scroll-margin-top: 70px; }
 @media (max-width: 600px) { .go-to label { flex: 1 1 100%; } .go-to label span { min-width: 58px; } .go-to select { flex: 1 1 auto; max-width: none; } }
+
+/* Home page: short exam cards; the drawing beside the heading only where there is room. */
+.home-exams .xc-card { min-height: 0; }
+.home-exams .xc-body { gap: 6px; justify-content: space-between; }
+.home-more { margin: 28px 0 0; line-height: 2; }
+@media (max-width: 900px) { .hero-main .hero-art { display: none; } }
+html.welcomed .first-visit { display: none; }

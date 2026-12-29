@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { PublicTest } from "@/lib/api";
+import { FREE_LABEL, freeHref, useFreeOffer } from "@/lib/freeoffer";
 import { useMine } from "@/lib/mine";
 import type { TestCard } from "@/lib/tests";
 import { paperLabel } from "@/lib/testnames";
@@ -25,8 +26,10 @@ const LABEL: Record<Status, string> = { progress: "In progress", done: "✓ Take
 /** The small label on every public test: Free, Locked, Unlocked, In progress or Taken. */
 export function StatusLabel({ t }: { t: PublicTest }) {
   const mine = useMine();
+  const offer = useFreeOffer();
   const c = mine?.cards.get(t.slug);
-  const s = statusOf(t, c, Boolean(mine?.loggedIn));
+  const known = statusOf(t, c, Boolean(mine?.loggedIn));
+  const s = offer && known === "locked" ? "free" : known; // free for the first students: nothing is locked
   if (!mine && s === "locked") return null; // not known yet: say nothing rather than the wrong thing
   return (
     <span className={`chip ${s === "open" ? "done" : s}`}>
@@ -40,6 +43,7 @@ export function TestActions({ t, startLabel = "Start test" }: { t: PublicTest; s
   const mine = useMine();
   const c = mine?.cards.get(t.slug);
   const s = statusOf(t, c, Boolean(mine?.loggedIn));
+  const offer = useFreeOffer();
   const pack = t.unlock_with[0];
   const test = `/student/tests/${t.slug}`;
 
@@ -63,6 +67,8 @@ export function TestActions({ t, startLabel = "Start test" }: { t: PublicTest; s
       )}
       {t.is_free ? (
         <Link className="button small secondary" href={test}>{startLabel}</Link>
+      ) : pack && offer ? (
+        <Link className="button small secondary" href={freeHref(mine?.loggedIn, pack.slug, test)}>{mine?.loggedIn ? "Open free" : FREE_LABEL}</Link>
       ) : pack ? (
         <Link className="button small secondary" href={`/series/${pack.slug}`}><Icon name="lock" size={14} /> Unlock</Link>
       ) : (

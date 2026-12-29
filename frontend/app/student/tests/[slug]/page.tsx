@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useFreeOffer } from "@/lib/freeoffer";
 import { enterFullscreen } from "@/components/ExamGuard";
 import MathText from "@/components/MathText";
 import { ApiError } from "@/lib/auth";
@@ -22,6 +23,7 @@ const GENERAL = [
 export default function TestInstructions() {
   const { slug } = useParams<{ slug: string }>();
   const router = useRouter();
+  const offer = useFreeOffer();
   const [info, setInfo] = useState<TestInfo | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -64,7 +66,7 @@ export default function TestInstructions() {
           </div>
           {info.unlock_with[0] && (
             <Link className="button small" href={`/series/${info.unlock_with[0].slug}`}>
-              Unlock the full test · {rupees(info.unlock_with[0].price_paise)}
+              {offer ? "Open the full test free" : `Unlock the full test · ${rupees(info.unlock_with[0].price_paise)}`}
             </Link>
           )}
         </div>
@@ -102,11 +104,12 @@ export default function TestInstructions() {
       <div className="card">
         {info.locked && !info.in_progress_attempt ? (
           <>
-            <p><Icon name="lock" size={17} /> This full test is part of a paid pack.</p>
+            <p>{offer ? <><Icon name="gift" size={17} /> This test is free for the first {offer.total} students.</>
+              : <><Icon name="lock" size={17} /> This full test is part of a paid pack.</>}</p>
             <div className="actions">
               {info.unlock_with.map((u) => (
                 <Link key={u.slug} className="button" href={`/series/${u.slug}`}>
-                  Unlock with {u.title} · {u.is_free ? "free" : rupees(u.price_paise)}
+                  {offer ? "Open every test free" : `Unlock with ${u.title} · ${u.is_free ? "free" : rupees(u.price_paise)}`}
                 </Link>
               ))}
               {info.demo && (

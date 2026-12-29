@@ -29,13 +29,13 @@ def _topic(value: str | None) -> str | None:
 
 @router.get("/research", response_model=ResearchPage)
 def research(topic: str | None = Query(None, max_length=60), db: Session = Depends(get_db)):
-    """Approved papers, newest first, optionally of one topic; and how many papers each topic has."""
+    """Approved papers, featured ones first, then newest, optionally of one topic; and how many papers each topic has."""
     approved = select(ResearchPaper).where(ResearchPaper.status == "approved")
     per_topic = Counter(db.scalars(select(ResearchPaper.topic).where(ResearchPaper.status == "approved")))
     topics = [{"topic": t, "count": per_topic[t]} for t in PAPER_TOPICS if per_topic[t]]
     if topic:
         approved = approved.where(ResearchPaper.topic == _topic(topic))
-    rows = db.scalars(approved.order_by(*NEWEST_FIRST).limit(300))
+    rows = db.scalars(approved.order_by(ResearchPaper.featured.desc(), *NEWEST_FIRST).limit(300))
     return ResearchPage(topics=topics, items=[PublicPaper.model_validate(r, from_attributes=True) for r in rows])
 
 

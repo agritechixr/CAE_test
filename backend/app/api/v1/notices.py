@@ -24,11 +24,11 @@ QUIET_FOR = timedelta(days=21)  # ... and one that keeps finding no links at all
 
 @router.get("/notices", response_model=list[PublicNotice])
 def public_notices(db: Session = Depends(get_db)):
-    """Approved notifications for the home page, newest first; expired ones are left out."""
+    """Approved notifications for the home page: those about our exams first, then newest; expired ones are left out."""
     today = clock.now().date()
     rows = db.scalars(select(ExamNotice).where(
         ExamNotice.status == "approved", or_(ExamNotice.show_until.is_(None), ExamNotice.show_until >= today))
-        .order_by(ExamNotice.published_on.desc().nulls_last(), ExamNotice.found_at.desc()).limit(HOME_LIMIT))
+        .order_by(ExamNotice.relevant.desc(), ExamNotice.published_on.desc().nulls_last(), ExamNotice.found_at.desc()).limit(HOME_LIMIT))
     return [PublicNotice.model_validate(r, from_attributes=True) for r in rows]
 
 
