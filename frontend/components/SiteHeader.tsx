@@ -21,6 +21,7 @@ const MAIN: { href: string; label: string; icon: IconName; extra?: string }[] = 
   { href: "/", label: "Home", icon: "home" },
   { href: "/demo", label: "Free tests", icon: "gift", extra: "side-free" },
   { href: "/syllabus", label: "Syllabus", icon: "book" },
+  { href: "/exam-info", label: "Exam info", icon: "info" },
   { href: "/mock-tests", label: "Mock tests", icon: "file" },
   { href: "/daily-quiz", label: "Daily quiz", icon: "target" },
   { href: "/series", label: "Test series", icon: "layers" },

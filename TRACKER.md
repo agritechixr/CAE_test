@@ -126,6 +126,7 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 ### 2026-12-29 — About this exam: who can apply, seats, dates and the official website
 - Each exam's Mock tests, Syllabus and guide page has an "About this exam" box: seats, degree and last date at a glance; post, seats by category, age limit, selection and exam date when opened; and a link to the official website. "Apply by" changes to "Applications closed" by itself. Facts are in `frontend/lib/examabout.ts`.
 - GATE AG, ICAR T-3/T-4, BPSC AE, MPESB and NSC were read from the official notices. UPSSSC JE (notice could not be opened) and MPESB's second application window come from job news websites, and the box says so. CWC, RPSC and UPPSC have the official website link only; ICAR PG has none yet.
+- New menu item **Exam info** (`/exam-info`), just below Syllabus: all these boxes on one page, exams still open for applications first. Also in the footer, the site search and the sitemap.
 
 ### 2026-12-29 — Daily poster: UPSSSC JE, MPESB Sub Engineer and NSC Diploma Trainee added
 - The Telegram poster and its captions (Telegram and Instagram) now show six exams, one short row each. NSC shows

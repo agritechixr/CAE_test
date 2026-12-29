@@ -27,6 +27,7 @@ SECTIONS = [  # (label, path test), first match wins
     ("Try 10 questions", lambda p: p.startswith("/try")),
     ("Question pages (PYQ)", lambda p: p.startswith("/pyq")),
     ("Mock tests", lambda p: p.startswith("/mock-tests") or "/tests" in p),
+    ("Exam info", lambda p: p == "/exam-info"),
     ("Syllabus", lambda p: p.startswith("/syllabus") or p.endswith("/syllabus")),
     ("Exams", lambda p: p.startswith("/exams")),
     ("Previous-year papers", lambda p: p.startswith("/papers")),

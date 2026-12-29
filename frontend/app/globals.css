@@ -1693,3 +1693,6 @@ main .exam-about h2, .exam-about h2:first-child { margin: 0 0 8px !important; pa
 .exam-about dd { margin: 0; line-height: 1.5; }
 .exam-about-links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 4px 0 0; font-size: 0.95rem; }
 @media (max-width: 600px) { .exam-about dl > div { grid-template-columns: 1fr; } }
+.exam-about h2 + p { margin: -4px 0 8px; }
+.exam-info-links { list-style: none; margin: 0; }
+.exam-info-links li { padding: 6px 0; display: flex; gap: 12px; flex-wrap: wrap; }

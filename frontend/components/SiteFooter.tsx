@@ -53,6 +53,7 @@ export default async function SiteFooter() {
           <ul className="footer-links">
             <li><Link href="/demo">Free tests</Link></li>
             <li><Link href="/syllabus">Syllabus</Link></li>
+            <li><Link href="/exam-info">Exam info</Link></li>
             <li><Link href="/mock-tests">Mock tests</Link></li>
             <li><Link href="/help">Help: how it works</Link></li>
             <li><Link href="/guides">Preparation guides</Link></li>
