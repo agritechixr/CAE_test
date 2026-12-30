@@ -123,6 +123,14 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-30 — Simpler admin menu, no icons in the menus
+- Admin menu: Statistics, Overview, People and Users are now two entries. **Statistics** has the buttons Visitors and
+  Overview; **Students** has Progress (before: People) and Accounts (before: Users). The old addresses still work.
+- No icons in the admin menu or in the left side menu. The buttons for search, open and close keep their symbols.
+- The left menu, when closed on a computer, shows only the logo, search and the open button.
+- The profile link in the left menu says "Profile" with the first name.
+- The weekly website check opens the pages behind the new buttons too.
+
 ### 2026-12-30 — No Back links on pages
 - The "← …" links at the top of a notice, "Try 10 questions" and a student's profile are removed: the browser and the phone have
   their own Back. The path line on exam pages (Mock tests › exam › paper) stays. A notice page ends with a link to all notices.

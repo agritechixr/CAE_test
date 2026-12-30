@@ -53,7 +53,7 @@ export default function AdminPage() {
 
   return (
     <>
-      <h1>Admin · Users</h1>
+      <h1>Accounts</h1>
       <form className="row search" onSubmit={(e) => { e.preventDefault(); load(q); }}>
         <input placeholder="Search name, email or phone" value={q} onChange={(e) => setQ(e.target.value)} />
         <button className="button small">Search</button>

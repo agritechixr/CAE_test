@@ -73,7 +73,7 @@ export default function StatsPage() {
   return (
     <>
       <div className="owner-head">
-        <h1>📈 Statistics</h1>
+        <h1>Visitors</h1>
         <div className="filters">
           {PERIODS.map((p) => (
             <button key={p} type="button" className={`chip${days === p ? " active" : ""}`} onClick={() => setDays(p)}>Last {p} days</button>

@@ -45,7 +45,7 @@ export default function PeoplePageView() {
   return (
     <>
       <div className="owner-head">
-        <h1>People</h1>
+        <h1>Student progress</h1>
         <a className="button secondary small" href={owner.csvUrl(show)}>⬇ Download this list (CSV)</a>
       </div>
       <p className="muted">Every student with what they did: visits, tests, scores, purchases and checkouts they did not

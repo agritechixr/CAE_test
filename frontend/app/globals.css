@@ -86,6 +86,9 @@ button.link:disabled { color: var(--muted); cursor: default; text-decoration: no
 /* Admin: tabs, question bank */
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin: 0 0 20px; flex-wrap: wrap; }
 .tabs a { padding: 8px 14px; text-decoration: none; color: var(--muted); border-bottom: 2px solid transparent; }
+.tabs.sub { border-bottom: 0; gap: 8px; margin-top: -8px; }
+.tabs.sub a { padding: 5px 14px; border: 1px solid var(--border); border-radius: 999px; }
+.tabs.sub a.active { background: var(--accent-soft); border-color: var(--accent); }
 .tabs a.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .filters select, .filters input, .editor select, .editor input, .editor textarea {
@@ -1416,40 +1419,29 @@ html.sidebar-collapsed { --sb: 68px; }
 .side-link { display: flex; align-items: center; gap: 11px; padding: 8px 10px; border-radius: 10px; color: var(--text); text-decoration: none;
   font: inherit; font-size: .94rem; background: none; border: 0; width: 100%; text-align: left; cursor: pointer; white-space: nowrap; }
 .side-link > span { overflow: hidden; text-overflow: ellipsis; }
-.side-link .icon { flex: none; color: var(--muted); }
 .side-link:hover { background: #eef3ec; text-decoration: none; }
 .side-link[aria-current="page"] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 650; }
-.side-link[aria-current="page"] .icon { color: var(--accent); }
-.side-free, .side-free .icon { color: #b45309; }
+.side-free { color: #b45309; }
 .side-free { font-weight: 650; }
 .side-link kbd { margin-left: auto; font: inherit; font-size: .72rem; padding: 0 5px; border: 1px solid var(--border); border-radius: 5px; color: var(--muted); background: #fff; }
 .side-drop { margin-top: 8px; font-weight: 600; }
 .side-drop.here { color: var(--accent-ink); background: var(--accent-soft); }
-.side-link .side-chevron { margin-left: auto; transition: transform .15s ease; }
+.side-link .side-chevron { flex: none; color: var(--muted); margin-left: auto; transition: transform .15s ease; }
 .side-drop[aria-expanded="true"] .side-chevron { transform: rotate(180deg); }
 .side-group { display: flex; flex-direction: column; gap: 1px; margin-left: 18px; padding-left: 8px; border-left: 2px solid var(--border); }
 .side-group[hidden] { display: none; }
 .side-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-left: auto; flex: none; }
 .side-account { border-top: 1px solid var(--border); padding: 8px; display: flex; flex-direction: column; gap: 2px; }
 .side-signup { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 4px; white-space: nowrap; }
-.side-avatar { width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--accent); color: #fff; font-size: .78rem; font-weight: 700; flex: none; }
 .side-search-row, .side-close { display: none; }
 .topbar { display: none; }
 
 @media (min-width: 1000px) {
   body { padding-left: var(--sb); transition: padding-left .18s ease; }
-  /* Collapsed: an icon rail */
-  html.sidebar-collapsed .sidebar .brand > span, html.sidebar-collapsed .side-link > span, html.sidebar-collapsed .side-link kbd,
-  html.sidebar-collapsed .side-chevron, html.sidebar-collapsed .side-group, html.sidebar-collapsed .side-dot, html.sidebar-collapsed .side-search { display: none; }
+  /* Closed: only the logo, search and the open button */
+  html.sidebar-collapsed .sidebar .brand > span, html.sidebar-collapsed .side-scroll, html.sidebar-collapsed .side-account { display: none; }
   html.sidebar-collapsed .side-top { flex-direction: column; gap: 6px; padding: 12px 0 6px; }
   html.sidebar-collapsed .sidebar .brand { margin: 0; }
-  html.sidebar-collapsed .side-search-row { display: flex; }
-  html.sidebar-collapsed .side-link { justify-content: center; padding: 10px 0; }
-  html.sidebar-collapsed .side-scroll { padding: 4px 10px 12px; }
-  html.sidebar-collapsed .side-signup { padding: 8px 0; overflow: hidden; }
-  html.sidebar-collapsed .side-signup > span { display: none; }
-  html.sidebar-collapsed .side-account { padding-left: 10px; padding-right: 10px; }
-  html.sidebar-collapsed .side-signup .icon { display: inline; }
 }
 
 @media (max-width: 999px) {

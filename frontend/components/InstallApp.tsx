@@ -30,7 +30,7 @@ export function InstallButton({ bar = false }: { bar?: boolean }) {
   if (!ready) return null;
   return (
     <button type="button" className={bar ? "install-bar button small" : "side-link"} onClick={install} title="Install app">
-      <Icon name="smartphone" size={bar ? 16 : 18} /><span>{bar ? "Install" : "Install app"}</span>
+      {bar && <Icon name="smartphone" size={16} />}<span>{bar ? "Install" : "Install app"}</span>
     </button>
   );
 }
