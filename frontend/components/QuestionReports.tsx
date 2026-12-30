@@ -29,16 +29,23 @@ export default function QuestionReports({ publicId, published }: { publicId: str
     }
   };
 
-  const open = items?.filter((r) => r.status === "open").length ?? 0;
+  const waiting = items?.filter((r) => r.status === "open") ?? [], reviewed = items?.filter((r) => r.status !== "open") ?? [];
+  const open = waiting.length;
   return (
     <section className="card question-reports">
-      <h2>Student reports {items ? `(${items.length}${open ? `, ${open} open` : ""})` : ""}</h2>
-      {items && items.length > 0 && <ReportList items={items} showQuestion={false} onChange={load} />}
+      <h2>Student reports {items ? `(${open} waiting)` : ""}</h2>
+      {open > 0 && <ReportList items={waiting} showQuestion={false} onChange={load} />}
+      {reviewed.length > 0 && (
+        <details>
+          <summary>Reviewed ({reviewed.length})</summary>
+          <ReportList items={reviewed} showQuestion={false} onChange={load} />
+        </details>
+      )}
       {items && items.length === 0 && <p className="muted small">No student has reported this question.</p>}
       <h3 className="small">Apply fix to published tests</h3>
       <p className="muted small">
         Published tests keep the copy of this question they were published with. After correcting and publishing the
-        question, copy it into those tests: finished attempts are marked again{open ? " and the open reports are closed as fixed" : ""}.
+        question, copy it into those tests: finished attempts are marked again{open ? " and its reports move to Reviewed as fixed" : ""}.
         Not done for a test if the question type or the number of options changed.
       </p>
       {open > 0 && (

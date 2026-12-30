@@ -9,11 +9,12 @@ export type AdminNotice = {
   found_at: string; decided_at: string | null;
 };
 export type SourceHealth = {
-  code: string; name: string; url: string; last_run_at: string | null; last_ok_at: string | null;
+  code: string; name: string; group: string; url: string; last_run_at: string | null; last_ok_at: string | null;
   last_found: number; last_new: number; last_error: string | null; warning: string | null;
 };
 export type NoticePage = {
   items: AdminNotice[]; total: number; counts: Record<string, number>; sources: SourceHealth[];
+  by_hand: { name: string; url: string }[];
 };
 export type NoticeIn = {
   title: string; url: string; exam_code: string | null; published_on: string | null; show_until: string | null;

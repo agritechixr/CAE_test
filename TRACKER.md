@@ -123,6 +123,33 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-30 — Telegram: approved links in one weekly post
+- Every Sunday at 8:00 the bot sends one message with the week's approved links (up to 20; the rest are on the notices page),
+  in two parts: exams and government posts, then project jobs and interviews. Nothing is sent in a week without links.
+- Only notices of an exam on the site are still posted by themselves the next morning, so many approvals do not fill the groups.
+
+### 2026-12-30 — Exam notifications: 74 official websites in place of 2
+- The morning reader now also reads NTA, IBPS, ASRB, ICAR, state commissions, agricultural universities and the vacancy
+  pages of ICAR institutes (project posts: Young Professional, SRF, Project Associate). List and filters:
+  `backend/app/notices/sources.py`. Everything still waits for an admin's approval.
+- State websites give only farm posts and Assistant or Junior Engineer posts of no other branch. Old notices, results, tenders
+  and closed interviews are left out. Titles start with the institute's or state's name.
+- Project posts leave the home page after 30 days, come after exam notices there, and send no phone alert.
+- The pages are read side by side. Certificates are checked against the computer's own list (new package `truststore`), which
+  opens several government websites the reader could not open before.
+- Admin page: websites in four groups, and a list of websites to open by hand because they cannot be read.
+
+### 2026-12-30 — Reports page: Reported and Reviewed
+- Two sections in place of four: **Reported** (waiting) and **Reviewed** (fixed or no change needed, last reviewed first, with
+  the date and the reply). A report moves to Reviewed when its question's fix is applied or it is closed; Reopen takes it back.
+- The question editor shows the waiting reports first and keeps the reviewed ones folded. The weekly check covers the move.
+
+### 2026-12-30 — Report box starts empty for each question
+- During a test, the text and reason of the last report stayed in the box when the student reported another question. Now
+  each question has its own box: empty at first, or with that question's own report under "Edit report".
+- The weekly website check now also reports a question in its private copy and checks that the next box is empty. No saved
+  report had repeated text.
+
 ### 2026-12-29 — New exam: OICL AO (Agriculture Specialist)
 - `OICL_AO_AG`: Administrative Officer, Agriculture Specialist, advertisement OICL/RECRT/DR-AO 2026, read in full. Prelims: 100
   questions in 60 minutes; Mains: 200 questions in 150 minutes, each section with its own time; 0.25 mark cut for a wrong

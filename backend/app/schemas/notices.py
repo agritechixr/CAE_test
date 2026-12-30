@@ -24,6 +24,7 @@ class AdminNotice(PublicNotice):
 class SourceHealth(BaseModel):
     code: str
     name: str
+    group: str = ""
     url: str
     last_run_at: datetime | None
     last_ok_at: datetime | None
@@ -38,6 +39,7 @@ class NoticePage(BaseModel):
     total: int
     counts: dict[str, int]
     sources: list[SourceHealth]
+    by_hand: list[dict[str, str]] = []  # websites that cannot be read: to open now and then
 
 
 class NoticeIn(BaseModel):

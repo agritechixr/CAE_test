@@ -484,7 +484,7 @@ export default function ExamScreen() {
               {" · "}+{Number(question.marks)}{Number(question.negative_marks) > 0 && <>, −{Number(question.negative_marks)}</>}
               {Number(question.blank_marks ?? 0) > 0 && <> · wrong: 0 · left blank: −1/3</>}
             </span>
-            <ReportQuestion attemptId={attemptId} questionId={question.id} number={question.number}
+            <ReportQuestion key={question.id} attemptId={attemptId} questionId={question.id} number={question.number}
               report={reports[question.id]} onReported={(r) => setReports((all) => ({ ...all, [r.question_id]: r }))} />
           </div>
           {hindi && <p className="muted small exam-lang-note">हिन्दी अनुवाद · किसी अंतर की स्थिति में अंग्रेज़ी संस्करण मान्य होगा।</p>}

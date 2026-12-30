@@ -7,7 +7,7 @@ import { ApiError } from "@/lib/auth";
 import { adminReports, type AdminReport } from "@/lib/reports";
 import { REASON_LABEL, type ReportStatus } from "@/lib/tests";
 
-const STATUS: Record<ReportStatus, string> = { open: "Open", fixed: "Fixed", rejected: "No change needed" };
+const STATUS: Record<ReportStatus, string> = { open: "Reported", fixed: "Fixed", rejected: "No change needed" };
 
 /** Report cards with reply / close buttons; used on the Reports page and in the question editor. */
 export default function ReportList({ items, showQuestion = true, onChange }: {
@@ -49,6 +49,7 @@ function ReportCard({ r, showQuestion, onChange }: { r: AdminReport; showQuestio
         {r.reporter_name ?? "A student"} · {new Date(r.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
         {r.test_title && <> · {r.test_title}{r.question_number ? `, Q.${r.question_number}` : ""}</>}
         {r.reports_on_question > 1 && <> · <b>{r.reports_on_question} reports on this question</b></>}
+        {r.resolved_at && <> · Reviewed {new Date(r.resolved_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</>}
       </div>
       {r.comment ? <blockquote className="report-comment-text">{r.comment}</blockquote> : <p className="muted small">No comment.</p>}
       {showQuestion && (

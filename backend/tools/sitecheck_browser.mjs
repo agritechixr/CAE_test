@@ -181,6 +181,22 @@ if (mode === "live") {
   await press("Back to the test"); await wait(400);  // a refresh leaves full screen, and the page asks for it again
   await pick(0); await wait(400);
   report(T, "the answer is kept after a refresh", await until("!!document.querySelector('input[type=radio]:checked')", 5));
+  const note = ".report-comment textarea";
+  const wrote = () => js(`document.querySelector(${q(note)})?.value`);
+  const openReport = async (label) => { await press(label, ".report-q"); return until(`!!document.querySelector(${q(note)})`, 5); };
+  await openReport("⚑ Report a problem");
+  await js(`(()=>{const i=document.querySelector(${q(note)});if(!i)return;
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(i,'First question note');i.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+  await wait(150); await press("Send report", ".modal");
+  report(T, "a question can be reported", await until(`!document.querySelector(${q(note)})&&!!document.querySelector('.report-state')`, 8));
+  await pick(1); await wait(300);
+  const opened = await openReport("⚑ Report a problem"), second = await wrote();
+  report(T, "the report box is empty for the next question", opened && second === "", second);
+  await press("Cancel", ".modal"); await wait(150);
+  await pick(0); await wait(300); await openReport("Edit report");
+  const first = await wrote();
+  report(T, "Edit report shows that question's own text", first === "First question note", first);
+  await press("Cancel", ".modal"); await wait(150);
   await press("Submit test"); await wait(400); await press("Yes, submit");
   report(T, "submit opens the result", await until(`location.pathname.startsWith('/student/results/')&&${settled}`), await js("location.pathname"));
   const bad = await trouble();
@@ -201,6 +217,12 @@ if (mode === "live") {
     const tabs = await js("[...document.querySelectorAll('nav.tabs[aria-label=\"Admin sections\"] a')].map(a=>[a.getAttribute('href'),a.innerText.trim()])");
     report(A, "admin menu has links", tabs?.length > 10, `${tabs?.length} links`);
     for (const [href, label] of tabs ?? []) await visit(A, href, `${label} (${href})`, href === "/admin/daily-post" ? "No quiz questions today" : null);
+    await visit(A, "/admin/reports", "Reports page");
+    report(A, "the student's report is waiting", await until("document.querySelectorAll('.report-card.open').length===1", 8));
+    await press("Mark fixed", ".report-card");
+    report(A, "a fixed report leaves the list", await until("!document.querySelector('.report-card')&&/moved to Reviewed/.test(document.body.innerText)", 8), await text());
+    await press("Reviewed", ".filters");
+    report(A, "a fixed report is kept in Reviewed", await until("document.querySelectorAll('.report-card.fixed').length===1", 8), await text());
     await visit(A, "/student"); await logout(A);
   }
 }

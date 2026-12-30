@@ -1,5 +1,6 @@
 """Telegram posts: the site's own bot shares the daily quiz, a free-test poster twice a day (TELEGRAM_PROMO=true,
-see app/promo.py), approved exam notices and newly opened full mocks.
+see app/promo.py), approved notices of our exams, newly opened full mocks and, on Sunday, one post with the
+other links approved in the week (jobs, state exams).
 
 The bot posts only where it has been added: the site's own channel (bot made an administrator) and groups whose
 admins added it. Nothing is ever sent to people one by one. Set in backend/.env (never in the repo):
@@ -23,7 +24,7 @@ from html import escape
 from pathlib import Path
 
 import httpx
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app import practice, promo
@@ -34,6 +35,7 @@ from app.core.db import SessionLocal
 from app.models import Examination, MockTest, Question
 from app.models.enums import MockTestKind, PublishStatus
 from app.models.notices import ExamNotice
+from app.notices.sources import JOB_CODES
 
 API = "https://api.telegram.org/bot{token}/{method}"
 STATE_FILE = Path("data/telegram_state.json")
@@ -124,8 +126,54 @@ def notice_path(n: ExamNotice) -> str:
 
 
 def new_notices(db: Session, since: datetime) -> list[ExamNotice]:
-    return list(db.scalars(select(ExamNotice).where(ExamNotice.status == "approved", ExamNotice.decided_at > since)
+    """Notices of an exam on the site, approved since the last run: posted the next morning, one message each."""
+    return list(db.scalars(select(ExamNotice).where(ExamNotice.status == "approved", ExamNotice.decided_at > since,
+                                                    ExamNotice.exam_code.is_not(None), ExamNotice.exam_code != "")
                            .order_by(ExamNotice.decided_at)))
+
+
+WEEKLY_LINKS = 20  # in one post; the rest are on the website's notices page
+
+
+def week_links(db: Session, since: datetime, today: date) -> list[ExamNotice]:
+    """The other approved links (jobs, state exams) since the last weekly post, without those already over."""
+    return list(db.scalars(select(ExamNotice).where(
+        ExamNotice.status == "approved", ExamNotice.decided_at > since,
+        or_(ExamNotice.exam_code.is_(None), ExamNotice.exam_code == ""),
+        or_(ExamNotice.show_until.is_(None), ExamNotice.show_until >= today))
+        .order_by(ExamNotice.relevant.desc(), ExamNotice.decided_at.desc(), ExamNotice.id)))
+
+
+def week_links_post(rows: list[ExamNotice], settings: Settings) -> str:
+    lines = ["🌾 <b>Agriculture jobs and exam notices this week</b>"]
+    shown = rows[:WEEKLY_LINKS]
+    for heading, part in (("📝 Exams and government posts", [n for n in shown if n.source not in JOB_CODES]),
+                          ("🔬 Project jobs and interviews", [n for n in shown if n.source in JOB_CODES])):
+        if part:
+            lines += ["", f"<b>{heading}</b>"]
+            lines += [f'{i}. <a href="{escape(n.url)}">{escape(short(n.title, 130))}</a>' for i, n in enumerate(part, 1)]
+    more = len(rows) - len(shown)
+    lines += ["", (f"{more} more, and all" if more else "All") + f" notices: {escape(link(settings, '/notices', 'weekly-links'))}",
+              "Tap a line to open the official page. Check the last date there before you apply."]
+    return "\n".join(lines)
+
+
+def post_week_links(db: Session, settings: Settings, bot: Telegram, state: dict, now: datetime, day: date) -> list[str]:
+    """Once a week, on Sunday (or the next run, when the Mac was off). Nothing is sent in a week without links."""
+    sunday = day - timedelta(days=(day.weekday() + 1) % 7)
+    if state.get("links_week") == sunday.isoformat():
+        return []
+    first = "links_week" not in state
+    if first and day != sunday:  # started in the middle of a week: wait for Sunday
+        state["links_week"] = sunday.isoformat()
+        return []
+    since = datetime.fromisoformat(state["links_since"]) if state.get("links_since") else now - timedelta(days=7)
+    rows = week_links(db, since, day)
+    state["links_week"], state["links_since"] = sunday.isoformat(), now.isoformat()
+    if not rows:
+        return []
+    text = week_links_post(rows, settings)
+    return each(targets(settings, state), lambda chat: bot.message(chat, text)) + [f"weekly links ({len(rows)})"]
 
 
 def opened_mocks(db: Session, since: datetime, now: datetime) -> list[tuple[MockTest, str]]:
@@ -345,6 +393,7 @@ def run(db: Session, settings: Settings, bot: Telegram, state: dict) -> list[str
             posted += each(targets_, lambda chat: bot.message(chat, text))
             posted.append(f"mock {t.slug}")
 
+    posted += post_week_links(db, settings, bot, state, now, day)
     state["last_run"] = now.isoformat()
     return posted
 
