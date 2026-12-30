@@ -123,6 +123,10 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-30 — Home page: only the heading at the top
+- The large banner (text, buttons, sample test picture and the numbers only admins saw) is removed. The heading "Prepare for
+  Agricultural Engineering exams" stays, with the exam cards directly below it.
+
 ### 2026-12-30 — Admin: Leaderboard
 - New menu **Leaderboard** (owner only): the students who took tests today, yesterday, in the last 7 or 30 days or ever, ranked
   by their average score. A click on a student opens every test: score, right, wrong, blank, time taken and when.
