@@ -123,6 +123,12 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-30 — Report box starts empty for each question
+- During a test, the text and reason of the last report stayed in the box when the student reported another question. Now
+  each question has its own box: empty at first, or with that question's own report under "Edit report".
+- The weekly website check now also reports a question in its private copy and checks that the next box is empty. No saved
+  report had repeated text.
+
 ### 2026-12-29 — New exam: OICL AO (Agriculture Specialist)
 - `OICL_AO_AG`: Administrative Officer, Agriculture Specialist, advertisement OICL/RECRT/DR-AO 2026, read in full. Prelims: 100
   questions in 60 minutes; Mains: 200 questions in 150 minutes, each section with its own time; 0.25 mark cut for a wrong

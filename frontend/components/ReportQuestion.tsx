@@ -18,6 +18,14 @@ export default function ReportQuestion({ attemptId, questionId, number, report, 
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  /** Open the form with this question's own report, or empty when it has none yet. */
+  const start = () => {
+    setReason(report?.reason ?? "wrong_answer");
+    setComment(report?.comment ?? "");
+    setError(null);
+    setOpen(true);
+  };
+
   const send = async () => {
     if (reason === "other" && !comment.trim()) {
       setError("Please say what is wrong.");
@@ -43,7 +51,7 @@ export default function ReportQuestion({ attemptId, questionId, number, report, 
             ⚑ {REPORT_STATUS_LABEL[report.status]}
           </span>
         )}
-        <button type="button" className="link-button small" onClick={() => setOpen(true)}>
+        <button type="button" className="link-button small" onClick={start}>
           {report ? "Edit report" : "⚑ Report a problem"}
         </button>
       </span>
