@@ -293,3 +293,44 @@ def test_day_folders_are_deleted_after_five_days_and_nothing_else(tmp_path):
     assert telegram.clear_old(tmp_path, date(2026, 12, 30)) == ["old folder deleted: 2026-12-25"]
     assert sorted(p.name for p in tmp_path.iterdir()) == ["2026-12-01", "2026-12-26", "2026-12-30", "abcd-ef-gh", "my-own-pics"]
     assert telegram.clear_old(tmp_path / "missing", date(2026, 12, 30)) == []
+
+
+def test_other_approved_links_go_out_in_one_sunday_post(db, tick):
+    from datetime import date
+    from app.core import clock
+    now = clock.now()
+
+    def add(title, source="opsc", exam=None, until=None, status="approved"):
+        db.add(ExamNotice(source=source, exam_code=exam, title=title, url=f"https://example.gov.in/{len(title)}?a=1&b=2",
+                          status=status, relevant=True, found_at=now, decided_at=now, show_until=until))
+    add("Odisha: OPSC: Assistant Agriculture Engineer")
+    add("CSSRI Karnal: Walk-in-interview for <one> Young Professional-II", "cssri")
+    add("BPSC notice about our own exam", "bpsc", "BPSC_AE")
+    add("IISS Bhopal: an interview that is over", "iiss", until=date(2020, 1, 1))
+    add("IARI New Delhi: waiting for approval", "iari", status="pending")
+    db.commit()
+    fake, b = bot()
+    sunday, state = date(2027, 1, 3), {}
+    post = lambda day: telegram.post_week_links(db, SETTINGS, b, state, now + timedelta(minutes=1), day)  # noqa: E731
+    assert post(sunday - timedelta(days=2)) == [] and fake.sent == []  # started on a Friday: waits
+    assert post(sunday) == ["weekly links (2)"]
+    assert [p["chat_id"] for _, p in fake.sent] == ["@agri_channel", "-100200"]
+    text = fake.sent[0][1]["text"]
+    assert "Assistant Agriculture Engineer</a>" in text and "&lt;one&gt;" in text and "?a=1&amp;b=2" in text
+    assert "our own exam" not in text and "is over" not in text and "waiting" not in text
+    assert text.index("government posts") < text.index("Project jobs")
+    fake.sent.clear()
+    assert post(sunday) == [] and post(sunday + timedelta(days=3)) == [] and fake.sent == []  # once a week
+    assert post(sunday + timedelta(days=8)) == [] and fake.sent == []  # Monday after a missed Sunday: nothing new to send
+    # Only the exam on our site is posted by itself, the next morning.
+    assert [n.source for n in telegram.new_notices(db, now - timedelta(days=1))] == ["bpsc"]
+
+
+def test_a_full_week_of_links_fits_one_telegram_message():
+    import re
+    from html import unescape
+    rows = [ExamNotice(source="cssri" if i % 2 else "opsc", title="T" * 60 + " word" * 80, url="https://x.gov.in/" + "u" * 200)
+            for i in range(45)]
+    text = telegram.week_links_post(rows, SETTINGS)
+    assert text.count("<a href") == telegram.WEEKLY_LINKS and "25 more" in text
+    assert len(unescape(re.sub(r"<[^>]+>", "", text))) <= 4096

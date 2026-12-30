@@ -123,6 +123,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-30 — Telegram: approved links in one weekly post
+- Every Sunday at 8:00 the bot sends one message with the week's approved links (up to 20; the rest are on the notices page),
+  in two parts: exams and government posts, then project jobs and interviews. Nothing is sent in a week without links.
+- Only notices of an exam on the site are still posted by themselves the next morning, so many approvals do not fill the groups.
+
 ### 2026-12-30 — Exam notifications: 74 official websites in place of 2
 - The morning reader now also reads NTA, IBPS, ASRB, ICAR, state commissions, agricultural universities and the vacancy
   pages of ICAR institutes (project posts: Young Professional, SRF, Project Associate). List and filters:

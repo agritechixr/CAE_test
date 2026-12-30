@@ -147,7 +147,9 @@ export default function NoticesPage() {
     <>
       <h1>Exam notifications</h1>
       <p className="muted">Every morning at 7:30 the site reads the official websites below and keeps new notices here: exams,
-        state commissions, agricultural universities and the project posts of ICAR institutes. Nothing is shown to visitors until you approve it. Open the official page before approving.</p>
+        state commissions, agricultural universities and the project posts of ICAR institutes. Nothing is shown to visitors until you approve it. Open the official page before approving.
+        Approved ones also go to Telegram: notices of an exam on this site the next morning, all others together on Sunday
+        at 8:00.</p>
 
       {data && (
         <div className="card">
