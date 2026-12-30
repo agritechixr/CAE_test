@@ -268,7 +268,7 @@ def test_combined_poster_shows_the_free_places_and_fits_telegram():
     assert "first 50 students" in text and "46 of 50" in text and promo.visible_length(text) <= 1024
     assert "first 50" not in promo.all_exams_caption(L, day)  # places all taken: no offer line
     assert [f.code for f in promo.poster_exams()] == ["GATE_AG", "ICAR_T3_T4", "BPSC_AE", "UPSSSC_JE_AG", "MPESB_G3_AE",
-                                                          "NSC_DT_AE"]
+                                                          "NSC_DT_AE", "OICL_AO_AG"]
     for early in (promo.Early(46, 50), None):
         assert promo.all_exams_poster("site.example", day, early)[:8] == b"\x89PNG\r\n\x1a\n"
 
@@ -394,7 +394,7 @@ def test_a_notice_telegram_refuses_stays_waiting_and_can_be_shared_again(admin, 
 
 def test_every_post_ends_with_our_telegram_whatsapp_and_website_links(db):
     import re
-    from datetime import date, datetime
+    from datetime import date
     from html import unescape
 
     from app import promo
@@ -408,7 +408,9 @@ def test_every_post_ends_with_our_telegram_whatsapp_and_website_links(db):
     for text in (telegram.notice_post(n, s), telegram.week_links_post([n], s), telegram.free_list(db, s),
                  telegram.toppers_post([("Ravi K.", "GATE AG", "Mock 1", 80.0)], s), telegram.new_mocks_post([], s)):
         assert text.endswith(end)
-    # The longest poster text must stay inside Telegram's 1,024 characters under a picture.
-    caption = promo.all_exams_caption(lambda p, c: telegram.link(s, p, c), date(2026, 12, 30), promo.Early(29, 50),
-                                      "gate-ag-daily-free-mock-2026-12-30") + end
-    assert len(unescape(re.sub(r"<[^>]+>", "", caption)).encode("utf-16-le")) // 2 <= 1024
+    # The poster text must stay inside Telegram's 1,024 characters under a picture on every coming day.
+    for n in range(120):
+        for early in (promo.Early(29, 50), None):
+            caption = promo.all_exams_caption(lambda p, c: telegram.link(s, p, c), date(2026, 12, 30) + timedelta(days=n),
+                                              early, "x" * 45) + end
+            assert len(unescape(re.sub(r"<[^>]+>", "", caption)).encode("utf-16-le")) // 2 <= 1010

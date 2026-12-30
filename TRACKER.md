@@ -123,6 +123,10 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-30 — Daily poster: OICL AO added
+- The Telegram poster and its captions now show seven exams. OICL AO shows "Apply by 12 January 2027", then its Prelims and
+  Mains months. The rows are a little lower, so everything still fits.
+
 ### 2026-12-30 — Telegram: the same follow and practice links on every post
 - Every post (notice, daily quiz, posters, Sunday list, new mocks, top scorers, pinned list) ends with the site's Telegram
   channel, its WhatsApp channel (`WHATSAPP_CHANNEL` in `backend/.env`), its LinkedIn page (`LINKEDIN_PAGE`) and the link to the mock tests.
