@@ -399,10 +399,11 @@ def test_every_post_ends_with_our_telegram_whatsapp_and_website_links(db):
 
     from app import promo
     s = Settings(telegram_bot_token="1:a", telegram_chats="@agriengg_test,@other", site_url="https://agriengg-tests.in",
-                 whatsapp_channel="https://whatsapp.com/channel/0029Vb0000000000000000000")
+                 whatsapp_channel="https://whatsapp.com/channel/0029Vb0000000000000000000",
+                 linkedin_page="https://www.linkedin.com/company/123456789")
     end = telegram.footer(s)
-    assert "https://t.me/agriengg_test" in end and s.whatsapp_channel in end and "agriengg-tests.in/mock-tests" in end
-    assert "@other" not in end and "WhatsApp" not in telegram.footer(SETTINGS)  # not set: left out
+    assert "https://t.me/agriengg_test" in end and s.whatsapp_channel in end and s.linkedin_page in end and "agriengg-tests.in/mock-tests" in end
+    assert "@other" not in end and "WhatsApp" not in telegram.footer(SETTINGS) and "LinkedIn" not in telegram.footer(SETTINGS)  # not set: left out
     n = ExamNotice(id=1, source="opsc", title="A notice", url="https://x.example")
     for text in (telegram.notice_post(n, s), telegram.week_links_post([n], s), telegram.free_list(db, s),
                  telegram.toppers_post([("Ravi K.", "GATE AG", "Mock 1", 80.0)], s), telegram.new_mocks_post([], s)):

@@ -125,7 +125,7 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ### 2026-12-30 — Telegram: the same follow and practice links on every post
 - Every post (notice, daily quiz, posters, Sunday list, new mocks, top scorers, pinned list) ends with the site's Telegram
-  channel, its WhatsApp channel (`WHATSAPP_CHANNEL` in `backend/.env`) and the link to the mock tests.
+  channel, its WhatsApp channel (`WHATSAPP_CHANNEL` in `backend/.env`), its LinkedIn page (`LINKEDIN_PAGE`) and the link to the mock tests.
 - The nightly script finds the project from the home folder instead of a full path.
 
 ### 2026-12-30 — Admin notifications: Share on Telegram button

@@ -132,6 +132,8 @@ def footer(settings: Settings) -> str:
         lines.append(f"Telegram: https://t.me/{escape(channel[1:])}")
     if settings.whatsapp_channel:
         lines.append(f"WhatsApp: {escape(settings.whatsapp_channel)}")
+    if settings.linkedin_page:
+        lines.append(f"LinkedIn: {escape(settings.linkedin_page)}")
     lines.append(f"📝 <b>Practise mock tests</b>: {escape(settings.site_url.rstrip('/'))}/mock-tests?utm_source=telegram")
     return "\n".join(lines)
 

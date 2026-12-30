@@ -101,6 +101,7 @@ class Settings(BaseSettings):
     telegram_promo: bool = False
     # The site's WhatsApp channel (https://whatsapp.com/channel/...), named at the end of every Telegram post. Blank: left out.
     whatsapp_channel: str = ""
+    linkedin_page: str = ""  # the same, for the LinkedIn page (its public address, not the /admin/ one)
 
     def is_owner(self, email: str) -> bool:
         owners = {e.strip().lower() for e in self.owner_emails.split(",") if e.strip()}
