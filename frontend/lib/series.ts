@@ -30,6 +30,9 @@ export function daysLeft(iso: string): number {
   return Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000));
 }
 
+/** Free access is shown without an end date or days left (the owner decides its length later), except in its last 30 days. */
+export const noEndShown = (a: { source: EntitlementSource; valid_until: string }) => a.source === "free" && daysLeft(a.valid_until) > 30;
+
 export type Access = { valid_from: string; valid_until: string; active: boolean; source: EntitlementSource };
 
 export type SeriesCard = {

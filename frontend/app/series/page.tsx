@@ -7,7 +7,7 @@ import { packChips } from "@/lib/packchips";
 import { useEffect, useMemo, useState } from "react";
 import { ApiError } from "@/lib/auth";
 import { useFreeOffer } from "@/lib/freeoffer";
-import { daysLeft, rupees, series as api, type SeriesCard } from "@/lib/series";
+import { daysLeft, noEndShown, rupees, series as api, type SeriesCard } from "@/lib/series";
 
 /** Public catalogue: every active test series, grouped by examination. */
 export default function SeriesCatalogue() {
@@ -68,7 +68,7 @@ function SeriesTile({ s }: { s: SeriesCard }) {
           {coming > 0 && <span className="xc-coming" title="Released week by week; included in the pack">+{coming} coming</span>}
         </span>
         <span className="xc-foot">
-          {s.access?.active ? <span className="xc-price owned"><Icon name="check" size={14} /> Active · {daysLeft(s.access.valid_until)} days left</span>
+          {s.access?.active ? <span className="xc-price owned"><Icon name="check" size={14} /> {noEndShown(s.access) ? "Free access" : `Active · ${daysLeft(s.access.valid_until)} days left`}</span>
             : s.admin_view ? <span className="xc-price owned">All open to you</span>
             : s.is_free || free ? <span className="xc-price">Free</span>
             : <span className="xc-price">

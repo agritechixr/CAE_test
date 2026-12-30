@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import MathText from "@/components/MathText";
 import { ApiError, auth, type User } from "@/lib/auth";
 import {
-  dateIN, daysLeft, payWithRazorpay, rupees, series as api, SOURCE_LABEL, type Quote, type SeriesDetail,
+  dateIN, daysLeft, noEndShown, payWithRazorpay, rupees, series as api, SOURCE_LABEL, type Quote, type SeriesDetail,
 } from "@/lib/series";
 import { FREE_LABEL } from "@/lib/freeoffer";
 import { KIND_LABEL } from "@/lib/tests";
@@ -166,8 +166,8 @@ export default function SeriesPage() {
         ) : active ? (
           <>
             <p>
-              <span className="badge ok">Active</span> {SOURCE_LABEL[s.access!.source]} · valid until{" "}
-              <b>{dateIN(s.access!.valid_until)}</b> ({daysLeft(s.access!.valid_until)} days left)
+              <span className="badge ok">Active</span> {SOURCE_LABEL[s.access!.source]}
+              {!noEndShown(s.access!) && <> · valid until <b>{dateIN(s.access!.valid_until)}</b> ({daysLeft(s.access!.valid_until)} days left)</>}
             </p>
             {covered ? <p><b>You already have this pack. There is nothing to pay.</b> Choose a test below to start.</p>
               : !s.is_free && <p className="small muted">Buying again adds {s.validity_days} days after your current end date.</p>}
