@@ -123,6 +123,17 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-30 — Exam notifications: 74 official websites in place of 2
+- The morning reader now also reads NTA, IBPS, ASRB, ICAR, state commissions, agricultural universities and the vacancy
+  pages of ICAR institutes (project posts: Young Professional, SRF, Project Associate). List and filters:
+  `backend/app/notices/sources.py`. Everything still waits for an admin's approval.
+- State websites give only farm posts and Assistant or Junior Engineer posts of no other branch. Old notices, results, tenders
+  and closed interviews are left out. Titles start with the institute's or state's name.
+- Project posts leave the home page after 30 days, come after exam notices there, and send no phone alert.
+- The pages are read side by side. Certificates are checked against the computer's own list (new package `truststore`), which
+  opens several government websites the reader could not open before.
+- Admin page: websites in four groups, and a list of websites to open by hand because they cannot be read.
+
 ### 2026-12-30 — Reports page: Reported and Reviewed
 - Two sections in place of four: **Reported** (waiting) and **Reviewed** (fixed or no change needed, last reviewed first, with
   the date and the reply). A report moves to Reviewed when its question's fix is applied or it is closed; Reopen takes it back.

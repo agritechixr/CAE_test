@@ -1,9 +1,11 @@
 """Exam notifications: read from official websites, shown on the home page only after an admin approves them."""
 from datetime import date
 
+import pytest
+
 from app.core import clock
 from app.models import ExamNotice, NoticeSource
-from app.notices import fetch
+from app.notices import fetch, sources
 from tests.test_questions import admin  # noqa: F401  (fixture)
 
 BPSC_PAGE = """
@@ -25,6 +27,27 @@ GATE_PAGE = """<a href="/eligibility_criteria">Eligibility Criteria for all cand
 </div></div>"""
 
 
+JOBS_PAGE = """<ul><li><a href="/vacancies">Recruitment / Vacancy</a></li></ul><table>
+<tr><td>1</td><td>Walk-in-interview on 12.01.2027 for the post of Young Professional-II (farm machinery)</td>
+  <td><a href='/yp two.pdf'>Download 2 MB</a></td></tr>
+<tr><td>2</td><td>Walk-in-interview on 02.11.2026 for the post of SRF</td><td><a href="/srf.pdf">Download</a></td></tr>
+<tr><td>3</td><td>Result of the interview for the post of Project Associate held on 28.12.2026</td><td><a href="/r.pdf">View</a></td></tr>
+</table><a href="/a.pdf">Engagement of one Project Assistant (undated notice)</a>
+<a href="/b.pdf">Engagement of one Field Assistant (undated notice)</a>
+<a href="/c.pdf">Engagement of one Research Associate (undated notice)</a>
+<a href="/d.pdf">Engagement of one Senior Research Fellow (undated notice)</a>"""
+STATE_PAGE = """<a href="/1">Assistant Agriculture Engineer (Advt. No. 08 of 2026-27)</a>
+<a href="/2">Assistant Engineer (Civil), Class-2, Advt. No. 9 of 2026-27</a>
+<a href="/3">Junior Engineer examination 2026, dated 10-12-2026</a>
+<a href="/4">Agriculture Officer, advertisement dated 04-03-2025</a>
+<a href="/5">Staff Nurse, advertisement dated 10-12-2026</a>"""
+
+
+@pytest.fixture
+def two_sources(monkeypatch):
+    monkeypatch.setattr(fetch, "SOURCES", fetch.SOURCES[:2])
+
+
 def fake(url):
     if "bpsc" in url:
         return BPSC_PAGE
@@ -33,7 +56,7 @@ def fake(url):
     raise RuntimeError("offline")
 
 
-def test_notices_wait_for_approval_then_show_on_the_home_page(admin, client):  # noqa: F811
+def test_notices_wait_for_approval_then_show_on_the_home_page(admin, client, two_sources):  # noqa: F811
     db, c = admin["db"], admin["client"]
     assert {r["source"]: r["new"] for r in fetch.read_all(db, fake)} == {"bpsc": 2, "gate": 1}
     assert {r["source"]: r["new"] for r in fetch.read_all(db, fake)} == {"bpsc": 0, "gate": 0}  # no duplicates
@@ -69,7 +92,7 @@ def test_notices_wait_for_approval_then_show_on_the_home_page(admin, client):  #
     assert client.get(f"/api/v1/notices/{other['id']}").status_code == 404
 
 
-def test_a_broken_website_is_reported_on_the_admin_page(admin):  # noqa: F811
+def test_a_broken_website_is_reported_on_the_admin_page(admin, two_sources):  # noqa: F811
     db, c = admin["db"], admin["client"]
     fetch.read_all(db, lambda url: (_ for _ in ()).throw(RuntimeError("timed out")))
     assert db.get(NoticeSource, "bpsc").last_error == "RuntimeError: timed out"
@@ -85,3 +108,63 @@ def test_notices_about_our_exams_come_before_other_approved_ones(client, db):
                           relevant=relevant, published_on=date(2026, 12, day), found_at=clock.now()))
     db.commit()
     assert [n["title"] for n in client.get("/api/v1/notices").json()] == ["Our exam's syllabus", "Post in another department"]
+
+
+def _source(code):
+    return next(s for s in sources.SOURCES if s.code == code)
+
+
+def _titles(db, code, status="pending"):
+    return [n.title for n in db.query(ExamNotice).filter_by(source=code, status=status).order_by(ExamNotice.id)]
+
+
+def test_project_posts_are_read_from_tables_without_old_ones_and_results(admin, client, monkeypatch):  # noqa: F811
+    db, c = admin["db"], admin["client"]
+    monkeypatch.setattr(fetch.clock, "now", lambda now=clock.now(): now.replace(year=2026, month=12, day=30, hour=9))
+    src = _source("cssri")
+    fetch.read_source(db, src, lambda url: JOBS_PAGE)
+    shown = _titles(db, "cssri")
+    assert shown[0] == "CSSRI Karnal: Walk-in-interview on 12.01.2027 for the post of Young Professional-II (farm machinery)"
+    assert len(shown) == 4  # + the first three without a date; the 4th undated one is taken as old at the first read
+    assert _titles(db, "cssri", "hidden") == ["CSSRI Karnal: Engagement of one Senior Research Fellow (undated notice)"]
+    row = db.query(ExamNotice).filter_by(source="cssri").first()
+    assert row.url == "https://cssri.res.in/yp%20two.pdf" and row.relevant and row.show_until == date(2027, 1, 29)
+
+    # Read again: nothing twice; an undated notice added later waits for approval.
+    later = JOBS_PAGE + '<a href="/e.pdf">Engagement of one Laboratory Technical Assistant</a>'
+    assert fetch.read_source(db, src, lambda url: later)["new"] == 1
+
+    # Approved: after the exam notices on the home page, and no phone alert.
+    sent = []
+    monkeypatch.setattr("app.push.enqueue", lambda *a, **k: sent.append(a))
+    assert c.patch(f"/api/v1/admin/notices/{row.id}", json={"status": "approved"}).status_code == 200
+    db.add(ExamNotice(source="gate", title="GATE notice", url="https://example.org/g", status="approved", relevant=False,
+                      published_on=date(2026, 1, 1), found_at=clock.now()))
+    db.commit()
+    assert [n["title"] for n in client.get("/api/v1/notices").json()] == ["GATE notice", row.title] and sent == []
+
+
+def test_state_commissions_give_only_farm_posts(admin, monkeypatch):  # noqa: F811
+    db = admin["db"]
+    monkeypatch.setattr(fetch.clock, "now", lambda now=clock.now(): now.replace(year=2026, month=12, day=30, hour=9))
+    fetch.read_source(db, _source("opsc"), lambda url: STATE_PAGE)
+    assert _titles(db, "opsc") == ["Odisha: OPSC: Assistant Agriculture Engineer (Advt. No. 08 of 2026-27)",
+                                   "Odisha: OPSC: Junior Engineer examination 2026, dated 10-12-2026"]
+
+
+def test_dates_in_titles_and_addresses():
+    today = date(2026, 12, 30)
+    assert fetch.is_old("Walk-in on 6 October 2026", "", today) and fetch.is_old("Interview 05/2023", "", today)
+    assert fetch.is_old("Interview on 21st Dec, 2026", "", today) is False
+    assert fetch.is_old("Young Professional-II", "https://x.in/YP_23122026.pdf", today) is False
+    assert fetch.is_old("Young Professional-II", "https://x.in/uploads/2026/06/yp.pdf", today)
+    assert fetch.is_old("Young Professional-II", "https://x.in/yp.pdf", today) is None
+
+
+def test_every_source_has_its_own_code_and_a_safe_address(admin):  # noqa: F811
+    codes = [s.code for s in sources.SOURCES]
+    assert len(codes) == len(set(codes)) and all(len(c) <= 40 for c in codes)
+    assert all(s.url.startswith("https://") for s in sources.SOURCES)
+    page = admin["client"].get("/api/v1/admin/notices").json()
+    assert {s["group"] for s in page["sources"]} == {sources.NATIONAL, sources.STATE, sources.UNIVERSITY, sources.ICAR}
+    assert page["by_hand"]
