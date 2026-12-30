@@ -21,7 +21,7 @@
 set -uo pipefail
 export PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
 
-REPO=/Users/raunak/Desktop/exam
+REPO=$HOME/Desktop/exam
 MIN_SCORE=75
 WAIT_MINUTES=45
 BACKUPS=$HOME/agriengg-server/backups
