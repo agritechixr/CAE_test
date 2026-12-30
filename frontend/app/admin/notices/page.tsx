@@ -16,9 +16,10 @@ const when = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "never";
 const message = (err: unknown, fallback: string) => (err instanceof ApiError ? err.message : fallback);
 
-function NoticeRow({ n, onChanged, onError }: {
-  n: AdminNotice; onChanged: () => void; onError: (m: string) => void;
+function NoticeRow({ n, telegram, onChanged, onError, onShared }: {
+  n: AdminNotice; telegram: boolean; onChanged: () => void; onError: (m: string) => void; onShared: (m: string) => void;
 }) {
+  const [sharing, setSharing] = useState(false);
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(n.title);
   const [exam, setExam] = useState(n.exam_code ?? "");
@@ -27,6 +28,20 @@ function NoticeRow({ n, onChanged, onError }: {
   const change = (c: Parameters<typeof adminNotices.change>[1]) =>
     adminNotices.change(n.id, c).then(() => { setEditing(false); onChanged(); })
       .catch((err) => onError(message(err, "Could not update the notification.")));
+
+  const share = () => {
+    const also = n.status === "pending" ? " It will also be approved and shown on the website." : "";
+    if (!window.confirm(`Send this to the Telegram channel and groups now?${also}\n\n${n.title}`)) return;
+    setSharing(true);
+    adminNotices.share(n.id)
+      .then((r) => {
+        onShared(r.sent === r.chats ? `Shared on Telegram: ${n.title}`
+          : `Shared in ${r.sent} of ${r.chats} Telegram chats (the others did not accept it): ${n.title}`);
+        onChanged();
+      })
+      .catch((err) => onError(message(err, "Could not share it on Telegram.")))
+      .finally(() => setSharing(false));
+  };
 
   return (
     <li className="card">
@@ -37,7 +52,8 @@ function NoticeRow({ n, onChanged, onError }: {
       <div className="small">
         <a href={n.url} target="_blank" rel="noopener noreferrer nofollow">Open the official page ↗</a>
         <span className="muted"> · from {n.source}{n.exam_code ? ` · ${EXAM_LABELS[n.exam_code] ?? n.exam_code}` : ""}
-          {n.show_until ? ` · shown until ${n.show_until}` : ""} · found {when(n.found_at)}</span>
+          {n.show_until ? ` · shown until ${n.show_until}` : ""} · found {when(n.found_at)}
+          {n.telegram_at ? ` · ✓ on Telegram ${when(n.telegram_at)}` : ""}</span>
         {!n.relevant && <span className="muted"> · may not be about Agricultural Engineering</span>}
       </div>
       {editing ? (
@@ -72,6 +88,11 @@ function NoticeRow({ n, onChanged, onError }: {
             </button>
           )}
           <button type="button" className="button secondary small" onClick={() => setEditing(true)}>Edit</button>
+          {telegram && n.status !== "hidden" && !n.telegram_at && (
+            <button type="button" className="button secondary small" disabled={sharing} onClick={share}>
+              {sharing ? "Sharing…" : n.status === "pending" ? "Approve and share on Telegram" : "Share on Telegram"}
+            </button>
+          )}
         </div>
       )}
     </li>
@@ -128,6 +149,7 @@ export default function NoticesPage() {
   const [data, setData] = useState<NoticePage | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
+  const [shared, setShared] = useState<string | null>(null);
 
   const load = useCallback(() => {
     adminNotices.list(status, relevantOnly, page).then((d) => { setData(d); setError(null); })
@@ -149,7 +171,7 @@ export default function NoticesPage() {
       <p className="muted">Every morning at 7:30 the site reads the official websites below and keeps new notices here: exams,
         state commissions, agricultural universities and the project posts of ICAR institutes. Nothing is shown to visitors until you approve it. Open the official page before approving.
         Approved ones also go to Telegram: notices of an exam on this site the next morning, all others together on Sunday
-        at 8:00.</p>
+        at 8:00. Press “Share on Telegram” to send one at once; it is not sent again later.</p>
 
       {data && (
         <div className="card">
@@ -207,11 +229,13 @@ export default function NoticesPage() {
         </label>
       </div>
       {error && <p className="error">{error}</p>}
+      {shared && <p className="ok-text" role="status">{shared}</p>}
       {!data ? <p className="muted">Loading…</p> : data.items.length === 0 ? (
         <p className="muted">No notifications here.</p>
       ) : (
         <ul className="message-list">
-          {data.items.map((n) => <NoticeRow key={`${n.id}-${n.status}`} n={n} onChanged={load} onError={setError} />)}
+          {data.items.map((n) => <NoticeRow key={`${n.id}-${n.status}`} n={n} telegram={data.telegram} onChanged={load}
+            onError={(m) => { setShared(null); setError(m); }} onShared={setShared} />)}
         </ul>
       )}
       {pages > 1 && (

@@ -1,6 +1,7 @@
 """Telegram posts: the site's own bot shares the daily quiz, a free-test poster twice a day (TELEGRAM_PROMO=true,
 see app/promo.py), approved notices of our exams, newly opened full mocks and, on Sunday, one post with the
-other links approved in the week (jobs, state exams).
+other links approved in the week (jobs, state exams). An admin can also share one notice at once from
+Admin > Notifications (share_notice); that one is not posted again.
 
 The bot posts only where it has been added: the site's own channel (bot made an administrator) and groups whose
 admins added it. Nothing is ever sent to people one by one. Set in backend/.env (never in the repo):
@@ -14,11 +15,13 @@ Run once a day (a LaunchAgent at 8:00 on the Mac, or cron on a server):
     python -m app.telegram test       send a short test message to every chat
     python -m app.telegram promo      the free-test poster (a LaunchAgent at 10:00 and 21:00; TELEGRAM_PROMO=true)
 """
+import fcntl
 import json
 import re
 import shutil
 import unicodedata
 import sys
+from contextlib import contextmanager
 from datetime import date, datetime, timedelta
 from html import escape
 from pathlib import Path
@@ -39,6 +42,8 @@ from app.notices.sources import JOB_CODES
 
 API = "https://api.telegram.org/bot{token}/{method}"
 STATE_FILE = Path("data/telegram_state.json")
+# Notices already sent, {id: time}. Not in STATE_FILE: the website writes here too, while a daily run may be going on.
+SHARED_FILE = Path("data/telegram_shared.json")
 # A copy of each shared poster, in a folder per day, to upload to Instagram: exam/instagram/DATE (not in git)
 SHARED_DIR = Path(__file__).resolve().parents[2] / "instagram"
 KEEP_SHARED = timedelta(days=5)  # then the day's folder is deleted
@@ -125,6 +130,54 @@ def notice_path(n: ExamNotice) -> str:
     return f"/notices/{n.id}" + (f"-{words}" if words else "")
 
 
+@contextmanager
+def shared_notices():
+    """{notice id: when it was sent}, locked while in use (website and daily job) and saved at the end if it changed."""
+    SHARED_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with open(SHARED_FILE.with_suffix(".lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        shared = read_shared()
+        before = dict(shared)
+        try:
+            yield shared
+        finally:
+            if shared != before:
+                tmp = SHARED_FILE.with_suffix(".tmp")
+                tmp.write_text(json.dumps(shared, indent=1))
+                tmp.replace(SHARED_FILE)
+
+
+def read_shared() -> dict[str, str]:
+    try:
+        return json.loads(SHARED_FILE.read_text())
+    except (FileNotFoundError, ValueError):
+        return {}
+
+
+def notice_post(n: ExamNotice, settings: Settings) -> str:
+    exam = f"[{escape(n.exam_code.replace('_', ' '))}] " if n.exam_code else ""
+    heading = "🔬 <b>Project job</b>" if n.source in JOB_CODES else "📢 <b>Exam notice</b>"
+    return (f"{heading} {exam}{escape(n.title)}\nOfficial: {escape(n.url)}\n"
+            f"Details: {escape(link(settings, notice_path(n), 'notice'))}")
+
+
+class AlreadyShared(Exception):
+    pass
+
+
+def share_notice(n: ExamNotice, settings: Settings, bot: Telegram) -> tuple[int, int]:
+    """Send one notice now to the channel and every group: (chats that got it, all chats). Sent only once."""
+    with shared_notices() as shared:
+        if str(n.id) in shared:
+            raise AlreadyShared
+        to = targets(settings, load_state())
+        text = notice_post(n, settings)
+        sent = len(to) - len(each(to, lambda chat: bot.message(chat, text)))
+        if sent:
+            shared[str(n.id)] = clock.now().isoformat()
+        return sent, len(to)
+
+
 def new_notices(db: Session, since: datetime) -> list[ExamNotice]:
     """Notices of an exam on the site, approved since the last run: posted the next morning, one message each."""
     return list(db.scalars(select(ExamNotice).where(ExamNotice.status == "approved", ExamNotice.decided_at > since,
@@ -168,12 +221,16 @@ def post_week_links(db: Session, settings: Settings, bot: Telegram, state: dict,
         state["links_week"] = sunday.isoformat()
         return []
     since = datetime.fromisoformat(state["links_since"]) if state.get("links_since") else now - timedelta(days=7)
-    rows = week_links(db, since, day)
-    state["links_week"], state["links_since"] = sunday.isoformat(), now.isoformat()
-    if not rows:
-        return []
-    text = week_links_post(rows, settings)
-    return each(targets(settings, state), lambda chat: bot.message(chat, text)) + [f"weekly links ({len(rows)})"]
+    with shared_notices() as shared:
+        rows = [n for n in week_links(db, since, day) if str(n.id) not in shared]
+        state["links_week"], state["links_since"] = sunday.isoformat(), now.isoformat()
+        if not rows:
+            return []
+        text, to = week_links_post(rows, settings), targets(settings, state)
+        failed = each(to, lambda chat: bot.message(chat, text))
+        if len(failed) < len(to):
+            shared.update({str(n.id): now.isoformat() for n in rows[:WEEKLY_LINKS]})
+    return failed + [f"weekly links ({len(rows)})"]
 
 
 def opened_mocks(db: Session, since: datetime, now: datetime) -> list[tuple[MockTest, str]]:
@@ -374,12 +431,15 @@ def run(db: Session, settings: Settings, bot: Telegram, state: dict) -> list[str
         state["quiz_day"] = day.isoformat()
         posted.append(f"daily quiz {day} ({'poll + link' if poll else 'link only'})")
 
-    for n in new_notices(db, since):
-        exam = f"[{escape(n.exam_code.replace('_', ' '))}] " if n.exam_code else ""
-        text = (f"📢 <b>Exam notice</b> {exam}{escape(n.title)}\nOfficial: {escape(n.url)}\n"
-                f"Details: {escape(link(settings, notice_path(n), 'notice'))}")
-        posted += each(targets_, lambda chat: bot.message(chat, text))
-        posted.append(f"notice {n.id}")
+    with shared_notices() as shared:
+        for n in new_notices(db, since):
+            if str(n.id) in shared:  # an admin has already shared it
+                continue
+            text = notice_post(n, settings)
+            failed = each(targets_, lambda chat: bot.message(chat, text))
+            if len(failed) < len(targets_):
+                shared[str(n.id)] = now.isoformat()
+            posted += failed + [f"notice {n.id}"]
 
     opened = opened_mocks(db, since, now)
     if len(opened) > 2:  # a monthly release (app/release.py): one message with every exam, not one per mock

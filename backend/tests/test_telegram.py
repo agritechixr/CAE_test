@@ -334,3 +334,59 @@ def test_a_full_week_of_links_fits_one_telegram_message():
     text = telegram.week_links_post(rows, SETTINGS)
     assert text.count("<a href") == telegram.WEEKLY_LINKS and "25 more" in text
     assert len(unescape(re.sub(r"<[^>]+>", "", text))) <= 4096
+
+
+def test_admin_shares_one_notice_and_it_is_not_posted_again(admin, db):
+    from datetime import date
+
+    from app.api.v1.notices import telegram_bot
+    from app.core import clock
+    from app.core.config import get_settings
+    from app.main import app
+    now = clock.now()
+    rows = [ExamNotice(source=s, exam_code=e, title=f"Notice <{s}>", url=f"https://example.gov.in/{s}", status=st,
+                       relevant=True, found_at=now, decided_at=None if st == "pending" else now)
+            for s, e, st in (("bpsc", "BPSC_AE", "pending"), ("cssri", None, "approved"), ("opsc", None, "hidden"))]
+    db.add_all(rows)
+    db.commit()
+    exam, job, hidden = (r.id for r in rows)
+    share = lambda i: admin["client"].post(f"/api/v1/admin/notices/{i}/telegram")  # noqa: E731
+
+    assert admin["client"].get("/api/v1/admin/notices").json()["telegram"] is False  # not set up: no button
+    assert share(exam).status_code == 503
+
+    fake, b = bot()
+    app.dependency_overrides[telegram_bot] = lambda: b
+    app.dependency_overrides[get_settings] = lambda: SETTINGS
+    assert admin["client"].get("/api/v1/admin/notices").json()["telegram"] is True
+    r = share(exam)
+    assert r.status_code == 200, r.text
+    assert (r.json()["sent"], r.json()["chats"]) == (2, 2)
+    assert r.json()["notice"]["status"] == "approved" and r.json()["notice"]["telegram_at"]  # approved too
+    assert [p["chat_id"] for _, p in fake.sent] == ["@agri_channel", "-100200"]
+    assert "Exam notice" in fake.sent[0][1]["text"] and "Notice &lt;bpsc&gt;" in fake.sent[0][1]["text"]
+    assert share(exam).status_code == 409 and share(hidden).status_code == 409 and len(fake.sent) == 2
+    assert share(job).status_code == 200 and "Project job" in fake.sent[-1][1]["text"]
+
+    # Neither the next morning's post nor the Sunday list sends them again.
+    fake.sent.clear()
+    state = {"quiz_day": telegram.practice.today().isoformat(), "last_run": (now - timedelta(days=1)).isoformat(),
+             "links_week": "2099-01-01"}
+    assert not [p for p in telegram.run(db, SETTINGS, b, state) if p.startswith("notice")]
+    assert telegram.post_week_links(db, SETTINGS, b, {}, now + timedelta(minutes=1), date(2027, 1, 3)) == []
+    assert fake.sent == []
+
+
+def test_a_notice_telegram_refuses_stays_waiting_and_can_be_shared_again(admin, db):
+    from app.api.v1.notices import telegram_bot
+    from app.core.config import get_settings
+    from app.main import app
+    n = ExamNotice(source="opsc", title="Assistant Agriculture Engineer", url="https://x.example/1", status="pending")
+    db.add(n)
+    db.commit()
+    refuse = httpx.MockTransport(lambda _: httpx.Response(403, json={"ok": False, "description": "bot was kicked"}))
+    app.dependency_overrides[telegram_bot] = lambda: telegram.Telegram("1:a", client=httpx.Client(transport=refuse))
+    app.dependency_overrides[get_settings] = lambda: SETTINGS
+    assert admin["client"].post(f"/api/v1/admin/notices/{n.id}/telegram").status_code == 502
+    db.refresh(n)
+    assert n.status == "pending" and telegram.read_shared() == {}

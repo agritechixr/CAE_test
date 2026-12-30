@@ -8,14 +8,15 @@ from sqlalchemy.orm import Session
 
 from app.auth.csv_store import UserRecord
 from app.auth.deps import require_admin
-from app import push
+from app import push, telegram
 from app.core import clock
+from app.core.config import Settings, get_settings
 from app.core.db import get_db
 from app.models import ExamNotice, NoticeSource
 from app.models.notices import NOTICE_STATUSES
 from app.notices import fetch
 from app.notices.sources import BY_HAND, JOB_CODES
-from app.schemas.notices import AdminNotice, NoticeChange, NoticeIn, NoticePage, PublicNotice, SourceHealth
+from app.schemas.notices import AdminNotice, NoticeChange, NoticeIn, NoticePage, PublicNotice, SharedNotice, SourceHealth
 
 router = APIRouter(tags=["exam notifications"])
 HOME_LIMIT = 8
@@ -76,9 +77,23 @@ def _health(db: Session) -> list[SourceHealth]:
     return out
 
 
+def _admin_notice(row: ExamNotice, shared: dict[str, str]) -> AdminNotice:
+    out = AdminNotice.model_validate(row, from_attributes=True)
+    out.telegram_at = shared.get(str(row.id))
+    return out
+
+
+def telegram_bot(settings: Settings = Depends(get_settings)) -> telegram.Telegram | None:
+    """The site's bot, or None when Telegram is not set up."""
+    if settings.telegram_bot_token and telegram.chats(settings):
+        return telegram.Telegram(settings.telegram_bot_token)
+    return None
+
+
 @router.get("/admin/notices", response_model=NoticePage)
 def list_notices(status: str = "pending", relevant_only: bool = False, page: int = Query(1, ge=1),
-                 admin: UserRecord = Depends(require_admin), db: Session = Depends(get_db)):
+                 admin: UserRecord = Depends(require_admin), db: Session = Depends(get_db),
+                 bot: telegram.Telegram | None = Depends(telegram_bot)):
     if status not in NOTICE_STATUSES:
         raise HTTPException(422, "Unknown status.")
     query = select(ExamNotice).where(ExamNotice.status == status)
@@ -88,9 +103,10 @@ def list_notices(status: str = "pending", relevant_only: bool = False, page: int
     rows = db.scalars(query.order_by(ExamNotice.source.in_(JOB_CODES), ExamNotice.relevant.desc(), ExamNotice.published_on.desc().nulls_last(),
                                      ExamNotice.found_at.desc(), ExamNotice.id.desc())
                       .offset((page - 1) * 50).limit(50))
+    shared = telegram.read_shared()
     counts = dict(db.execute(select(ExamNotice.status, func.count()).group_by(ExamNotice.status)).all())
-    return NoticePage(items=[AdminNotice.model_validate(r, from_attributes=True) for r in rows], total=total,
-                      counts={s: counts.get(s, 0) for s in NOTICE_STATUSES}, sources=_health(db),
+    return NoticePage(items=[_admin_notice(r, shared) for r in rows], total=total,
+                      counts={s: counts.get(s, 0) for s in NOTICE_STATUSES}, sources=_health(db), telegram=bot is not None,
                       by_hand=[{"name": n, "url": u} for n, u in BY_HAND])
 
 
@@ -108,7 +124,14 @@ def add_notice(body: NoticeIn, admin: UserRecord = Depends(require_admin), db: S
     except IntegrityError:
         db.rollback()
         raise HTTPException(409, "A notification with this link already exists.")
-    return AdminNotice.model_validate(row, from_attributes=True)
+    return _admin_notice(row, telegram.read_shared())
+
+
+def _decide(db: Session, row: ExamNotice, status: str, admin: UserRecord) -> None:
+    first_decision = row.decided_at is None  # a notice hidden and shown again is not news twice
+    row.status, row.decided_at, row.decided_by = status, clock.now(), admin.id
+    if status == "approved" and first_decision and row.source not in JOB_CODES:
+        push.enqueue(db, "notice", row.title, "/#notices", exam_code=row.exam_code)
 
 
 @router.patch("/admin/notices/{notice_id}", response_model=AdminNotice)
@@ -124,12 +147,33 @@ def change_notice(notice_id: int, body: NoticeChange, admin: UserRecord = Depend
         if field in changes:
             setattr(row, field, changes[field] or None)
     if body.status is not None and body.status != row.status:
-        first_decision = row.decided_at is None  # a notice hidden and shown again is not news twice
-        row.status, row.decided_at, row.decided_by = body.status, clock.now(), admin.id
-        if row.status == "approved" and first_decision and row.source not in JOB_CODES:
-            push.enqueue(db, "notice", row.title, "/#notices", exam_code=row.exam_code)
+        _decide(db, row, body.status, admin)
     db.commit()
-    return AdminNotice.model_validate(row, from_attributes=True)
+    return _admin_notice(row, telegram.read_shared())
+
+
+@router.post("/admin/notices/{notice_id}/telegram", response_model=SharedNotice)
+def share_on_telegram(notice_id: int, admin: UserRecord = Depends(require_admin), db: Session = Depends(get_db),
+                      settings: Settings = Depends(get_settings),
+                      bot: telegram.Telegram | None = Depends(telegram_bot)):
+    """Send one notification to the channel and groups now. A waiting one is approved too: the message links to its page."""
+    row = db.get(ExamNotice, notice_id)
+    if row is None:
+        raise HTTPException(404, "Notification not found.")
+    if row.status == "hidden":
+        raise HTTPException(409, "This notification is hidden. Approve it first.")
+    if bot is None:
+        raise HTTPException(503, "Telegram is not set up on the server.")
+    try:
+        sent, chats = telegram.share_notice(row, settings, bot)
+    except telegram.AlreadyShared:
+        raise HTTPException(409, "This notification was already shared on Telegram.")
+    if not sent:
+        raise HTTPException(502, "Telegram did not accept the message. Nothing was sent: please try again.")
+    if row.status != "approved":
+        _decide(db, row, "approved", admin)
+        db.commit()
+    return SharedNotice(notice=_admin_notice(row, telegram.read_shared()), sent=sent, chats=chats)
 
 
 @router.post("/admin/notices/read", response_model=list[dict])
