@@ -19,6 +19,13 @@ class AdminNotice(PublicNotice):
     show_until: date | None
     found_at: datetime
     decided_at: datetime | None
+    telegram_at: datetime | None = None  # when it was sent to the Telegram channel and groups
+
+
+class SharedNotice(BaseModel):
+    notice: AdminNotice
+    sent: int  # chats that got it, of `chats`
+    chats: int
 
 
 class SourceHealth(BaseModel):
@@ -39,6 +46,7 @@ class NoticePage(BaseModel):
     total: int
     counts: dict[str, int]
     sources: list[SourceHealth]
+    telegram: bool = False  # the bot is set up: show the Share on Telegram button
     by_hand: list[dict[str, str]] = []  # websites that cannot be read: to open now and then
 
 

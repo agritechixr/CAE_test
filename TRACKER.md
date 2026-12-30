@@ -123,6 +123,12 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-30 — Admin notifications: Share on Telegram button
+- Each waiting or shown notification has a button that sends it at once to the Telegram channel and groups, after a
+  confirmation. On a waiting one it also approves it, because the message links to its page on the website.
+- A shared notification shows the time it was sent, and the morning and Sunday posts leave it out. If Telegram refuses the
+  message everywhere, nothing changes and it can be tried again.
+
 ### 2026-12-30 — Telegram: approved links in one weekly post
 - Every Sunday at 8:00 the bot sends one message with the week's approved links (up to 20; the rest are on the notices page),
   in two parts: exams and government posts, then project jobs and interviews. Nothing is sent in a week without links.

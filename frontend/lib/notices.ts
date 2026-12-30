@@ -6,7 +6,7 @@ export type NoticeStatus = "pending" | "approved" | "hidden";
 export type AdminNotice = {
   id: number; title: string; url: string; exam_code: string | null; source: string;
   published_on: string | null; status: NoticeStatus; relevant: boolean; show_until: string | null;
-  found_at: string; decided_at: string | null;
+  found_at: string; decided_at: string | null; telegram_at: string | null;
 };
 export type SourceHealth = {
   code: string; name: string; group: string; url: string; last_run_at: string | null; last_ok_at: string | null;
@@ -14,6 +14,7 @@ export type SourceHealth = {
 };
 export type NoticePage = {
   items: AdminNotice[]; total: number; counts: Record<string, number>; sources: SourceHealth[];
+  telegram: boolean; // the bot is set up
   by_hand: { name: string; url: string }[];
 };
 export type NoticeIn = {
@@ -34,6 +35,8 @@ export const adminNotices = {
     call<AdminNotice>(`/admin/notices/${id}`, { method: "PATCH", body: JSON.stringify(change) }),
   add: (notice: NoticeIn) =>
     call<AdminNotice>("/admin/notices", { method: "POST", body: JSON.stringify(notice) }),
+  share: (id: number) =>
+    call<{ notice: AdminNotice; sent: number; chats: number }>(`/admin/notices/${id}/telegram`, { method: "POST" }),
   readNow: () => call<Record<string, unknown>[]>("/admin/notices/read", { method: "POST" }),
 };
 

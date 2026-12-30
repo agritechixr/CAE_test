@@ -29,6 +29,14 @@ from app.models import Base
 from app.seed.run import seed
 
 
+@pytest.fixture(autouse=True)
+def no_live_telegram_files(tmp_path, monkeypatch):
+    """Tests never read or write the live bot's own records."""
+    from app import telegram
+    monkeypatch.setattr(telegram, "STATE_FILE", tmp_path / "telegram_state.json")
+    monkeypatch.setattr(telegram, "SHARED_FILE", tmp_path / "telegram_shared.json")
+
+
 @pytest.fixture()
 def db():
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
