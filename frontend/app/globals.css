@@ -1700,3 +1700,9 @@ main .exam-about h2, .exam-about h2:first-child { margin: 0 0 8px !important; pa
 .exam-about h2 + p { margin: -4px 0 8px; }
 .exam-info-links { list-style: none; margin: 0; }
 .exam-info-links li { padding: 6px 0; display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* Admin > Leaderboard */
+.leader-name { text-align: left; }
+.leader-tests > td { background: var(--accent-soft); }
+.leader-tests li { margin: 0 0 10px; }
+@media (max-width: 640px) { .leader-tests .plain-list { max-width: calc(100vw - 66px); } }

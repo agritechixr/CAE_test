@@ -154,3 +154,52 @@ def test_a_new_signup_without_the_email_code_is_not_called_inactive():
     assert "Inactive 30+ days" in joined(timedelta(days=31)).tags(now)
     seen = (now - timedelta(days=1)).isoformat()
     assert joined(timedelta(days=60), email_verified_at=seen, last_login_at=seen).tags(now) == ["Active", "No test yet"]
+
+
+def test_leaderboard_ranks_by_the_average_of_first_tries(env, db):
+    from datetime import datetime, timedelta, timezone
+
+    from app.models import Attempt, MockTest
+    from app.models.enums import AttemptStatus, MockTestKind
+    from app.owner.stats import IST
+    c = setup(env)
+    for who in (BOB, {**BOB, "name": "Chitra Rao", "email": "chitra@example.com", "phone": "+91 98765 00002"},
+                {**BOB, "name": "Dev Nair", "email": "dev@example.com", "phone": "+91 98765 00003"}):
+        assert c.post("/api/v1/auth/signup", json=who).status_code == 201
+    login_owner(env)
+    ids = {p["name"]: p["id"] for p in c.get("/api/v1/admin/owner/people").json()["items"]}
+    asha = next(u.id for u in env["store"].all() if u.email.lower() == "asha@example.com")
+    exam = db.query(Examination).filter_by(code="GATE_AG").one()
+    tests = [MockTest(slug=f"t{i}", title=f"Test {i}", examination_id=exam.id, kind=MockTestKind.FULL_LENGTH, duration_minutes=60)
+             for i in (1, 2)]
+    db.add_all(tests)
+    db.flush()
+    noon = datetime.now(IST).replace(hour=0, minute=30, second=0, microsecond=0).astimezone(timezone.utc)
+
+    def took(uid, test, score, days_ago=0, number=1, status=AttemptStatus.SUBMITTED):
+        end = noon - timedelta(days=days_ago)
+        done = status != AttemptStatus.IN_PROGRESS
+        db.add(Attempt(user_id=uuid.UUID(uid), mock_test_id=test.id, status=status, started_at=end - timedelta(minutes=20) if done else end,
+                       deadline_at=end + timedelta(hours=1), submitted_at=end if done else None, attempt_number=number,
+                       paused_seconds=300, score=score if done else None, max_score=50 if done else None,
+                       correct_count=10 if done else None, incorrect_count=5 if done else None, unanswered_count=0 if done else None))
+    took(ids["Bob Singh"], tests[0], 40)
+    took(ids["Bob Singh"], tests[1], 20, days_ago=1)
+    took(ids["Chitra Rao"], tests[0], 35)
+    took(ids["Chitra Rao"], tests[0], 50, number=2)  # a repeat does not lift the average
+    took(ids["Dev Nair"], tests[0], 0, status=AttemptStatus.IN_PROGRESS)
+    took(asha, tests[0], 50)  # an admin
+    db.commit()
+
+    get = lambda period: c.get("/api/v1/admin/owner/leaderboard", params={"period": period}).json()  # noqa: E731
+    d = get("today")
+    assert [(r["rank"], r["name"], r["average"], r["finished"], r["open"]) for r in d["rows"]] == [
+        (1, "Bob Singh", 80.0, 1, 0), (2, "Chitra Rao", 70.0, 2, 0), (None, "Dev Nair", None, 0, 1)]
+    assert (d["students"], d["finished"], d["open"], d["average"]) == (3, 3, 1, 75.0)
+    assert d["rows"][0]["tests"][0]["minutes"] == 15 and d["rows"][0]["tests"][0]["exam"] == "GATE AG"
+    assert [r["name"] for r in get("yesterday")["rows"]] == ["Bob Singh"]
+    for period in ("week", "all"):
+        assert [(r["name"], r["average"]) for r in get(period)["rows"]][:2] == [("Chitra Rao", 70.0), ("Bob Singh", 60.0)]
+    assert c.get("/api/v1/admin/owner/leaderboard", params={"period": "x"}).status_code == 422
+    c.post("/api/v1/auth/logout")
+    assert c.get("/api/v1/admin/owner/leaderboard").status_code == 401

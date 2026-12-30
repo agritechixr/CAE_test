@@ -123,6 +123,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-30 — Admin: Leaderboard
+- New menu **Leaderboard** (owner only): the students who took tests today, yesterday, in the last 7 or 30 days or ever, ranked
+  by their average score. A click on a student opens every test: score, right, wrong, blank, time taken and when.
+- Only the first try of each test counts for the rank; repeats and tests not finished yet are listed and marked.
+
 ### 2026-12-30 — Telegram posts: Instagram and the short sign-up link
 - Every post, also a notice shared from Admin, ends with Telegram, WhatsApp, Instagram (`INSTAGRAM_PAGE` in `backend/.env`),
   LinkedIn, sign-up and mock test links. The morning and evening posters use the plain `/signup` address.

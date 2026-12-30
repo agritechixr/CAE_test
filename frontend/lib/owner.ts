@@ -73,7 +73,21 @@ export type Journey = {
   events_total: number;
 };
 
+export type LeaderTest = {
+  id: string; test: string; exam: string; kind: string; at: string; finished: boolean; time_ran_out: boolean; try: number;
+  score: number | null; max_score: number | null; pct: number | null; correct: number | null; wrong: number | null;
+  blank: number | null; minutes: number | null;
+};
+export type LeaderRow = {
+  user_id: string; name: string; rank: number | null; finished: number; open: number; average: number | null;
+  best: number | null; correct: number; wrong: number; minutes: number; last: string; tests: LeaderTest[];
+};
+export type Leaderboard = {
+  period: string; students: number; finished: number; open: number; average: number | null; rows: LeaderRow[];
+};
+
 export const owner = {
+  leaderboard: (period: string) => call<Leaderboard>(`/admin/owner/leaderboard?period=${period}`),
   overview: (days: number) => call<Overview>(`/admin/owner/overview?days=${days}`),
   people: (q: string, show: string, sort: string) =>
     call<PeoplePage>(`/admin/owner/people?${new URLSearchParams({ q, show, sort })}`),
