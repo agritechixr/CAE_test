@@ -1710,4 +1710,9 @@ main .exam-about h2, .exam-about h2:first-child { margin: 0 0 8px !important; pa
 /* Home: only the heading above the exam cards */
 .home-title { font-size: 2.1rem; line-height: 1.15; letter-spacing: -0.025em; margin: 18px 0 4px; }
 @media (max-width: 640px) { .home-title { font-size: 1.6rem; margin-top: 12px; } }
-.home-title + .home-section { margin-top: 22px; }
+.home-title + .home-section, .home-dates + .home-section { margin-top: 26px; }
+.home-dates { margin-top: 14px; }
+.home-dates .table { width: 100%; background: var(--surface); }
+.home-dates .date-open { color: var(--offer); }
+.home-dates p { margin: 8px 0 0; }
+@media (max-width: 640px) { .home-dates .table th, .home-dates .table td { padding: 8px; font-size: 0.86rem; } }

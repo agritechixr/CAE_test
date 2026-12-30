@@ -5,6 +5,7 @@ import { api, type EarlyOffer, type LaunchOffer, type PublicNotice, type PublicP
 import { byCategory, loadExams, type ExamInfo } from "@/lib/examinfo";
 
 import ExamArt from "@/components/ExamArt";
+import ExamDatesTable from "@/components/ExamDatesTable";
 import { packChips } from "@/lib/packchips";
 import Icon from "@/components/Icon";
 import DailyQuizCard from "@/components/DailyQuizCard";
@@ -41,6 +42,7 @@ export default async function Home() {
         </Link>
       )}
       <h1 className="home-title">Prepare for Agricultural Engineering exams</h1>
+      <ExamDatesTable names={Object.fromEntries(exams.map((e) => [e.code, e.short_name]))} />
 
       {failed ? (
         <div className="notice">Exams and tests could not be loaded just now. Please refresh the page in a minute.</div>
