@@ -26,7 +26,7 @@ export type ApplyResult = { tests_updated: string[]; tests_skipped: string[]; at
 const json = (method: string, body: unknown): RequestInit => ({ method, body: JSON.stringify(body) });
 
 export const adminReports = {
-  list: (params: { status?: ReportStatus | ""; reason?: ReportReason | ""; page?: number }) => {
+  list: (params: { status?: ReportStatus | "reviewed"; reason?: ReportReason | ""; page?: number }) => {
     const qs = new URLSearchParams();
     qs.set("status", params.status ?? "open");
     if (params.reason) qs.set("reason", params.reason);

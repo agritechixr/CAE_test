@@ -1,5 +1,6 @@
 """Admin: students' reports on questions; reply, close, and push a corrected question to tests."""
 import uuid
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
@@ -41,17 +42,22 @@ def _rows(db: Session, users: CsvUserStore, rows: list[QuestionReport]) -> list[
 
 
 @router.get("/reports", response_model=ReportPage)
-def list_reports(status: ReportStatus | None = ReportStatus.OPEN, reason: ReportReason | None = None,
+def list_reports(status: ReportStatus | Literal["reviewed"] | None = ReportStatus.OPEN, reason: ReportReason | None = None,
                  page: int = Query(1, ge=1), page_size: int = Query(50, ge=1, le=200),
                  admin: UserRecord = Depends(require_admin), db: Session = Depends(get_db),
                  users: CsvUserStore = Depends(get_user_store)):
+    """Open reports by default. "reviewed": every closed one (fixed or no change needed), last closed first."""
     query = select(QuestionReport)
-    if status is not None:
+    newest = [QuestionReport.created_at.desc(), QuestionReport.id.desc()]
+    if status == "reviewed":
+        query = query.where(QuestionReport.status != ReportStatus.OPEN)
+        newest.insert(0, QuestionReport.resolved_at.desc())
+    elif status is not None:
         query = query.where(QuestionReport.status == status)
     if reason is not None:
         query = query.where(QuestionReport.reason == reason)
     total = db.scalar(select(func.count()).select_from(query.subquery()))
-    rows = list(db.scalars(query.order_by(QuestionReport.created_at.desc(), QuestionReport.id.desc())
+    rows = list(db.scalars(query.order_by(*newest)
                            .offset((page - 1) * page_size).limit(page_size)))
     return ReportPage(items=_rows(db, users, rows), total=total or 0, counts=reports.counts(db))
 

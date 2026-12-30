@@ -38,6 +38,15 @@ def test_student_reports_during_the_test_and_sees_it(bank, tick):
     mine = s.get(f"/api/v1/attempts/{paper['attempt_id']}/reports").json()
     assert mine[0]["status"] == "rejected" and mine[0]["admin_reply"] == "The crop is wheat."
     assert c.get("/api/v1/admin/reports").json()["total"] == 0  # open ones by default
+    reviewed = c.get("/api/v1/admin/reports?status=reviewed").json()
+    assert [r["id"] for r in reviewed["items"]] == [item["id"]] and reviewed["items"][0]["resolved_at"]
+
+    # Fixed ones are kept there too; opening one again takes it back to the reported list.
+    c.patch(f"/api/v1/admin/reports/{item['id']}", json={"status": "fixed"})
+    assert c.get("/api/v1/admin/reports?status=reviewed").json()["total"] == 1
+    c.patch(f"/api/v1/admin/reports/{item['id']}", json={"status": "open"})
+    assert c.get("/api/v1/admin/reports?status=reviewed").json()["total"] == 0
+    assert c.get("/api/v1/admin/reports").json()["total"] == 1
 
 
 def test_students_cannot_report_others_attempts_or_see_admin_reports(bank, tick):

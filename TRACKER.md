@@ -123,6 +123,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-30 — Reports page: Reported and Reviewed
+- Two sections in place of four: **Reported** (waiting) and **Reviewed** (fixed or no change needed, last reviewed first, with
+  the date and the reply). A report moves to Reviewed when its question's fix is applied or it is closed; Reopen takes it back.
+- The question editor shows the waiting reports first and keeps the reviewed ones folded. The weekly check covers the move.
+
 ### 2026-12-30 — Report box starts empty for each question
 - During a test, the text and reason of the last report stayed in the box when the student reported another question. Now
   each question has its own box: empty at first, or with that question's own report under "Edit report".

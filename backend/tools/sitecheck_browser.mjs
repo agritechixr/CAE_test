@@ -217,6 +217,12 @@ if (mode === "live") {
     const tabs = await js("[...document.querySelectorAll('nav.tabs[aria-label=\"Admin sections\"] a')].map(a=>[a.getAttribute('href'),a.innerText.trim()])");
     report(A, "admin menu has links", tabs?.length > 10, `${tabs?.length} links`);
     for (const [href, label] of tabs ?? []) await visit(A, href, `${label} (${href})`, href === "/admin/daily-post" ? "No quiz questions today" : null);
+    await visit(A, "/admin/reports", "Reports page");
+    report(A, "the student's report is waiting", await until("document.querySelectorAll('.report-card.open').length===1", 8));
+    await press("Mark fixed", ".report-card");
+    report(A, "a fixed report leaves the list", await until("!document.querySelector('.report-card')&&/moved to Reviewed/.test(document.body.innerText)", 8), await text());
+    await press("Reviewed", ".filters");
+    report(A, "a fixed report is kept in Reviewed", await until("document.querySelectorAll('.report-card.fixed').length===1", 8), await text());
     await visit(A, "/student"); await logout(A);
   }
 }
