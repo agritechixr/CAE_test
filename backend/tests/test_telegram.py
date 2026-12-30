@@ -266,6 +266,8 @@ def test_combined_poster_shows_the_free_places_and_fits_telegram():
     day = date(2026, 12, 26)
     text = promo.all_exams_caption(L, day, promo.Early(46, 50), "gate-ag-daily-mock-" + "x" * 40)
     assert "first 50 students" in text and "46 of 50" in text and promo.visible_length(text) <= 1024
+    assert "month" not in text  # the offer names no length of access
+    assert "month" not in promo.instagram_caption("agriengg-tests.in", day, promo.Early(46, 50))
     assert "first 50" not in promo.all_exams_caption(L, day)  # places all taken: no offer line
     assert [f.code for f in promo.poster_exams()] == ["GATE_AG", "ICAR_T3_T4", "BPSC_AE", "UPSSSC_JE_AG", "MPESB_G3_AE",
                                                           "NSC_DT_AE", "OICL_AO_AG"]

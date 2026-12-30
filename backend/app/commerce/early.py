@@ -1,4 +1,4 @@
-"""Free for the first students: the first EARLY_FREE_STUDENTS students (50) get every paid exam pack free, each for
+"""Free for the first students: the first EARLY_FREE_STUDENTS students (100) get every paid exam pack free, each for
 the pack's normal validity (365 days), with nothing to pay or type.
 
 A place is taken the first time a student logs in while places are left (sign-up ends with a login by code, so a

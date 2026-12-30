@@ -94,8 +94,8 @@ export default async function About() {
       <ul>
         <li><b>Free for everyone:</b> one test of each kind for every exam, the daily quiz, the syllabus and pattern pages,
           notifications and guides. <Link href="/demo">Try a free test</Link>.</li>
-        <li><b>One pack per exam</b>{price ? <> ({price})</> : null}: every test of that exam for 12 months, including the
-          mocks added during the year. <Link href="/series">See the packs</Link>.</li>
+        <li><b>One pack per exam</b>{price ? <> ({price})</> : null}: every test of that exam{early && early.left > 0 ? "" : " for 12 months"}, including
+          the new mocks added every month. <Link href="/series">See the packs</Link>.</li>
         <li>Use it on a phone or computer; it can be installed like an app and can notify you of new tests and exam notices.</li>
       </ul>
 

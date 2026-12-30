@@ -50,7 +50,7 @@ export default function SeriesPage() {
     try {
       const opened = await api.claimEarly();
       await load();
-      if (opened.length) setMessage("Done: every exam pack is open to you, free for 12 months.");
+      if (opened.length) setMessage("Done: every exam pack is open to you, free.");
       else {
         setEarly(null);
         setError("Sorry, all the free places have just been taken.");
@@ -78,6 +78,7 @@ export default function SeriesPage() {
   // Someone who has the pack is never asked to pay, except to extend it in its last days.
   const covered = !!active && !s.is_free && daysLeft(s.access!.valid_until) > EXTEND_DAYS;
   const admin = !!s.admin_view;
+  const offer = !!early && early.left > 0; // while the free places last, the page names no length of access
   const amount = quote ? quote.amount_paise : s.price_paise;
   const c = s.contents ?? {};
 
@@ -147,15 +148,16 @@ export default function SeriesPage() {
       <p className="muted breadcrumb"><Link href="/series">Test series</Link> › {s.exam_name}</p>
       <h1>{s.title}</h1>
       <p className="muted">
-        {s.exam_name} · {s.test_count} test{s.test_count === 1 ? "" : "s"} · access for {s.validity_days} days
+        {s.exam_name} · {s.test_count} test{s.test_count === 1 ? "" : "s"}{!offer && <> · access for {s.validity_days} days</>}
       </p>
       <ul className="pack-contents">
         <li><b>{c.previous_year ?? 0}</b> previous-year paper{c.previous_year === 1 ? "" : "s"}</li>
         <li><b>{c.full_length ?? 0}</b> full-length mock test{c.full_length === 1 ? "" : "s"}</li>
         <li><b>{c.chapter ?? 0}</b> chapter-wise test{c.chapter === 1 ? "" : "s"}</li>
-        <li><b>{Math.round(s.validity_days / 30.4) >= 12 ? "1 year" : `${s.validity_days} days`}</b> access, new tests included</li>
+        {offer ? <li>New tests included</li>
+          : <li><b>{Math.round(s.validity_days / 30.4) >= 12 ? "1 year" : `${s.validity_days} days`}</b> access, new tests included</li>}
       </ul>
-      {s.description && <div className="card"><MathText text={s.description} /></div>}
+      {s.description && <div className="card"><MathText text={offer ? s.description.replace(" for 1 year", "") : s.description} /></div>}
 
       <div className="card buy-box">
         {admin && !active ? (
@@ -177,7 +179,7 @@ export default function SeriesPage() {
         {!admin && !active && !s.is_free && early && early.left > 0 && (
           <div className="offer-note">
             <p><Icon name="tag" size={16} /> <b>Free for the first {early.total} students:</b> this pack and every other
-              exam pack, for 12 months. <b>{early.left}</b> places left.</p>
+              exam pack. <b>{early.left}</b> places left.</p>
             {user ? (
               <button className="button" disabled={busy} onClick={claimEarly}>{busy ? "Please wait…" : "Get it free"}</button>
             ) : (

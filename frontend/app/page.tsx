@@ -36,7 +36,7 @@ export default async function Home() {
       {!signedIn && early && early.left > 0 && (
         <Link className="early-strip" href="/signup">
           <span className="early-strip-tag"><Icon name="gift" size={16} /> 100% FREE</span>
-          <span>Every test of every exam free for the <b>first {early.total} students</b>, for 12 months.</span>
+          <span>Every test of every exam free for the <b>first {early.total} students</b>.</span>
           <span className="early-strip-left"><b>{early.left}</b> of {early.total} places left · Sign up free
             <Icon name="arrowRight" size={16} /></span>
         </Link>

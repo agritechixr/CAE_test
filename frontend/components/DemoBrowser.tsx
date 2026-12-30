@@ -117,7 +117,7 @@ export default function DemoBrowser({ exams, tests, packs, signedIn }: {
               <span className="step-label">Want more practice?</span>
               <h2>{pack.title}</h2>
               <p className="muted small">
-                {paid} more {exam.short_name} test{paid === 1 ? "" : "s"} · valid {pack.validity_days >= 365 ? `${Math.round(pack.validity_days / 365)} year` : `${pack.validity_days} days`}
+                {paid} more {exam.short_name} test{paid === 1 ? "" : "s"}{!offer && <> · valid {pack.validity_days >= 365 ? `${Math.round(pack.validity_days / 365)} year` : `${pack.validity_days} days`}</>}
                 {" "}· solutions and analysis · new tests added free
               </p>
             </div>

@@ -8,7 +8,7 @@ import Icon from "@/components/Icon";
 import { AUTH_CHANGED } from "@/lib/auth";
 import { freeHref, useFreeOffer } from "@/lib/freeoffer";
 import { useMine } from "@/lib/mine";
-import { dateIN, packList, rupees, type SeriesCard } from "@/lib/series";
+import { dateIN, daysLeft, packList, rupees, type SeriesCard } from "@/lib/series";
 
 export default function PackBox({ slug, counts }: { slug: string; counts: string }) {
   const free = useFreeOffer();
@@ -35,7 +35,7 @@ export default function PackBox({ slug, counts }: { slug: string; counts: string
       <div className="pack-box owned">
         <Icon name="check" size={18} />
         <span><b>{pack.title}</b> unlocked · valid until {dateIN(pack.access.valid_until)}</span>
-        <Link className="button small secondary" href={href}>Extend</Link>
+        <Link className="button small secondary" href={href}>{daysLeft(pack.access.valid_until) > 30 ? "Open" : "Extend"}</Link>
       </div>
     );
   }
@@ -44,7 +44,7 @@ export default function PackBox({ slug, counts }: { slug: string; counts: string
       <div className="pack-box">
         <div className="pack-box-info">
           <b><Icon name="gift" size={16} /> Free: {mine?.loggedIn ? "open" : "sign up to open"} every {pack.exam_name} test</b>
-          <span className="muted small">{counts ? `${counts} · ` : ""}solutions and ranks · {year} access, no payment</span>
+          <span className="muted small">{counts ? `${counts} · ` : ""}solutions and ranks · no payment</span>
         </div>
         <div className="pack-box-buy">
           <span className="small"><b>{free.left}</b> of {free.total} free places left</span>

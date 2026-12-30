@@ -14,6 +14,7 @@ export default function SeriesCatalogue() {
   const [items, setItems] = useState<SeriesCard[] | null>(null);
   const [exam, setExam] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const free = useFreeOffer();
 
   useEffect(() => {
     api.list().then(setItems).catch((err) => setError(err instanceof ApiError ? err.message : "Could not load the test series."));
@@ -32,8 +33,8 @@ export default function SeriesCatalogue() {
   return (
     <>
       <h1>Test series</h1>
-      <p className="muted">One pack per exam for 1 year: every previous-year paper, full-length mock tests and chapter-wise
-        tests, with new tests added during the year. Each exam also has one free test per section.</p>
+      <p className="muted">One pack per exam{free ? "" : " for 1 year"}: every previous-year paper, full-length mock tests and chapter-wise
+        tests, with new tests added every month. Each exam also has one free test per section.</p>
       {exams.length > 1 && (
         <div className="status-tabs" role="group" aria-label="Filter by examination">
           <button className={exam === "" ? "active" : undefined} onClick={() => setExam("")}>All</button>
@@ -60,7 +61,7 @@ function SeriesTile({ s }: { s: SeriesCard }) {
     <Link href={`/series/${s.slug}`} className="xc-card">
       <span className="xc-art"><ExamArt code={s.exam_code} label="" /><b>{s.exam_name}</b></span>
       <span className="xc-body">
-        <span className="xc-tag">Valid {valid}{s.free_tests > 0 && ` · ${s.free_tests} free`}</span>
+        <span className="xc-tag">{[!free && `Valid ${valid}`, s.free_tests > 0 && `${s.free_tests} free`].filter(Boolean).join(" · ")}</span>
         <span className="xc-name">{s.title}</span>
         <span className="xc-counts">
           {chips.map(([n, l]) => <span key={l}><b>{n}</b> {l}</span>)}
