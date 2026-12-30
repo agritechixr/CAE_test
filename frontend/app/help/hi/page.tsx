@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "सहायता: AgriEngg का उपयोग कैसे करें",
   description: "अपनी परीक्षा का सिलेबस और टेस्ट कैसे खोजें: परीक्षा चुनें, पेपर (और ग्रुप) चुनें, फिर सिलेबस या टेस्ट खोलें। "
     + "टेस्ट के दौरान और बाद में क्या होता है, और फ्री टेस्ट व पैक कैसे काम करते हैं।",
-  alternates: { languages: { en: "/help", hi: "/help/hi" } },
+  alternates: { canonical: "./", languages: { en: "/help", hi: "/help/hi" } },
 };
 
 // The same real example as the English page, so every box opens the page it describes.

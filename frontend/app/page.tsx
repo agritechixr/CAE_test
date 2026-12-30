@@ -71,6 +71,15 @@ export default async function Home() {
       <ExamNotices notices={notices.slice(0, HOME_NOTICES)} />
       <StudentReviews items={reviews} />
 
+      <section className="home-about">
+        <h2>Agriculture engineering tests online</h2>
+        <p>AgriEngg helps you prepare for agricultural engineering exams: take a <Link href="/mock-tests/GATE_AG">GATE AG mock test</Link>,
+          an <Link href="/mock-tests/ICAR_PG">ICAR PG</Link> or <Link href="/mock-tests/ICAR_T3_T4">ICAR T-3/T-4</Link> test, or
+          practise for state exams such as <Link href="/mock-tests/BPSC_AE">BPSC</Link>, <Link href="/mock-tests/UPPSC_AE">UPPSC</Link>{" "}
+          and <Link href="/mock-tests/RPSC_AE">RPSC</Link>. There are full mock tests in the exam pattern, chapter-wise tests
+          and <Link href="/pyq">previous-year questions with solutions</Link>. Every exam has <Link href="/demo">free tests</Link> to start with.</p>
+      </section>
+
       <p className="home-more small">
         <Link href="/help">How it works</Link> · <Link href="/syllabus">Syllabus</Link> · <Link href="/papers">Previous-year papers</Link> ·{" "}
         <Link href="/current-affairs">Agriculture news</Link> · <Link href="/research">Research papers</Link> ·{" "}

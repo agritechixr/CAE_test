@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Help: how to use AgriEngg",
   description: "How to find your exam's syllabus and tests: choose the exam, the paper (and group), then Syllabus or Tests. "
     + "What happens during and after a test, and how free tests and packs work.",
-  alternates: { languages: { en: "/help", hi: "/help/hi" } },
+  alternates: { canonical: "./", languages: { en: "/help", hi: "/help/hi" } },
 };
 
 // The example path is a real one, so every box opens the page it describes.

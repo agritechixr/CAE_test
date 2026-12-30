@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import ChapterCard from "@/components/ChapterCard";
 import { initials, PrevNext } from "@/components/ExamNav";
 import GoTo from "@/components/GoTo";
@@ -22,6 +22,7 @@ export default async function AreaPage({ params }: { params: Promise<{ code: str
   const { code, paper: key, area } = await params;
   const { flow, paper, tests } = await loadPaper(code, key);
   const areas = areasOf(paper, tests);
+  if (area === "x") redirect(`${paperPath(flow.exam.code, paper.key)}/tests/chapter`); // the old address of every Hindi topic
   const i = areas.findIndex((a) => a.key === area);
   if (i < 0) notFound();
   const a = areas[i];

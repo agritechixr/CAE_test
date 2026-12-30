@@ -163,6 +163,8 @@ export function areasOf(paper: Paper, tests: PublicTest[]): Area[] {
   const areas: Area[] = byTopic(paper)
     ? paper.subjects[0].tree!.map((t) => ({ key: slugify(t.name), name: t.name, topic: t, tests: [] }))
     : paper.subjects.map((s) => ({ key: slugify(s.name), name: s.name, subject: s, tests: [] }));
+  // A Hindi name has no Latin letters to make an address from, so such topics are numbered: topic-1, topic-2, …
+  areas.forEach((x, i) => { if (areas.some((y, j) => y.key === x.key && (j < i || y.key === "x"))) x.key = `topic-${i + 1}`; });
   const other: Area = { key: "mixed", name: "Mixed practice", tests: [] };
   const papers = new Map<string, Area>();
   for (const t of chapter) {
@@ -185,7 +187,7 @@ export const chapterIn = (a: Area, t: PublicTest) => a.other ? partOf(t.title) :
 /** Where a syllabus topic's or subject's tests are, if it has any. */
 export function practiceKey(areas: Area[], topicOrSubject: string): string | null {
   const key = slugify(topicOrSubject);
-  return areas.some((a) => a.key === key) ? key : null;
+  return (areas.find((a) => a.name === topicOrSubject) ?? areas.find((a) => a.key === key))?.key ?? null;
 }
 
 /** The three kinds of test, as their pages name them. */
