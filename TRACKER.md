@@ -123,6 +123,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-30 — Exam notifications: nothing older than one month
+- Every website now has the same limit of 30 days (it was 45, and BPSC and GATE had none). When a notice shows no date, the
+  reader asks the website when the file was uploaded and uses that day. Old ones go to Hidden.
+- Notices that wait for approval for more than a month also move to Hidden. "no date" now means that the website gives none.
+
 ### 2026-12-30 — Daily poster: OICL AO added
 - The Telegram poster and its captions now show seven exams. OICL AO shows "Apply by 12 January 2027", then its Prelims and
   Mains months. The rows are a little lower, so everything still fits.
