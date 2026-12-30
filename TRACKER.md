@@ -123,6 +123,10 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-30 — Telegram posts: Instagram and the short sign-up link
+- Every post, also a notice shared from Admin, ends with Telegram, WhatsApp, Instagram (`INSTAGRAM_PAGE` in `backend/.env`),
+  LinkedIn, sign-up and mock test links. The morning and evening posters use the plain `/signup` address.
+
 ### 2026-12-30 — Exam notifications: nothing older than one month
 - Every website now has the same limit of 30 days (it was 45, and BPSC and GATE had none). When a notice shows no date, the
   reader asks the website when the file was uploaded and uses that day. Old ones go to Hidden.

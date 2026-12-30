@@ -124,17 +124,22 @@ def link(settings: Settings, path: str, campaign: str) -> str:
     return f"{settings.site_url.rstrip('/')}{path}{sep}utm_source=telegram&utm_campaign={campaign}"
 
 
-def footer(settings: Settings) -> str:
-    """The same ending on every post: where to follow us and where to practise."""
+def footer(settings: Settings, signup: bool = True) -> str:
+    """The same ending on every post: where to follow us, sign up and practise. signup=False: the post has that link already."""
+    site = escape(settings.site_url.rstrip("/"))
     lines = ["", "", "🔔 <b>Follow us for daily exam updates</b>"]
     channel = next((c for c in chats(settings) if c.startswith("@")), None)
     if channel:
         lines.append(f"Telegram: https://t.me/{escape(channel[1:])}")
     if settings.whatsapp_channel:
         lines.append(f"WhatsApp: {escape(settings.whatsapp_channel)}")
+    if settings.instagram_page:
+        lines.append(f"Instagram: {escape(settings.instagram_page)}")
     if settings.linkedin_page:
         lines.append(f"LinkedIn: {escape(settings.linkedin_page)}")
-    lines.append(f"📝 <b>Practise mock tests</b>: {escape(settings.site_url.rstrip('/'))}/mock-tests?utm_source=telegram")
+    if signup:
+        lines.append(f"👉 <b>Sign up free</b>: {site}/signup")
+    lines.append(f"📝 <b>Practise mock tests</b>: {site}/mock-tests?utm_source=telegram")
     return "\n".join(lines)
 
 
@@ -494,7 +499,7 @@ def post_promo(db: Session, settings: Settings, bot: Telegram, state: dict, slot
     daily_test = daily.for_day(db, now.date()) if slot == 0 else None  # 10:00: today's free GATE AG mock opens
     png = promo.all_exams_poster(site, now.date(), offer)
     text = promo.all_exams_caption(lambda path, campaign: link(settings, path, campaign), now.date(), offer,
-                                   daily_test.slug if daily_test else None) + footer(settings)
+                                   daily_test.slug if daily_test else None) + footer(settings, signup=False)
     posted += each(targets(settings, state), lambda chat: bot.photo(chat, png, text))
     if keep:
         try:

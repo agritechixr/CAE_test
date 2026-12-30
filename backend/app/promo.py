@@ -419,7 +419,7 @@ def all_exams_caption(link, day: date, early: Early | None = None, daily_slug: s
         state = when(f, day).removesuffix(" · exam coming up").removesuffix(DONE.removeprefix("Exam over"))
         # Telegram allows 1,024 characters under a picture
         lines.append(f"✅ <b>{escape(f.short)}</b>: {escape(state)}")
-    lines += ["", f"👉 <b>Sign up free</b>: {escape(link('/signup?next=' + quote('/mock-tests', safe=''), 'allexams'))}"]
+    lines += ["", f"👉 <b>Sign up free</b>: {escape(link('/signup', 'allexams').split('?')[0])}"]
     if daily_slug:
         lines += ["", f"🆓 <b>Today's free GATE AG full mock</b>, 10 AM to midnight: "
                       f"{escape(link(signup_path(daily_slug), 'dailymock'))}"]
