@@ -126,8 +126,8 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 ### 2026-12-30 — Home page: only the heading at the top
 - The large banner (text, buttons, sample test picture and the numbers only admins saw) is removed. The heading "Prepare for
   Agricultural Engineering exams" stays, with the exam cards below it.
-- New table under the heading: last date to apply and exam date of the seven exams whose dates we have. A date that has passed
-  changes to "Completed" by itself. The dates are in `frontend/lib/examabout.ts`.
+- New table under the heading: last date to apply and exam date of the seven exams whose dates we have. A last date
+  to apply changes to "Completed" by itself, and an exam that is over leaves the table. Four rows show; the rest scroll. The dates are in `frontend/lib/examabout.ts`.
 
 ### 2026-12-30 — Admin: Leaderboard
 - New menu **Leaderboard** (owner only): the students who took tests today, yesterday, in the last 7 or 30 days or ever, ranked

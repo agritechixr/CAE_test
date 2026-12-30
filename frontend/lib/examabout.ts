@@ -140,16 +140,16 @@ export function applyState(a: ExamAbout, now = new Date()): { open: boolean; tex
   return today <= a.applyBy ? { open: true, text: `Apply by ${nice(a.applyBy)}` } : { open: false, text: "Applications closed" };
 }
 
-export type ExamDates = { code: string; applyBy: string; open: boolean; exam: string; over: boolean };
+export type ExamDates = { code: string; applyBy: string; open: boolean; exam: string };
 
 /** The table on the home page: exams still open for applications first (nearest last date on top), then by exam date.
- *  A date that has passed (in India) shows as completed. */
+ *  A last date that has passed (in India) shows as completed; an exam that is over leaves the table. */
 export function examDates(now = new Date()): ExamDates[] {
   const today = now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
-  const rows = Object.entries(ABOUT).flatMap(([code, a]) => a.applyBy && a.exam
-    ? [{ code, applyBy: nice(a.applyBy), open: today <= a.applyBy, exam: a.exam.text, over: !!a.exam.last && today > a.exam.last,
+  const rows = Object.entries(ABOUT).flatMap(([code, a]) => a.applyBy && a.exam && !(a.exam.last && today > a.exam.last)
+    ? [{ code, applyBy: nice(a.applyBy), open: today <= a.applyBy, exam: a.exam.text,
       by: a.applyBy, last: a.exam.last ?? "9999" }] : []);
-  const place = (r: (typeof rows)[number]) => (r.open ? `0${r.by}` : r.over ? `2${r.last}` : `1${r.last}`);
+  const place = (r: (typeof rows)[number]) => (r.open ? `0${r.by}` : `1${r.last}`);
   return rows.sort((x, y) => place(x).localeCompare(place(y)))
-    .map(({ code, applyBy, open, exam, over }) => ({ code, applyBy, open, exam, over }));
+    .map(({ code, applyBy, open, exam }) => ({ code, applyBy, open, exam }));
 }
