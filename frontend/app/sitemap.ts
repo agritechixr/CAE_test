@@ -3,7 +3,7 @@ import { pyq } from "@/lib/free";
 import { api } from "@/lib/api";
 import type { PublicTest } from "@/lib/api";
 import { type ExamInfo, loadExams } from "@/lib/examinfo";
-import { areasOf, kindGroups, kindPath, paperPath, papersOf, testsOf } from "@/lib/paperflow";
+import { areasOf, kindGroups, kindPath, onlyPaper, paperPath, papersOf, testsOf } from "@/lib/paperflow";
 import { noticePath } from "@/lib/notices";
 import { SITE_URL } from "@/lib/site";
 
@@ -45,7 +45,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     api.allNotices().catch(() => []), loadExams(true).catch(() => null), pyq.exams().catch(() => []), pyq.ids().catch(() => [])]);
   return [
     ...pages,
-    ...exams.flatMap((e) => [page(`/mock-tests/${encodeURIComponent(e.code)}`, 0.8), page(`/syllabus/${encodeURIComponent(e.code)}`, 0.8)]),
+    ...exams.map((e) => page(`/mock-tests/${encodeURIComponent(e.code)}`, 0.8)),
+    // the syllabus address of an exam with one paper only sends people on to that paper, which is listed below
+    ...(info?.exams ?? []).filter((e) => !onlyPaper(papersOf(e)))
+      .map((e) => page(`/syllabus/${encodeURIComponent(e.code)}`, 0.8)),
     ...exams.map((e) => page(`/guides/${encodeURIComponent(e.code)}`, 0.8)),
     ...(info?.exams ?? []).flatMap((e) => flowPages(e, info!.tests.filter((t) => t.exam_code === e.code)).map(([p, w]) => page(p, w))),
     ...packs.map((p) => page(`/series/${encodeURIComponent(p.slug)}`, 0.7)),

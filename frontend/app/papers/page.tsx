@@ -7,7 +7,7 @@ import Icon from "@/components/Icon";
 import { loadExams, pickExam } from "@/lib/examinfo";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Previous-year papers", description: "Previous-year question papers of GATE AG, ICAR PG, BPSC AE, UPPSC AE, RPSC AAE and CWC as online tests, with answers and explanations." };
+export const metadata: Metadata = { title: "Agricultural Engineering previous-year papers with solutions", description: "Previous-year question papers of GATE AG, ICAR PG, BPSC AE, UPPSC AE, RPSC AAE and CWC as online tests, with answers and explanations." };
 
 const span = (years: number[]) => {
   const lo = Math.min(...years), hi = Math.max(...years);

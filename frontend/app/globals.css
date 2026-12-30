@@ -1673,6 +1673,8 @@ details.owner-card > summary { font-weight: 600; }
 /* Home page: short exam cards; the drawing beside the heading only where there is room. */
 .home-exams .xc-card { min-height: 0; }
 .home-exams .xc-body { gap: 6px; justify-content: space-between; }
+.home-about { margin-top: 32px; }
+.home-about p { max-width: 75ch; color: var(--muted); }
 .home-more { margin: 28px 0 0; line-height: 2; }
 @media (max-width: 900px) { .hero-main .hero-art { display: none; } }
 html.welcomed .first-visit { display: none; }

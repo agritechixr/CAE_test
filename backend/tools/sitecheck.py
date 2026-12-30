@@ -42,6 +42,7 @@ OUTSIDE_MAX = 200
 MENU_PAGES = ["/", "/login", "/signup", "/forgot-password", "/sample-result", "/refund-policy", "/help/hi", "/demo"]
 HREF = re.compile(r'<a\b[^>]*?\bhref="([^"]+)"', re.I)
 ASSET = re.compile(r'(?:src|href)="(/_next/static/[^"]+)"')
+CANONICAL = re.compile(r'<link rel="canonical" href="([^"]+)"')
 BROKEN = re.compile(r"Application error|Internal Server Error", re.I)
 Result = dict  # {"area", "name", "ok", "detail"}; ok None: could not be checked
 
@@ -91,6 +92,9 @@ def check_links(extra: set[str]) -> list[Result]:
         single = [u for u in urls if "/pyq/q/" in u]
         todo = {html.unescape(u).rstrip("/") or SITE for u in urls if "/pyq/q/" not in u}
         todo |= set(random.sample(single, min(SAMPLE, len(single)))) | {SITE + p for p in MENU_PAGES} | extra
+        listed = {html.unescape(u).rstrip("/") for u in urls}
+        for u in sorted({u for u in urls if urls.count(u) > 1} if len(set(urls)) < len(urls) else ()):
+            out.append(result("Live links", u.removeprefix(SITE), False, "two pages have the same address, so only one opens"))
         found_on: dict[str, str] = {}
         done, outside, assets = set(), set(), set()
 
@@ -111,6 +115,12 @@ def check_links(extra: set[str]) -> list[Result]:
                                       if BROKEN.search(answer.text) else ""))
                     if "text/html" not in answer.headers.get("content-type", ""):
                         continue
+                    if url in listed:  # Google shows a page only if it names itself as the main address
+                        main = CANONICAL.search(answer.text)
+                        main = html.unescape(main.group(1)).rstrip("/") if main else "none"
+                        if main != url or str(answer.url).rstrip("/") != url:
+                            out.append(result("Live links", f"{path} tells Google its own address", False,
+                                              f"it says {main}" if main != url else f"it sends people to {answer.url}"))
                     assets.update(ASSET.findall(answer.text))
                     for link in page_links(url, answer.text):
                         host, where = urlparse(link).netloc, urlparse(link).path

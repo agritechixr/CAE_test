@@ -20,7 +20,7 @@ const DESCRIPTION = "Online mock tests, previous-year papers and chapter tests f
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Agricultural Engineering Mock Tests · GATE AG, ICAR, BPSC, UPPSC, RPSC, CWC", template: `%s · ${SITE_NAME}` },
+  title: { default: "Agricultural Engineering Tests · Mock tests for GATE AG, ICAR, BPSC, UPPSC, RPSC", template: `%s · ${SITE_NAME}` },
   description: DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: ["agricultural engineering mock test", "GATE AG mock test", "GATE agricultural engineering", "ICAR PG agricultural engineering",
@@ -30,7 +30,8 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: SITE_NAME, locale: "en_IN", title: "Agricultural Engineering Mock Tests", description: DESCRIPTION, url: SITE_URL },
   twitter: { card: "summary", title: "Agricultural Engineering Mock Tests", description: DESCRIPTION },
   appleWebApp: { capable: true, title: "AgriEngg Tests", statusBarStyle: "default" },
-  alternates: { canonical: SITE_URL },
+  // "./" is the address of the page itself. A fixed address here would tell Google that every page is a copy of the home page.
+  alternates: { canonical: "./" },
 };
 
 export const viewport: Viewport = { themeColor: "#2f6b3a" };

@@ -123,6 +123,15 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-30 — Google: every page names its own address
+- Most pages told Google that their main address was the home page (321 of 428 pages looked at), so Google could leave them out
+  of search. The root layout set one fixed canonical address for all; now each page names itself.
+- The sitemap no longer lists the syllabus addresses that only send people on to another page.
+- Clearer page titles for search (mock tests, free tests, syllabus, previous-year papers, each exam), and a short text with links
+  near the bottom of the home page.
+- The weekly website check reports a sitemap page that names another address or redirects, and two pages with one address.
+- UPPSC Mains Paper 1: its 11 Hindi topics all had the same address, so 10 of them opened the first topic. Each has its own now.
+
 ### 2026-12-30 — Free access is shown without an end date
 - Students with free access, already registered or new, no longer see "valid until" or "days left" on the pack page, test
   series, exam pages, dashboard and My purchases. The date returns only in the last 30 days. Bought packs still show it.

@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
   const data = await loadExam((await params).code, false);
   if (!data) return { title: "Exam not found" };
-  return { title: `${data.exam.short_name} mock tests ${examYear()}`,
+  return { title: `${data.exam.short_name} mock test ${examYear()}: full mocks, previous-year papers and chapter tests`,
            description: `${data.exam.name}: previous-year papers, full-length mock tests and chapter-wise tests for each paper, with rank and percentile.` };
 }
 

@@ -27,10 +27,14 @@ def test_live_check_reports_a_broken_link(monkeypatch):
         if request.url.host != "agriengg-tests.in":
             return httpx.Response(200)
         if path == "/sitemap.xml":
-            return httpx.Response(200, text=f"<loc>{site}/about</loc>")
+            return httpx.Response(200, text=f"<loc>{site}/about</loc><loc>{site}/copy</loc>" + 2 * f"<loc>{site}/twice</loc>")
+        if path == "/copy":  # says that it is a copy of the home page
+            return httpx.Response(200, headers={"content-type": "text/html"}, text=f'<link rel="canonical" href="{site}"/>')
+        if path == "/twice":
+            return httpx.Response(200, headers={"content-type": "text/html"}, text=f'<link rel="canonical" href="{site}/twice"/>')
         if path == "/about":
             return httpx.Response(200, headers={"content-type": "text/html"},
-                                  text='<a href="/gone">x</a><link href="/_next/static/a.css"><a href="/student/tests">mine</a>')
+                                  text=f'<link rel="canonical" href="{site}/about"/><a href="/gone">x</a><link href="/_next/static/a.css"><a href="/student/tests">mine</a>')
         if path.startswith("/api/v1/admin/"):
             return httpx.Response(401)
         return httpx.Response(404 if path in ("/gone", "/_next/static/a.css") else 200)
@@ -39,6 +43,8 @@ def test_live_check_reports_a_broken_link(monkeypatch):
     monkeypatch.setattr(sitecheck.httpx, "Client", lambda **kw: real(transport=httpx.MockTransport(answer), **kw))
     rows = sitecheck.check_links(set())
     assert {r["name"]: r["detail"] for r in rows if r["ok"] is False} == {
+        "/copy tells Google its own address": f"it says {site}",
+        "/twice": "two pages have the same address, so only one opens",
         "/gone": "error 404, link on /about", "/_next/static/a.css": "error 404"}
     assert not any(r["name"] == "/student/tests" for r in rows)  # needs a login: checked on the private copy
 

@@ -6,7 +6,7 @@ import SyllabusBrowser from "@/components/SyllabusBrowser";
 import { loadExams, pickExam } from "@/lib/examinfo";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Syllabus", description: "Official syllabus and exam pattern of every Agricultural Engineering exam: GATE AG, ICAR PG, BPSC AE, UPPSC AE, RPSC AAE, CWC Assistant Manager and ICAR Technical Assistant (T-3/T-4)." };
+export const metadata: Metadata = { title: "Agricultural Engineering exam syllabus and pattern", description: "Official syllabus and exam pattern of every Agricultural Engineering exam: GATE AG, ICAR PG, BPSC AE, UPPSC AE, RPSC AAE, CWC Assistant Manager and ICAR Technical Assistant (T-3/T-4)." };
 
 /** Syllabus: one card per exam (each opens /syllabus/CODE), and a search across every exam's topics. */
 export default async function SyllabusPage({ searchParams }: { searchParams: Promise<{ exam?: string }> }) {
