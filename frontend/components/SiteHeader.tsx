@@ -23,7 +23,6 @@ const MAIN: { href: string; label: string; extra?: string }[] = [
   { href: "/syllabus", label: "Syllabus" },
   { href: "/exam-info", label: "Exam info" },
   { href: "/mock-tests", label: "Mock tests" },
-  { href: "/daily-quiz", label: "Daily quiz" },
   { href: "/series", label: "Test series" },
 ];
 

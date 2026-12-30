@@ -123,6 +123,10 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-30 — Daily quiz is no longer in the left menu
+- The home page already has the daily quiz card, so the link in the left side menu is removed. The page itself and all
+  other links to it stay.
+
 ### 2026-12-30 — Simpler admin menu, no icons in the menus
 - Admin menu: Statistics, Overview, People and Users are now two entries. **Statistics** has the buttons Visitors and
   Overview; **Students** has Progress (before: People) and Accounts (before: Users). The old addresses still work.
