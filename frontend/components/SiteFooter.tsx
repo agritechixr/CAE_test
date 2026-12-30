@@ -3,8 +3,8 @@ import { connection } from "next/server";
 import ContactForm from "@/components/ContactForm";
 import Icon from "@/components/Icon";
 import Logo from "@/components/Logo";
-import { WhatsAppLink, whatsappHelp } from "@/components/WhatsApp";
-import { INSTAGRAM_URL, TELEGRAM_URL } from "@/lib/site";
+import { WhatsAppLink, WhatsAppLogo, whatsappHelp } from "@/components/WhatsApp";
+import { INSTAGRAM_URL, LINKEDIN_URL, TELEGRAM_URL, WHATSAPP_CHANNEL_URL } from "@/lib/site";
 
 /**
  * Site footer with contact details. They come from the server's environment
@@ -45,6 +45,12 @@ export default async function SiteFooter() {
             </a>
             <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="AgriEngg on Telegram" title="Telegram">
               <TelegramLogo />
+            </a>
+            <a href={WHATSAPP_CHANNEL_URL} target="_blank" rel="noopener noreferrer" aria-label="AgriEngg channel on WhatsApp" title="WhatsApp channel">
+              <WhatsAppLogo size={32} />
+            </a>
+            <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" aria-label="AgriEngg on LinkedIn" title="LinkedIn">
+              <LinkedInLogo />
             </a>
           </div>
         </div>
@@ -109,6 +115,16 @@ function InstagramLogo() {
         <rect x="4.6" y="4.6" width="14.8" height="14.8" rx="4.4" /><circle cx="12" cy="12" r="3.5" />
       </g>
       <circle cx="16.3" cy="7.7" r="1.05" fill="#fff" />
+    </svg>
+  );
+}
+
+function LinkedInLogo() {
+  return (
+    <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true">
+      <rect width="24" height="24" rx="4" fill="#0a66c2" />
+      <circle cx="6.9" cy="7" r="1.75" fill="#fff" />
+      <path fill="#fff" d="M5.4 9.9h3v8.7h-3zM10.2 9.9H13v1.2c.5-.8 1.5-1.4 2.8-1.4 2.6 0 3.4 1.6 3.4 4.1v4.8h-3v-4.3c0-1.2-.2-2.1-1.4-2.1s-1.6.9-1.6 2.1v4.3h-3z" />
     </svg>
   );
 }

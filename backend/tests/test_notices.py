@@ -146,7 +146,7 @@ def test_project_posts_are_read_from_tables_without_old_ones_and_results(admin, 
     monkeypatch.setattr("app.push.enqueue", lambda *a, **k: sent.append(a))
     assert c.patch(f"/api/v1/admin/notices/{row.id}", json={"status": "approved"}).status_code == 200
     db.add(ExamNotice(source="gate", title="GATE notice", url="https://example.org/g", status="approved", relevant=False,
-                      published_on=date(2026, 1, 1), found_at=clock.now()))
+                      published_on=date(2026, 12, 20), found_at=clock.now()))
     db.commit()
     assert [n["title"] for n in client.get("/api/v1/notices").json()] == ["GATE notice", row.title] and sent == []
 
@@ -201,10 +201,34 @@ def test_nothing_older_than_a_month_is_kept(admin, monkeypatch):  # noqa: F811
     assert [t[:7] for t in _titles(db, "bpsc")] == ["Results"]  # 10 December; the one of 29 November is left out
     rows["page"].found_at = fetch.clock.now() - timedelta(days=31)
     db.commit()
-    assert fetch.hide_old_waiting(db, date(2026, 12, 30)) == 1 and rows["page"].status == "hidden"
-    rows["page"].status, rows["page"].decided_at = "pending", fetch.clock.now()
+    assert fetch.hide_old(db, date(2026, 12, 30)) == 1 and rows["page"].status == "hidden"
+    rows["page"].status, rows["page"].decided_at = "approved", fetch.clock.now()  # an approved one is taken down too
     db.commit()
-    assert fetch.hide_old_waiting(db, date(2026, 12, 30)) == 0
+    assert fetch.hide_old(db, date(2026, 12, 30)) == 1 and rows["page"].status == "hidden"
+    assert fetch.hide_old(db, date(2026, 12, 30)) == 0
+
+
+def test_the_date_in_a_column_of_the_table_is_read(admin, client, monkeypatch):  # noqa: F811
+    db = admin["db"]
+    monkeypatch.setattr(fetch.clock, "now", lambda now=clock.now(): now.replace(year=2026, month=12, day=30, hour=9))
+    monkeypatch.setattr(fetch, "file_days", lambda urls: {})
+    row = '<tr><td>1</td><td><a href="{}">Recruitment of Assistant Agriculture Engineer, Advertisement {}</a></td><td>{}</td><td></td></tr>'
+    opsc = _source("opsc")
+    old_page = "<table>" + row.format("", "A", "") + "</table>"
+    assert fetch.read_source(db, opsc, lambda url: old_page)["new"] == 1  # no date yet: waits, and is approved
+    first = db.query(ExamNotice).one()
+    first.status, first.decided_at = "approved", fetch.clock.now()
+    db.commit()
+    assert len(client.get("/api/v1/notices/all").json()) == 1
+
+    page = "<table>" + row.format("", "A", "April 6, 2021") + row.format("/b.pdf", "B", "August 19, 2026") + \
+        row.format("/c.pdf", "C", "December 20, 2026") + "</table>"
+    assert fetch.read_source(db, opsc, lambda url: page)["new"] == 1
+    assert first.published_on == date(2021, 4, 6)
+    assert client.get("/api/v1/notices/all").json() == [] and client.get("/api/v1/notices").json() == []
+    assert fetch.hide_old(db, date(2026, 12, 30)) == 1 and first.status == "hidden"
+    waiting = db.query(ExamNotice).filter_by(status="pending").one()
+    assert waiting.url.endswith("/c.pdf") and waiting.published_on == date(2026, 12, 20)
 
 
 def test_the_upload_day_of_files_is_asked_politely(monkeypatch):
@@ -225,3 +249,26 @@ def test_the_upload_day_of_files_is_asked_politely(monkeypatch):
     urls = [f"https://x.gov.in{p}" for p in ("/a.pdf", "/b", "/c.pdf", "/down.pdf", "/a.pdf")]
     assert fetch.file_days(urls) == {urls[0]: date(2024, 4, 24)}
     assert seen == [("HEAD", "/a.pdf"), ("HEAD", "/b"), ("HEAD", "/c.pdf"), ("HEAD", "/down.pdf")]
+
+
+def test_jobs_with_one_name_are_told_apart_and_copies_are_left_out(admin, monkeypatch):  # noqa: F811
+    db = admin["db"]
+    monkeypatch.setattr(fetch.clock, "now", lambda now=clock.now(): now.replace(year=2026, month=12, day=30, hour=9))
+    monkeypatch.setattr(fetch, "file_days", lambda urls: {})
+    src = _source("iari")
+    monkeypatch.setattr(fetch, "links", lambda source, page: [
+        ("Young Professional-II (YP-II)", "https://iari.res.in/files/jobs/YP_II_Plant_Pathology_17122026.pdf"),
+        ("Young Professional - II (YP-II)", "https://iari.res.in/files/jobs/YP_II_Fruits_Horticultural_Technology_15122026.pdf"),
+        ("Young Professional - II (YP-II)", "http://www.iari.res.in/files/jobs/YP_II_Plant_Pathology_17122026.pdf"),
+        ("Junior Research Fellow (JRF)", "https://iari.res.in/files/jobs/JRF_16122026.pdf")])
+    fetch.read_source(db, src, lambda url: "")
+    titles = _titles(db, "iari")
+    assert len(titles) == 3 and titles[2] == "IARI New Delhi: Junior Research Fellow (JRF)"
+    assert "· Plant Pathology" in titles[0] and "· Fruits Horticultural Technology" in titles[1]
+    fetch.read_source(db, src, lambda url: "")
+    assert _titles(db, "iari") == titles
+
+
+def test_the_department_stands_next_to_the_post():
+    title = fetch.full_title(_source("pau"), "Post of Junior Operator (Computer) (Last date for submission 08-01-2027 at 02.00 PM) - RRS Faridkot")
+    assert title.endswith("Post of Junior Operator (Computer), RRS Faridkot (Last date for submission 08-01-2027 at 02.00 PM)")

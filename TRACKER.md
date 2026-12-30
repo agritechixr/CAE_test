@@ -123,6 +123,24 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-31 — Old notices leave the website by themselves
+- An OPSC notice of 2021 was shown as new: the website writes the date in a column of its own, which was not read. The date in a
+  notice's table or list row is now read.
+- Every morning notices older than 30 days, or past their last day, are hidden, also the approved ones (before, only waiting
+  ones). The public lists leave them out too, even if the morning job did not run. Nothing is deleted.
+- Three old OPSC notices were hidden (backup taken first).
+
+### 2026-12-30 — WhatsApp channel and LinkedIn logos in the footer
+
+- The footer shows two more logos after Instagram and Telegram: WhatsApp (opens the channel) and LinkedIn (opens the AgriEngg page).
+- Addresses are in `frontend/lib/site.ts`; the WhatsApp logo is one shared drawing in `components/WhatsApp.tsx`.
+
+### 2026-12-30 — Notices with the same name are told apart
+- Institutes give different jobs one name ("Young Professional-II"), so the notice list seemed to repeat. When a name is already
+  there, the title now adds the division from the file's name and the day. PAU's department stands next to the post.
+- One page linked twice (http or https, with or without www) is added once.
+- The titles of 23 waiting notices were changed the same way (backup taken first); none was deleted.
+
 ### 2026-12-30 — Google: every page names its own address
 - Most pages told Google that their main address was the home page (321 of 428 pages looked at), so Google could leave them out
   of search. The root layout set one fixed canonical address for all; now each page names itself.

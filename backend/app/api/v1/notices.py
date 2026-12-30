@@ -2,7 +2,7 @@
 from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func, or_, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -24,13 +24,19 @@ STALE_AFTER = timedelta(days=3)  # a source not read successfully for this long 
 QUIET_FOR = timedelta(days=21)  # ... and one that keeps finding no links at all
 
 
+def _current():
+    """What students may see: approved, and not older than a month even if the daily job did not run."""
+    today = clock.now().date()
+    return (ExamNotice.status == "approved", or_(ExamNotice.show_until.is_(None), ExamNotice.show_until >= today),
+            or_(ExamNotice.published_on >= today - fetch.OLD_AFTER,
+                and_(ExamNotice.published_on.is_(None), ExamNotice.found_at >= clock.now() - fetch.OLD_AFTER)))
+
+
 @router.get("/notices", response_model=list[PublicNotice])
 def public_notices(db: Session = Depends(get_db)):
     """Approved notifications for the home page: those about our exams first, then newest; project
     posts of the institutes come last; expired ones are left out."""
-    today = clock.now().date()
-    rows = db.scalars(select(ExamNotice).where(
-        ExamNotice.status == "approved", or_(ExamNotice.show_until.is_(None), ExamNotice.show_until >= today))
+    rows = db.scalars(select(ExamNotice).where(*_current())
         .order_by(ExamNotice.source.in_(JOB_CODES), ExamNotice.relevant.desc(), ExamNotice.published_on.desc().nulls_last(),
                   ExamNotice.found_at.desc()).limit(HOME_LIMIT))
     return [PublicNotice.model_validate(r, from_attributes=True) for r in rows]
@@ -38,8 +44,8 @@ def public_notices(db: Session = Depends(get_db)):
 
 @router.get("/notices/all", response_model=list[PublicNotice])
 def all_public_notices(exam: str | None = Query(None, max_length=40), db: Session = Depends(get_db)):
-    """Every approved notification (also past ones), newest first: the public notices pages."""
-    query = select(ExamNotice).where(ExamNotice.status == "approved")
+    """Every approved notification not older than a month, newest first: the public notices pages."""
+    query = select(ExamNotice).where(*_current())
     if exam:
         query = query.where(ExamNotice.exam_code == exam.upper())
     rows = db.scalars(query.order_by(ExamNotice.published_on.desc().nulls_last(), ExamNotice.found_at.desc()).limit(300))

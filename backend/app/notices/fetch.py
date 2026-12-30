@@ -8,8 +8,9 @@ an admin approves them (Admin -> Notifications) before they appear on the home p
 our students (GATE, agricultural engineering institutes). The websites and their filters are in sources.py;
 pages that build their notice lists with JavaScript cannot be read: add their notices by hand on the admin page.
 
-Nothing older than one month is kept: by the date in the title or address, else by the day the file was uploaded
-(asked from the website). A notice with no date at all waits for the admin, marked "no date".
+Nothing older than one month is kept: by the date in the title or address, else the date in the notice's row of the
+page, else the day the file was uploaded (asked from the website). A notice with no date at all waits for the admin,
+marked "no date". Every run also takes down notices that have become too old, approved ones too (`hide_old`).
 
 Be polite to the websites: one request per source per run (and a short one for each new file without a date), a clear
 user agent, a short timeout.
@@ -20,11 +21,12 @@ import re
 import ssl
 import sys
 import calendar
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from email.utils import parsedate_to_datetime
 from typing import Callable
-from urllib.parse import urljoin
+from urllib.parse import unquote, urljoin, urlsplit
 
 import httpx
 import truststore
@@ -103,22 +105,30 @@ FOLDER = re.compile(r"/(20\d{2})[/-](0[1-9]|1[0-2])/")
 YEAR = re.compile(r"(?<!\d)(20[12]\d)(?!\d)")
 
 
+def written_days(text: str) -> list[date]:
+    """Every full date written in a text: 24/12/2026, 24 Dec 2026, December 24, 2026."""
+    found = []
+    parts = [(y, m, d) for d, m, y in DMY.findall(text)]
+    parts += [(y, MONTHS.get(m.lower(), 0), d) for d, m, y in D_MONTH_Y.findall(text)]
+    parts += [(y, MONTHS.get(m.lower(), 0), d) for m, d, y in MONTH_D_Y.findall(text)]
+    for y, m, d in parts:
+        try:
+            found.append(date(int(y) if int(y) > 99 else 2000 + int(y), int(m), int(d)))
+        except ValueError:
+            pass
+    return found
+
+
 def is_old(title: str, url: str, today: date, after: timedelta = OLD_AFTER) -> bool | None:
     """Is the newest date in the title or address long past? None: there is no date to tell."""
-    found = []
+    found = written_days(title)
 
     def add(y: int, m: int, d: int) -> None:
         try:
-            found.append(date(y if y > 99 else 2000 + y, m, d))
+            found.append(date(y, m, d))
         except ValueError:
             pass
 
-    for d, m, y in DMY.findall(title):
-        add(int(y), int(m), int(d))
-    for d, m, y in D_MONTH_Y.findall(title):
-        add(int(y), MONTHS.get(m.lower(), 0), int(d))
-    for m, d, y in MONTH_D_Y.findall(title):
-        add(int(y), MONTHS.get(m.lower(), 0), int(d))
     if not found:
         for y, m, d in DATE.findall(url):
             add(int(y), int(m), int(d))
@@ -140,10 +150,39 @@ TRIM = re.compile(
     r"\s*\(\s*(फ़ाइल साइज़|file size)[^)]*\)\s*(नया)?\s*$|\s*\(?[\d.]+\s*\)?\s*[KM]B\)?\s*$", re.I)
 
 
+# "Post of X (Last date … 11.00 AM) - RRS Faridkot": the department goes next to the post, where it is seen
+PLACE_LAST = re.compile(r"^(.{5,150}?)\s*(\(last date\b.*\))\s*-\s*([^()]{3,90})$", re.I | re.S)
+FILE_NOISE = set("""a an and at ad adt adv advt advertisement advertiesement application by corrected dated doc docx download files final
+    for form in interview job jobs new notice notification of on pdf position positions post posts recruit recruitment scan
+    the to uploads vacancy walk website yp ypi ypii young professional i ii iii""".split())
+
+
+def same_name(title: str) -> str:
+    """The title without spaces, signs and what `tell_apart` added: two notices with this in common look the same."""
+    return re.sub(r"[\W_]+", "", title.split(" · ")[0]).lower()
+
+
+def same_address(url: str) -> str:
+    """One page can be linked as http or https, with or without www."""
+    return re.sub(r"^https?://(www\.)?", "", unquote(url)).rstrip("/")
+
+
+def tell_apart(title: str, url: str, day: date | None) -> str:
+    """Institutes give different jobs one name ("Young Professional-II"): add the words of the file's name, which often
+    hold the division, and the day."""
+    stem = re.sub(r"\.\w{2,5}$", "", unquote(urlsplit(url).path).rstrip("/").rsplit("/", 1)[-1])
+    have = set(re.findall(r"\w+", title.lower()))
+    words = [w for w in re.split(r"[\W_]+", stem) if re.fullmatch(r"[^\W\d]{2,}", w)
+             and w.lower() not in FILE_NOISE and w.lower() not in have]
+    more = ", ".join(x for x in (" ".join(words)[:60], f"{day.day} {day:%b %Y}" if day else "") if x)
+    return f"{title.split(' · ')[0][:420]} · {more}" if more else title
+
+
 def full_title(source: Source, title: str) -> str:
     """The notice's words without "Download 2 MB", after the name of the institute or commission."""
     for _ in range(3):
         title = TRIM.sub("", html.unescape(title)).strip()
+    title = PLACE_LAST.sub(r"\1, \3 \2", title)
     place = re.sub(r"\s*\(.*?\)$", "", source.name)
     return title if place.split(",")[0].lower() in title.lower() else f"{place}: {title}"
 
@@ -200,15 +239,37 @@ def file_days(urls: list[str]) -> dict[str, date]:
     return days
 
 
-def hide_old_waiting(db: Session, today: date) -> int:
-    """Notices nobody decided on within a month leave the waiting list."""
-    n = 0
-    for row in db.scalars(select(ExamNotice).where(ExamNotice.status == "pending", ExamNotice.decided_at.is_(None))):
-        if (row.published_on or clock.aware(row.found_at).date()) < today - OLD_AFTER:
-            row.status = "hidden"
-            n += 1
+def row_days(source: Source, page: str, today: date) -> dict[str, date]:
+    """The newest date (not in the future) in the table or list row of each notice: many websites write the day in a
+    column of its own, not in the title."""
+    days: dict[str, date] = {}
+    for _tag, row in ROW.findall(COMMENT.sub("", page)):
+        text = clean(row)
+        if len(text) > 1000:
+            continue  # a layout table around the whole page
+        items = links(source, row)
+        past = [d for d in written_days(text) if 2010 <= d.year and d <= today]
+        if past and len(items) == 1:
+            days.setdefault(items[0][1].replace(" ", "%20"), max(past))
+    return days
+
+
+def too_old(row: ExamNotice, today: date) -> bool:
+    """Published (or, without a date, found) more than a month ago, or its last day is over."""
+    if row.show_until and row.show_until < today:
+        return True
+    if row.published_on is None and is_old(row.title, row.url, today):
+        return True
+    return (row.published_on or clock.aware(row.found_at).date()) < today - OLD_AFTER
+
+
+def hide_old(db: Session, today: date) -> int:
+    """Old notices leave the website and the waiting list. They are hidden, not deleted, so they are not found again."""
+    old = [n for n in db.scalars(select(ExamNotice).where(ExamNotice.status.in_(("approved", "pending")))) if too_old(n, today)]
+    for row in old:
+        row.status = "hidden"
     db.commit()
-    return n
+    return len(old)
 
 
 def read_source(db: Session, source: Source, fetch: Callable[[str], str] = download) -> dict:
@@ -227,21 +288,39 @@ def read_source(db: Session, source: Source, fetch: Callable[[str], str] = downl
         return {"source": source.code, "error": state.last_error}
     # Often no link is about our students (fresh_only sources): the page itself still works.
     on_page = len(anchors(page)) if source.fresh_only else len(found)
-    ages = [(item, is_old(*item, now.date(), CLOSED_AFTER if source.show_days else OLD_AFTER)) for item in found]
+    in_row = {} if source.ticker else row_days(source, page, now.date())
+    if in_row:
+        for row in db.scalars(select(ExamNotice).where(ExamNotice.source == source.code, ExamNotice.published_on.is_(None))):
+            row.published_on = in_row.get(row.url)
+
+    def age(title: str, url: str) -> bool | None:
+        old = is_old(title, url, now.date(), CLOSED_AFTER if source.show_days else OLD_AFTER)
+        day = in_row.get(url.replace(" ", "%20"))
+        return day < now.date() - OLD_AFTER if old is None and day else old
+
+    ages = [(item, age(*item)) for item in found]
     found = [item for item, old in ages if not old]
     if source.fresh_only:
         undated = {item[1] for item, old in ages if old is None}
         extra = {url.replace(" ", "%20") for _, url in [i for i in found if i[1] in undated][FIRST_UNDATED:]} if first_read else set()
     else:
         extra = set()
-    known = set(db.scalars(select(ExamNotice.url).where(ExamNotice.source == source.code)))
+    before = db.execute(select(ExamNotice.url, ExamNotice.title).where(ExamNotice.source == source.code)).all()
+    known = {same_address(url) for url, _ in before}
     if source.rows:
         found = [(full_title(source, title)[:500], url.replace(" ", "%20")) for title, url in found]
-    found = [item for item in found if item[1] not in known]
-    uploaded = file_days([url for title, url in found if notice_date(url, title) is None and url not in extra])
+    fresh = {}
+    for title, url in found:
+        if same_address(url) not in known:
+            fresh.setdefault(same_address(url), (title, url))
+    found = list(fresh.values())
+    names = Counter([same_name(title) for _, title in before] + [same_name(title) for title, _ in found])
+    uploaded = file_days([url for title, url in found if notice_date(url, title) is None and url not in in_row and url not in extra])
     new = 0
     for title, url in found:
-        day = notice_date(url, title) or uploaded.get(url)
+        day = notice_date(url, title) or in_row.get(url) or uploaded.get(url)
+        if names[same_name(title)] > 1:
+            title = tell_apart(title, url, day)
         hide = url in extra or (day is not None and day < now.date() - OLD_AFTER)  # kept as hidden: not asked again
         db.add(ExamNotice(source=source.code, exam_code=source.exam_code, title=title, url=url,
                           status="hidden" if hide else "pending",
@@ -272,7 +351,7 @@ def read_all(db: Session, fetch: Callable[[str], str] = download) -> list[dict]:
     with ThreadPoolExecutor(READERS) as pool:
         answers = list(pool.map(page, SOURCES))
     results = [read_source(db, s, ready(a)) for s, a in zip(SOURCES, answers)]
-    hide_old_waiting(db, clock.now().date())
+    hide_old(db, clock.now().date())
     return results
 
 
