@@ -24,7 +24,6 @@ export default function ExamDatesTable({ names }: { names: Record<string, string
         </tbody>
       </table>
       </div>
-      {rows.length > VISIBLE && <p className="small home-dates-more">↓ Scroll inside the table to see all {rows.length} exams</p>}
       <p className="muted small">Dates can change: check the official website before you apply. <Link href="/exam-info">Who can apply, seats and official links →</Link></p>
     </section>
   );

@@ -277,7 +277,7 @@ function Checker() {
 
       {question && current && question.public_id === current.public_id && !editing && (
         <div className="sticky-actions check-actions">
-          <button className="button secondary" onClick={previous} disabled={index === 0 || busy} title="Previous (←)">← Back</button>
+          <button className="button secondary" onClick={previous} disabled={index === 0 || busy} title="Previous (←)">← Previous</button>
           <button className="button secondary" onClick={() => next()} disabled={busy || loading} title="Skip (→)">Skip →</button>
           <span className="spacer" />
           {question.status === "archived" ? (

@@ -1715,7 +1715,6 @@ main .exam-about h2, .exam-about h2:first-child { margin: 0 0 8px !important; pa
 .home-dates .table { width: 100%; background: var(--surface); }
 .home-dates-scroll { max-height: 216px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; }
 .home-dates-scroll thead th { position: sticky; top: 0; z-index: 1; background: var(--accent-soft); }
-.home-dates .home-dates-more { color: var(--accent); font-weight: 600; }
 .home-dates .date-open { color: var(--offer); }
 .home-dates p { margin: 8px 0 0; }
 @media (max-width: 640px) { .home-dates .table th, .home-dates .table td { padding: 8px; font-size: 0.86rem; } .home-dates-scroll { max-height: 316px; } }

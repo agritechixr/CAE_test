@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import Icon from "@/components/Icon";
 import TryQuiz from "@/components/TryQuiz";
@@ -20,7 +19,6 @@ export default async function TryExam({ params }: { params: Promise<{ code: stri
   const e = data.exam;
   return (
     <>
-      <p className="breadcrumb"><Link href="/try">← Try 10 questions</Link></p>
       <div className="list-head">
         <h1><Icon name="target" size={28} className="accent" /> {e.short_name}: try 10 questions</h1>
         <p className="muted">No account needed. Tap an answer for each question, then check. New questions every day.</p>

@@ -221,7 +221,7 @@ export default function ResultPage() {
           Your answers are submitted and saved. Scores, the answer key and solutions will be published on{" "}
           <b>{r.answer_key_release_at ? new Date(r.answer_key_release_at).toLocaleString("en-IN") : "the release date"}</b>.
         </div>
-        <p><Link href="/student/tests">Back to mock tests</Link></p>
+        <p><Link href="/student/tests">Open mock tests</Link></p>
       </>
     );
   }
