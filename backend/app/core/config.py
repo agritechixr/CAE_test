@@ -99,6 +99,8 @@ class Settings(BaseSettings):
     telegram_groups: str = ""
     # Post the daily free-test poster (app/promo.py) with the daily run.
     telegram_promo: bool = False
+    # The site's WhatsApp channel (https://whatsapp.com/channel/...), named at the end of every Telegram post. Blank: left out.
+    whatsapp_channel: str = ""
 
     def is_owner(self, email: str) -> bool:
         owners = {e.strip().lower() for e in self.owner_emails.split(",") if e.strip()}

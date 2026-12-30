@@ -123,6 +123,10 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-30 — Telegram: the same follow and practice links on every post
+- Every post (notice, daily quiz, posters, Sunday list, new mocks, top scorers, pinned list) ends with the site's Telegram
+  channel, its WhatsApp channel (`WHATSAPP_CHANNEL` in `backend/.env`) and the link to the mock tests.
+
 ### 2026-12-30 — Admin notifications: Share on Telegram button
 - Each waiting or shown notification has a button that sends it at once to the Telegram channel and groups, after a
   confirmation. On a waiting one it also approves it, because the message links to its page on the website.

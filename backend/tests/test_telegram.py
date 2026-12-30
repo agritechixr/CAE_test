@@ -390,3 +390,24 @@ def test_a_notice_telegram_refuses_stays_waiting_and_can_be_shared_again(admin, 
     assert admin["client"].post(f"/api/v1/admin/notices/{n.id}/telegram").status_code == 502
     db.refresh(n)
     assert n.status == "pending" and telegram.read_shared() == {}
+
+
+def test_every_post_ends_with_our_telegram_whatsapp_and_website_links(db):
+    import re
+    from datetime import date, datetime
+    from html import unescape
+
+    from app import promo
+    s = Settings(telegram_bot_token="1:a", telegram_chats="@agriengg_test,@other", site_url="https://agriengg-tests.in",
+                 whatsapp_channel="https://whatsapp.com/channel/0029Vb0000000000000000000")
+    end = telegram.footer(s)
+    assert "https://t.me/agriengg_test" in end and s.whatsapp_channel in end and "agriengg-tests.in/mock-tests" in end
+    assert "@other" not in end and "WhatsApp" not in telegram.footer(SETTINGS)  # not set: left out
+    n = ExamNotice(id=1, source="opsc", title="A notice", url="https://x.example")
+    for text in (telegram.notice_post(n, s), telegram.week_links_post([n], s), telegram.free_list(db, s),
+                 telegram.toppers_post([("Ravi K.", "GATE AG", "Mock 1", 80.0)], s), telegram.new_mocks_post([], s)):
+        assert text.endswith(end)
+    # The longest poster text must stay inside Telegram's 1,024 characters under a picture.
+    caption = promo.all_exams_caption(lambda p, c: telegram.link(s, p, c), date(2026, 12, 30), promo.Early(29, 50),
+                                      "gate-ag-daily-free-mock-2026-12-30") + end
+    assert len(unescape(re.sub(r"<[^>]+>", "", caption)).encode("utf-16-le")) // 2 <= 1024
