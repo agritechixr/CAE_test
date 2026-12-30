@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const parts = [c.full_length && `${c.full_length} full-length mocks`, c.previous_year && `${c.previous_year} previous-year papers`,
     c.chapter && `${c.chapter} chapter tests`].filter(Boolean).join(", ");
   const description = `${pack.title} for ${pack.exam_name}: ${parts || `${pack.test_count} tests`}, with answers, explanations, `
-    + `rank and percentile. Valid for ${Math.round(pack.validity_days / 30)} months.`;
+    + `rank and percentile.`;
   return {
     title: pack.title,
     description,

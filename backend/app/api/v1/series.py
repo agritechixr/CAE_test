@@ -26,6 +26,7 @@ from app.schemas.commerce import (
 )
 
 router = APIRouter(tags=["test series and payments"])
+EXTEND_DAYS = 30  # an active pack can be paid for again only in its last days (same limit on the pack page)
 
 
 def get_gateway(settings: Settings = Depends(get_settings)):
@@ -201,6 +202,10 @@ def upi_claim(slug: str, body: UpiClaimIn, tasks: BackgroundTasks, user: UserRec
     series = service.get_series(db, slug)
     if series.is_free:
         raise HTTPException(422, detail="This pack is free: enrol instead.")
+    have = service.active_entitlement(db, user.id, series.id)
+    if have and clock.aware(have.valid_until) > clock.now() + timedelta(days=EXTEND_DAYS):
+        raise HTTPException(409, detail="You already have this pack, so there is nothing to pay. If you have already "
+                                        "paid, write to us from the Contact page.")
     since = clock.now() - timedelta(hours=24)
     recent = db.scalar(select(func.count()).where(ContactMessage.email == user.email,
                                                   ContactMessage.message.like("UPI payment%"),

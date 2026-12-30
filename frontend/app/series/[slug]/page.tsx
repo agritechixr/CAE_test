@@ -13,6 +13,9 @@ import { KIND_LABEL } from "@/lib/tests";
 import Icon from "@/components/Icon";
 import UpiPay from "@/components/UpiPay";
 
+/** An active pack can be bought again only in its last days (the API has the same limit: EXTEND_DAYS in series.py). */
+const EXTEND_DAYS = 30;
+
 function newKey() {
   return (crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`).replace(/[^A-Za-z0-9_-]/g, "");
 }
@@ -28,7 +31,7 @@ export default function SeriesPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [early, setEarly] = useState<{ total: number; left: number } | null>(null);
+  const [early, setEarly] = useState<{ total: number; left: number } | null | undefined>(undefined); // undefined: not known yet
   // One key per purchase attempt: a double click or retry re-uses the same order.
   const idem = useRef(newKey());
 
@@ -47,7 +50,7 @@ export default function SeriesPage() {
     try {
       const opened = await api.claimEarly();
       await load();
-      if (opened.length) setMessage("Done: every exam pack is open to you, free for 12 months.");
+      if (opened.length) setMessage("Done: every exam pack is open to you, free.");
       else {
         setEarly(null);
         setError("Sorry, all the free places have just been taken.");
@@ -62,7 +65,7 @@ export default function SeriesPage() {
   // The launch offer applies by itself for logged-in students (they can still type another code).
   const tried = useRef(false);
   useEffect(() => {
-    if (!s?.offer_code || s.admin_view || !user || quote || tried.current) return;
+    if (!s?.offer_code || s.admin_view || s.access?.active || !user || quote || tried.current) return;
     tried.current = true;
     setCoupon(s.offer_code);
     api.quote(slug, s.offer_code).then(setQuote).catch(() => setCoupon(""));
@@ -72,7 +75,10 @@ export default function SeriesPage() {
 
   const loginHref = `/login?next=${encodeURIComponent(pathname)}`;
   const active = s.access?.active;
+  // Someone who has the pack is never asked to pay, except to extend it in its last days.
+  const covered = !!active && !s.is_free && daysLeft(s.access!.valid_until) > EXTEND_DAYS;
   const admin = !!s.admin_view;
+  const offer = !!early && early.left > 0; // while the free places last, the page names no length of access
   const amount = quote ? quote.amount_paise : s.price_paise;
   const c = s.contents ?? {};
 
@@ -142,15 +148,16 @@ export default function SeriesPage() {
       <p className="muted breadcrumb"><Link href="/series">Test series</Link> › {s.exam_name}</p>
       <h1>{s.title}</h1>
       <p className="muted">
-        {s.exam_name} · {s.test_count} test{s.test_count === 1 ? "" : "s"} · access for {s.validity_days} days
+        {s.exam_name} · {s.test_count} test{s.test_count === 1 ? "" : "s"}{!offer && <> · access for {s.validity_days} days</>}
       </p>
       <ul className="pack-contents">
         <li><b>{c.previous_year ?? 0}</b> previous-year paper{c.previous_year === 1 ? "" : "s"}</li>
         <li><b>{c.full_length ?? 0}</b> full-length mock test{c.full_length === 1 ? "" : "s"}</li>
         <li><b>{c.chapter ?? 0}</b> chapter-wise test{c.chapter === 1 ? "" : "s"}</li>
-        <li><b>{Math.round(s.validity_days / 30.4) >= 12 ? "1 year" : `${s.validity_days} days`}</b> access, new tests included</li>
+        {offer ? <li>New tests included</li>
+          : <li><b>{Math.round(s.validity_days / 30.4) >= 12 ? "1 year" : `${s.validity_days} days`}</b> access, new tests included</li>}
       </ul>
-      {s.description && <div className="card"><MathText text={s.description} /></div>}
+      {s.description && <div className="card"><MathText text={offer ? s.description.replace(" for 1 year", "") : s.description} /></div>}
 
       <div className="card buy-box">
         {admin && !active ? (
@@ -162,7 +169,8 @@ export default function SeriesPage() {
               <span className="badge ok">Active</span> {SOURCE_LABEL[s.access!.source]} · valid until{" "}
               <b>{dateIN(s.access!.valid_until)}</b> ({daysLeft(s.access!.valid_until)} days left)
             </p>
-            {!s.is_free && <p className="small muted">Buying again adds {s.validity_days} days after your current end date.</p>}
+            {covered ? <p><b>You already have this pack. There is nothing to pay.</b> Choose a test below to start.</p>
+              : !s.is_free && <p className="small muted">Buying again adds {s.validity_days} days after your current end date.</p>}
           </>
         ) : s.access ? (
           <p><span className="badge warn">Expired</span> Your access ended on {dateIN(s.access.valid_until)}.</p>
@@ -171,7 +179,7 @@ export default function SeriesPage() {
         {!admin && !active && !s.is_free && early && early.left > 0 && (
           <div className="offer-note">
             <p><Icon name="tag" size={16} /> <b>Free for the first {early.total} students:</b> this pack and every other
-              exam pack, for 12 months. <b>{early.left}</b> places left.</p>
+              exam pack. <b>{early.left}</b> places left.</p>
             {user ? (
               <button className="button" disabled={busy} onClick={claimEarly}>{busy ? "Please wait…" : "Get it free"}</button>
             ) : (
@@ -180,7 +188,7 @@ export default function SeriesPage() {
             )}
           </div>
         )}
-        {admin || (!active && !s.is_free && early && early.left > 0) ? null : s.is_free ? (
+        {admin || covered || (!active && !s.is_free && (early === undefined || (early && early.left > 0))) ? null : s.is_free ? (
           !active && (user ? (
             <button className="button" disabled={busy} onClick={enroll}>{busy ? "Enrolling…" : "Enrol free"}</button>
           ) : <Link className="button" href={loginHref}>Log in to enrol free</Link>)

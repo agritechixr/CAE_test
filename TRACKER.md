@@ -123,6 +123,19 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-30 — Free for the first 100 students
+- The free offer goes from the first 50 to the first 100 students (27 places taken today): every exam, no last date. The website, the Telegram posters and their captions take the number from the same setting.
+- While the free places last, the pages and posters no longer say how long the free access is; the owner decides that later.
+  Prices of paid packs still say 1 year. Nothing changes for the 27 students registered so far: they have every pack.
+
+### 2026-12-30 — Students who already have a pack are not asked to pay
+- A student with a free place (first 50 students) still saw the "Pay by UPI" form on the pack page, and sent payment
+  details for a pack that was already open to them.
+- The pack page now says "You already have this pack. There is nothing to pay." and shows no price or payment form. It can
+  be bought again only in its last 30 days. The server refuses payment details in the same case.
+- While the page is still finding out if free places are left, it shows no payment form.
+- One backend test and one website check added.
+
 ### 2026-12-30 — Daily quiz is no longer in the left menu
 - The home page already has the daily quiz card, so the link in the left side menu is removed. The page itself and all
   other links to it stay.

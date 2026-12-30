@@ -1,7 +1,7 @@
 """The free-test post for Telegram: a poster (PNG) and its caption.
 
 Twice a day (10:00 and 21:00) one combined poster of the exams in POSTER_EXAMS, each with
-its month or status and what is on the site, and, while places are left, "free for the first 50 students" at the
+its month or status and what is on the site, and, while places are left, "free for the first 100 students" at the
 top. The caption links each exam and, in the morning, today's free GATE AG mock. Once an exam's last day has
 passed, it says "Exam over · start early for the next one" instead of the month, by itself. Edit FEATURED when new
 dates are announced. (The single-exam poster below is kept for the tests and one-off use; it is no longer posted.)
@@ -368,7 +368,7 @@ def all_exams_poster(site: str, day: date, early: Early | None = None) -> bytes:
     if early:
         head = f"FREE for the first {early.total} students"
         d.text((pad, 180), head, font=fit(d, head, BLACK, 66, W - 2 * pad), fill=GOLD)
-        d.text((pad, 268), "Every test of every exam · 12 months · no payment", font=font(BOLD, 32),
+        d.text((pad, 268), "Every test of every exam · no payment", font=font(BOLD, 32),
                fill=(255, 255, 255))
         pill, pf = places(early), font(BOLD, 28)
         pw = d.textlength(pill, font=pf)
@@ -410,7 +410,7 @@ def all_exams_caption(link, day: date, early: Early | None = None, daily_slug: s
     """The combined poster's caption: the offer, each exam with its date or status, today's free GATE AG mock."""
     exams = poster_exams()
     if early:
-        lines = [f"🎁 <b>FREE for the first {early.total} students</b>: every test of every exam, for 12 months. "
+        lines = [f"🎁 <b>FREE for the first {early.total} students</b>: every test of every exam. "
                  f"No payment.",
                  f"⏳ {escape(places(early))}.", ""]
     else:
@@ -434,7 +434,7 @@ def instagram_caption(site: str, day: date, early: Early | None = None) -> str:
     exams = poster_exams()
     names = ", ".join(f.short for f in exams[:-1]) + f" and {exams[-1].short}"
     if early:
-        lines = [f"🎁 FREE for the first {early.total} students!", f"Every test for {names}, free for 12 months. No payment.",
+        lines = [f"🎁 FREE for the first {early.total} students!", f"Every test for {names}. No payment.",
                  f"⏳ {places(early)}."]
     else:
         lines = [f"🎯 Mock tests for {names}"]

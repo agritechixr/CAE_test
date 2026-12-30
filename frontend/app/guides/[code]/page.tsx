@@ -137,7 +137,7 @@ export default async function GuidePage({ params }: { params: Promise<{ code: st
 
         {pack && (
           <div className="guide-pack card">
-            <p><b>{pack.title}</b>: every previous-year paper, full-length mock and chapter test of {e.short_name} for one year,
+            <p><b>{pack.title}</b>: every previous-year paper, full-length mock and chapter test of {e.short_name}{early && early.left > 0 ? "" : " for one year"},
               with solutions, ranks and new tests as they are added.</p>
             <Link className="button" href={`/series/${pack.slug}`}>
               {early && early.left > 0 ? `Free for the first ${early.total} students: open the pack` : `See the pack · ${rupees(pack.offer_price_paise ?? pack.price_paise)}`}</Link>

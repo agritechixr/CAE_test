@@ -24,7 +24,7 @@ export default function OfferStrip({ price, left, total, free, signedIn }: {
     <div className="offer-strip">
       <span className="offer-strip-dot" aria-hidden="true" />
       <span>
-        <b>Free for the first {total} students</b><span className="offer-strip-long">: every test, 12 months</span> · <b>{left} of {total}</b> places left
+        <b>Free for the first {total} students</b><span className="offer-strip-long">: every test of every exam</span> · <b>{left} of {total}</b> places left
       </span>
       <Link href="/signup">Sign up free →</Link>
     </div>

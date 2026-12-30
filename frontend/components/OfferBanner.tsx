@@ -76,7 +76,7 @@ function EarlyBanner({ early, list }: { early: EarlyOffer; list: number }) {
     <section className="offer-banner" aria-labelledby="offer-title">
       <div className="offer-text">
         <span className="offer-flag"><Icon name="tag" size={15} /> Free for the first {early.total} students</span>
-        <h2 id="offer-title">Every test free for one full year</h2>
+        <h2 id="offer-title">Every test of every exam free</h2>
         <ul className="offer-points">
           {EARLY_POINTS.map((text, i) => <li key={i}><Icon name="check" size={18} />{" "}<span>{text}</span></li>)}
         </ul>
@@ -88,7 +88,7 @@ function EarlyBanner({ early, list }: { early: EarlyOffer; list: number }) {
           <s>{rupees(list)}</s>
           <span className="offer-save">100% free</span>
         </div>
-        <span className="muted small">12 months access · every exam pack</span>
+        <span className="muted small">Every exam pack · no payment</span>
         <div className="offer-meter">
           <div className="offer-meter-bar"><div style={{ width: `${pct}%` }} /></div>
           <span className="small"><b>{early.left}</b> of {early.total} places left</span>
