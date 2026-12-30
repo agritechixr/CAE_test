@@ -203,6 +203,11 @@ if (mode === "live") {
   report(T, "result page", !bad.length, bad.join("; "));
   report(T, "marks are right (1 out of 3)", await js("/\\b1(\\.0+)?\\s*(\\/|out of|of)\\s*3\\b/.test(document.body.innerText.replace(/\\s+/g,' '))"), await text());
 
+  const pack = await js("fetch('/api/v1/series').then(r=>r.json()).then(l=>l.find(s=>s.title==='Site check pack')?.slug)");
+  await visit(P, `/series/${pack}`, "Exam pack page");
+  report(P, "a student who has the pack is not asked to pay", await until("/There is nothing to pay/.test(document.body.innerText)", 8)
+    && await js("!document.querySelector('.upi-pay,.buy-box .price,.buy-box button')"), await text());
+
   for (const p of ["/student", "/student/tests", "/student/tests?status=free", "/student/exams", "/student/performance", "/student/saved", "/student/profile", "/student/purchases"]) await visit(P, p);
   await cdp("Page.navigate", { url: BASE + "/admin" });
   report(P, "a student cannot open Admin", await until("location.pathname==='/student'"), await js("location.pathname"));

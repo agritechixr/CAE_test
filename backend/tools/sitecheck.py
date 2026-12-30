@@ -219,7 +219,10 @@ def seed_copy(base: str, env: dict[str, str], work: Path) -> str:
                     duration_minutes=30, is_free=True)
         call("PUT", f"/admin/tests/{test['id']}/sections", sections=[{"name": "Technical", "marking_scheme_code": "GATE",
              "questions": [{"question_id": q, "marks": "1"} for q in ids]}])
-        return call("POST", f"/admin/tests/{test['id']}/status", action="publish")["slug"]
+        slug = call("POST", f"/admin/tests/{test['id']}/status", action="publish")["slug"]
+        call("POST", "/admin/series", title="Site check pack", exam_code="GATE_AG", price_rupees=499, validity_days=365,
+             items=[{"test_id": test["id"]}])
+        return slug
 
 
 def wait_for(url: str, seconds: int = 60) -> None:

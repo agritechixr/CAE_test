@@ -537,6 +537,25 @@ def test_upi_mode_shows_the_upi_id_and_takes_payment_details(shop):
                   json={"utr": "412345678901", "phone": "9876543210", "amount_rupees": 499}).status_code == 429
 
 
+def test_a_student_who_has_the_pack_is_not_asked_to_pay_again(shop):
+    upi_mode(shop)
+    s = student(shop, STUDENTS[0])
+    slug = shop["series"]["slug"]
+    claim = {"utr": "412345678901", "phone": "9876543210", "amount_rupees": 499}
+    def give(who, days):
+        r = shop["client"].post("/api/v1/admin/access/grant",
+                                json={"identifier": who["email"], "series_slug": slug, "days": days})
+        assert r.status_code < 300, r.text
+    give(STUDENTS[0], 365)
+    r = s.post(f"/api/v1/series/{slug}/upi-claim", json=claim)
+    assert r.status_code == 409 and "nothing to pay" in r.json()["detail"]
+    assert shop["client"].get("/api/v1/admin/messages").json()["items"] == []
+    # in the last 30 days the pack can be extended
+    other = student(shop, STUDENTS[1])
+    give(STUDENTS[1], 20)
+    assert other.post(f"/api/v1/series/{slug}/upi-claim", json=claim).status_code == 201
+
+
 def test_upi_mode_full_coupon_still_unlocks_and_claims_need_upi_mode(shop):
     s = student(shop, STUDENTS[1])
     slug = shop["series"]["slug"]
