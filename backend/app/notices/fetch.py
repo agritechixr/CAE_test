@@ -8,15 +8,21 @@ an admin approves them (Admin -> Notifications) before they appear on the home p
 our students (GATE, agricultural engineering institutes). The websites and their filters are in sources.py;
 pages that build their notice lists with JavaScript cannot be read: add their notices by hand on the admin page.
 
-Be polite to the websites: one request per source per run, a clear user agent, a short timeout.
+Nothing older than one month is kept: by the date in the title or address, else by the day the file was uploaded
+(asked from the website). A notice with no date at all waits for the admin, marked "no date".
+
+Be polite to the websites: one request per source per run (and a short one for each new file without a date), a clear
+user agent, a short timeout.
 """
 import hashlib
 import html
 import re
 import ssl
 import sys
+import calendar
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
+from email.utils import parsedate_to_datetime
 from typing import Callable
 from urllib.parse import urljoin
 
@@ -33,7 +39,7 @@ USER_AGENT = "AgriEnggTests-NoticeReader/1.0 (+https://agriengg-tests.in; once a
 MAX_BYTES = 3_000_000
 LINK = re.compile(r"""<a\b[^>]*?href=(?:"([^"]*)"|'([^']*)')[^>]*>(.*?)</a>""", re.S | re.I)
 ROW = re.compile(r"<(tr|li)\b[^>]*>(.*?)</\1>", re.S | re.I)
-OLD_AFTER = timedelta(days=45)  # a dated notice older than this is left out (sources with fresh_only)
+OLD_AFTER = timedelta(days=30)  # a notice older than this is left out, whatever the website
 CLOSED_AFTER = timedelta(days=10)  # ... and for vacancies: an interview or last date this long past is over
 FIRST_UNDATED = 3  # first read of a page: this many notices without a date wait for approval, the rest are old ones
 READERS = 12  # websites read at the same time (always one request to each)
@@ -120,7 +126,8 @@ def is_old(title: str, url: str, today: date, after: timedelta = OLD_AFTER) -> b
             add(int(y), int(m), int(d))
         after = OLD_AFTER  # a date in the address is the upload, not the interview
         for y, m in FOLDER.findall(url):
-            add(int(y), int(m), 28)
+            if 1 <= int(m) <= 12:
+                add(int(y), int(m), calendar.monthrange(int(y), int(m))[1])
     found = [f for f in found if f.year <= today.year + 1]
     if found:
         return max(found) < today - after
@@ -174,6 +181,36 @@ def download(url: str) -> str:
         return r.content[:MAX_BYTES].decode(r.encoding or "utf-8", errors="replace")
 
 
+def file_days(urls: list[str]) -> dict[str, date]:
+    """The day each file (PDF, picture) was uploaded, as the website tells it. A web page has no such day, and a
+    website that does not answer is not asked again in this run."""
+    days: dict[str, date] = {}
+    if not urls:
+        return days
+    with httpx.Client(headers={"User-Agent": USER_AGENT}, timeout=8, follow_redirects=True, verify=secure()) as client:
+        for url in urls:
+            try:
+                r = client.head(url)
+                if r.is_success and "html" not in r.headers.get("content-type", "html"):
+                    days[url] = parsedate_to_datetime(r.headers["last-modified"]).date()
+            except httpx.HTTPError:
+                break
+            except (KeyError, ValueError, TypeError):  # the website does not tell it
+                continue
+    return days
+
+
+def hide_old_waiting(db: Session, today: date) -> int:
+    """Notices nobody decided on within a month leave the waiting list."""
+    n = 0
+    for row in db.scalars(select(ExamNotice).where(ExamNotice.status == "pending", ExamNotice.decided_at.is_(None))):
+        if (row.published_on or clock.aware(row.found_at).date()) < today - OLD_AFTER:
+            row.status = "hidden"
+            n += 1
+    db.commit()
+    return n
+
+
 def read_source(db: Session, source: Source, fetch: Callable[[str], str] = download) -> dict:
     state = db.get(NoticeSource, source.code) or NoticeSource(code=source.code)
     db.add(state)
@@ -188,31 +225,33 @@ def read_source(db: Session, source: Source, fetch: Callable[[str], str] = downl
         state.last_new = 0
         db.commit()
         return {"source": source.code, "error": state.last_error}
-    on_page = len(found)
+    # Often no link is about our students (fresh_only sources): the page itself still works.
+    on_page = len(anchors(page)) if source.fresh_only else len(found)
+    ages = [(item, is_old(*item, now.date(), CLOSED_AFTER if source.show_days else OLD_AFTER)) for item in found]
+    found = [item for item, old in ages if not old]
     if source.fresh_only:
-        on_page = len(anchors(page))  # often none of them is about our students: the page itself still works
-        ages = [(item, is_old(*item, now.date(), CLOSED_AFTER if source.show_days else OLD_AFTER)) for item in found]
-        found = [item for item, old in ages if not old]
         undated = {item[1] for item, old in ages if old is None}
         extra = {url.replace(" ", "%20") for _, url in [i for i in found if i[1] in undated][FIRST_UNDATED:]} if first_read else set()
     else:
         extra = set()
     known = set(db.scalars(select(ExamNotice.url).where(ExamNotice.source == source.code)))
+    if source.rows:
+        found = [(full_title(source, title)[:500], url.replace(" ", "%20")) for title, url in found]
+    found = [item for item in found if item[1] not in known]
+    uploaded = file_days([url for title, url in found if notice_date(url, title) is None and url not in extra])
     new = 0
     for title, url in found:
-        if source.rows:
-            title, url = full_title(source, title)[:500], url.replace(" ", "%20")
-        if url in known:
-            continue
+        day = notice_date(url, title) or uploaded.get(url)
+        hide = url in extra or (day is not None and day < now.date() - OLD_AFTER)  # kept as hidden: not asked again
         db.add(ExamNotice(source=source.code, exam_code=source.exam_code, title=title, url=url,
-                          status="hidden" if url in extra else "pending",
+                          status="hidden" if hide else "pending",
                           show_until=now.date() + timedelta(days=source.show_days) if source.show_days else None,
                           relevant=source.all_relevant or bool(AGRI.search(title)),
-                          published_on=notice_date(url, title), found_at=now))
-        new += url not in extra
+                          published_on=day, found_at=now))
+        new += not hide
     state.last_ok_at, state.last_found, state.last_new, state.last_error = now, on_page, new, None
     db.commit()
-    return {"source": source.code, "found": len(found), "new": new}
+    return {"source": source.code, "found": on_page, "new": new}
 
 
 def read_all(db: Session, fetch: Callable[[str], str] = download) -> list[dict]:
@@ -232,7 +271,9 @@ def read_all(db: Session, fetch: Callable[[str], str] = download) -> list[dict]:
 
     with ThreadPoolExecutor(READERS) as pool:
         answers = list(pool.map(page, SOURCES))
-    return [read_source(db, s, ready(a)) for s, a in zip(SOURCES, answers)]
+    results = [read_source(db, s, ready(a)) for s, a in zip(SOURCES, answers)]
+    hide_old_waiting(db, clock.now().date())
+    return results
 
 
 if __name__ == "__main__":

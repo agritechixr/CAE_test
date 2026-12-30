@@ -41,7 +41,6 @@ export default async function NoticePage({ params }: { params: Promise<{ id: str
   };
   return (
     <>
-      <p className="breadcrumb"><Link href="/notices">← All exam notifications</Link></p>
       <article className="card notice-page">
         <p className="notice-meta">
           {exam && <span className="notice-exam">{exam}</span>}
@@ -76,6 +75,7 @@ export default async function NoticePage({ params }: { params: Promise<{ id: str
           </ul>
         </section>
       )}
+      <p><Link href="/notices">See all exam notifications →</Link></p>
     </>
   );
 }

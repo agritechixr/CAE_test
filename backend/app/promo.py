@@ -58,6 +58,9 @@ FEATURED = [
     Featured("NSC_DT_AE", "NSC Diploma Trainee", "National Seeds Corporation · Agricultural Engineering",
              date(2027, 2, 21), "", (("Tests", "Full mocks · chapter-wise tests"),),
              apply_by=date(2027, 1, 8)),  # RECTT/2/NSC/2026; the exam date is tentative
+    Featured("OICL_AO_AG", "OICL AO", "Oriental Insurance · Administrative Officer (Agriculture Specialist)", None,
+             "Prelims January · Mains March 2027",  # both tentative
+             (("Tests", "Prelims and Mains full mocks · chapter-wise tests"),), apply_by=date(2027, 1, 12)),
 ]
 
 KIND_LABEL = {MockTestKind.FULL_LENGTH: "Full-length mock test", MockTestKind.PREVIOUS_YEAR: "Previous-year paper"}
@@ -317,10 +320,12 @@ ALL_LINES = {  # one line per exam on the combined poster: what is on the site
     "UPSSSC_JE_AG": "Practice tests · chapter-wise",
     "MPESB_G3_AE": "Full mocks: general + engineering · chapter-wise",
     "NSC_DT_AE": "Full mocks: engineering + aptitude · chapter-wise",
+    "OICL_AO_AG": "Full mocks: Prelims + Mains · chapter-wise",
 }
 
 # The exams on the combined poster, the only poster posted now (morning and night): no single-exam posters.
-POSTER_EXAMS = ("GATE_AG", "ICAR_T3_T4", "BPSC_AE", "UPSSSC_JE_AG", "MPESB_G3_AE", "NSC_DT_AE")
+POSTER_EXAMS = ("GATE_AG", "ICAR_T3_T4", "BPSC_AE", "UPSSSC_JE_AG", "MPESB_G3_AE", "NSC_DT_AE",
+                "OICL_AO_AG")
 
 
 @dataclass
@@ -374,15 +379,18 @@ def all_exams_poster(site: str, day: date, early: Early | None = None) -> bytes:
         d.text((pad, 190), f"{len(exams)} exams. Real pattern.", font=font(BLACK, 66), fill=(255, 255, 255))
         d.text((pad, 282), "Score, solutions and your all-India rank", font=font(REGULAR, 32), fill=(215, 232, 215))
         y = 360
-    card = 120  # a short row for each exam: name and status on one line, what is on the site below
+    # A short row for each exam: name and status on one line, what is on the site below. Seven rows or more are
+    # made lower, so that the note and the sign-up button keep their place.
+    card = min(120, (H - 136 - 70 - y) // len(exams))
+    first, second = (38, 82) if card >= 116 else (31, 70)
     for f in exams:
         d.rounded_rectangle([pad, y, W - pad, y + card - 14], radius=24, fill=CREAM)
         state, sf = when(f, day), font(BOLD, 26)
         sw = d.textlength(state, font=sf)
-        d.text((W - pad - 30 - sw, y + 40), state, font=sf, fill=(150, 110, 20), anchor="lm")
-        d.text((pad + 30, y + 38), f.short, font=fit(d, f.short, BLACK, 42, W - 2 * pad - 90 - sw), fill=GREEN, anchor="lm")
+        d.text((W - pad - 30 - sw, y + first + 2), state, font=sf, fill=(150, 110, 20), anchor="lm")
+        d.text((pad + 30, y + first), f.short, font=fit(d, f.short, BLACK, 42, W - 2 * pad - 90 - sw), fill=GREEN, anchor="lm")
         line = ALL_LINES.get(f.code, "")
-        d.text((pad + 30, y + 82), line, font=fit(d, line, REGULAR, 28, W - 2 * pad - 60), fill=INK, anchor="lm")
+        d.text((pad + 30, y + second), line, font=fit(d, line, REGULAR, 28, W - 2 * pad - 60), fill=INK, anchor="lm")
         y += card
     note = "Previous-year papers · full mocks · chapter-wise tests · solutions + rank"
     d.text(((W - d.textlength(note, font=font(REGULAR, 27))) / 2, y + 14), note, font=font(REGULAR, 27),
@@ -408,8 +416,10 @@ def all_exams_caption(link, day: date, early: Early | None = None, daily_slug: s
     else:
         lines = [f"🎯 <b>Mock tests for {len(exams)} exams</b>", ""]
     for f in exams:
-        lines.append(f"✅ <b>{escape(f.short)}</b>: {escape(when(f, day))}")
-    lines += ["", f"👉 <b>Sign up free</b> (1 minute): {escape(link('/signup?next=' + quote('/mock-tests', safe=''), 'allexams'))}"]
+        state = when(f, day).removesuffix(" · exam coming up").removesuffix(DONE.removeprefix("Exam over"))
+        # Telegram allows 1,024 characters under a picture
+        lines.append(f"✅ <b>{escape(f.short)}</b>: {escape(state)}")
+    lines += ["", f"👉 <b>Sign up free</b>: {escape(link('/signup', 'allexams').split('?')[0])}"]
     if daily_slug:
         lines += ["", f"🆓 <b>Today's free GATE AG full mock</b>, 10 AM to midnight: "
                       f"{escape(link(signup_path(daily_slug), 'dailymock'))}"]

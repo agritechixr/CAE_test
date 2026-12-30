@@ -67,7 +67,7 @@ export default function ForgotPasswordPage() {
           <button type="button" className="link" onClick={() => { setSent(null); setOtp(""); }}>Start again</button>
         </form>
       )}
-      <p className="muted"><Link href="/login">Back to log in</Link></p>
+      <p className="muted"><Link href="/login">Log in with your password</Link></p>
     </div>
   );
 }

@@ -53,7 +53,7 @@ export default function WeeklyEmailChoice({ u, t }: { u: string; t: string }) {
             ? <button className="button" disabled={busy} onClick={() => choose(false)}>Stop the weekly email</button>
             : <button className="button secondary" disabled={busy} onClick={() => choose(true)}>Send it to me again</button>}
           <p className="muted small" style={{ marginTop: 16 }}>
-            Login codes and payment emails are not affected. <Link href="/">Back to the home page</Link>
+            Login codes and payment emails are not affected. <Link href="/">Open the home page</Link>
           </p>
         </>
       )}

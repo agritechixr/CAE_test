@@ -9,6 +9,7 @@ const TABS = [
   { href: "/admin/stats", label: "📈 Statistics" },
   { href: "/admin/overview", label: "📊 Overview" },
   { href: "/admin/people", label: "👥 People" },
+  { href: "/admin/leaderboard", label: "🏆 Leaderboard" },
   { href: "/admin", label: "Users" },
   { href: "/admin/questions", label: "Questions" },
   { href: "/admin/questions/check", label: "✓ Check questions" },

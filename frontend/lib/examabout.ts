@@ -3,6 +3,7 @@
 export type ExamAbout = {
   glance?: string[];       // the short line that always shows: seats, degree
   applyBy?: string;        // last day to apply (ISO): "open until" that day, "closed" after it
+  exam?: { text: string; days?: string[]; by?: string }; // for the table on the home page; days: the exam days (ISO); by: end of the month, when only that is known
   rows?: [string, string][];
   site: { name: string; url: string };
   notice?: { label: string; url: string }; // the official notice itself, when it has a steady address
@@ -14,6 +15,7 @@ const ABOUT: Record<string, ExamAbout> = {
   GATE_AG: {
     glance: ["Any degree, 3rd year onwards", "No age limit"],
     applyBy: "2026-10-16",
+    exam: { text: "7 February 2027 (tentative)", days: ["2027-02-07"] },
     rows: [
       ["Who can appear", "Students in the 3rd year or above of any undergraduate degree, and anyone who has completed a government-approved degree (engineering, technology, science, agriculture and others)."],
       ["Age limit", "None. You can take GATE as many times as you like."],
@@ -27,6 +29,7 @@ const ABOUT: Record<string, ExamAbout> = {
   ICAR_T3_T4: {
     glance: ["1,393 seats, 42 in Agricultural Engineering", "Degree or diploma"],
     applyBy: "2026-12-17",
+    exam: { text: "February 2027 (day not announced)", by: "2027-02-28" },
     rows: [
       ["Seats", "1,393 in all: 1,254 for T-3 and 139 for T-4 (number is tentative)."],
       ["Seats by subject", "Agriculture 772 (T-3 699, T-4 73) · Agricultural Engineering 42 (T-3 only) · Animal Science 124 · Fisheries 97 · Home Science 7. The rest are for Civil, Electrical, Electronics, Library and IT."],
@@ -42,6 +45,7 @@ const ABOUT: Record<string, ExamAbout> = {
   BPSC_AE: {
     glance: ["50 seats", "Degree in Agricultural Engineering"],
     applyBy: "2027-01-12",
+    exam: { text: "Not announced" },
     rows: [
       ["Post", "Assistant Director (Agricultural Engineering), Bihar Agriculture Service Category 2, Pay Level 9. Advertisement 17/2026."],
       ["Seats", "50: General 25, Backward Class 9, Extremely Backward Class 7, EWS 5, SC 4, ST 0. 35% of the seats are for women. The number can change."],
@@ -58,6 +62,7 @@ const ABOUT: Record<string, ExamAbout> = {
   UPSSSC_JE_AG: {
     glance: ["134 seats", "Diploma in Agricultural Engineering"],
     applyBy: "2026-10-07",
+    exam: { text: "10 January 2027", days: ["2027-01-10"] },
     rows: [
       ["Post", "Junior Engineer (Agriculture), Pay Level 6. Advertisement 19-Exam/2026."],
       ["Seats", "134: General 54, OBC 43, SC 23, EWS 13, ST 1."],
@@ -71,6 +76,7 @@ const ABOUT: Record<string, ExamAbout> = {
   MPESB_G3_AE: {
     glance: ["12 seats for Agricultural Engineering", "Degree in Agricultural Engineering"],
     applyBy: "2026-10-27",
+    exam: { text: "Not confirmed" },
     rows: [
       ["Post", "Mechanical Assistant (Sub Engineer), post code 045, Directorate of Agricultural Engineering, Bhopal."],
       ["Seats", "12: ST 5, General 3, EWS 3, OBC 1, SC 0. 4 of the 12 are for women. The whole Group-3 recruitment has 1,700 seats."],
@@ -85,6 +91,7 @@ const ABOUT: Record<string, ExamAbout> = {
   NSC_DT_AE: {
     glance: ["12 seats", "Diploma in Agricultural or Mechanical Engineering"],
     applyBy: "2027-01-08",
+    exam: { text: "21 February 2027 (tentative)", days: ["2027-02-21"] },
     rows: [
       ["Post", "Diploma Trainee (Agricultural Engineering), National Seeds Corporation. Advertisement RECTT/2/NSC/2026."],
       ["Seats", "12: General 6, OBC 4, EWS 1, SC 1, ST 0."],
@@ -100,6 +107,7 @@ const ABOUT: Record<string, ExamAbout> = {
   OICL_AO_AG: {
     glance: ["10 seats for Agriculture", "B.Sc. Agriculture or B.Tech Agricultural Engineering"],
     applyBy: "2027-01-12",
+    exam: { text: "Prelims 25 January 2027, Mains 7 March 2027 (tentative)", days: ["2027-01-25", "2027-03-07"] },
     rows: [
       ["Post", "Administrative Officer (Scale I), Agriculture Specialist, The Oriental Insurance Company. Advertisement OICL/RECRT/DR-AO 2026."],
       ["Seats", "10: General 4, OBC 3, SC 1, ST 1, EWS 1. The whole recruitment has 596 seats. The number can change."],
@@ -130,4 +138,20 @@ export function applyState(a: ExamAbout, now = new Date()): { open: boolean; tex
   if (!a.applyBy) return undefined;
   const today = now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
   return today <= a.applyBy ? { open: true, text: `Apply by ${nice(a.applyBy)}` } : { open: false, text: "Applications closed" };
+}
+
+export type ExamDates = { code: string; applyBy: string; open: boolean; exam: string };
+
+/** The table on the home page: the nearest exam on top (its next stage, when it has two); exams without a date come last,
+ *  those still open for applications first. A last date that has passed (in India) shows as completed; an exam that is over
+ *  leaves the table. */
+export function examDates(now = new Date()): ExamDates[] {
+  const today = now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  return Object.entries(ABOUT).flatMap(([code, { applyBy, exam }]) => {
+    const next = exam?.days?.find((d) => d >= today);
+    if (!applyBy || !exam || (exam.days && !next)) return [];
+    const open = today <= applyBy;
+    const near = next ?? (exam.by && exam.by >= today ? exam.by : `9999${open ? applyBy : "~"}`);
+    return [{ near, row: { code, applyBy: nice(applyBy), open, exam: exam.text } }];
+  }).sort((x, y) => (x.near < y.near ? -1 : x.near > y.near ? 1 : 0)).map((r) => r.row);
 }

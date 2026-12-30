@@ -1,13 +1,12 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
-import AdminStats from "@/components/AdminStats";
 import BackToTop from "@/components/BackToTop";
-import { api, type EarlyOffer, type LaunchOffer, type PublicNotice, type PublicPack, type PublicTest } from "@/lib/api";
+import { api, type EarlyOffer, type LaunchOffer, type PublicNotice, type PublicPack } from "@/lib/api";
 import { byCategory, loadExams, type ExamInfo } from "@/lib/examinfo";
 
 import ExamArt from "@/components/ExamArt";
+import ExamDatesTable from "@/components/ExamDatesTable";
 import { packChips } from "@/lib/packchips";
-import HeroArt from "@/components/HeroArt";
 import Icon from "@/components/Icon";
 import DailyQuizCard from "@/components/DailyQuizCard";
 import ExamNotices from "@/components/ExamNotices";
@@ -24,10 +23,6 @@ export default async function Home() {
   const data = await loadExams();
   const failed = !data;
   const exams: ExamInfo[] = data?.exams ?? [];
-  const tests: PublicTest[] = data?.tests ?? [];
-  const papers = tests.filter((t) => t.kind === "previous_year");
-  const mocks = tests.filter((t) => t.kind !== "previous_year");
-  const pyqQuestions = papers.reduce((n, t) => n + t.question_count, 0);
   const [packs, offer, early, notices, reviews] = await Promise.all([
     api.packs().catch((): PublicPack[] => []),
     api.offer().catch((): LaunchOffer | null => null),
@@ -46,31 +41,8 @@ export default async function Home() {
             <Icon name="arrowRight" size={16} /></span>
         </Link>
       )}
-      <section className="hero">
-        <div className="hero-main">
-          <div className="hero-text">
-            <span className="hero-badge"><Icon name="target" size={15} /> For Agricultural Engineering aspirants</span>
-            <h1>Prepare for Agricultural Engineering exams</h1>
-            <p className="lead">
-              GATE AG, ICAR PG, BPSC, RPSC, UPPSC and other Agricultural Engineering exams in one place: the syllabus,
-              previous-year papers and mock tests in the real exam pattern.
-            </p>
-            <div className="actions">
-              <a className="button" href="#exams">Choose your exam <Icon name="arrowRight" size={18} /></a>
-              <Link className="button secondary" href="/demo"><Icon name="gift" size={18} /> Free tests</Link>
-            </div>
-          </div>
-          <HeroArt />
-        </div>
-        {!failed && (
-          <AdminStats stats={[
-            { value: exams.length, label: "exams covered" },
-            { value: papers.length, label: "previous-year papers" },
-            { value: pyqQuestions, label: "solved PYQs" },
-            { value: mocks.length, label: "mock & practice tests" },
-          ]} />
-        )}
-      </section>
+      <h1 className="home-title">Prepare for Agricultural Engineering exams</h1>
+      <ExamDatesTable names={Object.fromEntries(exams.map((e) => [e.code, e.short_name]))} />
 
       {failed ? (
         <div className="notice">Exams and tests could not be loaded just now. Please refresh the page in a minute.</div>

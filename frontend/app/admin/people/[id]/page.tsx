@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import FollowUp from "@/components/FollowUp";
@@ -25,7 +24,6 @@ export default function PersonPage() {
   if (!p) return <p className="muted">Loading…</p>;
   return (
     <>
-      <p><Link href="/admin/people">← People</Link></p>
       <div className="owner-head">
         <h1>{p.name}</h1>
         <FollowUp p={p} />

@@ -123,6 +123,34 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-30 — No Back links on pages
+- The "← …" links at the top of a notice, "Try 10 questions" and a student's profile are removed: the browser and the phone have
+  their own Back. The path line on exam pages (Mock tests › exam › paper) stays. A notice page ends with a link to all notices.
+
+### 2026-12-30 — Home page: only the heading at the top
+- The large banner (text, buttons, sample test picture and the numbers only admins saw) is removed. The heading "Prepare for
+  Agricultural Engineering exams" stays, with the exam cards below it.
+- New table under the heading: last date to apply and exam date of the seven exams whose dates we have. A last date
+  to apply changes to "Completed" by itself, and an exam that is over leaves the table. The nearest exam is on top. Four rows show; the rest scroll. The dates are in `frontend/lib/examabout.ts`.
+
+### 2026-12-30 — Admin: Leaderboard
+- New menu **Leaderboard** (owner only): the students who took tests today, yesterday, in the last 7 or 30 days or ever, ranked
+  by their average score. A click on a student opens every test: score, right, wrong, blank, time taken and when.
+- Only the first try of each test counts for the rank; repeats and tests not finished yet are listed and marked.
+
+### 2026-12-30 — Telegram posts: Instagram and the short sign-up link
+- Every post, also a notice shared from Admin, ends with Telegram, WhatsApp, Instagram (`INSTAGRAM_PAGE` in `backend/.env`),
+  LinkedIn, sign-up and mock test links. The morning and evening posters use the plain `/signup` address.
+
+### 2026-12-30 — Exam notifications: nothing older than one month
+- Every website now has the same limit of 30 days (it was 45, and BPSC and GATE had none). When a notice shows no date, the
+  reader asks the website when the file was uploaded and uses that day. Old ones go to Hidden.
+- Notices that wait for approval for more than a month also move to Hidden. "no date" now means that the website gives none.
+
+### 2026-12-30 — Daily poster: OICL AO added
+- The Telegram poster and its captions now show seven exams. OICL AO shows "Apply by 12 January 2027", then its Prelims and
+  Mains months. The rows are a little lower, so everything still fits.
+
 ### 2026-12-30 — Telegram: the same follow and practice links on every post
 - Every post (notice, daily quiz, posters, Sunday list, new mocks, top scorers, pinned list) ends with the site's Telegram
   channel, its WhatsApp channel (`WHATSAPP_CHANNEL` in `backend/.env`), its LinkedIn page (`LINKEDIN_PAGE`) and the link to the mock tests.

@@ -17,7 +17,7 @@ from app.auth.deps import get_optional_user, get_user_store, require_admin, requ
 from app.core.config import Settings, get_settings
 from app.core.db import get_db
 from app.models import PageView
-from app.owner import journey, stats, traffic
+from app.owner import journey, leaderboard, stats, traffic
 
 router = APIRouter(tags=["owner"])
 
@@ -79,6 +79,13 @@ def owner_overview(days: int = Query(30, ge=1, le=90), owner: UserRecord = Depen
                    db: Session = Depends(get_db), users: CsvUserStore = Depends(get_user_store),
                    settings: Settings = Depends(get_settings)):
     return stats.overview(db, users.all(), settings, days)
+
+
+@router.get("/admin/owner/leaderboard")
+def owner_leaderboard(period: str = Query("today", pattern="^(" + "|".join(leaderboard.PERIODS) + ")$"),
+                      owner: UserRecord = Depends(require_owner), db: Session = Depends(get_db),
+                      users: CsvUserStore = Depends(get_user_store), settings: Settings = Depends(get_settings)):
+    return leaderboard.leaderboard(db, users.all(), settings, period, datetime.now(timezone.utc))
 
 
 SHOWS = {

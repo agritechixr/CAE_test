@@ -12,7 +12,7 @@ BPSC_PAGE = """
 <a href="/">Home</a>
 <a href="https://bpsc.bihar.gov.in/wp-content/uploads/BPSC_content/Notices/Advt-12-2026-AE-Agriculture_BPSC-20261201-x.pdf">
   Advertisement: Assistant Engineer (Agriculture Engineering), Agriculture Department (Advt. No. 12/2026)</a>
-<a href="/wp-content/uploads/BPSC_content/Notices/Results-132026-Prosecution-Officer_BPSC-20261110-y.pdf">
+<a href="/wp-content/uploads/BPSC_content/Notices/Results-132026-Prosecution-Officer_BPSC-20261210-y.pdf">
   Results : Prosecution Officer (Preliminary) Competitive Examination. (Advt. No. 13/2026)</a>
 <a href="/wp-content/uploads/x.pdf">Short</a>
 """
@@ -43,9 +43,16 @@ STATE_PAGE = """<a href="/1">Assistant Agriculture Engineer (Advt. No. 08 of 202
 <a href="/5">Staff Nurse, advertisement dated 10-12-2026</a>"""
 
 
+@pytest.fixture(autouse=True)
+def no_web(monkeypatch):
+    """No test asks a real website for a file's date."""
+    monkeypatch.setattr(fetch, "file_days", lambda urls: {})
+
+
 @pytest.fixture
 def two_sources(monkeypatch):
     monkeypatch.setattr(fetch, "SOURCES", fetch.SOURCES[:2])
+    monkeypatch.setattr(fetch.clock, "now", lambda now=clock.now(): now.replace(year=2026, month=12, day=30, hour=9))
 
 
 def fake(url):
@@ -168,3 +175,53 @@ def test_every_source_has_its_own_code_and_a_safe_address(admin):  # noqa: F811
     page = admin["client"].get("/api/v1/admin/notices").json()
     assert {s["group"] for s in page["sources"]} == {sources.NATIONAL, sources.STATE, sources.UNIVERSITY, sources.ICAR}
     assert page["by_hand"]
+
+
+def test_nothing_older_than_a_month_is_kept(admin, monkeypatch):  # noqa: F811
+    from datetime import timedelta
+    db = admin["db"]
+    monkeypatch.setattr(fetch.clock, "now", lambda now=clock.now(): now.replace(year=2026, month=12, day=30, hour=9))
+    page = """<a href="/old.pdf">Engagement of one Project Assistant</a><a href="/new.pdf">Engagement of one Field Assistant</a>
+      <a href="/page">Engagement of one Research Associate</a>
+      <a href="/up/20261120.pdf">Walk-in-interview on 05.01.2027 for the post of SRF</a>"""
+    asked = []
+    monkeypatch.setattr(fetch, "file_days", lambda urls: asked.append(urls) or {
+        "https://cssri.res.in/old.pdf": date(2026, 11, 29), "https://cssri.res.in/new.pdf": date(2026, 11, 30)})
+    src = _source("cssri")
+    src = type(src)(**{**src.__dict__, "url": "https://cssri.res.in/"})
+    assert fetch.read_source(db, src, lambda url: page)["new"] == 2
+    rows = {n.url.rsplit("/", 1)[1]: n for n in db.query(ExamNotice).filter_by(source="cssri")}
+    assert {k: n.status for k, n in rows.items()} == {"old.pdf": "hidden", "new.pdf": "pending", "page": "pending", "20261120.pdf": "hidden"}
+    assert rows["new.pdf"].published_on == date(2026, 11, 30) and rows["page"].published_on is None
+    fetch.read_source(db, src, lambda url: page)
+    assert asked[-1] == []  # known ones are not asked about again
+
+    # BPSC and GATE have the same limit; a month in the waiting list is the end too, unless an admin put it there.
+    fetch.read_source(db, _source("bpsc"), lambda url: BPSC_PAGE.replace("20261201", "20261129"))
+    assert [t[:7] for t in _titles(db, "bpsc")] == ["Results"]  # 10 December; the one of 29 November is left out
+    rows["page"].found_at = fetch.clock.now() - timedelta(days=31)
+    db.commit()
+    assert fetch.hide_old_waiting(db, date(2026, 12, 30)) == 1 and rows["page"].status == "hidden"
+    rows["page"].status, rows["page"].decided_at = "pending", fetch.clock.now()
+    db.commit()
+    assert fetch.hide_old_waiting(db, date(2026, 12, 30)) == 0
+
+
+def test_the_upload_day_of_files_is_asked_politely(monkeypatch):
+    import httpx
+    monkeypatch.undo()  # the real function, with a stand-in for the web
+    answers = {"/a.pdf": httpx.Response(200, headers={"content-type": "application/pdf", "last-modified": "Wed, 24 Apr 2024 06:00:00 GMT"}),
+               "/b": httpx.Response(200, headers={"content-type": "text/html", "last-modified": "Wed, 24 Apr 2024 06:00:00 GMT"}),
+               "/c.pdf": httpx.Response(200, headers={"content-type": "application/pdf"})}
+    seen = []
+
+    def web(request):
+        seen.append((request.method, request.url.path))
+        if request.url.path == "/down.pdf":
+            raise httpx.ConnectTimeout("slow")
+        return answers[request.url.path]
+    real = httpx.Client
+    monkeypatch.setattr(fetch.httpx, "Client", lambda **k: real(transport=httpx.MockTransport(web)))
+    urls = [f"https://x.gov.in{p}" for p in ("/a.pdf", "/b", "/c.pdf", "/down.pdf", "/a.pdf")]
+    assert fetch.file_days(urls) == {urls[0]: date(2024, 4, 24)}
+    assert seen == [("HEAD", "/a.pdf"), ("HEAD", "/b"), ("HEAD", "/c.pdf"), ("HEAD", "/down.pdf")]
