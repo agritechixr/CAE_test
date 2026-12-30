@@ -413,7 +413,6 @@ def all_exams_caption(link, day: date, early: Early | None = None, daily_slug: s
     if daily_slug:
         lines += ["", f"🆓 <b>Today's free GATE AG full mock</b>, 10 AM to midnight: "
                       f"{escape(link(signup_path(daily_slug), 'dailymock'))}"]
-    lines += ["", "📢 Share with friends preparing for these exams."]
     return "\n".join(lines)
 
 

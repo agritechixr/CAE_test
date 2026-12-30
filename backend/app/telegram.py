@@ -124,6 +124,20 @@ def link(settings: Settings, path: str, campaign: str) -> str:
     return f"{settings.site_url.rstrip('/')}{path}{sep}utm_source=telegram&utm_campaign={campaign}"
 
 
+def footer(settings: Settings) -> str:
+    """The same ending on every post: where to follow us and where to practise."""
+    lines = ["", "", "🔔 <b>Follow us for daily exam updates</b>"]
+    channel = next((c for c in chats(settings) if c.startswith("@")), None)
+    if channel:
+        lines.append(f"Telegram: https://t.me/{escape(channel[1:])}")
+    if settings.whatsapp_channel:
+        lines.append(f"WhatsApp: {escape(settings.whatsapp_channel)}")
+    if settings.linkedin_page:
+        lines.append(f"LinkedIn: {escape(settings.linkedin_page)}")
+    lines.append(f"📝 <b>Practise mock tests</b>: {escape(settings.site_url.rstrip('/'))}/mock-tests?utm_source=telegram")
+    return "\n".join(lines)
+
+
 def notice_path(n: ExamNotice) -> str:
     """The notice's page on the site (same rule as the website's noticePath)."""
     words = re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", n.title.lower())).strip("-")[:70].rstrip("-")
@@ -158,7 +172,7 @@ def notice_post(n: ExamNotice, settings: Settings) -> str:
     exam = f"[{escape(n.exam_code.replace('_', ' '))}] " if n.exam_code else ""
     heading = "🔬 <b>Project job</b>" if n.source in JOB_CODES else "📢 <b>Exam notice</b>"
     return (f"{heading} {exam}{escape(n.title)}\nOfficial: {escape(n.url)}\n"
-            f"Details: {escape(link(settings, notice_path(n), 'notice'))}")
+            f"Details: {escape(link(settings, notice_path(n), 'notice'))}{footer(settings)}")
 
 
 class AlreadyShared(Exception):
@@ -208,7 +222,7 @@ def week_links_post(rows: list[ExamNotice], settings: Settings) -> str:
     more = len(rows) - len(shown)
     lines += ["", (f"{more} more, and all" if more else "All") + f" notices: {escape(link(settings, '/notices', 'weekly-links'))}",
               "Tap a line to open the official page. Check the last date there before you apply."]
-    return "\n".join(lines)
+    return "\n".join(lines) + footer(settings)
 
 
 def post_week_links(db: Session, settings: Settings, bot: Telegram, state: dict, now: datetime, day: date) -> list[str]:
@@ -256,7 +270,7 @@ def new_mocks_post(opened: list[tuple[MockTest, str]], settings: Settings) -> st
     lines += [f"✅ <b>{escape(e)}</b>: +{n}" for e, n in by_exam.items()]
     lines += ["", f"👉 {escape(link(settings, '/mock-tests', 'release'))}",
               f"New tests open on the 1st of every month. Next: {next_release():%-d %B}."]
-    return "\n".join(lines)
+    return "\n".join(lines) + footer(settings)
 
 
 # ---------------- state and run ----------------
@@ -344,7 +358,9 @@ def free_list(db: Session, settings: Settings) -> str:
         lines.append("")
     lines.append("Free tests need a free account. Share with friends preparing for these exams.")
     text = "\n".join(lines)
-    return text if len(text) <= 4000 else text[:3990].rsplit("\n", 1)[0] + "\n…"
+    end = footer(settings)
+    room = 4000 - len(end)
+    return (text if len(text) <= room else text[:room - 10].rsplit("\n", 1)[0] + "\n…") + end
 
 
 def pin_free_list(db: Session, settings: Settings, bot: Telegram, state: dict) -> list[str]:
@@ -407,7 +423,7 @@ def toppers_post(rows, settings: Settings) -> str:
     lines = ["🏆 <b>This week's top scorers on AgriEngg</b>", ""]
     lines += [f"{medals[i]} <b>{escape(n)}</b>: {p:g}% in {escape(t)} ({escape(e)})" for i, (n, e, t, p) in enumerate(rows)]
     lines += ["", f"Your name could be here next Sunday. Take a free test: {escape(link(settings, '/demo', 'toppers'))}"]
-    return "\n".join(lines)
+    return "\n".join(lines) + footer(settings)
 
 
 def run(db: Session, settings: Settings, bot: Telegram, state: dict) -> list[str]:
@@ -426,7 +442,7 @@ def run(db: Session, settings: Settings, bot: Telegram, state: dict) -> list[str
             if poll:
                 bot.quiz(chat, *poll)
             bot.message(chat, f"🧠 <b>Today's quiz</b>: {size} previous-year questions with worked solutions, free.\n"
-                              f"{escape(link(settings, '/daily-quiz', 'quiz'))}")
+                              f"{escape(link(settings, '/daily-quiz', 'quiz'))}{footer(settings)}")
         posted += each(targets_, quiz_post)
         state["quiz_day"] = day.isoformat()
         posted.append(f"daily quiz {day} ({'poll + link' if poll else 'link only'})")
@@ -449,7 +465,7 @@ def run(db: Session, settings: Settings, bot: Telegram, state: dict) -> list[str
     else:
         for t, exam in opened:
             text = (f"🆕 <b>New full mock open</b>: {escape(t.title)} ({escape(exam)})\n"
-                    f"{escape(link(settings, f'/student/tests/{t.slug}', 'mock'))}")
+                    f"{escape(link(settings, f'/student/tests/{t.slug}', 'mock'))}{footer(settings)}")
             posted += each(targets_, lambda chat: bot.message(chat, text))
             posted.append(f"mock {t.slug}")
 
@@ -478,7 +494,7 @@ def post_promo(db: Session, settings: Settings, bot: Telegram, state: dict, slot
     daily_test = daily.for_day(db, now.date()) if slot == 0 else None  # 10:00: today's free GATE AG mock opens
     png = promo.all_exams_poster(site, now.date(), offer)
     text = promo.all_exams_caption(lambda path, campaign: link(settings, path, campaign), now.date(), offer,
-                                   daily_test.slug if daily_test else None)
+                                   daily_test.slug if daily_test else None) + footer(settings)
     posted += each(targets(settings, state), lambda chat: bot.photo(chat, png, text))
     if keep:
         try:
