@@ -208,6 +208,12 @@ if (mode === "live") {
   report(P, "a student who has the pack is not asked to pay", await until("/There is nothing to pay/.test(document.body.innerText)", 8)
     && await js("!document.querySelector('.upi-pay,.buy-box .price,.buy-box button')"), await text());
 
+  for (const p of [`/series/${pack}`, "/series", "/mock-tests/GATE_AG", "/student", "/student/purchases"]) {
+    await visit(P, p, `${p} for a student with free access`); await wait(300);
+    const date = await js("document.body.innerText.match(/[^\\n]*(valid until|active until|days left)[^\\n]*/i)?.[0]??null");
+    report(P, `no end date of the free access on ${p}`, !date, date);
+  }
+
   for (const p of ["/student", "/student/tests", "/student/tests?status=free", "/student/exams", "/student/performance", "/student/saved", "/student/profile", "/student/purchases"]) await visit(P, p);
   await cdp("Page.navigate", { url: BASE + "/admin" });
   report(P, "a student cannot open Admin", await until("location.pathname==='/student'"), await js("location.pathname"));

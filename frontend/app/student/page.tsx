@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { auth, type MyExams } from "@/lib/auth";
-import { dateIN, daysLeft, series as seriesApi, type MyAccess } from "@/lib/series";
+import { dateIN, daysLeft, noEndShown, series as seriesApi, type MyAccess } from "@/lib/series";
 import Skeleton from "@/components/Skeleton";
 import { TEST_TYPES, tabOf, tests as testApi, type Performance, type TestCard } from "@/lib/tests";
 import { useRequireUser } from "@/lib/useUser";
@@ -44,7 +44,7 @@ export default function StudentDashboard() {
   const running = (tests ?? []).filter((t) => t.in_progress_attempt);
   const taken = (tests ?? []).filter((t) => t.attempts > 0).length;
   const active = access.filter((a) => a.active);
-  const soonest = active.map((a) => a.valid_until).sort()[0];
+  const soonest = active.filter((a) => !noEndShown(a)).map((a) => a.valid_until).sort()[0];
 
   return (
     <>
@@ -142,7 +142,7 @@ export default function StudentDashboard() {
           <span className="hub-title">Test series</span>
           <span className="hub-sub">{active.length ? active.map((a) => a.series_title).join(", ") : "Unlock every test of your exam"}</span>
           <span className={`hub-count${soonest && daysLeft(soonest) <= 7 ? " warn" : ""}`}>
-            {active.length ? `Active until ${dateIN(soonest)}` : "See packs →"}
+            {soonest ? `Active until ${dateIN(soonest)}` : active.length ? "Active" : "See packs →"}
           </span>
         </Link>
         <Link href="/student/exams" className="hub-tile">

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ApiError } from "@/lib/auth";
 import {
-  dateIN, daysLeft, ORDER_LABEL, rupees, series as api, SOURCE_LABEL, type MyAccess, type Order,
+  dateIN, daysLeft, noEndShown, ORDER_LABEL, rupees, series as api, SOURCE_LABEL, type MyAccess, type Order,
 } from "@/lib/series";
 import { useRequireUser } from "@/lib/useUser";
 
@@ -39,12 +39,12 @@ export default function Purchases() {
               <div className="row-between">
                 <span className="badge">{a.exam_name}</span>
                 {a.active
-                  ? <span className={`badge ${daysLeft(a.valid_until) <= 7 ? "warn" : "ok"}`}>{daysLeft(a.valid_until)} days left</span>
+                  ? <span className={`badge ${daysLeft(a.valid_until) <= 7 ? "warn" : "ok"}`}>{noEndShown(a) ? "Active" : `${daysLeft(a.valid_until)} days left`}</span>
                   : <span className="badge archived">Expired</span>}
               </div>
               <h3><Link href={`/series/${a.series_slug}`}>{a.series_title}</Link></h3>
               <div className="muted small">
-                {SOURCE_LABEL[a.source]} · {dateIN(a.valid_from)} to {dateIN(a.valid_until)}
+                {SOURCE_LABEL[a.source]}{!noEndShown(a) && <> · {dateIN(a.valid_from)} to {dateIN(a.valid_until)}</>}
               </div>
               {(!a.active || daysLeft(a.valid_until) <= 7) && (
                 <p><Link className="button small" href={`/series/${a.series_slug}`}>{a.active ? "Extend" : "Renew"}</Link></p>

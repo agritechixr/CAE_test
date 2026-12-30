@@ -123,6 +123,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-30 — Free access is shown without an end date
+- Students with free access, already registered or new, no longer see "valid until" or "days left" on the pack page, test
+  series, exam pages, dashboard and My purchases. The date returns only in the last 30 days. Bought packs still show it.
+- The end date itself (365 days) is unchanged in the system. The weekly website check looks for it on these pages.
+
 ### 2026-12-30 — Free for the first 100 students
 - The free offer goes from the first 50 to the first 100 students (27 places taken today): every exam, no last date. The website, the Telegram posters and their captions take the number from the same setting.
 - While the free places last, the pages and posters no longer say how long the free access is; the owner decides that later.

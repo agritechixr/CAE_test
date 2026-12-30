@@ -8,7 +8,7 @@ import Icon from "@/components/Icon";
 import { AUTH_CHANGED } from "@/lib/auth";
 import { freeHref, useFreeOffer } from "@/lib/freeoffer";
 import { useMine } from "@/lib/mine";
-import { dateIN, daysLeft, packList, rupees, type SeriesCard } from "@/lib/series";
+import { dateIN, daysLeft, noEndShown, packList, rupees, type SeriesCard } from "@/lib/series";
 
 export default function PackBox({ slug, counts }: { slug: string; counts: string }) {
   const free = useFreeOffer();
@@ -34,7 +34,7 @@ export default function PackBox({ slug, counts }: { slug: string; counts: string
     return (
       <div className="pack-box owned">
         <Icon name="check" size={18} />
-        <span><b>{pack.title}</b> unlocked · valid until {dateIN(pack.access.valid_until)}</span>
+        <span><b>{pack.title}</b> {noEndShown(pack.access) ? "is open to you, free" : `unlocked · valid until ${dateIN(pack.access.valid_until)}`}</span>
         <Link className="button small secondary" href={href}>{daysLeft(pack.access.valid_until) > 30 ? "Open" : "Extend"}</Link>
       </div>
     );
