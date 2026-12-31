@@ -123,6 +123,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-31 — BPSC General Knowledge full mocks 11 to 13
+
+- 3 more full mocks from the latest questions, made the same way as mocks 6 to 10 and opened today at the owner's request. The 187 chapter tests they came from, which nobody had opened, are now 174.
+- New History questions are nearly used up (17 are needed for each mock): more mocks need new history material.
+
 ### 2026-12-31 — 5 new BPSC General Knowledge full mocks from the latest questions
 
 - BPSC General Knowledge full mocks 6 to 10 are open (100 questions, 2 hours, no negative marking, same share of topics as mocks 1 to 5). Opened today with the owner's approval.
