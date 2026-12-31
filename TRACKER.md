@@ -123,6 +123,12 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-31 — Engineering maths tests for 1 February 2027, and news notes
+
+- 212 new B.Tech-level engineering maths questions (calculus, differential equations, linear algebra, vector calculus, numerical methods) built into 17 chapter tests, scheduled for 1 February 2027, 10:00 IST: GATE AG 9, ICAR PG 8. Not used for the diploma-level exams. Every numerical answer was checked by computer.
+- Gap: the study material has no probability or statistics chapter.
+- 45 approved December news items now have a short note in our own words; 52 opinion, forecast, promotion, training and repeated items were hidden.
+
 ### 2026-12-31 — Daily, weekly and monthly current affairs magazine
 
 - Each issue is made by itself from the approved agriculture news: daily; weekly (Monday to Sunday, out on Monday); monthly (out on the 1st). Nothing extra is stored: hiding or correcting a news item changes every issue it is in.
