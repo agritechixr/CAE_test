@@ -123,6 +123,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-31 — 5 new BPSC General Knowledge full mocks from the latest questions
+
+- BPSC General Knowledge full mocks 6 to 10 are open (100 questions, 2 hours, no negative marking, same share of topics as mocks 1 to 5). Opened today with the owner's approval.
+- Their 500 questions came out of the BPSC chapter tests opened earlier today, so no question repeats inside the exam. Those 202 chapter tests, which nobody had opened, were made again as 187; the old ones are archived.
+
 ### 2026-12-31 — Current affairs, Bihar GK and maths tests opened early
 
 - The owner opened the 539 new chapter tests today instead of 1 February 2027: BPSC AE 202 (42 of them Bihar GK), UPPSC AE 160, RPSC AAE 160, GATE AG 9 and ICAR PG 8 (maths). The two entries below give the old date.
