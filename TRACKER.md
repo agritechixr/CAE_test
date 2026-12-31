@@ -123,6 +123,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-31 — Current affairs, Bihar GK and maths tests opened early
+
+- The owner opened the 539 new chapter tests today instead of 1 February 2027: BPSC AE 202 (42 of them Bihar GK), UPPSC AE 160, RPSC AAE 160, GATE AG 9 and ICAR PG 8 (maths). The two entries below give the old date.
+- The scheduled full mocks keep their dates: 1 February, 1 March and 1 April 2027.
+
 ### 2026-12-31 — Engineering maths tests for 1 February 2027, and news notes
 
 - 212 new B.Tech-level engineering maths questions (calculus, differential equations, linear algebra, vector calculus, numerical methods) built into 17 chapter tests, scheduled for 1 February 2027, 10:00 IST: GATE AG 9, ICAR PG 8. Not used for the diploma-level exams. Every numerical answer was checked by computer.
