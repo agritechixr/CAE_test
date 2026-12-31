@@ -25,7 +25,7 @@ for i in $(seq 1 60); do
 done
 
 PAGES=(/ /exams /syllabus /mock-tests /mock-tests/GATE_AG /syllabus/GATE_AG /mock-tests/ICAR_T3_T4 /syllabus/ICAR_T3_T4
-       /exams/GATE_AG /series /demo /try /pyq /daily-quiz /papers /guides /notices /help /help/hi /about /contact
+       /exams/GATE_AG /series /demo /try /pyq /daily-quiz /current-affairs /current-affairs/daily /current-affairs/weekly /current-affairs/monthly /papers /guides /notices /help /help/hi /about /contact
        /login /signup /privacy /terms /sitemap.xml /robots.txt)
 fail=0 passed=0
 for p in "${PAGES[@]}"; do

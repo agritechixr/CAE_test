@@ -28,6 +28,24 @@ class NewsMonthPage(BaseModel):
     items: list[PublicNews]
 
 
+class NewsIssue(BaseModel):
+    first: date  # also the issue's address: /current-affairs/weekly/2026-12-21
+    last: date
+    count: int
+
+
+class NewsIssues(BaseModel):
+    daily: list[NewsIssue]
+    weekly: list[NewsIssue]
+    monthly: list[NewsIssue]
+
+
+class NewsIssuePage(NewsIssue):
+    kind: str
+    items: list[PublicNews]
+    others: list[NewsIssue]  # the other issues of this kind, newest first
+
+
 class AdminNews(PublicNews):
     status: str
     found_at: datetime

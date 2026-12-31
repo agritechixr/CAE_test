@@ -9,6 +9,8 @@ import ExamDatesTable from "@/components/ExamDatesTable";
 import { packChips } from "@/lib/packchips";
 import Icon from "@/components/Icon";
 import DailyQuizCard from "@/components/DailyQuizCard";
+import MagazineCards from "@/components/MagazineCards";
+import { loadIssues } from "@/lib/magazine";
 import ExamNotices from "@/components/ExamNotices";
 import OfferBanner from "@/components/OfferBanner";
 import StudentReviews from "@/components/StudentReviews";
@@ -23,12 +25,13 @@ export default async function Home() {
   const data = await loadExams();
   const failed = !data;
   const exams: ExamInfo[] = data?.exams ?? [];
-  const [packs, offer, early, notices, reviews] = await Promise.all([
+  const [packs, offer, early, notices, reviews, issues] = await Promise.all([
     api.packs().catch((): PublicPack[] => []),
     api.offer().catch((): LaunchOffer | null => null),
     api.earlyOffer().catch((): EarlyOffer | null => null),
     api.notices().catch((): PublicNotice[] => []),
     api.reviews().catch((): PublicReview[] => []),
+    loadIssues(),
   ]);
 
   return (
@@ -67,6 +70,12 @@ export default async function Home() {
       )}
 
       <DailyQuizCard />
+      {issues.daily.length > 0 && (
+        <section className="home-section">
+          <h2>Agriculture current affairs</h2>
+          <MagazineCards issues={issues} />
+        </section>
+      )}
       {!(early && early.left > 0) && <OfferBanner offer={offer} packs={packs} early={early} />}
       <ExamNotices notices={notices.slice(0, HOME_NOTICES)} />
       <StudentReviews items={reviews} />

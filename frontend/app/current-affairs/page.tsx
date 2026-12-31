@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Icon from "@/components/Icon";
+import MagazineCards from "@/components/MagazineCards";
 import { API_URL } from "@/lib/api";
+import { loadIssues, sourceName } from "@/lib/magazine";
 import { dayName, monthName, type NewsMonthPage } from "@/lib/news";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +20,7 @@ async function load(month?: string): Promise<NewsMonthPage> {
 
 /** Approved agriculture news of one month, grouped by day. */
 export default async function CurrentAffairsPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
-  const data = await load((await searchParams).month);
+  const [data, issues] = await Promise.all([load((await searchParams).month), loadIssues()]);
   const days: [string, typeof data.items][] = [];
   for (const n of data.items) {
     const last = days[days.length - 1];
@@ -32,6 +34,7 @@ export default async function CurrentAffairsPage({ searchParams }: { searchParam
           international news. Useful for the General Knowledge and General Agriculture sections of ICAR, BPSC, UPPSC and RPSC
           exams. Each note links to the original article.</p>
       </div>
+      <MagazineCards issues={issues} />
       {data.months.length > 0 && (
         <nav className="notice-filter" aria-label="Month">
           {data.months.map((m) => (
@@ -55,7 +58,7 @@ export default async function CurrentAffairsPage({ searchParams }: { searchParam
                     {n.summary && <p>{n.summary}</p>}
                     <span className="news-ref small">Reference:{" "}
                       <a href={n.url} target="_blank" rel="noopener noreferrer nofollow">
-                        {n.source === "manual" ? new URL(n.url).hostname.replace(/^www\./, "") : n.source_name.replace(/ \(.*\)$|, .*$/, "")} ↗
+                        {sourceName(n)} ↗
                       </a>
                     </span>
                   </li>

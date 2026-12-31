@@ -123,6 +123,20 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2026-12-31 — Daily, weekly and monthly current affairs magazine
+
+- Each issue is made by itself from the approved agriculture news: daily; weekly (Monday to Sunday, out on Monday); monthly (out on the 1st). Nothing extra is stored: hiding or correcting a news item changes every issue it is in.
+- Pages `/current-affairs/daily`, `/weekly` and `/monthly` always show the newest issue; each issue also has its own address with its date, and is in the sitemap.
+- An issue has our short notes by subject, then the headlines without a note, each with its source link. It can be downloaded as one HTML file or printed / saved as PDF.
+- Three cards on the home page and on the Current affairs page. A week or month with fewer than 5 items gets no issue.
+- Backend: `app/news/issues.py`, `GET /current-affairs/issues` and `/current-affairs/issues/{kind}`; tests added, smoke test opens the new pages.
+
+### 2026-12-31 — Current affairs and Bihar GK tests for 1 February 2027
+
+- 5,816 new current-affairs, GS and Bihar GK questions (with a note for every option) built into 522 chapter tests, scheduled for 1 February 2027, 10:00 IST: BPSC AE 202 (42 of them Bihar GK), UPPSC AE 160, RPSC AAE 160.
+- Tests have 30 questions; the last test of a month or group may be shorter (63 are, 13 to 25 questions).
+- No question repeats inside an exam. Students see nothing before the release. Database backed up first.
+
 ### 2026-12-31 — Old notices leave the website by themselves
 - An OPSC notice of 2021 was shown as new: the website writes the date in a column of its own, which was not read. The date in a
   notice's table or list row is now read.

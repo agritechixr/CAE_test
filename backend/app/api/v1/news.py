@@ -1,6 +1,8 @@
 """Agriculture current affairs: approved news by month for everyone; reading, approving and adding for admins."""
 import re
 from collections import Counter
+from datetime import date
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import extract, func, select
@@ -14,8 +16,11 @@ from app.core import clock
 from app.core.db import get_db
 from app.models import NewsItem, NoticeSource
 from app.models.news import NEWS_CATEGORIES, NEWS_STATUSES
-from app.news import fetch
-from app.schemas.news import AdminNews, AdminNewsPage, NewsChange, NewsIn, NewsMonth, NewsMonthPage, PublicNews
+from app.news import fetch, issues
+from app.practice import today
+from app.schemas.news import (
+    AdminNews, AdminNewsPage, NewsChange, NewsIn, NewsIssue, NewsIssuePage, NewsIssues, NewsMonth, NewsMonthPage, PublicNews,
+)
 from app.schemas.notices import SourceHealth
 
 router = APIRouter(tags=["current affairs"])
@@ -59,6 +64,27 @@ def latest_news(limit: int = Query(5, ge=1, le=10), db: Session = Depends(get_db
     rows = db.scalars(select(NewsItem).where(NewsItem.status == "approved")
                       .order_by(NewsItem.news_date.desc(), NewsItem.id.desc()).limit(limit))
     return [_public(r) for r in rows]
+
+
+def _issue(row: tuple[date, date, int]) -> NewsIssue:
+    return NewsIssue(first=row[0], last=row[1], count=row[2])
+
+
+@router.get("/current-affairs/issues", response_model=NewsIssues)
+def list_issues(db: Session = Depends(get_db)):
+    """The daily, weekly and monthly issues that are out, newest first."""
+    return NewsIssues(**{kind: [_issue(r) for r in rows] for kind, rows in issues.issues(db, today()).items()})
+
+
+@router.get("/current-affairs/issues/{kind}", response_model=NewsIssuePage)
+def one_issue(kind: Literal["daily", "weekly", "monthly"], first: date | None = None, db: Session = Depends(get_db)):
+    """One issue with its news: the one that begins on `first`, or the newest."""
+    out = issues.issues(db, today())[kind]
+    row = next((r for r in out if first is None or r[0] == first), None)
+    if row is None:
+        raise HTTPException(404, "This issue is not out.")
+    return NewsIssuePage(**_issue(row).model_dump(), kind=kind, others=[_issue(r) for r in out if r != row],
+                         items=[_public(n) for n in issues.items(db, row[0], row[1])])
 
 
 def _health(db: Session) -> list[SourceHealth]:
