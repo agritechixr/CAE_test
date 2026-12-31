@@ -1,9 +1,10 @@
 """Current affairs: agriculture headlines read once a day, shown by month only after an admin approves them."""
-from datetime import timedelta
+from datetime import date, timedelta
 from email.utils import format_datetime
 
 from app.core import clock
-from app.news import fetch
+from app.models import NewsItem
+from app.news import fetch, issues
 from tests.test_questions import admin  # noqa: F401  (fixture)
 
 ICAR_PAGE = """<a href="/en/about-us">About us</a>
@@ -96,3 +97,33 @@ def test_feed_is_capped_and_an_error_page_is_reported(admin):  # noqa: F811
     assert fetch.read_source(db, source("hindu"), lambda _: page)["new"] == fetch.FEED_MAX
     assert fetch.read_source(db, source("hindu"), lambda _: page)["new"] == 0
     assert "not an RSS feed" in fetch.read_source(db, source("hindu"), lambda _: "<html>blocked</html>")["error"]
+
+
+def test_issues_hold_approved_news_and_come_out_when_their_days_are_over(admin, client, monkeypatch):  # noqa: F811
+    db = admin["db"]
+    def add(day, n, status="approved"):
+        for i in range(n):
+            db.add(NewsItem(source="manual", title=f"Farm news {day} {status} {i}", url=f"https://example.com/{day}/{status}/{i}",
+                            status=status, news_date=date.fromisoformat(day), found_at=clock.now()))
+    add("2026-11-30", 2)   # a Monday: with 1 December it is one week, but two months
+    add("2026-12-01", 3)
+    add("2026-12-01", 4, "pending")
+    add("2026-12-30", 6)
+    add("2027-01-05", 1)   # a date still to come
+    db.commit()
+
+    monkeypatch.setattr("app.api.v1.news.today", lambda: date(2026, 12, 31))
+    out = client.get("/api/v1/current-affairs/issues").json()
+    assert [(i["first"], i["count"]) for i in out["daily"]] == [("2026-12-30", 6), ("2026-12-01", 3), ("2026-11-30", 2)]
+    assert out["weekly"] == [{"first": "2026-11-30", "last": "2026-12-06", "count": 5}]  # the week of the 30th still runs
+    assert out["monthly"] == []  # November has too few, December is not over
+    assert client.get("/api/v1/current-affairs/issues/monthly").status_code == 404
+    week = client.get("/api/v1/current-affairs/issues/weekly").json()
+    assert len(week["items"]) == 5 and week["others"] == [] and not any("pending" in i["title"] for i in week["items"])
+    day = client.get("/api/v1/current-affairs/issues/daily", params={"first": "2026-12-01"}).json()
+    assert day["count"] == 3 and [o["first"] for o in day["others"]] == ["2026-12-30", "2026-11-30"]
+    assert client.get("/api/v1/current-affairs/issues/yearly").status_code == 422
+
+    monkeypatch.setattr("app.api.v1.news.today", lambda: date(2027, 1, 1))
+    assert client.get("/api/v1/current-affairs/issues/monthly").json()["last"] == "2026-12-31"
+    assert issues.span("monthly", date(2027, 2, 14)) == (date(2027, 2, 1), date(2027, 2, 28))

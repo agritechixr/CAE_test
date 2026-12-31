@@ -4,6 +4,7 @@ import { api } from "@/lib/api";
 import type { PublicTest } from "@/lib/api";
 import { type ExamInfo, loadExams } from "@/lib/examinfo";
 import { areasOf, kindGroups, kindPath, onlyPaper, paperPath, papersOf, testsOf } from "@/lib/paperflow";
+import { issuePath, KINDS, loadIssues } from "@/lib/magazine";
 import { noticePath } from "@/lib/notices";
 import { SITE_URL } from "@/lib/site";
 
@@ -41,10 +42,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/help", 0.5, "monthly"), page("/help/hi", 0.4, "monthly"), page("/about", 0.4, "monthly"), page("/sample-result", 0.4, "monthly"),
     page("/terms", 0.1, "monthly"), page("/privacy", 0.1, "monthly"), page("/refund-policy", 0.1, "monthly"),
   ];
-  const [exams, packs, notices, info, pyqExams, pyqIds] = await Promise.all([api.examinations().catch(() => []), api.packs().catch(() => []),
-    api.allNotices().catch(() => []), loadExams(true).catch(() => null), pyq.exams().catch(() => []), pyq.ids().catch(() => [])]);
+  const [exams, packs, notices, info, pyqExams, pyqIds, issues] = await Promise.all([api.examinations().catch(() => []), api.packs().catch(() => []),
+    api.allNotices().catch(() => []), loadExams(true).catch(() => null), pyq.exams().catch(() => []), pyq.ids().catch(() => []), loadIssues()]);
   return [
     ...pages,
+    ...KINDS.flatMap((k) => issues[k].map((i) => page(issuePath(k, i), 0.6))),
     ...exams.map((e) => page(`/mock-tests/${encodeURIComponent(e.code)}`, 0.8)),
     // the syllabus address of an exam with one paper only sends people on to that paper, which is listed below
     ...(info?.exams ?? []).filter((e) => !onlyPaper(papersOf(e)))
