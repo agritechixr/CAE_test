@@ -123,6 +123,12 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2027-01-01 — Evening Telegram poster at 20:00
+
+- The evening free-test poster now goes out at 20:00 instead of 21:00 (LaunchAgent `com.agriengg.promo`, changed
+  and reloaded on the server; the morning post stays at 10:00). The code needs no change: any run after 15:00 is the
+  evening post. Notes in `app/telegram.py` and `app/promo.py` updated.
+
 ### 2026-12-31 — BPSC General Knowledge full mocks 11 to 13
 
 - 3 more full mocks from the latest questions, made the same way as mocks 6 to 10 and opened today at the owner's request. The 187 chapter tests they came from, which nobody had opened, are now 174.

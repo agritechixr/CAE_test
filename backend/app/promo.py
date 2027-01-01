@@ -1,6 +1,6 @@
 """The free-test post for Telegram: a poster (PNG) and its caption.
 
-Twice a day (10:00 and 21:00) one combined poster of the exams in POSTER_EXAMS, each with
+Twice a day (10:00 and 20:00) one combined poster of the exams in POSTER_EXAMS, each with
 its month or status and what is on the site, and, while places are left, "free for the first 100 students" at the
 top. The caption links each exam and, in the morning, today's free GATE AG mock. Once an exam's last day has
 passed, it says "Exam over · start early for the next one" instead of the month, by itself. Edit FEATURED when new

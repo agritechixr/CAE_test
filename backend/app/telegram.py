@@ -13,7 +13,7 @@ Run once a day (a LaunchAgent at 8:00 on the Mac, or cron on a server):
     python -m app.telegram            post what is new (each thing once: state in data/telegram_state.json)
     python -m app.telegram chats      list the groups and channels the bot has been added to, with their ids
     python -m app.telegram test       send a short test message to every chat
-    python -m app.telegram promo      the free-test poster (a LaunchAgent at 10:00 and 21:00; TELEGRAM_PROMO=true)
+    python -m app.telegram promo      the free-test poster (a LaunchAgent at 10:00 and 20:00; TELEGRAM_PROMO=true)
 """
 import fcntl
 import json
