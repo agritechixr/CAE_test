@@ -123,6 +123,42 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2027-01-01 — Telegram poster: new colours every day, new background for each post
+
+- The exams poster now has seven colour themes (forest, ocean, maroon, teal, purple, harvest, slate), a new one
+  each day (no repeat within a week; both posts of a day share it), and seven background patterns (rings, dots,
+  stripes, waves, wheat leaves, hexagons, sun rays), different for the 10:00 and the 20:00 post. The layout and
+  text stay the same so it stays easy to read; patterns are faint and kept to the corners.
+- `promo.design(day, slot)` picks them; the Telegram job passes the slot. Test: colours differ across a week,
+  same colours morning and evening, different pattern morning and evening.
+
+### 2027-01-01 — Evening Telegram poster at 20:00
+
+- The evening free-test poster now goes out at 20:00 instead of 21:00 (LaunchAgent `com.agriengg.promo`, changed
+  and reloaded on the server; the morning post stays at 10:00). The code needs no change: any run after 15:00 is the
+  evening post. Notes in `app/telegram.py` and `app/promo.py` updated.
+
+### 2026-12-31 — BPSC General Knowledge full mocks 11 to 13
+
+- 3 more full mocks from the latest questions, made the same way as mocks 6 to 10 and opened today at the owner's request. The 187 chapter tests they came from, which nobody had opened, are now 174.
+- New History questions are nearly used up (17 are needed for each mock): more mocks need new history material.
+
+### 2026-12-31 — 5 new BPSC General Knowledge full mocks from the latest questions
+
+- BPSC General Knowledge full mocks 6 to 10 are open (100 questions, 2 hours, no negative marking, same share of topics as mocks 1 to 5). Opened today with the owner's approval.
+- Their 500 questions came out of the BPSC chapter tests opened earlier today, so no question repeats inside the exam. Those 202 chapter tests, which nobody had opened, were made again as 187; the old ones are archived.
+
+### 2026-12-31 — Current affairs, Bihar GK and maths tests opened early
+
+- The owner opened the 539 new chapter tests today instead of 1 February 2027: BPSC AE 202 (42 of them Bihar GK), UPPSC AE 160, RPSC AAE 160, GATE AG 9 and ICAR PG 8 (maths). The two entries below give the old date.
+- The scheduled full mocks keep their dates: 1 February, 1 March and 1 April 2027.
+
+### 2026-12-31 — Engineering maths tests for 1 February 2027, and news notes
+
+- 212 new B.Tech-level engineering maths questions (calculus, differential equations, linear algebra, vector calculus, numerical methods) built into 17 chapter tests, scheduled for 1 February 2027, 10:00 IST: GATE AG 9, ICAR PG 8. Not used for the diploma-level exams. Every numerical answer was checked by computer.
+- Gap: the study material has no probability or statistics chapter.
+- 45 approved December news items now have a short note in our own words; 52 opinion, forecast, promotion, training and repeated items were hidden.
+
 ### 2026-12-31 — Daily, weekly and monthly current affairs magazine
 
 - Each issue is made by itself from the approved agriculture news: daily; weekly (Monday to Sunday, out on Monday); monthly (out on the 1st). Nothing extra is stored: hiding or correcting a news item changes every issue it is in.

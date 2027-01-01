@@ -1,5 +1,5 @@
 """Exam notifications: read from official websites, shown on the home page only after an admin approves them."""
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 
@@ -110,9 +110,10 @@ def test_a_broken_website_is_reported_on_the_admin_page(admin, two_sources):  # 
 
 
 def test_notices_about_our_exams_come_before_other_approved_ones(client, db):
-    for title, relevant, day in (("Post in another department", False, 7), ("Our exam's syllabus", True, 1)):
+    today = clock.now().date()  # recent dates: notices older than a month are not shown
+    for title, relevant, day in (("Post in another department", False, 1), ("Our exam's syllabus", True, 7)):
         db.add(ExamNotice(source="gate", title=title, url=f"https://example.org/{day}", status="approved",
-                          relevant=relevant, published_on=date(2026, 12, day), found_at=clock.now()))
+                          relevant=relevant, published_on=today - timedelta(days=day), found_at=clock.now()))
     db.commit()
     assert [n["title"] for n in client.get("/api/v1/notices").json()] == ["Our exam's syllabus", "Post in another department"]
 

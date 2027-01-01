@@ -1,6 +1,6 @@
 """The free-test post for Telegram: a poster (PNG) and its caption.
 
-Twice a day (10:00 and 21:00) one combined poster of the exams in POSTER_EXAMS, each with
+Twice a day (10:00 and 20:00) one combined poster of the exams in POSTER_EXAMS, each with
 its month or status and what is on the site, and, while places are left, "free for the first 100 students" at the
 top. The caption links each exam and, in the morning, today's free GATE AG mock. Once an exam's last day has
 passed, it says "Exam over · start early for the next one" instead of the month, by itself. Edit FEATURED when new
@@ -345,62 +345,157 @@ def poster_exams() -> list[Featured]:
     return [f for code in POSTER_EXAMS for f in FEATURED if f.code == code]
 
 
-def all_exams_poster(site: str, day: date, early: Early | None = None) -> bytes:
-    """One 1080×1350 poster with a row for each of POSTER_EXAMS: its month or status and what is on
-    the site; at the top, the free-for-the-first-students offer while places are left."""
+@dataclass(frozen=True)
+class Theme:
+    """The colours of one day's poster. Text on the background is light; the exam cards are light with dark text."""
+    name: str
+    dark: tuple       # background, top
+    light: tuple      # background, bottom
+    accent: tuple     # ribbon, headline, pill (on the dark background)
+    card: tuple       # exam cards
+    title: tuple      # exam names on the cards, and the sign-up button text
+    state: tuple      # month or status on the cards
+    soft: tuple       # smaller text on the background
+
+
+THEMES = [
+    Theme("forest", (24, 60, 32), (47, 107, 58), (245, 197, 66), (247, 244, 234), (47, 107, 58), (150, 110, 20), (215, 232, 215)),
+    Theme("ocean", (16, 36, 72), (34, 82, 148), (255, 196, 61), (244, 247, 252), (26, 66, 134), (166, 104, 8), (212, 226, 246)),
+    Theme("maroon", (70, 14, 30), (136, 34, 54), (255, 206, 92), (252, 244, 240), (132, 28, 48), (160, 100, 10), (246, 218, 222)),
+    Theme("teal", (8, 58, 60), (18, 116, 114), (255, 176, 74), (240, 250, 248), (10, 96, 94), (176, 92, 8), (206, 238, 234)),
+    Theme("purple", (42, 20, 78), (88, 50, 146), (250, 202, 82), (246, 242, 252), (78, 40, 136), (156, 100, 10), (226, 216, 246)),
+    Theme("harvest", (68, 34, 12), (146, 78, 28), (255, 218, 116), (252, 246, 236), (132, 64, 16), (120, 90, 10), (246, 226, 204)),
+    Theme("slate", (22, 26, 32), (50, 60, 70), (178, 228, 84), (245, 247, 240), (36, 104, 48), (120, 96, 10), (222, 228, 232)),
+]
+PATTERNS = ("rings", "dots", "stripes", "waves", "leaves", "hexagons", "rays")
+
+
+def design(day: date, slot: int = 0) -> tuple[Theme, str]:
+    """The day's colours (a new theme each day, the same for both posts) and its background pattern (different
+    for the morning and the evening post), so the channel does not see the same picture every time."""
+    n = day.toordinal()
+    return THEMES[n % len(THEMES)], PATTERNS[(n * 3 + slot * 4) % len(PATTERNS)]
+
+
+def _mix(a: tuple, b: tuple, k: float) -> tuple:
+    return tuple(int(a[i] + (b[i] - a[i]) * k) for i in range(3))
+
+
+def _background(img, t: Theme, pattern: str) -> None:
+    """Gradient and a light pattern, kept to the edges and drawn faint, so the text on top stays easy to read."""
+    import math
     from PIL import Image, ImageDraw
-    W, H, pad = 1080, 1350, 64
-    img = Image.new("RGB", (W, H), DARK)
+    W, H = img.size
     d = ImageDraw.Draw(img)
     for y in range(H):
-        k = y / H
-        d.line([(0, y), (W, y)], fill=tuple(int(DARK[i] + (GREEN[i] - DARK[i]) * k) for i in range(3)))
-    for cx, cy, r in ((1120, 20, 170), (60, 1290, 220)):
-        d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(72, 130, 82), width=3)
-    d.text((pad, 56), "AgriEngg", font=font(BLACK, 46), fill=CREAM)
-    d.text((pad, 116), "Mock tests for agricultural engineering exams", font=font(REGULAR, 26), fill=(200, 220, 200))
+        d.line([(0, y), (W, y)], fill=_mix(t.dark, t.light, y / H))
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    g = ImageDraw.Draw(layer)
+    ink, faint = (*_mix(t.light, (255, 255, 255), 0.35), 90), (*_mix(t.light, (255, 255, 255), 0.35), 45)
+    if pattern == "rings":
+        for cx, cy, r in ((1120, 20, 170), (1120, 20, 240), (60, 1290, 220), (60, 1290, 300)):
+            g.ellipse([cx - r, cy - r, cx + r, cy + r], outline=ink, width=3)
+    elif pattern == "dots":
+        for y in range(30, H, 44):
+            for x in range(30, W, 44):
+                if x > W - 330 and y < 330 or x < 330 and y > H - 330:
+                    g.ellipse([x - 4, y - 4, x + 4, y + 4], fill=ink)
+    elif pattern == "stripes":
+        for k in range(-H, W, 46):
+            g.line([(k, 0), (k + H, H)], fill=faint, width=14)
+    elif pattern == "waves":
+        for j in range(6):
+            base = H - 60 - j * 34
+            pts = [(x, base + 18 * math.sin(x / 90 + j)) for x in range(0, W + 10, 10)]
+            g.line(pts, fill=ink, width=3)
+        for j in range(3):
+            pts = [(x, 30 + j * 30 + 14 * math.sin(x / 70 + j)) for x in range(W - 360, W + 10, 10)]
+            g.line(pts, fill=ink, width=3)
+    elif pattern == "leaves":
+        def stalk(x0, y0, length, lean):
+            top = (x0 + lean, y0 - length)
+            g.line([(x0, y0), top], fill=ink, width=4)
+            for i in range(1, 6):
+                px, py = x0 + lean * i / 6, y0 - length * i / 6
+                for side in (-1, 1):
+                    g.ellipse([px + side * 22 - 16, py - 9, px + side * 22 + 16, py + 9], fill=ink)
+        for i, x in enumerate(range(40, 300, 60)):
+            stalk(x, H + 10, 150 + 20 * (i % 3), 20)
+        for i, x in enumerate(range(W - 260, W, 60)):
+            stalk(x, 250, 220 + 25 * (i % 2), -15)
+    elif pattern == "hexagons":
+        r = 38
+        def hexagon(cx, cy):
+            g.polygon([(cx + r * math.cos(math.pi / 3 * a + math.pi / 6), cy + r * math.sin(math.pi / 3 * a + math.pi / 6))
+                       for a in range(6)], outline=ink, width=3)
+        for row in range(5):
+            for col in range(5 - row // 2):
+                dx, dy = col * r * 1.75 + (row % 2) * r * 0.87, row * r * 1.5
+                hexagon(W - 30 - dx, 10 + dy)  # top right
+                hexagon(30 + dx, H - 10 - dy)  # bottom left
+    elif pattern == "rays":
+        for cx, cy, start in ((W, 0, 90), (0, H, 270)):
+            for a in range(start, start + 91, 9):
+                rad = math.radians(a)
+                g.line([(cx, cy), (cx + 420 * math.cos(rad), cy + 420 * math.sin(rad))], fill=ink, width=8)
+            g.ellipse([cx - 90, cy - 90, cx + 90, cy + 90], fill=ink)
+    img.paste(Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB"))
+
+
+def all_exams_poster(site: str, day: date, early: Early | None = None, slot: int = 0) -> bytes:
+    """One 1080×1350 poster with a row for each of POSTER_EXAMS: its month or status and what is on
+    the site; at the top, the free-for-the-first-students offer while places are left. Colours change each day and
+    the background pattern each post (design())."""
+    from PIL import Image, ImageDraw
+    W, H, pad = 1080, 1350, 64
+    t, pattern = design(day, slot)
+    img = Image.new("RGB", (W, H), t.dark)
+    _background(img, t, pattern)
+    d = ImageDraw.Draw(img)
+    d.text((pad, 56), "AgriEngg", font=font(BLACK, 46), fill=t.card)
+    d.text((pad, 116), "Mock tests for agricultural engineering exams", font=font(REGULAR, 26), fill=t.soft)
     rib, rf = ("100% FREE" if early else "FREE MOCK TESTS"), font(BLACK, 32)
     rw = d.textlength(rib, font=rf)
-    d.rounded_rectangle([W - pad - rw - 44, 56, W - pad, 112], radius=28, fill=GOLD)
+    d.rounded_rectangle([W - pad - rw - 44, 56, W - pad, 112], radius=28, fill=t.accent)
     d.text((W - pad - rw - 22, 65), rib, font=rf, fill=INK)
 
     exams = poster_exams()
     if early:
         head = f"FREE for the first {early.total} students"
-        d.text((pad, 180), head, font=fit(d, head, BLACK, 66, W - 2 * pad), fill=GOLD)
+        d.text((pad, 180), head, font=fit(d, head, BLACK, 66, W - 2 * pad), fill=t.accent)
         d.text((pad, 268), "Every test of every exam · no payment", font=font(BOLD, 32),
                fill=(255, 255, 255))
         pill, pf = places(early), font(BOLD, 28)
         pw = d.textlength(pill, font=pf)
-        d.rounded_rectangle([pad, 322, pad + pw + 44, 372], radius=25, outline=GOLD, width=3)
-        d.text((pad + 22, 330), pill, font=pf, fill=GOLD)
+        d.rounded_rectangle([pad, 322, pad + pw + 44, 372], radius=25, outline=t.accent, width=3)
+        d.text((pad + 22, 330), pill, font=pf, fill=t.accent)
         y = 404
     else:
         d.text((pad, 190), f"{len(exams)} exams. Real pattern.", font=font(BLACK, 66), fill=(255, 255, 255))
-        d.text((pad, 282), "Score, solutions and your all-India rank", font=font(REGULAR, 32), fill=(215, 232, 215))
+        d.text((pad, 282), "Score, solutions and your all-India rank", font=font(REGULAR, 32), fill=t.soft)
         y = 360
     # A short row for each exam: name and status on one line, what is on the site below. Seven rows or more are
     # made lower, so that the note and the sign-up button keep their place.
     card = min(120, (H - 136 - 70 - y) // len(exams))
     first, second = (38, 82) if card >= 116 else (31, 70)
     for f in exams:
-        d.rounded_rectangle([pad, y, W - pad, y + card - 14], radius=24, fill=CREAM)
+        d.rounded_rectangle([pad, y, W - pad, y + card - 14], radius=24, fill=t.card)
         state, sf = when(f, day), font(BOLD, 26)
         sw = d.textlength(state, font=sf)
-        d.text((W - pad - 30 - sw, y + first + 2), state, font=sf, fill=(150, 110, 20), anchor="lm")
-        d.text((pad + 30, y + first), f.short, font=fit(d, f.short, BLACK, 42, W - 2 * pad - 90 - sw), fill=GREEN, anchor="lm")
+        d.text((W - pad - 30 - sw, y + first + 2), state, font=sf, fill=t.state, anchor="lm")
+        d.text((pad + 30, y + first), f.short, font=fit(d, f.short, BLACK, 42, W - 2 * pad - 90 - sw), fill=t.title, anchor="lm")
         line = ALL_LINES.get(f.code, "")
         d.text((pad + 30, y + second), line, font=fit(d, line, REGULAR, 28, W - 2 * pad - 60), fill=INK, anchor="lm")
         y += card
     note = "Previous-year papers · full mocks · chapter-wise tests · solutions + rank"
     d.text(((W - d.textlength(note, font=font(REGULAR, 27))) / 2, y + 14), note, font=font(REGULAR, 27),
-           fill=(215, 232, 215))
+           fill=t.soft)
 
     cy = H - 136
     d.rounded_rectangle([pad, cy, W - pad, cy + 96], radius=48, fill=(255, 255, 255))
     cta = f"SIGN UP FREE  ·  {site}"
     cf = fit(d, cta, BLACK, 46, W - 2 * pad - 60)
-    d.text(((W - d.textlength(cta, font=cf)) / 2, cy + (96 - cf.size) / 2 - 4), cta, font=cf, fill=GREEN)
+    d.text(((W - d.textlength(cta, font=cf)) / 2, cy + (96 - cf.size) / 2 - 4), cta, font=cf, fill=t.title)
     out = BytesIO()
     img.save(out, "PNG", optimize=True)
     return out.getvalue()
