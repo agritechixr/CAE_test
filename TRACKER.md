@@ -123,6 +123,16 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2027-01-01 — GS/GK drafts: school-level polity, science, economy, geography, art and world history
+
+- Ten new GS question sets loaded as drafts (not published, nobody sees them yet), 1,045 questions in all, every
+  option with a short note: N10POL 85 (polity), N10SCI 97 (science), N11ECO 90 (Indian economy), N11PGEO 100
+  (physical geography), N11IPE 112 (India's physical environment), N11CON 92 (constitution at work), N11ART 86
+  (Indian art), N11PT 58 (more constitution and government), N11SCI 93 (science) and N11WH 132 (world history).
+- Written in our own words from the owner's study notes, with a mix of one-answer, statement and a few match
+  questions. Facts that repeat between sets or match the old bank were dropped, and so were doubtful claims.
+- Tests from them only when the owner asks. Database backed up before the first load.
+
 ### 2027-01-01 — Telegram poster: new colours every day, new background for each post
 
 - The exams poster now has seven colour themes (forest, ocean, maroon, teal, purple, harvest, slate), a new one
