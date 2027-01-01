@@ -123,6 +123,15 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2027-01-01 — GS/GK drafts: ancient, medieval and modern Indian history
+
+- Four more GS question sets loaded as drafts (not published), 391 questions in all, every option with a short
+  note: N1AN1 99 and N1AN2 86 (ancient India), N1MED 97 (medieval India: early medieval kingdoms, Cholas,
+  Vijayanagara and Bahmanis, Delhi Sultanate, Mughals, Marathas) and N1MOD1 109 (European companies, British
+  expansion, Governors-General, early revolts, 1857, reform movements, early Congress).
+- Same method as the sets below: our own words from the owner's study notes, repeats with the old bank and the
+  earlier sets left out, doubtful claims in the notes skipped. Nobody sees these until they are published.
+
 ### 2027-01-01 — GS/GK drafts: world politics, human geography, society, economics and modern history
 
 - Eight more GS question sets loaded as drafts (not published), 504 questions in all, every option with a short
