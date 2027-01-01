@@ -123,6 +123,15 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2027-01-01 — GS/GK drafts: modern Indian history, 1905 to 1950
+
+- Two more GS question sets loaded as drafts (not published), 184 questions in all, every option with a short
+  note: N1MOD2 90 (Swadeshi and the Surat split, revolutionaries, the Acts of 1909 and 1919, Gandhi in South
+  Africa and his first campaigns, Rowlatt and Jallianwala, Swarajists, the left, Simon Commission to Lahore) and
+  N1MOD3 94 (Civil Disobedience, Round Tables, the 1935 Act, Bose, wartime offers, Quit India, INA, partition and
+  after, peasant and tribal risings, women and the press).
+- Same method as the sets below. Nobody sees these until they are published.
+
 ### 2027-01-01 — GS/GK drafts: ancient, medieval and modern Indian history
 
 - Four more GS question sets loaded as drafts (not published), 391 questions in all, every option with a short
