@@ -123,6 +123,15 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2027-01-01 — GS/GK drafts: world politics, human geography, society, economics and modern history
+
+- Eight more GS question sets loaded as drafts (not published), 504 questions in all, every option with a short
+  note: N12CWP 75 (world politics), N12HG 83 (human geography), N12IPE 84 (India's people and economy), N12SOC 47
+  (Indian society), N12ECN 43 (macro and micro economics), N12PII 61 (politics since independence), N12SCD 34
+  (social change and development) and N12TIH 77 (modern Indian history, 1757 to 1946).
+- Same method as the ten sets below: our own words from the owner's study notes, repeats across sets and with the
+  old bank dropped, doubtful or dated claims left out. Tests from them only when the owner asks.
+
 ### 2027-01-01 — GS/GK drafts: school-level polity, science, economy, geography, art and world history
 
 - Ten new GS question sets loaded as drafts (not published, nobody sees them yet), 1,045 questions in all, every
