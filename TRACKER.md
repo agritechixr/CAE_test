@@ -123,6 +123,13 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2027-01-01 — GS/GK drafts: Indian art and culture
+
+- One more GS question set loaded as drafts (not published): N1ART, 167 questions, every option with a short note.
+  It covers caves, temple schools, Sultanate, provincial and Mughal buildings, sculpture, crafts, painting schools,
+  sects and schools of philosophy, theatre, music, puppetry, dance, Sufi orders, and old science and literature.
+- Facts already in the bank or in earlier sets were left out; doubtful claims in the notes were skipped.
+
 ### 2027-01-01 — GS/GK drafts: modern Indian history, 1905 to 1950
 
 - Two more GS question sets loaded as drafts (not published), 184 questions in all, every option with a short
