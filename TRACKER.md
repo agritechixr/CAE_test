@@ -123,6 +123,15 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2027-01-01 — Telegram poster: new colours every day, new background for each post
+
+- The exams poster now has seven colour themes (forest, ocean, maroon, teal, purple, harvest, slate), a new one
+  each day (no repeat within a week; both posts of a day share it), and seven background patterns (rings, dots,
+  stripes, waves, wheat leaves, hexagons, sun rays), different for the 10:00 and the 20:00 post. The layout and
+  text stay the same so it stays easy to read; patterns are faint and kept to the corners.
+- `promo.design(day, slot)` picks them; the Telegram job passes the slot. Test: colours differ across a week,
+  same colours morning and evening, different pattern morning and evening.
+
 ### 2027-01-01 — Evening Telegram poster at 20:00
 
 - The evening free-test poster now goes out at 20:00 instead of 21:00 (LaunchAgent `com.agriengg.promo`, changed

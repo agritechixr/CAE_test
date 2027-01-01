@@ -418,3 +418,15 @@ def test_every_post_ends_with_our_telegram_whatsapp_and_website_links(db):
             caption = promo.all_exams_caption(lambda p, c: telegram.link(s, p, c), date(2026, 12, 30) + timedelta(days=n),
                                               early, "x" * 45) + telegram.footer(s, signup=False)
             assert len(unescape(re.sub(r"<[^>]+>", "", caption)).encode("utf-16-le")) // 2 <= 1010
+
+
+def test_poster_colours_change_each_day_and_the_pattern_each_post():
+    from app import promo
+    from datetime import date, timedelta
+    day = date(2027, 1, 1)
+    themes = [promo.design(day + timedelta(days=k))[0].name for k in range(7)]
+    assert len(set(themes)) == 7  # a week without a repeat
+    for k in range(7):
+        d = day + timedelta(days=k)
+        assert promo.design(d, 0)[0] == promo.design(d, 1)[0]  # same colours all day
+        assert promo.design(d, 0)[1] != promo.design(d, 1)[1]  # morning and evening look different

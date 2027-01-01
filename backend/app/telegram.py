@@ -497,7 +497,7 @@ def post_promo(db: Session, settings: Settings, bot: Telegram, state: dict, slot
     left = early_offer.places_left(db, total) if total > 0 else 0
     offer = promo.Early(left, total) if left else None
     daily_test = daily.for_day(db, now.date()) if slot == 0 else None  # 10:00: today's free GATE AG mock opens
-    png = promo.all_exams_poster(site, now.date(), offer)
+    png = promo.all_exams_poster(site, now.date(), offer, slot)
     text = promo.all_exams_caption(lambda path, campaign: link(settings, path, campaign), now.date(), offer,
                                    daily_test.slug if daily_test else None) + footer(settings, signup=False)
     posted += each(targets(settings, state), lambda chat: bot.photo(chat, png, text))
