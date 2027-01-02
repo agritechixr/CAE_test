@@ -41,7 +41,7 @@ from app.models.enums import AttemptStatus, PublishStatus, QuestionType
 from app.schemas.mocktests import AnswerIn, HindiText, Paper, PaperOption, PaperQuestion, SavedResponse, SaveOut
 
 GRACE_SECONDS = 60
-AWAY_SECONDS = 120  # no save for this long: the student has left the test page
+AWAY_SECONDS = 60  # no save for this long: the student has left the test page
 # Hindi medium: exams whose papers are set in Hindi and English. Other exams (GATE, ICAR ...) are English only, so a
 # question shared with them shows its Hindi version only in these exams' tests.
 HINDI_MEDIUM = {"BPSC_AE", "RPSC_AE", "UPPSC_AE"}

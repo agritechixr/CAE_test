@@ -93,7 +93,7 @@ def test_switching_sections_pauses_their_clocks(bank, tick, present):
     assert Decimal(result["score"]) == Decimal("3.6667")
 
 
-def test_old_attempts_keep_their_closed_sections(bank, tick, db):
+def test_old_attempts_keep_their_closed_sections(bank, tick, db, present):
     """Attempts started before switching existed ({"starts": [...]}) keep earlier sections closed."""
     t = publish(bank, timed_test(bank))
     s = student(bank, STUDENTS[2])
@@ -123,7 +123,7 @@ def test_unanswered_sections_run_out_and_the_test_submits(bank, tick, present):
 
 # ---------------- pausing ----------------
 
-def test_pause_stops_the_clock_and_resume_moves_the_deadline(bank, tick):
+def test_pause_stops_the_clock_and_resume_moves_the_deadline(bank, tick, present):
     from datetime import datetime, timedelta
     t = publish(bank, timed_test(bank))
     s = student(bank, STUDENTS[1])

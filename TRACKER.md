@@ -123,6 +123,9 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2027-01-02 — Left test pauses after 1 minute
+- `AWAY_SECONDS` 120 → 60: a test page not heard from for 1 minute is paused (from its last save).
+
 ### 2027-01-02 — Resume a test left without submitting
 - A running test with no save from its page for 2 minutes (tab closed, phone locked, connection lost), left while
   time remained, is now paused from the last save instead of being submitted when its time runs out
