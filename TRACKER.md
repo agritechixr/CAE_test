@@ -123,6 +123,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2027-01-02 — GS/GK drafts: geography I and II
+- N1GEO1 (116 questions): stars and the solar system, geological time, the earth's interior, earth movements, plates and mountains, rocks and volcanism, earthquakes and tsunamis, landforms, atmosphere, heat and humidity, winds and cyclones, El Nino, ocean currents and tides, minerals and fuels, soils, ocean relief, temperature and salinity.
+- N1GEO2 (99 questions): India's rock systems, Himalayan ranges and valleys, northern plains, Peninsular plateau and hills, coasts and islands, river systems, dams and waterfalls, natural vegetation, climate and monsoon, soils and glaciers.
+- Both loaded as drafts with a note for every option (215 in all); repeats found by the checks were replaced, and figures that change over time (coastline lengths, forest report numbers) were left out.
+
 ### 2027-01-02 — GS/GK drafts: Indian polity III and IV
 - N1POL3 (137 questions): panchayats and municipalities, Centre-state relations, courts, the Election Commission, service and other commissions, CAG and law officers, NITI Aayog, human rights, information and vigilance bodies, Lokpal and key basic-structure cases.
 - N1POL4 (115 questions): court language, cabinet and parliamentary committees, tribunals, special provisions for certain classes, property and suits, election laws and reforms, parties and pressure groups, governance laws and portals, some central schemes and international bodies.
