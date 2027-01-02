@@ -191,12 +191,17 @@ def run(settings: Settings, state: dict, http: httpx.Client, now: datetime,
                   "The watchdog found a problem and could not fix it by restarting:\n\n- " + "\n- ".join(problems)
                   + note + "\n\nIf the computer is asleep or offline, wake it or check the internet connection."):
             state["down_since"] = now.isoformat(timespec="seconds")
+            state.pop("unsent_since", None)
             done.append("emailed: problem")
-    elif not problems and not slow and state.get("down_since"):
-        since = state.pop("down_since")
+        else:  # no internet on this computer, most likely: say so once it is back
+            state.setdefault("unsent_since", now.isoformat(timespec="seconds"))
+    elif not problems and not slow and (state.get("down_since") or state.get("unsent_since")):
+        emailed, unsent = state.pop("down_since", None), state.pop("unsent_since", None)
+        what = (f"problem first emailed {emailed[:16]}" if emailed else
+                f"it was down or slow from {unsent[:16].replace('T', ' ')}, when no email could be sent")
         started = verifier()
         mailer(settings, "Website working again",
-               f"Everything answers normally again (problem first emailed {since[:16]})."
+               f"Everything answers normally again ({what}, back at {now:%Y-%m-%d %H:%M})."
                + ("\n\nThe full site check has started; its report follows in a few minutes." if started else ""))
         done.append("emailed: working again" + ("; site check started" if started else ""))
     at = state.get("network_changed_at")

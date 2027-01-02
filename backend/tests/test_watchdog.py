@@ -105,3 +105,16 @@ def test_after_a_network_change_a_lagging_tunnel_is_restarted_once_and_the_email
                      clock_probe=slow)
     assert restarted == ["com.agriengg.tunnel"]
     assert len(sent) == 1 and "network changed" in sent[0][1] and "en1 via 172.20.10.1" in sent[0][1]
+
+
+def test_a_problem_that_could_not_be_emailed_is_reported_when_the_internet_is_back():
+    settings, sent, restarted, mailer, restarter = setup()
+    state, checks = {}, []
+    offline = lambda s, subject, body: False  # noqa: E731  (no internet: nothing can be sent)
+    for _ in range(4):
+        watchdog.run(settings, state, client({"example.in"}), NOW, restarter=restarter, mailer=offline)
+    assert state["unsent_since"].startswith("2026-12-25T10:00")
+    watchdog.run(settings, state, client(set()), NOW, restarter=restarter, mailer=mailer,
+                 verifier=lambda: checks.append(1) or True)
+    assert [x[0] for x in sent] == ["Website working again"] and "no email could be sent" in sent[0][1]
+    assert checks == [1] and "unsent_since" not in state

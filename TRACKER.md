@@ -131,6 +131,8 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
   the tunnel is restarted once, and the problem email names the network change.
 - When everything works again, the "working again" email is followed by the full live site check
   (`tools.sitecheck --live --email`), which emails its report.
+- A problem that could not be emailed (this computer had no internet) is reported when the connection is back:
+  "working again" with the time it started, then the full site check.
 - Tests: two new (slow site → email → full check; network change → one tunnel restart).
 
 ### 2027-01-02 — Left test pauses after 1 minute
