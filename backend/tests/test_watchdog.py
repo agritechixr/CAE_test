@@ -1,6 +1,7 @@
 from datetime import datetime
 
 import httpx
+import pytest
 
 from app import watchdog
 from app.core.config import Settings
@@ -24,6 +25,13 @@ def setup():
     return settings, sent, restarted, mailer, restarter
 
 
+@pytest.fixture(autouse=True)
+def no_real_side_effects(monkeypatch):
+    """Never read this computer's network or start the real site check from a test."""
+    monkeypatch.setattr(watchdog, "network", lambda: None)
+    monkeypatch.setattr(watchdog, "verify_site", lambda: False)
+
+
 def test_all_good_does_nothing():
     settings, sent, restarted, mailer, restarter = setup()
     state = {}
@@ -37,7 +45,8 @@ def test_restarts_first_then_emails_when_it_stays_down_then_says_when_back():
     watchdog.run(settings, state, client({"localhost:3000"}), NOW, restarter=restarter, mailer=mailer)
     assert restarted == ["com.agriengg.frontend"] and sent == []  # one failure: restart only, no email yet
     watchdog.run(settings, state, client({"localhost:3000"}), NOW, restarter=restarter, mailer=mailer)
-    assert restarted == ["com.agriengg.frontend"]  # not restarted again and again
+    assert restarted == ["com.agriengg.frontend"] and sent == []  # not restarted again and again
+    watchdog.run(settings, state, client({"localhost:3000"}), NOW, restarter=restarter, mailer=mailer)
     assert len(sent) == 1 and sent[0][0] == "Website problem: Website (this computer)"
     watchdog.run(settings, state, client({"localhost:3000"}), NOW, restarter=restarter, mailer=mailer)
     assert len(sent) == 1  # one email per problem, not one every 5 minutes
@@ -64,3 +73,48 @@ def test_old_backup_counts_as_a_problem(tmp_path):
     status.write_text("2026-12-20 03:00:09 ok: agriengg-backup-20261220.tar.enc\n")
     assert "last good copy" in watchdog.backup_problem(status, NOW)
     assert watchdog.backup_problem(tmp_path / "missing.txt", NOW) == "the backup job has not reported yet"
+
+
+def timed(seconds: dict[str, float]):
+    """A probe that answers at once, except the URLs given, which take that many seconds."""
+    return lambda http, url: (None, next((t for part, t in seconds.items() if part in url), 0.1))
+
+
+def test_a_slow_public_site_is_emailed_after_three_slow_rounds_and_then_checked_in_full():
+    settings, sent, restarted, mailer, restarter = setup()
+    state, checks = {}, []
+    slow = timed({"example.in/": 12.0})
+    for _ in range(2):
+        watchdog.run(settings, state, client(set()), NOW, restarter=restarter, mailer=mailer, clock_probe=slow)
+    assert sent == [] and restarted == []  # lag alone restarts nothing
+    watchdog.run(settings, state, client(set()), NOW, restarter=restarter, mailer=mailer, clock_probe=slow)
+    assert len(sent) == 1 and sent[0][0].startswith("Website slow: Public") and "12.0 s" in sent[0][1]
+    watchdog.run(settings, state, client(set()), NOW, restarter=restarter, mailer=mailer, clock_probe=timed({}),
+                 verifier=lambda: checks.append(1) or True)
+    assert sent[-1][0] == "Website working again" and "site check has started" in sent[-1][1] and checks == [1]
+
+
+def test_after_a_network_change_a_lagging_tunnel_is_restarted_once_and_the_email_says_so():
+    settings, sent, restarted, mailer, restarter = setup()
+    state = {}
+    nets = iter(["en0 via 192.168.1.1", "en1 via 172.20.10.1", "en1 via 172.20.10.1", "en1 via 172.20.10.1"])
+    slow = timed({"example.in/": 15.0})
+    watchdog.run(settings, state, client(set()), NOW, restarter=restarter, mailer=mailer, net=lambda: next(nets))
+    for _ in range(3):
+        watchdog.run(settings, state, client(set()), NOW, restarter=restarter, mailer=mailer, net=lambda: next(nets),
+                     clock_probe=slow)
+    assert restarted == ["com.agriengg.tunnel"]
+    assert len(sent) == 1 and "network changed" in sent[0][1] and "en1 via 172.20.10.1" in sent[0][1]
+
+
+def test_a_problem_that_could_not_be_emailed_is_reported_when_the_internet_is_back():
+    settings, sent, restarted, mailer, restarter = setup()
+    state, checks = {}, []
+    offline = lambda s, subject, body: False  # noqa: E731  (no internet: nothing can be sent)
+    for _ in range(4):
+        watchdog.run(settings, state, client({"example.in"}), NOW, restarter=restarter, mailer=offline)
+    assert state["unsent_since"].startswith("2026-12-25T10:00")
+    watchdog.run(settings, state, client(set()), NOW, restarter=restarter, mailer=mailer,
+                 verifier=lambda: checks.append(1) or True)
+    assert [x[0] for x in sent] == ["Website working again"] and "no email could be sent" in sent[0][1]
+    assert checks == [1] and "unsent_since" not in state

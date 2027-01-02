@@ -1720,3 +1720,13 @@ main .exam-about h2, .exam-about h2:first-child { margin: 0 0 8px !important; pa
 .mag-tools { max-width: 820px; margin: 0 auto 14px; }
 .mag-others { max-width: 820px; margin: 24px auto 0; }
 @media print { html:has(.mag), body:has(.mag) { background: #fff; } body:has(.mag) * { visibility: hidden; } body:has(.mag) .mag, .mag * { visibility: visible !important; } .mag { position: absolute; inset: 0 0 auto 0; } }
+
+/* Unfinished tests: the popup after login and the box at the top of an exam's pages */
+.unfinished-list { list-style: none; padding: 0; margin: 12px 0; }
+.unfinished-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0;
+  border-bottom: 1px solid var(--border, rgba(0, 0, 0, 0.08)); }
+.unfinished-list li:last-child { border-bottom: 0; }
+.unfinished-list .button { flex: none; }
+.modal.resume-prompt { max-width: 560px; }
+.unfinished-banner { border-left: 4px solid var(--warn-text, #b45309); margin-bottom: 16px; }
+.unfinished-banner h2 { margin: 0; font-size: 1.1rem; }

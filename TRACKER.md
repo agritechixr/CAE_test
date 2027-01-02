@@ -123,6 +123,106 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2027-01-02 — Watchdog: every minute, slowness, network changes, full check after a recovery
+- The watchdog LaunchAgent now runs every minute (was 5). An email goes out after 3 failed checks in a row
+  (about 3 minutes), so a short restart still sends nothing.
+- The public website and backend are timed: slower than 8 s for 3 checks in a row sends a "Website slow" email.
+- A change of the computer's network (another Wi-Fi, a hotspot) is logged; if the public pages then fail or lag,
+  the tunnel is restarted once, and the problem email names the network change.
+- When everything works again, the "working again" email is followed by the full live site check
+  (`tools.sitecheck --live --email`), which emails its report.
+- A problem that could not be emailed (this computer had no internet) is reported when the connection is back:
+  "working again" with the time it started, then the full site check.
+- Tests: two new (slow site → email → full check; network change → one tunnel restart).
+
+### 2027-01-02 — Left test pauses after 1 minute
+- `AWAY_SECONDS` 120 → 60: a test page not heard from for 1 minute is paused (from its last save).
+
+### 2027-01-02 — Resume a test left without submitting
+- A running test with no save from its page for 2 minutes (tab closed, phone locked, connection lost), left while
+  time remained, is now paused from the last save instead of being submitted when its time runs out
+  (`engine.pause_if_away`, `AWAY_SECONDS = 120`). The student finds it paused with the time they had left.
+  A student who stays on the page to the end is still submitted automatically. Live counts before this change:
+  19 auto-submitted attempts, 16 of them with less than a quarter of the questions answered.
+- New `GET /api/v1/attempts/unfinished` (optional `?exam=`): the student's started, unsubmitted tests with time left,
+  answered of total, paused or running.
+- Website: after login a popup lists the unfinished tests with Resume / Later (once per browser session, again when
+  another test is left); every exam's mock-test pages show a "Continue your test" box at the top.
+- Test page: a save or time-up submit the server refuses because the test was paused reloads it and shows the
+  paused screen with a note; unsaved answers stay on the device and are sent after resuming.
+- Tests: three new (left open → paused, time-up submit after being away, there to the end → submitted); older timing
+  tests mark the student as staying on the page.
+
+### 2027-01-02 — GS/GK drafts: world history, ancient and medieval India, and history notes
+- N1WH (114 questions): revolutions in Europe and America, nationalism and unification, imperialism, the two world wars and their causes, the Russian Revolution, fascism, the Cold War and decolonisation, reform movements in West Asia.
+- N1AM (121 questions): prehistory and the Harappan age, the Vedic period, Buddhism and Jainism, Mauryas and later kingdoms, Guptas and Vakatakas, southern dynasties, the Delhi Sultanate, Vijayanagara and Bahmani, the Mughals, foreign travellers, art and architecture.
+- N1MHL (8 questions): tribal and peasant risings (khuntkatti, the Santhal and Birsa risings, Pabna, the Mappila risings, the Deccan riots).
+- N1HN (79 questions): short notes across ancient, medieval and modern Indian history, early newspapers and land laws; this source was a scan and was read with local OCR.
+- All loaded as drafts with a note for every option (322 in all); repeats found by the checks were replaced, and wrong dates and claims in the notes were left out. All 36 files of this batch are now done.
+
+### 2027-01-02 — GS/GK drafts: geography I and II
+- N1GEO1 (116 questions): stars and the solar system, geological time, the earth's interior, earth movements, plates and mountains, rocks and volcanism, earthquakes and tsunamis, landforms, atmosphere, heat and humidity, winds and cyclones, El Nino, ocean currents and tides, minerals and fuels, soils, ocean relief, temperature and salinity.
+- N1GEO2 (99 questions): India's rock systems, Himalayan ranges and valleys, northern plains, Peninsular plateau and hills, coasts and islands, river systems, dams and waterfalls, natural vegetation, climate and monsoon, soils and glaciers.
+- Both loaded as drafts with a note for every option (215 in all); repeats found by the checks were replaced, and figures that change over time (coastline lengths, forest report numbers) were left out.
+
+### 2027-01-02 — GS/GK drafts: Indian polity III and IV
+- N1POL3 (137 questions): panchayats and municipalities, Centre-state relations, courts, the Election Commission, service and other commissions, CAG and law officers, NITI Aayog, human rights, information and vigilance bodies, Lokpal and key basic-structure cases.
+- N1POL4 (115 questions): court language, cabinet and parliamentary committees, tribunals, special provisions for certain classes, property and suits, election laws and reforms, parties and pressure groups, governance laws and portals, some central schemes and international bodies.
+- Both loaded as drafts with a note for every option (252 in all); three repeats found by the checks were replaced. Facts that have changed since, such as the old rural job guarantee law, were left out.
+
+### 2027-01-02 — GS/GK drafts: Indian polity I and II
+
+- Two more GS question sets loaded as drafts (not published), 258 questions in all, every option with a short
+  note: N1POL1 110 (making of the Constitution, British-era Acts, federal features, Preamble, states, citizenship,
+  Fundamental Rights, Directive Principles, duties, amendment, emergency provisions) and N1POL2 148 (Rajya Sabha,
+  members, presiding officers, motions, bills, budget, privileges, President, Vice-President, Prime Minister,
+  state legislature, Chief Minister and Governor).
+- Facts already in the bank or in earlier sets were left out; three repeats found by the checks were replaced.
+
+### 2027-01-01 — GS/GK drafts: Indian art and culture
+
+- One more GS question set loaded as drafts (not published): N1ART, 167 questions, every option with a short note.
+  It covers caves, temple schools, Sultanate, provincial and Mughal buildings, sculpture, crafts, painting schools,
+  sects and schools of philosophy, theatre, music, puppetry, dance, Sufi orders, and old science and literature.
+- Facts already in the bank or in earlier sets were left out; doubtful claims in the notes were skipped.
+
+### 2027-01-01 — GS/GK drafts: modern Indian history, 1905 to 1950
+
+- Two more GS question sets loaded as drafts (not published), 184 questions in all, every option with a short
+  note: N1MOD2 90 (Swadeshi and the Surat split, revolutionaries, the Acts of 1909 and 1919, Gandhi in South
+  Africa and his first campaigns, Rowlatt and Jallianwala, Swarajists, the left, Simon Commission to Lahore) and
+  N1MOD3 94 (Civil Disobedience, Round Tables, the 1935 Act, Bose, wartime offers, Quit India, INA, partition and
+  after, peasant and tribal risings, women and the press).
+- Same method as the sets below. Nobody sees these until they are published.
+
+### 2027-01-01 — GS/GK drafts: ancient, medieval and modern Indian history
+
+- Four more GS question sets loaded as drafts (not published), 391 questions in all, every option with a short
+  note: N1AN1 99 and N1AN2 86 (ancient India), N1MED 97 (medieval India: early medieval kingdoms, Cholas,
+  Vijayanagara and Bahmanis, Delhi Sultanate, Mughals, Marathas) and N1MOD1 109 (European companies, British
+  expansion, Governors-General, early revolts, 1857, reform movements, early Congress).
+- Same method as the sets below: our own words from the owner's study notes, repeats with the old bank and the
+  earlier sets left out, doubtful claims in the notes skipped. Nobody sees these until they are published.
+
+### 2027-01-01 — GS/GK drafts: world politics, human geography, society, economics and modern history
+
+- Eight more GS question sets loaded as drafts (not published), 504 questions in all, every option with a short
+  note: N12CWP 75 (world politics), N12HG 83 (human geography), N12IPE 84 (India's people and economy), N12SOC 47
+  (Indian society), N12ECN 43 (macro and micro economics), N12PII 61 (politics since independence), N12SCD 34
+  (social change and development) and N12TIH 77 (modern Indian history, 1757 to 1946).
+- Same method as the ten sets below: our own words from the owner's study notes, repeats across sets and with the
+  old bank dropped, doubtful or dated claims left out. Tests from them only when the owner asks.
+
+### 2027-01-01 — GS/GK drafts: school-level polity, science, economy, geography, art and world history
+
+- Ten new GS question sets loaded as drafts (not published, nobody sees them yet), 1,045 questions in all, every
+  option with a short note: N10POL 85 (polity), N10SCI 97 (science), N11ECO 90 (Indian economy), N11PGEO 100
+  (physical geography), N11IPE 112 (India's physical environment), N11CON 92 (constitution at work), N11ART 86
+  (Indian art), N11PT 58 (more constitution and government), N11SCI 93 (science) and N11WH 132 (world history).
+- Written in our own words from the owner's study notes, with a mix of one-answer, statement and a few match
+  questions. Facts that repeat between sets or match the old bank were dropped, and so were doubtful claims.
+- Tests from them only when the owner asks. Database backed up before the first load.
+
 ### 2027-01-01 — Telegram poster: new colours every day, new background for each post
 
 - The exams poster now has seven colour themes (forest, ocean, maroon, teal, purple, harvest, slate), a new one
