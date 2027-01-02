@@ -118,3 +118,9 @@ def test_off_without_a_client_id_and_when_google_does_not_answer(env):
             raise GoogleUnavailable
     app.dependency_overrides[get_google_verifier] = Down
     assert send(c, token()).status_code == 503
+
+
+def test_a_google_sign_up_can_say_what_the_student_prepares_for(env, c):
+    r = c.post(URL, json={"credential": token(), "phone": "9876543210", "preparing": "PSU"})
+    assert r.status_code == 200 and r.json()["user"]["preparing"] == "PSU"
+    assert env["store"].all()[0].preparing == "PSU"

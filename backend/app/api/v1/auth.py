@@ -152,7 +152,7 @@ def google_login(
             name = "Student"
         try:  # a random password: "Forgot password" sets a real one if it is ever needed
             user = store.create(name=name, email=person.email, phone=body.phone,
-                                password_hash=hash_password(secrets.token_urlsafe(32)))
+                                password_hash=hash_password(secrets.token_urlsafe(32)), preparing=body.preparing or "")
         except DuplicateUserError as e:
             label = "email address" if e.field == "email" else "mobile number"
             raise HTTPException(status.HTTP_409_CONFLICT, f"An account with this {label} already exists.") from None

@@ -17,7 +17,7 @@ from app.auth.csv_store import CsvUserStore
 from app.contact import send_notice
 from app.core import clock
 from app.core.config import Settings
-from app.models import Attempt, ContactMessage, ExamNotice, Order, PageView, QuestionReport
+from app.models import Attempt, ContactMessage, Examination, ExamNotice, MockTest, Order, PageView, QuestionReport
 from app.models.enums import AttemptStatus, OrderStatus, ReportStatus
 
 
@@ -38,6 +38,7 @@ class Summary:
     open_messages: int = 0
     pending_notices: int = 0
     total_students: int = 0
+    week: list[tuple[str, str]] = field(default_factory=list)  # the last 7 days, (what, count)
 
 
 def _iso_after(value: str, since: datetime) -> bool:
@@ -72,7 +73,39 @@ def collect(db: Session, users: CsvUserStore, now: datetime | None = None) -> Su
     s.new_messages = db.scalar(select(func.count()).select_from(ContactMessage).where(ContactMessage.created_at >= since)) or 0
     s.open_messages = db.scalar(select(func.count()).select_from(ContactMessage).where(ContactMessage.handled.is_(False))) or 0
     s.pending_notices = db.scalar(select(func.count()).select_from(ExamNotice).where(ExamNotice.status == "pending")) or 0
+    s.week = week(db, students, now)
     return s
+
+
+PREPARING_LABEL = {"GATE": "GATE", "ICAR": "ICAR", "STATE_PCS": "State PCS", "PSU": "PSU", "OTHER": "Others"}
+
+
+def week(db: Session, students: list, now: datetime) -> list[tuple[str, str]]:
+    """The last 7 days at a glance: sign-ups by what they prepare for, how tests ended, the busiest exams."""
+    since = now - timedelta(days=7)
+    new = [u for u in students if _iso_after(u.created_at, since)]
+    goals: dict[str, int] = {}
+    for u in new:
+        label = PREPARING_LABEL.get(u.preparing, "Not said")
+        goals[label] = goals.get(label, 0) + 1
+    started = db.execute(select(Attempt.status, func.count()).where(Attempt.started_at >= since)
+                         .group_by(Attempt.status)).all()
+    by = {st: n for st, n in started}
+    total = sum(by.values())
+    done, auto = by.get(AttemptStatus.SUBMITTED, 0), by.get(AttemptStatus.AUTO_SUBMITTED, 0)
+    open_ = by.get(AttemptStatus.IN_PROGRESS, 0)
+    busy = db.execute(select(Examination.short_name, func.count()).select_from(Attempt)
+                      .join(MockTest, MockTest.id == Attempt.mock_test_id)
+                      .join(Examination, Examination.id == MockTest.examination_id)
+                      .where(Attempt.started_at >= since).group_by(Examination.short_name)
+                      .order_by(func.count().desc()).limit(5)).all()
+    pct = f" ({round(100 * done / total)}% submitted by the student)" if total else ""
+    return [
+        ("New students", f"{len(new)}" + (": " + ", ".join(f"{k} {v}" for k, v in
+                                                          sorted(goals.items(), key=lambda kv: -kv[1])) if new else "")),
+        ("Tests started", f"{total}: {done} submitted, {auto} ran out of time, {open_} still unfinished{pct}"),
+        ("Busiest exams", ", ".join(f"{name} {n}" for name, n in busy) or "none"),
+    ]
 
 
 def to_do(s: Summary) -> list[tuple[str, str]]:
@@ -117,17 +150,22 @@ def message(settings: Settings, s: Summary, now: datetime | None = None) -> Emai
     msg["Message-ID"] = make_msgid(domain=settings.smtp_from.rpartition("@")[2].rstrip(">") or None)
     todo = to_do(s)
     text = ["Last 24 hours:", ""] + [f"- {k}: {v}" for k, v in lines(s)] + [""]
+    if s.week:
+        text += ["Last 7 days:", ""] + [f"- {k}: {v}" for k, v in s.week] + [""]
     text += (["Needs your attention:"] + [f"- {t}: {site}{p}" for t, p in todo]) if todo else ["Nothing is waiting for you."]
     text += ["", f"Admin overview: {site}/admin/overview", f"— {settings.business_name}"]
     msg.set_content("\n".join(text))
     rows = "".join(f"<tr><td style='padding:4px 12px 4px 0;color:#5b665b'>{html.escape(k)}</td>"
                    f"<td style='padding:4px 0'><b>{html.escape(v)}</b></td></tr>" for k, v in lines(s))
+    week_rows = "".join(f"<tr><td style='padding:4px 12px 4px 0;color:#5b665b'>{html.escape(k)}</td>"
+                        f"<td style='padding:4px 0'><b>{html.escape(v)}</b></td></tr>" for k, v in s.week)
     attention = ("<p><b>Needs your attention</b></p><ul>" + "".join(
         f"<li><a href='{html.escape(site + p)}'>{html.escape(t)}</a></li>" for t, p in todo) + "</ul>") if todo \
         else "<p>Nothing is waiting for you.</p>"
     msg.add_alternative(
         f"<!DOCTYPE html><html><body style='font-family:Arial,sans-serif;color:#1f2a1f'>"
-        f"<p><b>Last 24 hours</b></p><table>{rows}</table>{attention}"
+        f"<p><b>Last 24 hours</b></p><table>{rows}</table>"
+        + (f"<p><b>Last 7 days</b></p><table>{week_rows}</table>" if s.week else "") + f"{attention}"
         f"<p><a href='{html.escape(site)}/admin/overview'>Open the admin overview</a></p></body></html>",
         subtype="html")
     return msg
@@ -142,6 +180,8 @@ if __name__ == "__main__":
     if "--print" in sys.argv:
         for k, v in lines(summary):
             print(f"{k}: {v}")
+        for k, v in summary.week:
+            print(f"7 days · {k}: {v}")
         for t, p in to_do(summary):
             print(f"TO DO: {t} ({p})")
         sys.exit(0)

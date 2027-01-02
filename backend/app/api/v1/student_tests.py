@@ -18,7 +18,7 @@ from app.commerce import service as commerce
 from app.contact import report_notice, send_notice
 from app.core.config import Settings, get_settings
 from app.core.db import get_db
-from app.models import Attempt, AttemptResponse, Examination, MockTest, MockTestQuestion, MockTestSection, Question, Subject, Topic
+from app.models import Attempt, Examination, MockTest, MockTestQuestion, MockTestSection, Question, Subject, Topic
 from app.models.enums import AttemptStatus, PublishStatus
 from app.mocktests import analytics, daily, demo as demos, engine, paper_rules
 from app.questions import reports
@@ -180,9 +180,7 @@ def unfinished_tests(exam: str | None = Query(None, max_length=40, description="
         total = db.scalar(select(func.count()).select_from(MockTestQuestion).where(
             MockTestQuestion.mock_test_id == test.id,
             func.coalesce(MockTestQuestion.removal, "") != engine.DROP))
-        answered = db.scalar(select(func.count()).select_from(AttemptResponse).where(
-            AttemptResponse.attempt_id == attempt.id,
-            (AttemptResponse.selected_positions.is_not(None)) | (AttemptResponse.nat_value.is_not(None))))
+        answered = engine.answered_count(db, attempt.id)
         out.append(UnfinishedTest(attempt_id=attempt.id, slug=test.slug, title=test.title, exam_code=ex.code,
                                   exam_name=ex.short_name, paused=attempt.paused_at is not None,
                                   seconds_left=engine.seconds_left(attempt), answered=answered or 0, question_count=total or 0,

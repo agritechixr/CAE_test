@@ -81,11 +81,17 @@ class UserOut(BaseModel):
 class GoogleLoginIn(BaseModel):
     credential: str = Field(min_length=20, max_length=5000, description="The ID token from the Google button")
     phone: str | None = Field(default=None, max_length=20)  # asked once, for a new account
+    preparing: Preparing | None = None  # optional, asked with the phone
 
     @field_validator("phone")
     @classmethod
     def _phone(cls, v: str | None) -> str | None:
         return normalize_phone(v) if v else None
+
+    @field_validator("preparing", mode="before")
+    @classmethod
+    def _preparing(cls, v):
+        return v or None
 
 
 class GoogleLoginOut(BaseModel):

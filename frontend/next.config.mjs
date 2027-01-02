@@ -19,6 +19,8 @@ const csp = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "standalone",
+  // A second build for checks (NEXT_DIST_DIR=.next-check) leaves the live site's .next alone.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
   // The two ICAR T-3/T-4 pages were merged into one exam covering every functional group.
   async redirects() {

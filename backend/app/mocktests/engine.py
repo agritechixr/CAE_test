@@ -140,6 +140,13 @@ def _now(attempt: Attempt) -> datetime:
     return clock.aware(attempt.paused_at) if attempt.paused_at is not None else clock.now()
 
 
+def answered_count(db: Session, attempt_id: uuid.UUID) -> int:
+    """Questions with an answer saved (a visited question has a response row with no answer in it)."""
+    rows = db.execute(select(AttemptResponse.selected_positions, AttemptResponse.nat_value).where(
+        AttemptResponse.attempt_id == attempt_id)).all()
+    return sum(1 for selected, nat in rows if selected or nat is not None)
+
+
 def seconds_left(attempt: Attempt) -> int:
     """Whole-test time left on the attempt's own clock (frozen while paused)."""
     return max(0, int((clock.aware(attempt.deadline_at) - _now(attempt)).total_seconds()))

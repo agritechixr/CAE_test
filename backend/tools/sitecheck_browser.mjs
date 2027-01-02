@@ -57,6 +57,14 @@ const press = (label, within = "body") => js(`(()=>{const b=[...document.querySe
 const settled = "document.readyState==='complete'&&!!document.querySelector('h1')&&!document.querySelector('.skeleton')&&!/^Loading/.test(document.querySelector('main')?.innerText??'')";
 
 const links = new Set();
+/** A picture of the screen in the check's folder, to look at (shots/NAME.png). */
+async function shot(name) {
+  const r = await cdp("Page.captureScreenshot", { format: "png" });
+  if (!r.data) return;
+  const dir = process.env.SITECHECK_SHOTS || `${DIR}/shots`;  // the work folder is removed at the end
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(`${dir}/${name}.png`, Buffer.from(r.data, "base64"));
+}
 /** What is wrong with the page on screen now (empty: nothing). */
 async function trouble() {
   const seen = await js(`(()=>{const out=[];const t=document.body.innerText;
@@ -149,10 +157,16 @@ if (mode === "live") {
   await visit(S, "/signup", "sign-up page");
   await fill("input[autocomplete=name]", "Asha Check"); await fill("input[type=email]", "asha.check@example.com");
   await fill("input[type=tel]", "9876500001"); await fill("input[type=password]", "secret123");
+  const goals = await js("[...document.querySelectorAll('.auth-card select option')].map(o=>o.innerText.trim()).join(', ')");
+  report(S, "sign-up asks what the student prepares for (optional)", goals === "Choose…, GATE, ICAR, State PCS, PSU, Others", goals);
+  await js(`(()=>{const s=document.querySelector('.auth-card select');if(!s)return;
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,'PSU');s.dispatchEvent(new Event('change',{bubbles:true}))})()`);
   await wait(150); await press("Sign up", ".auth-card");
   report(S, "sign up sends a code", await until("!!document.querySelector('input[autocomplete=one-time-code]')"), await text(".auth-card"));
   await enterCode(await otp());
   report(S, "sign up logs in", await until("location.pathname==='/student'"), await text(".auth-card"));
+  const goal = await js("fetch('/api/v1/me').then(r=>r.json()).then(u=>u.preparing)");
+  report(S, "the choice is saved", goal === "PSU", goal);
   await until(settled); await logout(S);
 
   if (await login("asha.check@example.com", S)) {
@@ -181,6 +195,22 @@ if (mode === "live") {
   await press("Back to the test"); await wait(400);  // a refresh leaves full screen, and the page asks for it again
   await pick(0); await wait(400);
   report(T, "the answer is kept after a refresh", await until("!!document.querySelector('input[type=radio]:checked')", 5));
+  // Left without submitting: the next page offers to resume it, and the exam's page shows it at the top.
+  const testPage = await js("location.pathname");
+  await cdp("Page.navigate", { url: BASE + "/mock-tests/GATE_AG" });
+  const popup = await until("/You have a test to finish/.test(document.querySelector('.resume-prompt')?.innerText??'')", 10);
+  report(T, "a test left unfinished is offered in a popup", popup, await text(".resume-prompt"));
+  await shot("resume-popup");
+  await press("Later", ".resume-prompt"); await wait(300);
+  report(T, "Later closes the popup", await js("!document.querySelector('.resume-prompt')"));
+  const box = await until("/Continue your test/.test(document.querySelector('.unfinished-banner')?.innerText??'')&&/Site check test/.test(document.querySelector('.unfinished-banner').innerText)", 10);
+  report(T, "the exam's page shows the unfinished test at the top", box, await text(".unfinished-banner"));
+  await shot("exam-page-box");
+  await cdp("Page.reload"); await until(settled); await wait(800);
+  report(T, "the popup does not come back after Later", await js("!document.querySelector('.resume-prompt')"));
+  await press("Resume", ".unfinished-banner");
+  report(T, "Resume opens the test again", await until(`location.pathname===${q(testPage)}&&document.querySelectorAll('button.pq').length===3`), await js("location.pathname"));
+  await press("Back to the test"); await wait(400);
   const note = ".report-comment textarea";
   const wrote = () => js(`document.querySelector(${q(note)})?.value`);
   const openReport = async (label) => { await press(label, ".report-q"); return until(`!!document.querySelector(${q(note)})`, 5); };

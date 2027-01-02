@@ -123,6 +123,25 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2027-01-02 — Finish-your-test email, Google "Preparing for", 7-day summary, site check for the new screens
+- `app.unfinished_mail`: one email to a student whose test has been left unfinished for 20 hours to 7 days (time
+  left, answered of total, a Resume link); each test once (data/unfinished_reminded.json). Same recipients and
+  opt-out link as the weekly email. `--print` only shows. Daily at 19:00 through `deploy/install-unfinished-mail.sh`
+  (LaunchAgent com.agriengg.unfinished; copies the database address from the weekly job). Live preview: 12 students,
+  15 tests.
+- "Answered" in the unfinished list and the email counts only real answers (a visited question was counted).
+- Google sign-up asks the optional "Preparing for" with the mobile number.
+- Daily owner summary: a "Last 7 days" part — new students by what they prepare for, tests started and how they
+  ended, the busiest exams.
+- Site check (private copy): the signup dropdown and saved choice, the resume popup, Later, the box at the top of
+  an exam page and Resume; screenshots with SITECHECK_SHOTS. `NEXT_DIST_DIR=.next-check` builds and checks the
+  website from the working tree without touching the live build. Box spacing tightened.
+- UPSSSC JE: the Commission's notices of 24 Dec 2026 and 1 Jan 2027 confirm the main exam on 10 January 2027,
+  10:00 to 12:00, for PET-2025 shortlisted candidates (admit card after the main exam fee). The question split is
+  still from summaries: the advertisement is no longer listed. Seed text updated (not yet applied to the live
+  database).
+- Result page already links the weakest topics to chapter tests: no change.
+
 ### 2027-01-02 — Signup: optional "Preparing for"
 - The signup form has an optional dropdown: GATE, ICAR, State PCS, PSU, Others. Saved in a new `preparing` column
   of the user store (older rows read as empty) and returned with the user.

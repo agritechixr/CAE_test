@@ -1729,4 +1729,5 @@ main .exam-about h2, .exam-about h2:first-child { margin: 0 0 8px !important; pa
 .unfinished-list .button { flex: none; }
 .modal.resume-prompt { max-width: 560px; }
 .unfinished-banner { border-left: 4px solid var(--warn-text, #b45309); margin-bottom: 16px; }
-.unfinished-banner h2 { margin: 0; font-size: 1.1rem; }
+.unfinished-banner h2, section.unfinished-banner > h2:first-child { margin: 0; font-size: 1.1rem; }
+.unfinished-banner .unfinished-list { margin: 6px 0 0; }

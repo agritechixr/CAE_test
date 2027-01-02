@@ -1384,11 +1384,14 @@ EXAMINATIONS = [
         "name": "UPSSSC Junior Engineer (Agriculture), Uttar Pradesh",
         "short_name": "UPSSSC JE",
         "conducting_body": "Uttar Pradesh Subordinate Services Selection Commission",
-        "description": "Written exam for Junior Engineer (Agriculture), advertisement 19-Exam/2026: 10 January 2027, "
-                       "10 am to 12 noon. 100 questions, 1 mark each, 2 hours, one-fourth of a mark cut for a wrong "
-                       "answer: Agricultural Engineering 65, Computer 15, Uttar Pradesh 20. The tests here cover the "
-                       "first two parts (80 questions). There are no Uttar Pradesh questions yet: prepare that part "
-                       "separately. The pattern is not yet checked with the official notice.",
+        "description": "Main exam for Junior Engineer (Agriculture) posts under the Directorate of Agriculture, "
+                       "advertisement 19-Exam/2026, for candidates shortlisted from PET 2025: 10 January 2027, "
+                       "10 am to 12 noon. The admit card can be downloaded only after paying the main exam fee. "
+                       "100 questions, 1 mark each, 2 hours, one-fourth of a mark cut for a wrong answer: Agricultural "
+                       "Engineering 65, Computer 15, Uttar Pradesh 20. The tests here cover the first two parts "
+                       "(80 questions). There are no Uttar Pradesh questions yet: prepare that part separately. The "
+                       "split of questions is from published summaries of the advertisement; the Commission's notices "
+                       "confirm the date, time and length.",
         "subjects": ["UPJE_AE", "UPJE_IT"],
         "general_subjects": ["UPJE_UP"],
         "weightage": {"UPJE_AE": 65, "UPJE_IT": 15, "UPJE_UP": 20},
@@ -1411,8 +1414,10 @@ EXAMINATIONS = [
                 "mark_values": [1],
             },
             "is_verified": False,
-            "source_note": "Exam date from the calendar on the Commission's website. Pattern and syllabus from "
-                           "published summaries of the advertisement (not yet checked against the official notice).",
+            "source_note": "Date, time (10:00 to 12:00) and PET-2025 shortlist from the Commission's notices of "
+                           "24 December 2026 and 1 January 2027. Question split, marking and syllabus from published "
+                           "summaries of the advertisement: the advertisement itself is no longer listed on the "
+                           "Commission's website, so these are not checked.",
         }],
     },
     {

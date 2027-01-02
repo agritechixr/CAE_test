@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ApiError, auth } from "@/lib/auth";
+import { ApiError, auth, PREPARING } from "@/lib/auth";
 
 type GoogleId = {
   initialize: (o: { client_id: string; callback: (r: { credential: string }) => void }) => void;
@@ -35,15 +35,16 @@ export default function GoogleLogin({ onDone, children }: { onDone: () => void; 
   const [clientId, setClientId] = useState("");
   const [fresh, setFresh] = useState<{ credential: string; name: string; email: string } | null>(null);
   const [phone, setPhone] = useState("");
+  const [preparing, setPreparing] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
-  async function send(credential: string, number?: string) {
+  async function send(credential: string, number?: string, goal?: string) {
     setBusy(true);
     setError(null);
     try {
-      const r = await auth.google(credential, number);
+      const r = await auth.google(credential, number, goal);
       if (r.needs_phone) setFresh({ credential, name: r.name, email: r.email });
       else onDone();
     } catch (err) {
@@ -77,13 +78,20 @@ export default function GoogleLogin({ onDone, children }: { onDone: () => void; 
 
   if (fresh) {
     return (
-      <form className="form" onSubmit={(e) => { e.preventDefault(); void send(fresh.credential, phone); }}>
+      <form className="form" onSubmit={(e) => { e.preventDefault(); void send(fresh.credential, phone, preparing); }}>
         <p>Welcome{fresh.name ? `, ${fresh.name.split(" ")[0]}` : ""}! One last step for <b>{fresh.email}</b>.</p>
         <label>
           Mobile number
           <input type="tel" autoComplete="tel" inputMode="tel" required autoFocus placeholder="10-digit mobile number"
             value={phone} onChange={(e) => setPhone(e.target.value)} />
           <span className="hint">We ask for this only once.</span>
+        </label>
+        <label>
+          Preparing for <span className="muted">(optional)</span>
+          <select value={preparing} onChange={(e) => setPreparing(e.target.value)}>
+            <option value="">Choose…</option>
+            {PREPARING.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+          </select>
         </label>
         {error && (
           <p className="error" role="alert">

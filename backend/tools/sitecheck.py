@@ -33,6 +33,7 @@ import httpx
 
 BACKEND = Path(__file__).resolve().parents[1]
 FRONTEND = BACKEND.parent / "frontend"
+# NEXT_DIST_DIR=.next-check: the private copy runs that build (made from the working tree) instead of the live one.
 BROWSER = Path(__file__).with_name("sitecheck_browser.mjs")
 SITE = "https://agriengg-tests.in"
 AGENT = "AgriEnggTests-SiteCheck-bot/1.0 (+https://agriengg-tests.in; once a week)"
@@ -270,7 +271,8 @@ def check_copy(work: Path) -> list[Result]:
             running.append(subprocess.Popen([node(), "node_modules/next/dist/bin/next", "start", "-p", str(WEB_PORT)],
                                             cwd=FRONTEND, stdout=web_log, stderr=web_log,
                                             env={k: v for k, v in env.items() if k in ("HOME", "PATH", "TMPDIR", "LANG")}
-                                            | {"API_INTERNAL_URL": api, "NODE_ENV": "production"}))
+                                            | {"API_INTERNAL_URL": api, "NODE_ENV": "production"}
+                                            | {k: os.environ[k] for k in ("NEXT_DIST_DIR",) if k in os.environ}))
         wait_for(f"{api}/api/health")
         wait_for(f"{web}/login")
         slug = seed_copy(api, env, work)
