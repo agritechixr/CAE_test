@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import FollowUp from "@/components/FollowUp";
 import OwnerGate from "@/components/OwnerGate";
 import ReadyMessage from "@/components/ReadyMessage";
-import { ApiError } from "@/lib/auth";
+import { ApiError, preparingLabel } from "@/lib/auth";
 import { ago, owner, rupees, type PeoplePage } from "@/lib/owner";
 
 const SHOWS: { key: string; label: string }[] = [
@@ -77,7 +77,8 @@ export default function PeoplePageView() {
                     <Link href={`/admin/people/${p.id}`}><b>{p.name}</b></Link>
                     <div className="muted"><ReadyMessage to={p} label={p.email} className="link" /><br />{p.phone}</div>
                   </td>
-                  <td>{p.primary_exam?.replaceAll("_", " ") ?? "—"}</td>
+                  <td>{p.primary_exam?.replaceAll("_", " ") ?? "—"}
+                    {p.preparing && <div className="muted">preparing: {preparingLabel(p.preparing)}</div>}</td>
                   <td>{ago(p.last_active)}<div className="muted">joined {ago(p.signed_up)}</div></td>
                   <td>{p.tests_finished}{p.tests_started > p.tests_finished ? <span className="muted"> (+{p.tests_started - p.tests_finished} open)</span> : null}</td>
                   <td>{p.best_pct !== null ? `${p.best_pct}%` : "—"}</td>

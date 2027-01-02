@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import GoogleLogin from "@/components/GoogleLogin";
 import OtpForm from "@/components/OtpForm";
-import { ApiError, announceAuthChange, auth, safeNext, type OtpSent } from "@/lib/auth";
+import { ApiError, announceAuthChange, auth, safeNext, PREPARING, type OtpSent } from "@/lib/auth";
 
 export default function SignupPage() {
   return (
@@ -18,7 +18,7 @@ export default function SignupPage() {
 function SignupPageInner() {
   const router = useRouter();
   const next = safeNext(useSearchParams().get("next"));
-  const [form, setForm] = useState({ name: "", email: "", phone: "", password: "" });
+  const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", preparing: "" });
 
   // Already logged in (the login lasts 30 days): go straight on instead of asking for a new code.
   useEffect(() => {
@@ -28,7 +28,7 @@ function SignupPageInner() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
+  const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm({ ...form, [key]: e.target.value });
 
   async function submit(e: React.FormEvent) {
@@ -89,6 +89,13 @@ function SignupPageInner() {
               onChange={set("password")}
             />
             <span className="hint">At least 8 characters, with a letter and a number.</span>
+          </label>
+          <label>
+            Preparing for <span className="muted">(optional)</span>
+            <select value={form.preparing} onChange={set("preparing")}>
+              <option value="">Choose…</option>
+              {PREPARING.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+            </select>
           </label>
           {error && (
             <p className="error" role="alert">

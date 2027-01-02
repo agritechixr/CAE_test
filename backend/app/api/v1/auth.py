@@ -52,7 +52,8 @@ def find_by_identifier(identifier: str, store: CsvUserStore) -> tuple[str, UserR
 def signup(body: SignupIn, store: CsvUserStore = Depends(get_user_store)):
     try:
         user = store.create(
-            name=body.name, email=body.email, phone=body.phone, password_hash=hash_password(body.password)
+            name=body.name, email=body.email, phone=body.phone, password_hash=hash_password(body.password),
+            preparing=body.preparing or "",
         )
     except DuplicateUserError as e:
         label = "email address" if e.field == "email" else "mobile number"

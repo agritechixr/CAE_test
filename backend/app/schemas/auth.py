@@ -5,11 +5,22 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from app.auth.validation import normalize_email, normalize_name, normalize_phone, validate_password
 
 
+# What a new student says they prepare for (optional at signup).
+PREPARING = ("GATE", "ICAR", "STATE_PCS", "PSU", "OTHER")
+Preparing = Literal["GATE", "ICAR", "STATE_PCS", "PSU", "OTHER"]
+
+
 class SignupIn(BaseModel):
     name: str = Field(max_length=200)
     email: str = Field(max_length=320)
     phone: str = Field(max_length=20)
     password: str = Field(max_length=128)
+    preparing: Preparing | None = None
+
+    @field_validator("preparing", mode="before")
+    @classmethod
+    def _preparing(cls, v):
+        return v or None  # "" from the form: not chosen
 
     @field_validator("name")
     @classmethod
@@ -64,6 +75,7 @@ class UserOut(BaseModel):
     home_path: str | None = None
     home_label: str | None = None
     created_at: str = ""
+    preparing: str | None = None
 
 
 class GoogleLoginIn(BaseModel):

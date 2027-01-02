@@ -123,6 +123,12 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2027-01-02 — Signup: optional "Preparing for"
+- The signup form has an optional dropdown: GATE, ICAR, State PCS, PSU, Others. Saved in a new `preparing` column
+  of the user store (older rows read as empty) and returned with the user.
+- Admin People list, person page and the people CSV show it.
+- Test: the choice is saved, an empty choice is allowed, an unknown value is refused.
+
 ### 2027-01-02 — Watchdog: every minute, slowness, network changes, full check after a recovery
 - The watchdog LaunchAgent now runs every minute (was 5). An email goes out after 3 failed checks in a row
   (about 3 minutes), so a short restart still sends nothing.

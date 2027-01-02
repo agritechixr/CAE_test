@@ -132,7 +132,7 @@ class Person:
         u = self.user
         return {
             "id": u.id, "name": u.name, "email": u.email, "phone": u.phone, "is_active": u.is_active,
-            "primary_exam": u.primary_exam or None, "exams": u.exam_code_list,
+            "primary_exam": u.primary_exam or None, "exams": u.exam_code_list, "preparing": u.preparing or None,
             "signed_up": iso(parse_iso(u.created_at)), "last_login": iso(parse_iso(u.last_login_at)),
             "last_seen": iso(self.last_seen), "last_active": iso(self.last_active),
             "page_views": self.page_views, "tests_started": self.attempts, "tests_finished": self.finished,

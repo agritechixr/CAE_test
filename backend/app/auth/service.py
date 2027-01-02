@@ -16,6 +16,7 @@ def to_out(user: UserRecord) -> UserOut:
         email_verified=bool(user.email_verified_at), phone_verified=bool(user.phone_verified_at),
         exam_codes=user.exam_code_list, primary_exam=user.primary_exam or None,
         home_path=user.home_path or None, home_label=user.home_label or None, created_at=user.created_at,
+        preparing=user.preparing or None,
     )
 
 

@@ -41,6 +41,8 @@ class UserRecord:
     home_label: str = ""
     # Bumped on password change/reset or deactivation: older login cookies stop working.
     session_version: int = 0
+    # Chosen (optionally) at signup: GATE, ICAR, STATE_PCS, PSU or OTHER. Empty: not said.
+    preparing: str = ""
 
     @property
     def never_confirmed(self) -> bool:
@@ -136,7 +138,7 @@ class CsvUserStore:
         return None
 
     # --- commands ---
-    def create(self, *, name: str, email: str, phone: str, password_hash: str) -> UserRecord:
+    def create(self, *, name: str, email: str, phone: str, password_hash: str, preparing: str = "") -> UserRecord:
         with self._write_lock():
             users = self._read(fresh=True)
             if any(u.email == email for u in users):
@@ -145,7 +147,7 @@ class CsvUserStore:
                 raise DuplicateUserError("phone")
             user = UserRecord(
                 id=str(uuid.uuid4()), name=name, email=email, phone=phone,
-                password_hash=password_hash, created_at=now_iso(),
+                password_hash=password_hash, created_at=now_iso(), preparing=preparing,
             )
             self._write([*users, user])
             return user

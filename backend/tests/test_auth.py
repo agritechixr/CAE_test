@@ -37,6 +37,16 @@ def test_signup_saves_normalised_user_with_hashed_password(env):
     assert verify_password(rows[0]["password_hash"], "secret123")
 
 
+def test_signup_keeps_the_optional_preparing_for_choice(env):
+    r = signup(env["client"], preparing="STATE_PCS")
+    assert r.status_code == 201, r.text
+    assert r.json()["user"]["preparing"] == "STATE_PCS"
+    assert env["store"].find(email="asha@example.com").preparing == "STATE_PCS"
+    other = signup(env["client"], email="ravi@example.com", phone="9876500000", preparing="")  # not chosen
+    assert other.status_code == 201 and other.json()["user"]["preparing"] is None
+    assert signup(env["client"], email="x@example.com", phone="9876500001", preparing="UPSC").status_code == 422
+
+
 def test_signup_rejects_duplicates(env):
     assert signup(env["client"]).status_code == 201
     dup_email = signup(env["client"], phone="9123456789")

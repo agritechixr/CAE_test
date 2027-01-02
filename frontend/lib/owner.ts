@@ -5,7 +5,7 @@ export type Daily = { date: string; visitors: number; page_views: number; signup
 
 export type PersonRow = {
   id: string; name: string; email: string; phone: string; is_active: boolean;
-  primary_exam: string | null; exams: string[];
+  primary_exam: string | null; exams: string[]; preparing?: string | null;
   signed_up: string | null; last_login: string | null; last_seen: string | null; last_active: string | null;
   page_views: number; tests_started: number; tests_finished: number; best_pct: number | null; avg_pct: number | null;
   paid_orders: number; spent_paise: number; packs: string[]; unpaid_checkouts: string[];

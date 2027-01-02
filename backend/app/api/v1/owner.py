@@ -141,7 +141,7 @@ def _cell(v) -> str:
 def owner_people_csv(show: str = Query("all", pattern="^(" + "|".join(SHOWS) + ")$"),
                      owner: UserRecord = Depends(require_owner), db: Session = Depends(get_db),
                      users: CsvUserStore = Depends(get_user_store), settings: Settings = Depends(get_settings)):
-    cols = ["name", "email", "phone", "primary_exam", "signed_up", "last_active", "tests_finished", "best_pct",
+    cols = ["name", "email", "phone", "primary_exam", "preparing", "signed_up", "last_active", "tests_finished", "best_pct",
             "paid_orders", "spent_paise", "packs", "unpaid_checkouts", "lead_score", "tags"]
     buf = io.StringIO()
     w = csv.writer(buf)

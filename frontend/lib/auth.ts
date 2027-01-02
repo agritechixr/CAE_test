@@ -16,7 +16,18 @@ export type User = {
   home_path?: string | null;
   home_label?: string | null;
   created_at: string;
+  preparing?: string | null;
 };
+
+/** The optional "Preparing for" choice at signup. */
+export const PREPARING: { value: string; label: string }[] = [
+  { value: "GATE", label: "GATE" },
+  { value: "ICAR", label: "ICAR" },
+  { value: "STATE_PCS", label: "State PCS" },
+  { value: "PSU", label: "PSU" },
+  { value: "OTHER", label: "Others" },
+];
+export const preparingLabel = (v?: string | null) => PREPARING.find((p) => p.value === v)?.label ?? null;
 
 export type AdminUser = User & { is_active: boolean; last_login_at: string; last_seen_at: string };
 
@@ -71,7 +82,7 @@ export async function call<T>(path: string, init?: RequestInit): Promise<T> {
 const post = (body: unknown): RequestInit => ({ method: "POST", body: JSON.stringify(body) });
 
 export const auth = {
-  signup: (body: { name: string; email: string; phone: string; password: string }) =>
+  signup: (body: { name: string; email: string; phone: string; password: string; preparing?: string }) =>
     call<{ user: User; message: string }>("/auth/signup", post(body)),
   requestOtp: (identifier: string) => call<OtpSent>("/auth/otp/request", post({ identifier })),
   correctEmail: (identifier: string, password: string, new_email: string) =>
