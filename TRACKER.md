@@ -123,6 +123,13 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2027-01-02 — GS/GK drafts: world history, ancient and medieval India, and history notes
+- N1WH (114 questions): revolutions in Europe and America, nationalism and unification, imperialism, the two world wars and their causes, the Russian Revolution, fascism, the Cold War and decolonisation, reform movements in West Asia.
+- N1AM (121 questions): prehistory and the Harappan age, the Vedic period, Buddhism and Jainism, Mauryas and later kingdoms, Guptas and Vakatakas, southern dynasties, the Delhi Sultanate, Vijayanagara and Bahmani, the Mughals, foreign travellers, art and architecture.
+- N1MHL (8 questions): tribal and peasant risings (khuntkatti, the Santhal and Birsa risings, Pabna, the Mappila risings, the Deccan riots).
+- N1HN (79 questions): short notes across ancient, medieval and modern Indian history, early newspapers and land laws; this source was a scan and was read with local OCR.
+- All loaded as drafts with a note for every option (322 in all); repeats found by the checks were replaced, and wrong dates and claims in the notes were left out. All 36 files of this batch are now done.
+
 ### 2027-01-02 — GS/GK drafts: geography I and II
 - N1GEO1 (116 questions): stars and the solar system, geological time, the earth's interior, earth movements, plates and mountains, rocks and volcanism, earthquakes and tsunamis, landforms, atmosphere, heat and humidity, winds and cyclones, El Nino, ocean currents and tides, minerals and fuels, soils, ocean relief, temperature and salinity.
 - N1GEO2 (99 questions): India's rock systems, Himalayan ranges and valleys, northern plains, Peninsular plateau and hills, coasts and islands, river systems, dams and waterfalls, natural vegetation, climate and monsoon, soils and glaciers.
