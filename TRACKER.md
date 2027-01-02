@@ -123,6 +123,11 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2027-01-02 — GS/GK drafts: Indian polity III and IV
+- N1POL3 (137 questions): panchayats and municipalities, Centre-state relations, courts, the Election Commission, service and other commissions, CAG and law officers, NITI Aayog, human rights, information and vigilance bodies, Lokpal and key basic-structure cases.
+- N1POL4 (115 questions): court language, cabinet and parliamentary committees, tribunals, special provisions for certain classes, property and suits, election laws and reforms, parties and pressure groups, governance laws and portals, some central schemes and international bodies.
+- Both loaded as drafts with a note for every option (252 in all); three repeats found by the checks were replaced. Facts that have changed since, such as the old rural job guarantee law, were left out.
+
 ### 2027-01-02 — GS/GK drafts: Indian polity I and II
 
 - Two more GS question sets loaded as drafts (not published), 258 questions in all, every option with a short
