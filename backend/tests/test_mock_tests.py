@@ -35,6 +35,13 @@ def tick(monkeypatch):
     return c
 
 
+@pytest.fixture()
+def present(monkeypatch):
+    """The student stays on the test page: the clock jumps in these tests stand for a page that keeps saving."""
+    from app.mocktests import engine
+    monkeypatch.setattr(engine, "AWAY_SECONDS", 10**7)
+
+
 def student(admin, data):
     """A separate browser (cookie jar) logged in as a new student."""
     env = dict(admin["env"], client=TestClient(app))
@@ -235,7 +242,7 @@ def test_autosave_ignores_stale_saves_and_validates(bank, tick):
     assert other.put(url, json=answers(paper, seq=10, mcq=[0])).status_code == 404
 
 
-def test_time_is_server_side_and_expired_tests_submit_themselves(bank, tick):
+def test_time_is_server_side_and_expired_tests_submit_themselves(bank, tick, present):
     t = publish(bank, build_test(bank))  # 30 minutes
     s = student(bank, STUDENTS[0])
     paper = s.post(f"/api/v1/tests/{t['slug']}/start").json()
@@ -253,11 +260,13 @@ def test_time_is_server_side_and_expired_tests_submit_themselves(bank, tick):
     assert all(q["time_spent_seconds"] <= 31 * 60 for q in result["questions"])
 
 
-def test_abandoned_attempts_are_submitted_when_anyone_looks(bank, tick):
+def test_abandoned_attempts_are_submitted_when_anyone_looks(bank, tick, present):
     t = publish(bank, build_test(bank))
     s = student(bank, STUDENTS[0])
     paper = s.post(f"/api/v1/tests/{t['slug']}/start").json()
     s.put(f"/api/v1/attempts/{paper['attempt_id']}/answers", json=answers(paper, mcq=[0]))
+    tick.advance(minutes=29)
+    s.put(f"/api/v1/attempts/{paper['attempt_id']}/answers", json=answers(paper, seq=2, mcq=[0]))  # there to the end
     tick.advance(hours=2)
     card = s.get("/api/v1/tests").json()  # Ravi has no chosen exams: all tests are listed
     assert card[0]["in_progress_attempt"] is None and card[0]["attempts"] == 1

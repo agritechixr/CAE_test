@@ -4,6 +4,7 @@ import FirstVisit from "@/components/FirstVisit";
 import InstallApp from "@/components/InstallApp";
 import OneOpen from "@/components/OneOpen";
 import OfferStrip from "@/components/OfferStrip";
+import { ResumePrompt } from "@/components/UnfinishedTests";
 import { api } from "@/lib/api";
 import FooterGate from "@/components/FooterGate";
 import { FreeOfferProvider } from "@/lib/freeoffer";
@@ -60,6 +61,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <OneOpen />
         <Tracker />
         <InstallApp />
+        <ResumePrompt signedIn={signedIn} />
       </body>
     </html>
   );

@@ -58,6 +58,10 @@ export default function ExamScreen() {
   const [current, setCurrent] = useState(0);
   const [remaining, setRemaining] = useState<number | null>(null);
   const [saveState, setSaveState] = useState<"saved" | "saving" | "offline">("saved");
+  // The server paused the test because this page had not been heard from for a while (closed, asleep, offline).
+  const [wasAway, setWasAway] = useState(false);
+  const reloading = useRef(false);
+  const showPausedRef = useRef<() => void>(() => {});
   const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -146,6 +150,10 @@ export default function ExamScreen() {
         goToResult(); // time is up or already submitted
         return;
       }
+      if (err instanceof ApiError && err.status === 423) {
+        showPausedRef.current(); // paused while this page was away: show the paused screen
+        return;
+      }
       setSaveState("offline"); // answers stay on this device and are sent on the next try
     } finally {
       saving.current = false;
@@ -153,7 +161,7 @@ export default function ExamScreen() {
   }, [attemptId, goToResult, outgoing, paper, persist]);
 
   const submit = useCallback(async (auto: boolean) => {
-    if (finished.current) return;
+    if (finished.current || reloading.current) return;
     setSubmitting(true);
     setError(null);
     try {
@@ -165,6 +173,10 @@ export default function ExamScreen() {
         return;
       }
       setSubmitting(false);
+      if (err instanceof ApiError && err.status === 423) {
+        showPausedRef.current(); // time ran out while this page was away: the server paused the test instead
+        return;
+      }
       setError(auto
         ? "Time is up, but the connection failed. Your saved answers will be submitted automatically; reconnect and reload."
         : "Could not submit. Check your connection and try again: your answers are kept on this device.");
@@ -209,6 +221,23 @@ export default function ExamScreen() {
       setCurrent(firstUnvisited > 0 ? firstUnvisited : 0);
       setPaper(p);
   }, [goToResult, storageKey]);
+
+  /** The server says the test is paused: load it again, so the paused screen shows. Unsaved answers stay. */
+  const showPaused = useCallback(async () => {
+    if (reloading.current) return;
+    reloading.current = true;
+    persist();
+    try {
+      const p = await tests.paper(attemptId);
+      setWasAway(true);
+      applyPaper(p);
+    } catch {
+      setSaveState("offline");
+    } finally {
+      reloading.current = false;
+    }
+  }, [applyPaper, attemptId, persist]);
+  useEffect(() => { showPausedRef.current = showPaused; }, [showPaused]);
 
   useEffect(() => {
     tests.paper(attemptId).then((p) => {
@@ -289,6 +318,7 @@ export default function ExamScreen() {
     try {
       const p = await tests.resume(attemptId);
       setError(null);
+      setWasAway(false);
       applyPaper(p);
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) { goToResult(); return; }
@@ -359,6 +389,8 @@ export default function ExamScreen() {
       <div className="exam-paused card" role="region" aria-labelledby="paused-title">
         <h1 id="paused-title"><Icon name="pause" size={26} /> Test paused</h1>
         <p><b>{paper.test_title}</b> · {paper.exam_name}</p>
+        {wasAway && <p className="notice" role="status">You were away from the test for a while, so we paused it for
+          you. The timer stopped when you left.</p>}
         <p>The timer is stopped and your answers are saved. Resume now, or come back later from <b>My tests</b>:
           the test continues where you left it.</p>
         <table>

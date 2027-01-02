@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from app.models import Attempt
 
-from tests.test_mock_tests import STUDENTS, bank, publish, student, tick  # noqa: F401  (fixtures)
+from tests.test_mock_tests import STUDENTS, bank, present, publish, student, tick  # noqa: F401  (fixtures)
 from tests.test_questions import admin  # noqa: F401  (fixture)
 
 
@@ -44,7 +44,7 @@ def test_saving_sections_without_times_keeps_them(bank):
     assert [s["duration_minutes"] for s in c.get(f"/api/v1/admin/tests/{tid}").json()["sections"]] == [10, 10, 10]
 
 
-def test_switching_sections_pauses_their_clocks(bank, tick):
+def test_switching_sections_pauses_their_clocks(bank, tick, present):
     t = publish(bank, timed_test(bank))
     s = student(bank, STUDENTS[0])
     paper = s.post(f"/api/v1/tests/{t['slug']}/start").json()
@@ -109,7 +109,7 @@ def test_old_attempts_keep_their_closed_sections(bank, tick, db):
     assert s.post(f"/api/v1/attempts/{aid}/section", json={"to": 2, "answers": []}).json()["current_section"] == 2
 
 
-def test_unanswered_sections_run_out_and_the_test_submits(bank, tick):
+def test_unanswered_sections_run_out_and_the_test_submits(bank, tick, present):
     t = publish(bank, timed_test(bank))
     s = student(bank, STUDENTS[1])
     aid = s.post(f"/api/v1/tests/{t['slug']}/start").json()["attempt_id"]

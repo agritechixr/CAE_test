@@ -480,7 +480,24 @@ export type Performance = {
   best_percentage: number | null;
 };
 
+/** A test the student started and has not submitted (GET /attempts/unfinished). */
+export type UnfinishedTest = {
+  attempt_id: string;
+  slug: string;
+  title: string;
+  exam_code: string;
+  exam_name: string;
+  paused: boolean;
+  seconds_left: number;
+  answered: number;
+  question_count: number;
+  started_at: string;
+};
+
 export const tests = {
+  /** Tests started and not submitted, newest first; `exam`: only that exam's. */
+  unfinished: (exam?: string) =>
+    call<UnfinishedTest[]>(`/attempts/unfinished${exam ? `?exam=${encodeURIComponent(exam)}` : ""}`),
   list: (exam?: string) => call<TestCard[]>(`/tests${exam ? `?exam=${exam}` : ""}`),
   /** Every exam's tests, for the public pages, which show any exam (not only the student's own). */
   listAll: () => call<TestCard[]>("/tests?all=true"),

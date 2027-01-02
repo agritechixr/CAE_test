@@ -5,7 +5,7 @@ from decimal import Decimal
 from fastapi.testclient import TestClient
 
 from app.main import app
-from tests.test_mock_tests import STUDENTS, answers, bank, build_test, publish, student, tick  # noqa: F401
+from tests.test_mock_tests import STUDENTS, answers, bank, build_test, present, publish, student, tick  # noqa: F401
 from tests.test_questions import admin  # noqa: F401
 
 
@@ -73,7 +73,7 @@ def test_two_tabs_newest_answer_wins(bank, tick):
     assert saved[0]["selected"] == [3]
 
 
-def test_submit_after_grace_keeps_only_saved_answers(bank, tick):
+def test_submit_after_grace_keeps_only_saved_answers(bank, tick, present):
     """Network down until well after time is up: answers saved before the deadline count, later ones do not."""
     t = publish(bank, build_test(bank))
     s = student(bank, STUDENTS[0])
@@ -84,3 +84,58 @@ def test_submit_after_grace_keeps_only_saved_answers(bank, tick):
     assert r.status_code == 200
     result = s.get(f"/api/v1/attempts/{paper['attempt_id']}/result").json()
     assert result["status"] == "auto_submitted" and Decimal(result["score"]) == 1
+
+
+def on_page(s, tick, paper, minutes):
+    """The student stays on the test page: it saves (here once a minute) as it does every few seconds."""
+    for _ in range(minutes):
+        tick.advance(minutes=1)
+        assert s.put(f"/api/v1/attempts/{paper['attempt_id']}/answers", json={"answers": []}).status_code == 200
+
+
+def test_a_test_left_open_is_paused_not_submitted(bank, tick):
+    """The student closed the tab mid-test: it waits, paused with the time they had, and is offered to resume."""
+    t = publish(bank, build_test(bank))  # 30 minutes
+    s = student(bank, STUDENTS[0])
+    paper = s.post(f"/api/v1/tests/{t['slug']}/start").json()
+    aid = paper["attempt_id"]
+    on_page(s, tick, paper, 10)
+    assert s.put(f"/api/v1/attempts/{aid}/answers", json=answers(paper, mcq=[0])).status_code == 200
+    tick.advance(hours=5)  # gone; the time ran out long ago
+    [u] = s.get("/api/v1/attempts/unfinished").json()
+    assert u["attempt_id"] == aid and u["paused"] is True and u["answered"] == 1 and u["question_count"] == 3
+    assert u["seconds_left"] == 20 * 60  # paused from the last save
+    assert s.get(f"/api/v1/attempts/unfinished?exam={u['exam_code']}").json()[0]["attempt_id"] == aid
+    assert s.get("/api/v1/attempts/unfinished?exam=NOPE").json() == []
+    # A save from a page left open meets the pause; the paper shows it paused.
+    assert s.put(f"/api/v1/attempts/{aid}/answers", json=answers(paper, seq=2, mcq=[1])).status_code == 423
+    assert s.get(f"/api/v1/attempts/{aid}").json()["paused_at"] is not None
+    assert s.post(f"/api/v1/attempts/{aid}/resume").status_code == 200
+    assert s.put(f"/api/v1/attempts/{aid}/answers", json=answers(paper, seq=3, mcq=[1])).status_code == 200
+    [u] = s.get("/api/v1/attempts/unfinished").json()
+    assert u["paused"] is False and u["seconds_left"] == 20 * 60
+
+
+def test_time_up_submit_after_being_away_pauses(bank, tick):
+    t = publish(bank, build_test(bank))
+    s = student(bank, STUDENTS[0])
+    paper = s.post(f"/api/v1/tests/{t['slug']}/start").json()
+    aid = paper["attempt_id"]
+    on_page(s, tick, paper, 5)
+    s.put(f"/api/v1/attempts/{aid}/answers", json=answers(paper, mcq=[0]))
+    tick.advance(minutes=40)  # the laptop slept; on waking the page sends its time-up submit
+    r = s.post(f"/api/v1/attempts/{aid}/submit", json=answers(paper, seq=2, mcq=[0]))
+    assert r.status_code == 423
+    assert s.get("/api/v1/attempts/unfinished").json()[0]["seconds_left"] == 25 * 60
+
+
+def test_a_student_there_to_the_end_is_still_submitted(bank, tick):
+    t = publish(bank, build_test(bank))
+    s = student(bank, STUDENTS[0])
+    paper = s.post(f"/api/v1/tests/{t['slug']}/start").json()
+    aid = paper["attempt_id"]
+    on_page(s, tick, paper, 29)
+    s.put(f"/api/v1/attempts/{aid}/answers", json=answers(paper, mcq=[0]))
+    tick.advance(minutes=10)
+    assert s.get("/api/v1/attempts/unfinished").json() == []
+    assert s.get(f"/api/v1/attempts/{aid}/result").json()["status"] == "auto_submitted"

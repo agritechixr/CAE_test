@@ -123,6 +123,21 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2027-01-02 — Resume a test left without submitting
+- A running test with no save from its page for 2 minutes (tab closed, phone locked, connection lost), left while
+  time remained, is now paused from the last save instead of being submitted when its time runs out
+  (`engine.pause_if_away`, `AWAY_SECONDS = 120`). The student finds it paused with the time they had left.
+  A student who stays on the page to the end is still submitted automatically. Live counts before this change:
+  19 auto-submitted attempts, 16 of them with less than a quarter of the questions answered.
+- New `GET /api/v1/attempts/unfinished` (optional `?exam=`): the student's started, unsubmitted tests with time left,
+  answered of total, paused or running.
+- Website: after login a popup lists the unfinished tests with Resume / Later (once per browser session, again when
+  another test is left); every exam's mock-test pages show a "Continue your test" box at the top.
+- Test page: a save or time-up submit the server refuses because the test was paused reloads it and shows the
+  paused screen with a note; unsaved answers stay on the device and are sent after resuming.
+- Tests: three new (left open → paused, time-up submit after being away, there to the end → submitted); older timing
+  tests mark the student as staying on the page.
+
 ### 2027-01-02 — GS/GK drafts: world history, ancient and medieval India, and history notes
 - N1WH (114 questions): revolutions in Europe and America, nationalism and unification, imperialism, the two world wars and their causes, the Russian Revolution, fascism, the Cold War and decolonisation, reform movements in West Asia.
 - N1AM (121 questions): prehistory and the Harappan age, the Vedic period, Buddhism and Jainism, Mauryas and later kingdoms, Guptas and Vakatakas, southern dynasties, the Delhi Sultanate, Vijayanagara and Bahmani, the Mughals, foreign travellers, art and architecture.

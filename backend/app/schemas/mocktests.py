@@ -221,6 +221,20 @@ class TestCard(BaseModel):
     demo: DemoInfo | None = None  # its free demo, if it has one
 
 
+class UnfinishedTest(BaseModel):
+    """A test the student started and has not submitted: offered to resume after login and on the exam pages."""
+    attempt_id: uuid.UUID
+    slug: str
+    title: str
+    exam_code: str
+    exam_name: str
+    paused: bool
+    seconds_left: int
+    answered: int
+    question_count: int
+    started_at: datetime
+
+
 class PublicTestCard(BaseModel):
     """A published test as anyone (signed in or not) sees it on the home page."""
     slug: str

@@ -18,13 +18,14 @@ from app.commerce import service as commerce
 from app.contact import report_notice, send_notice
 from app.core.config import Settings, get_settings
 from app.core.db import get_db
-from app.models import Attempt, Examination, MockTest, MockTestQuestion, MockTestSection, Question, Subject, Topic
+from app.models import Attempt, AttemptResponse, Examination, MockTest, MockTestQuestion, MockTestSection, Question, Subject, Topic
 from app.models.enums import AttemptStatus, PublishStatus
 from app.mocktests import analytics, daily, demo as demos, engine, paper_rules
 from app.questions import reports
 from app.schemas.reports import MyReport, ReportIn
 from app.schemas.mocktests import (
-    AnswersIn, MarkingNote, Paper, Performance, Result, SaveOut, SwitchSectionIn, TestCard, TestInfo, UnlockOption,
+    AnswersIn, MarkingNote, Paper, Performance, Result, SaveOut, SwitchSectionIn, TestCard, TestInfo, UnfinishedTest,
+    UnlockOption,
 )
 
 router = APIRouter(tags=["student: mock tests"])
@@ -157,6 +158,36 @@ def start_test(slug: str, user: UserRecord = Depends(get_current_user), db: Sess
         raise HTTPException(403, detail="This test is part of a paid test series. Get the series to unlock it.")
     attempt = engine.start(db, test, user.id)
     return engine.paper(db, attempt)
+
+
+@router.get("/attempts/unfinished", response_model=list[UnfinishedTest])
+def unfinished_tests(exam: str | None = Query(None, max_length=40, description="Only this exam's tests"),
+                     user: UserRecord = Depends(get_current_user), db: Session = Depends(get_db)):
+    """The student's tests started and not submitted (a test left open is paused first), newest first."""
+    engine.finalize_expired(db, user_id=user.id)
+    query = select(Attempt, MockTest, Examination).join(MockTest, MockTest.id == Attempt.mock_test_id).join(
+        Examination, Examination.id == MockTest.examination_id).where(
+        Attempt.user_id == uuid.UUID(user.id), Attempt.status == AttemptStatus.IN_PROGRESS)
+    if exam:
+        query = query.where(Examination.code == exam.upper())
+    rows = db.execute(query.order_by(Attempt.started_at.desc())).all()
+    out = []
+    for attempt, test, ex in rows:
+        engine.pause_if_away(db, attempt)
+        if engine.finish_if_expired(db, attempt):
+            db.commit()
+            continue
+        total = db.scalar(select(func.count()).select_from(MockTestQuestion).where(
+            MockTestQuestion.mock_test_id == test.id,
+            func.coalesce(MockTestQuestion.removal, "") != engine.DROP))
+        answered = db.scalar(select(func.count()).select_from(AttemptResponse).where(
+            AttemptResponse.attempt_id == attempt.id,
+            (AttemptResponse.selected_positions.is_not(None)) | (AttemptResponse.nat_value.is_not(None))))
+        out.append(UnfinishedTest(attempt_id=attempt.id, slug=test.slug, title=test.title, exam_code=ex.code,
+                                  exam_name=ex.short_name, paused=attempt.paused_at is not None,
+                                  seconds_left=engine.seconds_left(attempt), answered=answered or 0, question_count=total or 0,
+                                  started_at=attempt.started_at))
+    return out
 
 
 @router.get("/attempts/{attempt_id}", response_model=Paper)
