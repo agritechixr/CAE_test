@@ -123,6 +123,15 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2027-01-02 — GS/GK drafts: Indian polity I and II
+
+- Two more GS question sets loaded as drafts (not published), 258 questions in all, every option with a short
+  note: N1POL1 110 (making of the Constitution, British-era Acts, federal features, Preamble, states, citizenship,
+  Fundamental Rights, Directive Principles, duties, amendment, emergency provisions) and N1POL2 148 (Rajya Sabha,
+  members, presiding officers, motions, bills, budget, privileges, President, Vice-President, Prime Minister,
+  state legislature, Chief Minister and Governor).
+- Facts already in the bank or in earlier sets were left out; three repeats found by the checks were replaced.
+
 ### 2027-01-01 — GS/GK drafts: Indian art and culture
 
 - One more GS question set loaded as drafts (not published): N1ART, 167 questions, every option with a short note.
