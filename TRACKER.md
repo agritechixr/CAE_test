@@ -123,6 +123,16 @@ To restore a build's database on another machine: `pg_restore --clean --no-owner
 
 ## Change log
 
+### 2027-01-02 — Watchdog: every minute, slowness, network changes, full check after a recovery
+- The watchdog LaunchAgent now runs every minute (was 5). An email goes out after 3 failed checks in a row
+  (about 3 minutes), so a short restart still sends nothing.
+- The public website and backend are timed: slower than 8 s for 3 checks in a row sends a "Website slow" email.
+- A change of the computer's network (another Wi-Fi, a hotspot) is logged; if the public pages then fail or lag,
+  the tunnel is restarted once, and the problem email names the network change.
+- When everything works again, the "working again" email is followed by the full live site check
+  (`tools.sitecheck --live --email`), which emails its report.
+- Tests: two new (slow site → email → full check; network change → one tunnel restart).
+
 ### 2027-01-02 — Left test pauses after 1 minute
 - `AWAY_SECONDS` 120 → 60: a test page not heard from for 1 minute is paused (from its last save).
 
